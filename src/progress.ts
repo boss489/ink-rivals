@@ -2,7 +2,7 @@ import type { Gear, Skin, Skill } from './types'
 
 export const rivals = [
   { name:'단풍', style:'돌려차기', stage:0, reward:90, hint:'발차기를 막고 가까이 붙어 약공격을 이어 가세요.' },
-  { name:'제비', style:'연속 돌진', stage:1, reward:110, hint:'빠른 연타를 끝까지 막은 뒤 강공격으로 밀어내세요.' },
+  { name:'제비', style:'연속 돌진', stage:1, reward:110, hint:'연타와 공중킥은 서서 막고, 하단 쓸기는 점프로 피하세요.' },
   { name:'철벽', style:'방어와 반격', stage:1, reward:130, hint:'강공격 두 번으로 가드를 깨고, 필살기는 막으세요.' },
   { name:'적월', style:'파쇄격', stage:2, reward:180, hint:'파쇄격은 가드를 뚫습니다. 직전에 막거나 뒤로 두 번 눌러 피하세요.' }
 ]

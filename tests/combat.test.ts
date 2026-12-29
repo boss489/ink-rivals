@@ -367,3 +367,214 @@ test('reversal rewards a timed parry and finisher boosts only the third connecte
   m.step(input(['light']))
   assert.equal(run(m,m.freeze+2+MOVES.kick.startup)[0].damage,MOVES.kick.damage+6)
 })
+
+test('jump has fixed momentum, an apex and a single landing, with no double jumps', () => {
+  for (const gear of ['none', 'boots'] as const) {
+    const m = match(0, gear)
+    const p = m.player
+    const start = p.x
+    const takeoff = m.step(input(['left', 'up']))[0]
+    assert.deepEqual([takeoff.kind, takeoff.target, takeoff.x, takeoff.y], ['jump', 0, start, 0])
+    const heights = [p.height]
+    const events: HitEvent[] = []
+    for (let tick = 1; tick < 44; tick++) {
+      events.push(...m.step(tick === 12 ? input(['up', 'right']) : none))
+      heights.push(p.height)
+    }
+    assert.equal(heights[43], 0)
+    assert.ok(heights[21] > 106 && heights[21] < 107)
+    assert.equal(heights[21], Math.max(...heights))
+    assert.ok(Math.abs(start - p.x - (gear === 'boots' ? 4.2 : 3.5) * 43) < 1e-6)
+    assert.equal(p.vy, 0)
+    assert.equal(p.mode, 'land')
+    assert.deepEqual(events.map(e => [e.kind, e.y, e.target]), [['land', 0, 0]])
+    run(m, 5)
+    assert.equal(p.mode, 'idle')
+  }
+})
+
+test('one strike per flight, no buffered air input spills into ground attacks after landing or pause', () => {
+  const m = match()
+  m.step(input(['up', 'light']))
+  assert.equal(m.player.move, 'airKick')
+  run(m, 39)
+  m.step(input(['up', 'heavy']))
+  run(m, 16)
+  assert.equal(m.player.mode, 'idle')
+  assert.equal(m.player.move, 'airKick')
+  assert.equal(m.player.height, 0)
+  for (const action of ['up', 'down'] as const) {
+    const frozen = match()
+    frozen.freeze = 2
+    frozen.step(input([action, 'light']))
+    frozen.clearInput()
+    run(frozen, 5)
+    assert.equal(frozen.player.mode, 'idle')
+  }
+})
+
+test('ducking a high jab prevents follow-ups, crouching guard still covers mid body blows', () => {
+  const duck = match(1)
+  run(duck, 55)
+  duck.step(input(['down']))
+  assert.equal(duck.player.mode, 'crouch')
+  const miss = run(duck, 16, input(['down'], []))
+  assert.deepEqual(miss.map(e => [e.kind, e.move]), [['whiff', 'jab']])
+  assert.equal(duck.player.hp, 100)
+  duck.step(none)
+  assert.equal(duck.player.low, false)
+
+  const block = match(1)
+  run(block, 40)
+  block.step(input(['guard']))
+  assert.equal(run(block, 20, input(['guard'], []))[0].kind, 'guard')
+  const body = run(block, 35, input(['guard', 'down'], []))
+  assert.deepEqual(body.map(e => [e.kind, e.move]), [['guard', 'cross'], ['guard', 'kick']])
+  assert.equal(block.player.hp, 100)
+  assert.equal(block.player.low, true)
+})
+
+test('overheads punish low guard, a sweep beats standing guard but loses to low guard and jump', () => {
+  for (const low of [true, false]) {
+    const defense: Action[] = low ? ['down', 'guard'] : ['guard']
+    for (const [rival, start, move] of [[0, 80, 'heavy'], [1, 240, 'airKick'], [1, 320, 'sweep']] as const) {
+      const m = match(rival)
+      run(m, start)
+      m.step(input(defense))
+      const impact = run(m, 36, input(defense, [])).find(e => e.move === move && e.target === 0)
+      assert.equal(impact?.kind, (move === 'sweep') === low ? 'guard' : 'hit')
+      if (move === 'sweep') assert.ok(impact && impact.y < 0 && impact.y >= -36)
+    }
+  }
+  const m = match(1)
+  run(m, 330)
+  m.step(input(['up']))
+  assert.deepEqual(run(m, 22).map(e => [e.kind, e.move]), [['whiff', 'sweep']])
+})
+
+test('a buffered uppercut chase supports a four-hit route from the actual starting positions', () => {
+  for (const finish of ['light', 'heavy'] as const) {
+    const m = match()
+    run(m, 37, input(['right'], []))
+    m.step(input(['light']))
+    const hits = run(m, 9)
+    m.step(input(['light']))
+    hits.push(...run(m, 10))
+    m.step(input(['down', 'heavy']))
+    hits.push(...run(m, 17))
+    assert.ok(m.enemy.vy > 0)
+    assert.ok(m.freeze > 0)
+    // Right thumb can arrive one tick before the left thumb during hitstop.
+    m.step(input([finish]))
+    m.step(input(['up']))
+    hits.push(...run(m, finish === 'light' ? 11 : 16))
+    assert.deepEqual(hits.filter(e => e.kind === 'hit').map(e => e.move),
+      ['jab', 'cross', 'uppercut', finish === 'light' ? 'airKick' : 'dive'])
+    assert.equal(m.player.combo, 4)
+    assert.ok(m.player.height > 0 && m.enemy.height > 0)
+    assert.ok(m.enemy.vy < 0)
+    const pose = [m.player.height, m.enemy.height, m.player.vy, m.enemy.vy]
+    run(m, m.freeze)
+    assert.deepEqual([m.player.height, m.enemy.height, m.player.vy, m.enemy.vy], pose)
+    const lands = run(m, 48).filter(e => e.kind === 'land')
+    assert.equal(lands.length, 2)
+    assert.equal(m.enemy.height + m.player.height, 0)
+  }
+})
+
+test('a blocked or missed launcher cannot jump-cancel, the sentinel can punish an obvious jump-in', () => {
+  for (const block of [true, false]) {
+    const m = match(2)
+    run(m, 33, block ? input(['right'], []) : none)
+    m.step(none)
+    m.step(input(['down', 'heavy']))
+    const events = run(m, 17)
+    assert.equal(events[0].kind, block ? 'guard' : 'whiff')
+    m.step(input(['up', 'light']))
+    assert.ok(run(m, 25).every(e => e.kind !== 'jump'))
+  }
+  const m = match(2)
+  run(m, 50)
+  m.step(input(['up', 'right']))
+  const antiAir = run(m, 21)[0]
+  assert.deepEqual([antiAir.target, antiAir.kind, antiAir.move], [0, 'hit', 'uppercut'])
+  assert.ok(m.player.height > 0 && m.player.vy < 0)
+})
+
+test('an aerial parry forces descent before stun ends and gives the defender a real punish', () => {
+  const m = match(2)
+  const events: string[] = []
+  for (let tick = 0; tick < 80; tick++) {
+    const taps: Action[] = tick % 12 === 0 ? ['up', 'heavy'] : []
+    for (const e of m.step(input(['right', ...taps], taps))) {
+      if (e.kind === 'parry') {
+        assert.equal(m.player.mode, 'stunned')
+        assert.ok(m.player.height > 0 && m.player.vy < 0)
+      }
+      if (e.kind === 'land' && events.includes('parry')) {
+        assert.equal(m.player.mode, 'stunned')
+        assert.equal(m.player.height, 0)
+      }
+      events.push(e.kind)
+    }
+  }
+  assert.deepEqual(events.slice(-3), ['parry', 'land', 'hit'])
+  assert.ok(m.player.hp < m.player.maxHp)
+})
+
+test('predictable sweeps and dives have counters, even at a wall a launcher cannot loop on wakeup', () => {
+  for (const [rival, actions] of [[1, ['down', 'light']], [2, ['up', 'heavy']]] as const) {
+    for (const cadence of [8, 12, 16, 20]) {
+      const m = match(rival)
+      for (let t = 0; t < 2400 && m.winner === null; t++) {
+        const taps = t % cadence === 0 ? [...actions] : []
+        m.step(input(['right', ...taps], taps))
+      }
+      assert.equal(m.winner, 1)
+    }
+  }
+  for (const rival of [0, 1, 2, 3]) {
+    for (const cadence of [8, 10, 12, 14, 16, 18, 20]) {
+      for (let seed = 0; seed < 4; seed++) {
+        const m = new Match({ rival, gear: 'none', seed })
+        m.enemy.x = 891
+        m.player.x = 812
+        for (let t = 0; t < 1600 && m.winner === null; t++) {
+          const taps: Action[] = t % cadence === 0 ? ['down', 'heavy'] : []
+          m.step(input(['right', ...taps], taps))
+          assert.ok(m.player.combo <= 2)
+          assert.ok(m.enemy.height >= 0 && m.enemy.height < 107)
+        }
+        if (rival !== 0) assert.equal(m.winner, 1)
+      }
+    }
+  }
+})
+
+test('practice teaches the new guard heights after the familiar opening while campaign one stays simple', () => {
+  const practice = new Match({ rival: 0, gear: 'none', practice: true })
+  const first = run(practice, 400).filter(e => e.kind === 'hit')
+  assert.deepEqual(first.slice(0, 3).map(e => e.move), ['heavy', 'sweep', 'airKick'])
+  assert.ok(run(match(), 400).every(e => e.move !== 'sweep' && e.move !== 'airKick'))
+})
+
+test('at the tip of a jab, the body blow connects but the shorter launcher can miss', () => {
+  for (const steps of [34, 35]) {
+    const m = match()
+    run(m, steps, input(['right'], []))
+    let taps: Action[] = ['light']
+    const result: string[] = []
+    for (let t = 0; t < 55; t++) {
+      const events = m.step(input(taps))
+      taps = []
+      for (const e of events) {
+        if (e.kind === 'whiff' && e.target === 0) result.push('miss-' + e.move)
+        if (e.kind !== 'hit' || e.target !== 1) continue
+        result.push(e.move)
+        if (e.move === 'jab') taps = ['light']
+        if (e.move === 'cross') taps = ['down', 'heavy']
+      }
+    }
+    assert.deepEqual(result, ['jab', 'cross', steps === 34 ? 'miss-uppercut' : 'uppercut'])
+  }
+})

@@ -1,4 +1,4 @@
-import type {HitEvent} from './types'
+import type {HitEvent,Move} from './types'
 
 // A short noise transient and a falling sine impulse. No samples or music.
 export class Sound {
@@ -17,11 +17,12 @@ export class Sound {
       }
     } catch { this.enabled=false }
   }
-  play(kind:HitEvent['kind']|'ui', big=false){
+  play(kind:HitEvent['kind']|'ui', big=false, move?:Move){
     const c=this.ctx
     if(!this.enabled || !c || !this.noise || c.state!=='running') return
     const t=c.currentTime
     const [duration,pitch,volume,filter,noise]={
+      jump:[.16,103,.045,1850,.13],land:[.16,108,.16,460,.22],
       ui:[0.065,470,0.065,2700,0.04],
       hit:big?[0.22,150,0.44,1600,0.59]:[0.14,240,0.29,2700,0.4],
       guard:[0.13,460,0.16,3900,0.36],parry:[0.25,1170,0.15,7000,0.43],
@@ -29,6 +30,8 @@ export class Sound {
       dodge:[0.15,130,0.035,1300,0.28],whiff:[0.115,187,0.028,1300,0.18],
       ko:[0.32,88,0.35,900,0.38]
     }[kind]
+    // Give upward, low and diving contacts different weight and transients.
+    const weight=kind==='hit'?(move==='uppercut'?1.28:move==='dive'||move==='smash'?.69:move==='sweep'?.83:move==='airKick'?1.12:1):1
     const env=(amount:number, length:number)=>{
       const g=c.createGain()
       g.gain.setValueAtTime(0,t)
@@ -38,15 +41,15 @@ export class Sound {
       return g
     }
     const osc=c.createOscillator()
-    osc.frequency.setValueAtTime(pitch,t)
-    osc.frequency.exponentialRampToValueAtTime(kind==='parry'?820:45,t+duration*0.7)
+    osc.frequency.setValueAtTime(pitch*weight,t)
+    osc.frequency.exponentialRampToValueAtTime(kind==='parry'?820:kind==='jump'?205:45,t+duration*0.7)
     osc.connect(env(volume,duration))
     osc.start(t)
     osc.stop(t+duration)
     const hiss=c.createBufferSource(),bp=c.createBiquadFilter()
     hiss.buffer=this.noise
     bp.type='bandpass'
-    bp.frequency.setValueAtTime(filter,t)
+    bp.frequency.setValueAtTime(filter*weight,t)
     bp.frequency.exponentialRampToValueAtTime(filter/4,t+duration)
     hiss.connect(bp).connect(env(noise,duration*0.9))
     hiss.start(t)

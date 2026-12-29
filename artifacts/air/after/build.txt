@@ -1,0 +1,21 @@
+
+> ink-rivals@1.0.0 build
+> npm run typecheck && vite build
+
+
+> ink-rivals@1.0.0 typecheck
+> tsc --noEmit
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 17 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                 1.24 kB │ gzip:  0.77 kB
+dist/assets/anton-latin-400-normal-BN8C3kLj.woff2              19.64 kB
+dist/assets/barlow-condensed-latin-800-normal-BtF2Wjr8.woff2   22.41 kB
+dist/assets/Pretendard-Bold.subset-NvQkMce4.woff2             270.78 kB
+dist/assets/Pretendard-Black.subset-DBVlHUpa.woff2            273.46 kB
+dist/assets/index-BrE1-PEy.css                                 15.14 kB │ gzip:  4.97 kB
+dist/assets/index-B5P-Lgky.js                                  83.39 kB │ gzip: 34.43 kB
+✓ built in 113ms

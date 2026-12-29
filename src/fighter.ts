@@ -85,17 +85,61 @@ const roll = pose(
   [-14,-36],[16,-63],[41,-71], [-35,-11],[-73,-7],[29,-38],[53,-7],
   [-22,-47],[-50,-36], [43,-40],[62,-62], .23
 )
+// Low poses tuck the rear knee. The standing jab passes over the head while
+// the low guard puts a forearm in front of the lead shin.
+const crouch = pose(
+  [-18,-27],[7,-51],[27,-67], [-43,-14],[-73,-7],[18,-42],[41,-7],
+  [-23,-30],[11,-33], [44,-35],[58,-64], .09
+)
+const lowGuard = pose(
+  [-18,-27],[2,-52],[17,-68], [-43,-14],[-73,-7],[18,-42],[40,-7],
+  [9,-24],[27,-48], [44,-22],[50,-56], .14
+)
+// Jump height is applied by the camera, not by the skeleton. The trailing
+// leg extends at takeoff, folds under the hips and then reaches for the floor.
+const liftOff = pose(
+  [-5,-70],[4,-110],[14,-136], [-20,-33],[-53,-10],[35,-76],[27,-36],
+  [-28,-83],[-51,-61], [39,-107],[40,-139], -.08
+)
+const tuck = pose(
+  [-6,-57],[12,-91],[30,-111], [-1,-21],[-39,-29],[32,-76],[21,-38],
+  [-20,-68],[13,-74], [48,-77],[64,-106], .24
+)
+const descend = pose(
+  [-8,-60],[8,-96],[22,-120], [-24,-28],[-55,-13],[31,-57],[47,-15],
+  [-27,-73],[5,-81], [46,-78],[63,-106], .16
+)
+const landing = pose(
+  [-9,-39],[17,-67],[40,-83], [-25,-10],[-64,-7],[31,-45],[51,-7],
+  [-24,-44],[-42,-14], [51,-42],[72,-67], .25
+)
+const pivot = pose(
+  [-12,-65],[-26,-100],[-27,-128], [-10,-30],[0,-7],[-41,-45],[-76,-33],
+  [-59,-82],[-35,-99], [10,-85],[37,-65], -.05,-11
+)
+function flight(f: Fighter) {
+  const rising = f.vy>0
+  return tween(tuck,rising ? liftOff : descend,ease(Math.abs(f.vy)/9.5))
+}
 // Chamber and contact poses. The shoulders reverse depth in the cross, and
 // the lead knee folds high before the heel whips out on the heavy kick.
 const chamber: Record<Move,Pose> = {
   jab: pose([-10,-62],[1,-100],[13,-128], [-26,-28],[-54,-7],[30,-53],[42,-7],
     [-8,-69],[19,-95], [22,-76],[37,-105], .08),
-  cross: pose([-12,-60],[-2,-98],[10,-126], [-27,-29],[-54,-7],[28,-50],[42,-7],
-    [-41,-78],[-7,-79], [38,-89],[56,-113], .11),
+  cross: pose([-12,-53],[-2,-91],[10,-115], [-27,-22],[-54,-7],[28,-49],[42,-7],
+    [-41,-70],[-7,-66], [38,-78],[56,-104], .11),
   kick: pose([1,-66],[1,-106],[11,-134], [-7,-35],[-27,-7],[42,-70],[24,-35],
     [-27,-74],[3,-89], [36,-79],[44,-111], .08),
   heavy: pose([6,-68],[-14,-103],[-13,-129], [1,-35],[-13,-7],[44,-91],[38,-49],
     [-45,-80],[-9,-91], [20,-85],[34,-114], -.13),
+  sweep: pose([-21,-26],[-34,-64],[-22,-88], [-41,-10],[-74,-7],[16,-39],[32,-7],
+    [-68,-36],[-91,-12], [8,-52],[23,-80], .06),
+  uppercut: pose([-14,-38],[1,-72],[20,-93], [-35,-10],[-68,-7],[25,-45],[44,-7],
+    [-32,-48],[-3,-38], [34,-57],[52,-83], .02),
+  airKick: pose([-11,-56],[-17,-96],[-8,-122], [-26,-24],[-63,-34],[28,-71],[10,-37],
+    [-58,-78],[-29,-92], [20,-81],[37,-111], -.02),
+  dive: pose([-8,-59],[1,-97],[17,-120], [-31,-28],[-67,-43],[30,-78],[38,-39],
+    [-39,-76],[-62,-98], [38,-80],[52,-109], .32),
   special: pose([-19,-50],[5,-84],[25,-104], [-32,-23],[-68,-7],[22,-53],[42,-7],
     [-37,-70],[-11,-60], [45,-83],[72,-98], .24, 15),
   smash: pose([-23,-57],[-22,-98],[-9,-125], [-51,-37],[-70,-7],[20,-51],[42,-7],
@@ -104,12 +148,20 @@ const chamber: Record<Move,Pose> = {
 const impact: Record<Move, Pose> = {
   jab: pose([0,-65],[19,-104],[25,-131], [-19,-31],[-54,-7],[38,-50],[42,-7],
     [0,-72],[27,-94], [59,-109],[89,-115], .11),
-  cross: pose([8,-62],[24,-100],[33,-127], [-15,-30],[-47,-7],[46,-47],[47,-7],
-    [65,-104],[96,-111], [3,-77],[30,-88], .05, -12),
-  kick: pose([20,-75],[8,-115],[11,-141], [13,-37],[0,-7],[61,-82],[101,-82],
-    [-20,-89],[10,-101], [40,-92],[50,-121], -.08),
+  cross: pose([6,-57],[27,-91],[39,-115], [-15,-28],[-48,-7],[45,-45],[50,-7],
+    [67,-80],[96,-79], [-8,-76],[17,-95], .18, -12),
+  kick: pose([20,-72],[-10,-103],[-14,-131], [13,-37],[0,-7],[61,-79],[101,-89],
+    [-51,-84],[-77,-105], [22,-83],[46,-106], -.16),
   heavy: pose([27,-77],[-10,-100],[-23,-126], [19,-37],[2,-7],[68,-95],[109,-109],
     [-47,-89],[-76,-75], [18,-76],[40,-98], -.29),
+  sweep: pose([17,-33],[-20,-50],[-27,-76], [-11,-12],[-49,-7],[56,-32],[96,-23],
+    [-54,-40],[-75,-11], [19,-42],[39,-66], -.14),
+  uppercut: pose([11,-76],[32,-112],[36,-141], [-12,-39],[-41,-8],[47,-53],[54,-7],
+    [76,-101],[86,-132], [1,-85],[24,-103], -.22,-12),
+  airKick: pose([13,-58],[-24,-78],[-33,-104], [-12,-30],[-49,-43],[52,-47],[90,-32],
+    [-65,-60],[-96,-71], [15,-74],[30,-104], -.09),
+  dive: pose([37,-66],[10,-97],[20,-123], [1,-49],[-33,-59],[72,-40],[108,-15],
+    [-32,-94],[-60,-108], [47,-85],[74,-101], .32),
   special: pose([19,-56],[53,-87],[73,-108], [-10,-28],[-48,-7],[59,-48],[79,-7],
     [91,-89],[123,-96], [6,-71],[-19,-57], .25, -13),
   smash: pose([17,-54],[49,-88],[65,-111], [-14,-27],[-52,-7],[59,-46],[75,-7],
@@ -122,12 +174,20 @@ const impact: Record<Move, Pose> = {
 const inside: Record<Move, Pose> = {
   jab: pose([-4,-62],[7,-102],[14,-128], [-23,-30],[-54,-7],[35,-48],[42,-7],
     [-12,-71],[16,-91], [36,-79],[50,-108], .12),
-  cross: pose([0,-63],[10,-99],[17,-126], [-22,-29],[-51,-7],[38,-49],[45,-7],
-    [43,-80],[52,-110], [-15,-80],[15,-84], .08,-11),
-  kick: pose([10,-74],[-4,-110],[4,-137], [10,-35],[-6,-7],[48,-91],[28,-56],
-    [-28,-82],[2,-94], [29,-84],[33,-113], -.12),
+  cross: pose([-7,-52],[7,-88],[16,-114], [-25,-24],[-54,-7],[33,-47],[47,-7],
+    [39,-57],[53,-84], [-24,-68],[1,-88], .12,-11),
+  kick: pose([8,-72],[-17,-104],[-21,-131], [10,-35],[-6,-7],[46,-90],[26,-55],
+    [-58,-87],[-84,-107], [17,-84],[33,-113], -.14),
   heavy: pose([16,-75],[-16,-102],[-21,-128], [6,-38],[-9,-7],[42,-111],[48,-76],
     [-47,-88],[-72,-70], [14,-82],[32,-103], -.27),
+  sweep: pose([-24,-30],[-58,-52],[-61,-78], [-38,-11],[-76,-7],[14,-35],[50,-23],
+    [-84,-36],[-104,-11], [-18,-51],[1,-75], -.08),
+  uppercut: pose([-1,-71],[5,-111],[11,-139], [-21,-36],[-51,-7],[38,-49],[45,-7],
+    [46,-101],[51,-132], [-25,-86],[-3,-105], -.16,-10),
+  airKick: pose([-19,-57],[-53,-78],[-59,-103], [-38,-25],[-77,-31],[18,-48],[50,-31],
+    [-95,-64],[-121,-83], [-15,-67],[4,-97], -.07),
+  dive: pose([-7,-68],[-35,-99],[-26,-124], [-44,-54],[-76,-63],[25,-44],[53,-16],
+    [-76,-94],[-104,-108], [2,-88],[28,-106], .29),
   special: pose([-4,-53],[12,-91],[19,-117], [-21,-26],[-54,-7],[35,-48],[47,-7],
     [44,-73],[53,-99], [-25,-73],[-50,-50], .18,-10),
   smash: pose([-4,-56],[11,-94],[16,-122], [-22,-27],[-58,-7],[39,-49],[48,-7],
@@ -142,7 +202,7 @@ function swingFoot(from: Pose, to: Pose, p: Pose, t: number, fold=0): Point {
   foot[1] = min(-7,foot[1])
   return foot
 }
-function animation(f: Fighter, rival: number, time: number, distance: number) {
+function animation(f: Fighter, rival: number, time: number, distance: number, targetLow = false) {
   const tick = f.frame
   const beat = time*4.6 + f.id*2
   const bob = sin(beat)*2 + sin(beat*2)*.6
@@ -165,8 +225,26 @@ function animation(f: Fighter, rival: number, time: number, distance: number) {
       idle[j] = offset(idle[j],-tight*(stance===rush ? 21 : 10),0)
     }
   }
-  let p = idle, speed = 0, streak = 0, windup = 0
+  let p = idle, speed = 0, streak = 0, windup = 0, turn = 0
   switch (f.mode) {
+    case 'crouch':
+      p = tween(idle,crouch,ease((tick+2)/4))
+      p.head = offset(p.head,-tight*11,bob*.5)
+      p.chest = offset(p.chest,-tight*6,bob*.35)
+      p.hand = offset(p.hand,-tight*16,bob)
+      break
+    case 'jump':
+      p = tween(idle,flight(f),ease(f.height/30))
+      speed = f.velocity*f.face*.14
+      break
+    case 'land': {
+      // A heavier dive needs longer for the planted legs to absorb momentum.
+      const duration = f.move==='dive' ? 12 : f.move==='airKick' ? 8 : 5
+      const spring = ease((tick-1)/(duration-1))
+      p = tween(landing,idle,spring)
+      p.head = offset(p.head,0,-3*sin(PI*spring))
+      break
+    }
     case 'walk': {
       const direction = f.velocity*f.face < 0 ? -1 : 1
       // Over the support half of a step the foot travels back exactly as
@@ -198,49 +276,101 @@ function animation(f: Fighter, rival: number, time: number, distance: number) {
     case 'attack': {
       const { startup,active,recovery,reach } = MOVES[f.move]
       const m = f.move
-      const leg = m === 'kick' || m === 'heavy'
+      const air = m==='airKick' || m==='dive'
+      const leg = m==='kick' || m==='heavy' || air
       const charged = m === 'special' || m === 'smash'
       const end = startup+active
-      const swing = ease((tick-startup)/(charged ? 5 : 4)+1)
-      const release = ease((tick-end)/(recovery*.65))
+      const swing = ease((tick-startup)/(charged || m==='sweep' ? 5 : 4)+1)
+      const release = ease((tick-end)/(recovery*(air ? .9 : .72)))
       const coil = ease((tick+1)/(startup*(m === 'smash' ? .55 : .6)))
-      let load = tween(idle,chamber[m],coil)
+      const rest = air ? flight(f) : idle
+      const start = m==='sweep' || m==='uppercut' ? crouch : rest
+      let load = tween(start,chamber[m],coil)
+      if (m==='kick') {
+        // The third hit turns through the back shoulder. The free foot circles
+        // behind, tucks close on the pivot, then extends through the ribs.
+        const tuckIn = ease((tick-3)/5)
+        turn = ease((tick+1)/4)*(1-tuckIn)
+        load = tween(tween(idle,pivot,ease((tick+1)/4)),chamber.kick,tuckIn)
+        const fold = sin(PI*tuckIn)
+        load.knee = offset(load.knee,-8*fold,-31*fold)
+        load.ankle = offset(load.ankle,-11*fold,-18*fold)
+      }
       if (charged && tick < startup) {
         windup = clamp((tick+1)/startup)
         load.rearHand = offset(load.rearHand,-windup*4,sin(tick*2)*1.5)
         load.head = offset(load.head,windup*3,sin(tick*2)*windup)
       }
       const target = tween(inside[m],impact[m],(distance-67)/(reach-67))
+      if (m==='heavy') {
+        // The heel drops through the standing guard to the crouching guard.
+        const drop = targetLow ? 1 : ease((tick-startup+1)/4)
+        target.knee = offset(target.knee,2*drop,17*drop*ease((distance-85)/50))
+        target.ankle = offset(target.ankle,0,max(0,-82-target.ankle[1])*drop)
+      }
+      if (m==='kick') {
+        const fold = sin(PI*clamp((distance-67)/(reach-67)))
+        target.knee = offset(target.knee,-2*fold,-8*fold)
+      }
+      if (m==='uppercut') {
+        const rise = ease((tick-startup+1)/active)
+        const low = targetLow ? 1-rise : 0
+        target.rearHand = offset(target.rearHand,-rise*9,-rise*28+low*50)
+        target.rearElbow = offset(target.rearElbow,-rise*7,-rise*27+low*38)
+        target.chest = offset(target.chest,0,low*18)
+        target.hip = offset(target.hip,0,low*12)
+        target.head = offset(target.head,-rise*4,-rise*5+low*19)
+        target.tilt -= rise*.2
+      }
       const lock = tween(load,target,swing)
-      p = tween(lock, idle, release)
+      p = tween(lock,rest,release)
       if (leg && swing>0) {
         if (tick < end) p.ankle = swingFoot(load,target,p,swing)
         else {
           // Fold the leg under the raised knee before planting the foot.
           const fold = sin(release*PI)
           p.knee = offset(p.knee,0,-fold*13)
-          p.ankle = swingFoot(target,idle,p,release,fold*.52)
+          p.ankle = swingFoot(target,rest,p,release,fold*.52)
         }
       }
+      if (m==='sweep') {
+        // Keep the supporting hand and shoe low through the slide, withdraw
+        // the heel before lifting the shoulders back into the ready stance.
+        const retract = ease((tick-end)/9)
+        p = tween(lock,crouch,retract)
+        p.ankle = offset(p.ankle,0,-sin(PI*swing)*7)
+        p = tween(p,idle,ease((tick-end-8)/11))
+      }
       speed = swing*(1-release)*(charged ? 1.4 : .64)
-      streak = swing*(1-clamp((tick-end+1)/5))
+      streak = swing*(1-ease((tick-end+1)/6))
       break
     }
     case 'guard':
-      p = tween(idle,block,ease((tick+1)/3))
+      p = tween(f.low ? crouch : idle,f.low ? lowGuard : block,ease((tick+1)/3))
       p.head = offset(p.head,0,bob*.65)
       break
     case 'block':
-      p = { ...block }
+      p = { ...(f.low ? lowGuard : block) }
       for (const j of ['chest','head','rearHand','hand','elbow','rearElbow'] as const)
-        p[j] = offset(block[j],-9*(1-ease(tick/7)),2)
+        p[j] = offset(p[j],-9*(1-ease(tick/7)),2)
       break
     case 'dodge':
       speed = f.velocity*f.face < 0 ? -1 : 1
       p = tween(idle,speed < 0 ? stagger : roll, ease((tick+1)/4)*(1-ease((tick-10)/9)))
       break
     case 'hurt':
-      p = tween(idle,stagger,ease((tick+1)/4)*(1-ease((tick-5)/12)))
+      p = tween(f.low ? crouch : idle,stagger,ease((tick+1)/4)*(1-ease((tick-5)/12)))
+      if (f.height>0) {
+        const lift = ease(f.height/40)
+        p = tween(p,stagger,lift)
+        p.ankle = offset(p.ankle,15*lift,-41*lift)
+        p.knee = offset(p.knee,-5*lift,-22*lift)
+        p.rearAnkle = offset(p.rearAnkle,12*lift,-18*lift)
+        p.rearKnee = offset(p.rearKnee,14*lift,-2*lift)
+        p.rearHand = offset(p.rearHand,-20*lift,5*lift)
+        p.head = offset(p.head,-5*lift,4*lift)
+        p.tilt -= lift*.33
+      }
       speed = -ease(tick/3)+ease(tick/12)
       break
     case 'stunned':
@@ -255,8 +385,9 @@ function animation(f: Fighter, rival: number, time: number, distance: number) {
         [-6,-12],[-48,-16],[-76,-20], [34,-10],[70,-8],[23,-35],[53,-8],
         [-79,-9],[-112,-10], [-22,-24],[12,-15], -1.14)
       const reel = tween(idle,stagger,ease((tick+1)/4))
-      p = tween(tween(reel,air,ease((tick-3)/8)),floor,clamp((tick-11)/12)**2)
-      if (tick > 23) {
+      const impact = clamp((tick-11)/12)**2*(1-ease(f.height/44))
+      p = tween(tween(reel,air,ease((tick-3)/8)),floor,impact)
+      if (tick > 23 && f.height===0) {
         const bounce = sin(clamp((tick-23)/10)*PI)
         p.head = offset(p.head,0,-bounce*9)
         p.knee = offset(p.knee,0,-bounce*4)
@@ -269,15 +400,16 @@ function animation(f: Fighter, rival: number, time: number, distance: number) {
       break
     }
   }
-  if (f.mode!=='ko' && distance<215) {
+  if (f.height<=0 && f.mode!=='ko' && distance<215) {
     // Pull the planted lead foot in during a clinch so opposing shoes never
     // pass through each other. Exclude the lifted foot during kick contact.
-    const planted = ease((p.ankle[1]+44)/21)
+    const sweeping = f.mode==='attack' && f.move==='sweep'
+    const planted = sweeping ? 1-ease((tick-9)/4)*(1-ease((tick-23)/9)) : ease((p.ankle[1]+44)/21)
     const back = max(0,p.ankle[0]+19-distance/2)*planted
     p.ankle = offset(p.ankle,-back,0)
     p.knee = offset(p.knee,-back*.33,back*.09)
   }
-  return { p, speed, streak, windup }
+  return { p, speed, streak, windup, turn }
 }
 
 type Palette = { bright:string, mid:string, shade:string, glint:string }
@@ -364,9 +496,10 @@ function fist(c: Ctx, elbow: Point, hand: Point, paint: Palette, color: string, 
 // Two cut ribbons with offset waves. Anchor and direction follow the neck,
 // stretch follows a strike. Their paths stay independent of hit geometry.
 function tails(c: Ctx, origin: Point, palette: Palette, phase: number,
-               speed: number, fall: boolean, length: number) {
+               speed: number, fall: boolean, length: number, angle: number) {
   c.save()
   c.translate(...origin)
+  c.rotate(angle)
   c.scale(length,fall ? .15 : 1)
   for (let i=1;i>=0;i--) {
     const pulse = phase-i*1.7
@@ -393,7 +526,7 @@ function tails(c: Ctx, origin: Point, palette: Palette, phase: number,
 }
 
 function mask(c: Ctx, p: Pose, a: Palette, style: number, skin: Skin,
-              knocked: boolean, charged: boolean) {
+              knocked: boolean, charged: boolean, turn: number) {
   const boss = style===3
   const hero = style<0
   c.save()
@@ -439,6 +572,7 @@ function mask(c: Ctx, p: Pose, a: Palette, style: number, skin: Skin,
     patch(c,a.glint,-3,1, -23,-14, -11,-9)
   }
   if (!knocked) {
+    if (turn) c.scale(cos(turn*PI),1)
     if (charged) patch(c,a.mid,19,4, 8,2, -42,-10, -6,1, -14,1, 14,7)
     patch(c,a.bright, -1,-3, 19,2, 14,6, 7,5)
     patch(c,a.glint, 4,0, 19,2, 13,4)
@@ -447,46 +581,79 @@ function mask(c: Ctx, p: Pose, a: Palette, style: number, skin: Skin,
   c.restore()
 }
 
-function swipe(c: Ctx, p: Pose, a: Palette, f: Fighter, opacity: number) {
+// Brush coordinates are local to the striking limb. Each stroke follows a
+// quadratic spine y=bend*t², so the cut tips and flecks follow the same arc.
+// Parameters: tip tangent, length, signed curvature, half width.
+const strokes: Record<Move,[number,number,number,number]> = {
+  jab:      [-.12,115,  6,14],
+  cross:    [ .08,139, 21,17],
+  kick:     [-.36,189,-61,19],
+  heavy:    [-1.1,118,-69,20],
+  special:  [-.06,215, 15,24],
+  smash:    [ .16,231, 32,26],
+  sweep:    [-.13,163,-23,13],
+  uppercut: [-1.75,107,-94,19],
+  airKick:  [ .03,133, 64,17],
+  dive:     [ .74,189, -8,23],
+}
+function swipe(c: Ctx, p: Pose, a: Palette, f: Fighter, opacity: number, reduced: boolean) {
+  const m = f.move
+  const [angle,length,bend,width] = strokes[m]
+  const [x,y] = m==='kick' || m==='heavy'
+    ? between(p.ankle,p.knee,ease((p.ankle[1]-p.knee[1])/34))
+    : m==='sweep' || m==='airKick' || m==='dive' ? p.ankle
+    : m==='jab' ? p.hand : p.rearHand
+  const age = f.frame-MOVES[m].startup
+  const growth = clamp((age+4)/4)
   c.save()
-  c.globalAlpha *= opacity
-  if (f.move==='kick' || f.move==='heavy') {
-    const tip = between(p.ankle,p.knee,ease((p.ankle[1]-p.knee[1])/34))
-    c.translate(...tip)
-    c.scale(1,min(1,-tip[1]/85))
+  c.globalAlpha *= opacity*(reduced ? .63 : 1)
+  c.translate(x+6,y)
+  // Shorten the arc to the available distance above the floor, especially
+  // on a rising fist that first hits a crouching opponent.
+  const span = m==='uppercut' ? 140 : m==='airKick' ? 94 : m==='heavy' ? 88 : 0
+  if (span && f.height-y<span) c.scale(1,(f.height-y)/span)
+  c.rotate(angle)
+  c.scale(.38+.62*growth, .7+.3*growth)
+  function stroke(color: string, bias: number, size: number, t: number, tip: number) {
+    const top = bias*width
+    const edge = size*width
+    const h = bend*t*t
     c.beginPath()
-    c.moveTo(15,-7)
-    c.quadraticCurveTo(-10,60,-85,80)
-    c.quadraticCurveTo(-24,54,-8,-8)
-    c.fillStyle = a.mid
+    c.moveTo(tip,top*.4)
+    c.quadraticCurveTo(-length*t*.36,top-edge*1.4,-length*t,h+top-edge*.18)
+    c.lineTo(-length*t*.78,h*.61+top)
+    c.lineTo(-length*t*.91,h*.83+top+edge*.18)
+    c.quadraticCurveTo(-length*t*.32,top+edge*1.3,tip,top*.4)
+    c.fillStyle = color
     c.fill()
-    c.beginPath()
-    c.moveTo(18,-4)
-    c.quadraticCurveTo(-1,46,-42,61)
-    c.quadraticCurveTo(-9,39,11,-4)
-    c.fillStyle = a.bright
-    c.fill()
-    patch(c,a.glint,11,-1, 18,-3, 5,24)
-    patch(c,a.bright,3,34, -28,61, -9,48)
-  } else {
-    c.translate(...(f.move==='jab' ? p.hand : p.rearHand))
-    const power = f.move==='smash' || f.move==='special'
-    if (power) c.scale(1.7,1.9)
-    patch(c,a.shade,11,0, -53,-11, -120,-3, -78,-3, -105,2, -13,10)
-    patch(c,a.mid,-2,-6, -106,-5, -45,-11)
-    patch(c,a.bright,11,0, -27,-12, -96,-8, -41,-9)
-    patch(c,a.bright,-5,7, -100,13, -23,12)
-    patch(c,a.glint,7,-3, -34,-13, -4,-9)
+  }
+  stroke(a.shade,.1,1.15,1.02,9)
+  stroke(a.mid,-.1,.89,.96,11)
+  stroke(a.bright,-.6,.44,.86,10)
+  stroke(a.glint,-.62,.15,.55,12)
+  if (!reduced) {
+    stroke(a.bright,.97,.14,.9,5)
+    stroke(a.bright,-1.21,.1,.66,0)
+    stroke(a.glint,1.25,.08,.45,-5)
+    // Deterministic dry brush grain. Hitstop holds the entire stroke still.
+    for (let i=0;i<10;i++) {
+      const t = .26+(i*7%11)*.065+age*.016
+      const h = bend*t*t + width*(i%2 ? 1 : -1)*(.9+(i*3%7)*.085)
+      const k = min(1.2,t+.04+(i%4)*.02)
+      patch(c,i%3===0 ? a.glint : a.mid,
+        -length*t,h, -length*k,h+bend*(k*k-t*t),-length*t+5,h+1.6)
+    }
   }
   c.restore()
 }
 
 export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
-                            time: number, gear: Gear = 'none', distance = Infinity): void {
+                            time: number, gear: Gear = 'none', distance = Infinity,
+                            reduced = false, targetLow = false): void {
   const style = f.id===0 ? -1 : rival
   const boss = style===3, hero = style<0
   const paint = palettes[hero ? skin : boss ? 'boss' : 'rival']
-  const { p, speed, streak, windup } = animation(f,rival,time,distance)
+  const { p, speed, streak, windup, turn } = animation(f,rival,time,distance,targetLow)
   const size = boss ? 1.29 : style===2 ? 1.15 : style===1 ? .91 : 1
   const front = offset(p.chest,p.twist,3), back = offset(p.chest,-p.twist,3)
   const neck = between(p.chest,p.head,.36)
@@ -496,7 +663,7 @@ export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
   const boots = hero && gear==='boots' || style===1
   c.save()
   c.scale(f.face,1)
-  if (streak) swipe(c,p,paint,f,streak)
+  if (streak) swipe(c,p,paint,f,streak,reduced)
   if (windup) {
     const pulse = sin(f.frame*1.7)
     const r = (17+windup*16+pulse*3)*size
@@ -515,7 +682,8 @@ export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
     c.restore()
   }
   if (style!==2) tails(c,style===1 || style===0 ? offset(p.head,-16,-6) : neck,
-    paint, time*7+f.id,speed,ko && f.frame>17, boss ? 1.4 : style===0 ? .54 : 1)
+    paint,time*7+f.id,speed,ko && f.frame>17,boss ? 1.4 : style===0 ? .54 : 1,
+    -f.vy*.035+turn*.56)
   // Far arm and leg are lighter than their near counterparts to separate
   // intersecting silhouettes even when the guard is closed.
   bone(c,front,p.elbow,9*size,6.5*size,far,paint)
@@ -523,10 +691,11 @@ export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
   fist(c,p.elbow,p.hand,paint,far,size)
   bone(c,p.hip,p.knee,11*size,8*size,far,paint)
   bone(c,p.knee,p.ankle,9*size,7,far,paint,boots ? 1 : 0)
-  shoe(c,p.ankle,ko ? -.8 : -clamp((-p.ankle[1]-22)/76)*.5,paint,far)
+  const point = f.height>0 ? (f.move==='dive' ? .35 : .09) : -clamp((-p.ankle[1]-22)/76)*.5
+  shoe(c,p.ankle,ko ? -.8 : point,paint,far)
   bone(c,p.hip,p.rearKnee,11.5*size,8*size,ink,paint)
   bone(c,p.rearKnee,p.rearAnkle,9*size,7,ink,paint,boots ? 1 : 0,true)
-  shoe(c,p.rearAnkle,ko ? -.55 : 0,paint,ink)
+  shoe(c,p.rearAnkle,ko ? -.55 : f.height>0 ? .57 : 0,paint,ink)
   bone(c,p.chest,p.hip,15*size,10*size,ink,paint,0,true)
   bone(c,p.chest,p.head,11*size,8*size,ink,paint)
   c.save()
@@ -551,7 +720,7 @@ export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
     patch(c,paint.bright,-11,4, 10,1, 1,6)
     c.restore()
   }
-  mask(c,p,paint,style,skin,ko,accent || windup>.3 || streak>.8)
+  mask(c,p,paint,style,skin,ko,accent || windup>.3 || streak>.8,turn)
   bone(c,back,p.rearElbow,9.5*size,7*size,ink,paint,0,true)
   if (style===2 || boss) {
     c.save()

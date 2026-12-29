@@ -44,9 +44,8 @@ function checkStorage(){
   }
 }
 function resetInput(){
-  input.reset()
+  releaseControls()
   match?.clearInput()
-  ui.querySelectorAll('.held').forEach(e=>e.classList.remove('held'))
   elapsed=last=0
 }
 function popup(next:Panel|null,html=''){
@@ -92,7 +91,9 @@ function start(training:boolean){
   art.reset()
   ui.className='fight'
   ui.innerHTML=views.battle(id,practice)
+  art.frameControls(ui)
   ui.removeAttribute('data-state')
+  ui.removeAttribute('data-stance')
   el('#callout').textContent=practice?'PRACTICE':'READY'
   if(practice) el('#coach').textContent=coach.hint(match,[])
   hud(match)
@@ -184,7 +185,7 @@ document.addEventListener('keydown',e=>{
     else menu('home')
   }
 })
-attachControls(ui,input,()=>!!match&&!panel&&match.winner===null,()=>match?.clearInput())
+const releaseControls=attachControls(ui,input,()=>!!match&&!panel&&match.winner===null,()=>match?.clearInput())
 
 function suspend(){
   resetInput()
@@ -196,11 +197,16 @@ window.addEventListener('pagehide',suspend)
 window.addEventListener('resize',()=>{
   if(portrait.matches) return
   art.resize()
+  if(match)art.frameControls(ui)
   paint()
 })
 portrait.addEventListener('change',()=>{
   suspend()
-  if(!portrait.matches){art.resize();paint()}
+  if(!portrait.matches){
+    art.resize()
+    if(match)art.frameControls(ui)
+    paint()
+  }
 })
 window.addEventListener('storage',e=>{
   if(e.key===SAVE_KEY){
@@ -223,6 +229,16 @@ function hud(m:Match){
     group.style.setProperty('--meter',String(f.meter*.01))
     group.style.setProperty('--pressure',String(f.pressure*.01))
   }
+  const stance=m.player.height>0?'air':m.player.low?'low':'standing'
+  if(ui.dataset.stance!==stance){
+    ui.dataset.stance=stance
+    const [light,heavy]=stance==='air'?['공중킥','급강하']:stance==='low'?['쓸기','어퍼']:['약','강']
+    for(const [button,text] of [['light',light],['heavy',heavy]]){
+      const pad=el('.pad.'+button)
+      pad.querySelector('span')!.textContent=text
+      pad.setAttribute('aria-label',stance==='standing'?text+'공격':text==='어퍼'?'어퍼컷':text)
+    }
+  }
   el('.special').classList.toggle('ready',m.player.meter>=100)
   if(id===3)el('.enemy').classList.toggle('enraged',m.enemy.hp<=m.enemy.maxHp/2)
 }
@@ -238,14 +254,14 @@ function frame(m:Match){
   }
   art.advance()
   const commands=input.read()
-  if(m.winner===null&&commands.pressed.has('special')&&m.player.meter<100){
+  if(m.winner===null&&!m.player.height&&commands.pressed.has('special')&&m.player.meter<100){
     el('#chain').textContent='기 '+m.player.meter+' / 100'
     chainTime=48
   }
   const events=m.step(commands)
   if(chainTime && --chainTime===0)el('#chain').textContent=''
   for(const e of events){
-    sound.play(e.kind,e.damage>=14)
+    sound.play(e.kind,e.damage>=14,e.move)
     art.onEvent(e)
     if(e.kind==='hit' && e.target===1){
       best=Math.max(best,m.player.combo)

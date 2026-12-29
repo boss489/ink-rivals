@@ -10,6 +10,7 @@
     "build": "npm run typecheck && vite build",
     "preview": "vite preview",
     "verify:mobile": "node scripts/mobile.mjs",
+    "verify:air": "node scripts/air.mjs && node scripts/air-live.mjs",
     "verify:live": "node scripts/play.mjs",
     "verify:campaign": "node --import tsx scripts/campaign.mjs",
     "verify:review": "node scripts/review.mjs"

@@ -21,6 +21,8 @@ const shapes:Record<string,string>={
   light:'<path fill="currentColor" stroke="none" d="m2 9 1-4 4-1v6h1V3l4-1v8h1V3h4v7h1V4l4 2v9l-5 4v3H7v-4l-5-3v-4h11v2H8l-1 1v2h2v-1h6V9z"/>',
   heavy:'<path fill="currentColor" stroke="none" d="M1 8 12 4l6-2 5 2-1 3-10 6-4 6-7-4 7-6zM5 20l6-5-2 7zm9-6 6-4-2 4z"/>',
   special:'<path stroke="none" fill="currentColor" d="M13 0C6 4 9 8 6 11L4 7C-2 18 7 23 10 23c-3-4 2-5 2-10 1 4 6 5 2 10 5-1 11-6 6-17l-3 5C18 7 14 6 13 0Z"/>',
+  up:'<path d="M5 13 12 6l7 7M8 18l4-4 4 4" stroke-width="3"/>',
+  down:'<path d="M5 7l7 7 7-7M5 19h14" stroke-width="3"/>',
   left:'<path d="M15 5 8 12l7 7" stroke-width="3.5"/>',
   right:'<path d="m9 5 7 7-7 7" stroke-width="3.5"/>',
   home:'<path d="M2 11 12 3l10 8-2-1v11h-6v-7h-4v7H4V10z"/>',

@@ -1,4 +1,43 @@
 # INK RIVALS 검증 및 개선 기록
+## 2026년 12월 29일 · 94c2306에서 시작한 점프와 앉기 개편
+
+macOS의 Chrome 159.0.8154.113을 Playwright로 실행했다. 프로덕션 빌드를 로컬 `/ink-rivals/`에서 열어 홈부터 터치했다. 기존 자료는 그대로 두고 이번 증거를 [artifacts/air](artifacts/air/)에 모았다. 테스트마다 별도 브라우저 프로필을 사용했다.
+
+### 변경 전 플레이
+
+844×390, DPR 3에서 실제 시간으로 첫 대결에 승리했다. 남은 체력은 74였다. 강철 붕대를 장착하고 새로고침한 뒤 패배와 재시작도 확인했다. [입력 기록](artifacts/air/before/touch-events.json) · [첫 타격](artifacts/air/before/first-hit-live.png) · [승리](artifacts/air/before/victory.png)
+
+기존 `Match`는 가로 간격과 프레임으로 적중을 정했고, 방향 두 개와 손가락마다 하나의 행동을 받았다. 기존 60Hz 시뮬레이션과 공격별 준비·활성·회복, 관절 렌더러, 입력 예약과 장착 효과를 유지했다. 오른손 버튼 수를 유지하면서 왼손 방향, 상대 높이, 공격 타점에 따라 선택이 달라지도록 했다.
+
+### 반복 검토와 수정
+
+1. **작은 화면과 점프 구도**. 새 방향 패드에서 568×320의 → 버튼이 묵영의 뒷발을 덮었다. 전투 시작과 회전 때 패드 경계를 읽어 시야를 맞추고, 높이와 두 사람의 간격에 따라 배율을 제한했다. 같은 시점의 [기존 화면](artifacts/air/before/base-568-duel.png) · [첫 구현](artifacts/air/after/pass1-568-duel.png) · [수정 결과](artifacts/air/after/after-568-duel.png)에서 확인할 수 있다.
+2. **타격 순간과 가독성**. [기존 후려차기](artifacts/air/before/base-568-hit.png)와 [새 후려차기](artifacts/air/after/after-568-hit.png)를 대결 시작 터치 후 같은 2,688ms에 촬영했다. 필살기의 긴 파편이 상대 얼굴까지 덮여 바깥 파동과 긴 파편을 인물 뒤로 옮기고 접점의 흰 섬광을 줄였다. [초기 필살기](artifacts/air/after/pass1/special.png) · [집중](artifacts/air/after/moves/special-charge.png) · [돌진](artifacts/air/after/moves/special-rush.png) · [타격](artifacts/air/after/moves/special.png) · [잔파](artifacts/air/after/moves/special-wave.png) · [보스전 마지막 일격](artifacts/air/after/finish-4.png)
+3. **반복 공격과 사거리**. 초기에 쓸기와 급강하만 반복하는 전략이 강했다. 같은 시작 기술을 읽고 해당 높이를 막거나 튕기도록 바꿨다. 실시간 연계에서는 첫 두 주먹만 맞고 어퍼컷이 빗나간 경우가 있었다. 시작 지점에서 34틱 전진하면 간격 약 109로 사거리 106인 어퍼컷은 빗나갔고 35틱 전진하면 맞았다. [단위 테스트](tests/combat.test.ts)로 두 경우를 고정했다. 접근 시간을 595ms로 맞추고 표시된 체력을 보고 다음 공격을 넣었을 때 세 차례 연속 4타가 들어갔다.
+
+### 실제 시간과 고정 시계 검증
+
+| 검사 | 결과와 증거 |
+|---|---|
+| 568×320 실제 시간, 연습 | [앉아 막기](artifacts/air/after/live-low.png) → 두 접점 취소 → 재시작 → [오른쪽에서 ↗로 밀기](artifacts/air/after/live-jump.png) → [급강하](artifacts/air/after/live-dive.png)로 86에서 64 → 착지. 다시 시작해 [공중 4타](artifacts/air/after/live-combo.png)로 86 → 76 → 67 → 55 → 41. [마지막 실행](artifacts/air/after/live-air.json)에 양손 입력, 접점 좌표, 체력과 시간이 있다. |
+| 844×390 실제 시간, 캠페인 | [첫 승리](artifacts/air/after/victory.png) 때 체력 87, 코인 90, 결정 10. 강철 붕대 해금·장착·재로딩 후 [패배](artifacts/air/after/defeat.png), 재시작 시 100 대 86. [기록](artifacts/air/after/touch-events.json)의 포인터·터치 이벤트 136개 모두 브라우저가 생성했고 두 접점 동시 입력이 있었다. |
+| 고정 시계, 연습 | [빗나간 쓸기](artifacts/air/after/moves/sweep-miss.png)는 86 유지, [적중](artifacts/air/after/moves/sweep.png)은 72. 늦은 급강하는 후려차기에 끊겨 13 피해. [약 3타](artifacts/air/after/moves/spin.png) 후 상대 54, [어퍼컷](artifacts/air/after/moves/uppercut.png)에서 [공중 킥](artifacts/air/after/moves/air-combo.png)까지 4타 후 41, 필살기 반격 후 49. |
+| 고정 시계, 제비 | [잽 아래로 숙여](artifacts/air/after/moves/duck-jab.png) 체력 100 유지. 공중 킥에 맞으면 59 → 47, [뒤로 회피](artifacts/air/after/moves/evade-air.png)하면 59 유지. [대공 어퍼컷](artifacts/air/after/moves/anti-air.png)으로 상대 96 → 82. 쓸기를 [서서 막으면](artifacts/air/after/moves/high-guard-loses.png) 47 → 37, [점프](artifacts/air/after/moves/jump-sweep.png) 또는 [하단 가드](artifacts/air/after/moves/block-sweep.png) 시 47 유지. |
+| 고정 시계, 전 챕터 | [새 프로필로 진행한 터치 재생](artifacts/air/after/campaign-replay.json)에서 기본 장비와 기술로 4승. 남은 체력은 51, 47, 80, 7. [최종 승리](artifacts/air/after/clear-4.png) 후 510코인, 결정 50, 영수증 0건. 연환각과 서리 장착 뒤 새로고침해 370코인과 결정 0, 두 슬롯을 확인했다. |
+
+[기술별 입력 자료](artifacts/air/after/moves/input.json)는 시계를 프레임 단위로 진행해 같은 공격에 대한 대응을 비교한 27장이다. 제비 단독 비교는 테스트 프로필에 1장 클리어 상태를 넣었다. 전 챕터 재생은 새 프로필에서 시드 1로 승리 입력을 찾아 게임 버튼을 터치했다. 두 검사 모두 게임 내부 전투 상태를 덮어쓰지 않았다. 실제 시간 플레이에서는 시계와 난수를 바꾸지 않았다.
+
+### 회귀 범위
+
+- [단위 테스트 47개](artifacts/air/after/unit-tests.txt), `npm run typecheck`, [프로덕션 빌드](artifacts/air/after/build.txt) 통과. 벽에 몰아넣고 어퍼컷을 반복하는 112개 조건에서 연타는 최대 2타였다. 무장비 1,120경기에서 공격 위주와 가드 추가 전략의 승수는 각 140회 중 단풍 140/140, 제비 125/126, 철벽 40/90, 적월 0/104였다. 같은 조건에 대한 전략 비교이며 사람의 승률을 뜻하지 않는다.
+- [모바일 검사](artifacts/air/after/mobile-report.json)에서 320×568, 390×844 세로와 568×320, 667×375, 844×390, 932×430 가로의 58개 화면 상태를 통과했다. 가로 전투 패드 8개의 중심 터치와 취소, 최소 44 CSS px, 겹침과 잘림, DPR 상한 2, 회전·포커스 이탈·숨김 복구를 확인했다. [화면 모음](artifacts/air/after/screens/) · [568 조작 안내](artifacts/air/after/after-568-guide.png) · [보스 반격](artifacts/air/after/boss-parry.png)
+- [모의 상점](artifacts/air/after/purchase.png)의 구매 취소·실패·성공과 재로딩 후 중복 거부를 확인했다. 4장 클리어, 장비·기술·외형 전량 보유, 모의 영수증 2건을 담은 별도 v1 테스트 데이터로 장착 유지, 교체, 재로딩과 [보스전 진입](artifacts/air/after/v1-boss.png)을 확인했다. 기술 슬롯이 없는 초기 v1도 검사했다. 저장 키, 상품, 재화와 보상 규칙은 그대로다.
+- [실행 계측](artifacts/air/after/runtime.json)에서 844×390의 브라우저 프레임 간격 213건은 중앙값과 95백분위가 각각 16.7ms였다. 가상 안전 영역은 좌우 59px, 아래 21px로 확인했다. Web Audio 출력이 측정됐고 음소거 뒤 추가 연결은 0건이었다. 배경 음악과 외부 음원은 없다.
+- 실제 iPhone·Android의 터치감, iOS Safari, 스피커 음질, 장시간 발열·성능은 미검증이다. 실행·검증 범위는 로컬 하위 경로다. 이번 변경은 커밋, 푸시, 배포하지 않았다.
+
+---
+
+## 초기 버전 검증 기록
 
 2026년 12월 29일 · macOS · Node.js 24.21.0 · Chrome 159.0.8154.113 · Playwright 모바일 에뮬레이션
 

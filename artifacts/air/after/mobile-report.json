@@ -1,0 +1,1858 @@
+{
+  "base": "http://127.0.0.1:4185/ink-rivals/",
+  "browser": "159.0.8154.113",
+  "screens": [
+    {
+      "size": [
+        320,
+        568
+      ],
+      "checks": [
+        {
+          "name": "rotate",
+          "errors": [],
+          "controls": 0,
+          "canvas": [
+            300,
+            150
+          ],
+          "dpr": 2,
+          "minTarget": null
+        },
+        {
+          "name": "rotated-home",
+          "errors": [],
+          "controls": 6,
+          "canvas": [
+            1136,
+            640
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "practice-guide",
+          "errors": [],
+          "controls": 2,
+          "canvas": [
+            1136,
+            640
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "practice",
+          "errors": [],
+          "controls": 9,
+          "canvas": [
+            1136,
+            640
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "rotation-pause",
+          "errors": [],
+          "controls": 4,
+          "canvas": [
+            1136,
+            640
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        }
+      ],
+      "touch": {
+        "centers": {
+          "up": {
+            "x": 89,
+            "y": 186
+          },
+          "down": {
+            "x": 89,
+            "y": 284
+          },
+          "left": {
+            "x": 40,
+            "y": 235
+          },
+          "right": {
+            "x": 138,
+            "y": 235
+          },
+          "light": {
+            "x": 395,
+            "y": 277
+          },
+          "heavy": {
+            "x": 461,
+            "y": 268
+          },
+          "guard": {
+            "x": 524,
+            "y": 280
+          },
+          "special": {
+            "x": 524,
+            "y": 215
+          }
+        },
+        "contacts": [
+          {
+            "ms": 2126,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "left",
+            "source": "touch",
+            "id": 4
+          },
+          {
+            "ms": 2143,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "left",
+            "source": "touch",
+            "id": 4
+          },
+          {
+            "ms": 2177,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "right",
+            "source": "touch",
+            "id": 5
+          },
+          {
+            "ms": 2191,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "right",
+            "source": "touch",
+            "id": 5
+          },
+          {
+            "ms": 2209,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "up",
+            "source": "touch",
+            "id": 6
+          },
+          {
+            "ms": 2227,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "up",
+            "source": "touch",
+            "id": 6
+          },
+          {
+            "ms": 2243,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "down",
+            "source": "touch",
+            "id": 7
+          },
+          {
+            "ms": 2258,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "down",
+            "source": "touch",
+            "id": 7
+          },
+          {
+            "ms": 2275,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "light",
+            "source": "touch",
+            "id": 8
+          },
+          {
+            "ms": 2293,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "light",
+            "source": "touch",
+            "id": 8
+          },
+          {
+            "ms": 2310,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "heavy",
+            "source": "touch",
+            "id": 9
+          },
+          {
+            "ms": 2325,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "heavy",
+            "source": "touch",
+            "id": 9
+          },
+          {
+            "ms": 2343,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "guard",
+            "source": "touch",
+            "id": 10
+          },
+          {
+            "ms": 2360,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "guard",
+            "source": "touch",
+            "id": 10
+          },
+          {
+            "ms": 2376,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "special",
+            "source": "touch",
+            "id": 11
+          },
+          {
+            "ms": 2392,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "special",
+            "source": "touch",
+            "id": 11
+          }
+        ]
+      }
+    },
+    {
+      "size": [
+        390,
+        844
+      ],
+      "checks": [
+        {
+          "name": "rotate",
+          "errors": [],
+          "controls": 0,
+          "canvas": [
+            300,
+            150
+          ],
+          "dpr": 3,
+          "minTarget": null
+        },
+        {
+          "name": "rotated-home",
+          "errors": [],
+          "controls": 6,
+          "canvas": [
+            1688,
+            780
+          ],
+          "dpr": 3,
+          "minTarget": 43
+        },
+        {
+          "name": "practice-guide",
+          "errors": [],
+          "controls": 2,
+          "canvas": [
+            1688,
+            780
+          ],
+          "dpr": 3,
+          "minTarget": 43
+        },
+        {
+          "name": "practice",
+          "errors": [],
+          "controls": 9,
+          "canvas": [
+            1688,
+            780
+          ],
+          "dpr": 3,
+          "minTarget": 43
+        },
+        {
+          "name": "rotation-pause",
+          "errors": [],
+          "controls": 4,
+          "canvas": [
+            1688,
+            780
+          ],
+          "dpr": 3,
+          "minTarget": 47
+        }
+      ],
+      "touch": {
+        "centers": {
+          "up": {
+            "x": 122,
+            "y": 223
+          },
+          "down": {
+            "x": 122,
+            "y": 342
+          },
+          "left": {
+            "x": 62,
+            "y": 283
+          },
+          "right": {
+            "x": 181,
+            "y": 283
+          },
+          "light": {
+            "x": 620,
+            "y": 334
+          },
+          "heavy": {
+            "x": 701,
+            "y": 322
+          },
+          "guard": {
+            "x": 778,
+            "y": 338
+          },
+          "special": {
+            "x": 778,
+            "y": 258
+          }
+        },
+        "contacts": [
+          {
+            "ms": 1874,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "left",
+            "source": "touch",
+            "id": 4
+          },
+          {
+            "ms": 1890,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "left",
+            "source": "touch",
+            "id": 4
+          },
+          {
+            "ms": 1907,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "right",
+            "source": "touch",
+            "id": 5
+          },
+          {
+            "ms": 1925,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "right",
+            "source": "touch",
+            "id": 5
+          },
+          {
+            "ms": 1941,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "up",
+            "source": "touch",
+            "id": 6
+          },
+          {
+            "ms": 1963,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "up",
+            "source": "touch",
+            "id": 6
+          },
+          {
+            "ms": 1975,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "down",
+            "source": "touch",
+            "id": 7
+          },
+          {
+            "ms": 1991,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "down",
+            "source": "touch",
+            "id": 7
+          },
+          {
+            "ms": 2007,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "light",
+            "source": "touch",
+            "id": 8
+          },
+          {
+            "ms": 2024,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "light",
+            "source": "touch",
+            "id": 8
+          },
+          {
+            "ms": 2041,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "heavy",
+            "source": "touch",
+            "id": 9
+          },
+          {
+            "ms": 2059,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "heavy",
+            "source": "touch",
+            "id": 9
+          },
+          {
+            "ms": 2074,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "guard",
+            "source": "touch",
+            "id": 10
+          },
+          {
+            "ms": 2090,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "guard",
+            "source": "touch",
+            "id": 10
+          },
+          {
+            "ms": 2107,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "special",
+            "source": "touch",
+            "id": 11
+          },
+          {
+            "ms": 2126,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "special",
+            "source": "touch",
+            "id": 11
+          }
+        ]
+      }
+    },
+    {
+      "size": [
+        568,
+        320
+      ],
+      "checks": [
+        {
+          "name": "home",
+          "errors": [],
+          "controls": 6,
+          "canvas": [
+            1136,
+            640
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "settings",
+          "errors": [],
+          "controls": 3,
+          "canvas": [
+            1136,
+            640
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "guide",
+          "errors": [],
+          "controls": 2,
+          "canvas": [
+            1136,
+            640
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "gear",
+          "errors": [],
+          "controls": 8,
+          "canvas": [
+            1136,
+            640
+          ],
+          "dpr": 2,
+          "minTarget": 40
+        },
+        {
+          "name": "skills",
+          "errors": [],
+          "controls": 7,
+          "canvas": [
+            1136,
+            640
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "skins",
+          "errors": [],
+          "controls": 8,
+          "canvas": [
+            1136,
+            640
+          ],
+          "dpr": 2,
+          "minTarget": 40
+        },
+        {
+          "name": "shop",
+          "errors": [],
+          "controls": 4,
+          "canvas": [
+            1136,
+            640
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "purchase",
+          "errors": [],
+          "controls": 4,
+          "canvas": [
+            1136,
+            640
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "campaign",
+          "errors": [],
+          "controls": 6,
+          "canvas": [
+            1136,
+            640
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "fight",
+          "errors": [],
+          "controls": 9,
+          "canvas": [
+            1136,
+            640
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "paused",
+          "errors": [],
+          "controls": 4,
+          "canvas": [
+            1136,
+            640
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "fight-guide",
+          "errors": [],
+          "controls": 2,
+          "canvas": [
+            1136,
+            640
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        }
+      ],
+      "touch": {
+        "centers": {
+          "up": {
+            "x": 89,
+            "y": 186
+          },
+          "down": {
+            "x": 89,
+            "y": 284
+          },
+          "left": {
+            "x": 40,
+            "y": 235
+          },
+          "right": {
+            "x": 138,
+            "y": 235
+          },
+          "light": {
+            "x": 395,
+            "y": 277
+          },
+          "heavy": {
+            "x": 461,
+            "y": 268
+          },
+          "guard": {
+            "x": 524,
+            "y": 280
+          },
+          "special": {
+            "x": 524,
+            "y": 215
+          }
+        },
+        "contacts": [
+          {
+            "ms": 1905,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "left",
+            "source": "touch",
+            "id": 17
+          },
+          {
+            "ms": 1923,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "left",
+            "source": "touch",
+            "id": 17
+          },
+          {
+            "ms": 1940,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "right",
+            "source": "touch",
+            "id": 18
+          },
+          {
+            "ms": 1955,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "right",
+            "source": "touch",
+            "id": 18
+          },
+          {
+            "ms": 1974,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "up",
+            "source": "touch",
+            "id": 19
+          },
+          {
+            "ms": 1990,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "up",
+            "source": "touch",
+            "id": 19
+          },
+          {
+            "ms": 2006,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "down",
+            "source": "touch",
+            "id": 20
+          },
+          {
+            "ms": 2024,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "down",
+            "source": "touch",
+            "id": 20
+          },
+          {
+            "ms": 2040,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "light",
+            "source": "touch",
+            "id": 21
+          },
+          {
+            "ms": 2057,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "light",
+            "source": "touch",
+            "id": 21
+          },
+          {
+            "ms": 2073,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "heavy",
+            "source": "touch",
+            "id": 22
+          },
+          {
+            "ms": 2089,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "heavy",
+            "source": "touch",
+            "id": 22
+          },
+          {
+            "ms": 2107,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "guard",
+            "source": "touch",
+            "id": 23
+          },
+          {
+            "ms": 2123,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "guard",
+            "source": "touch",
+            "id": 23
+          },
+          {
+            "ms": 2139,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "special",
+            "source": "touch",
+            "id": 24
+          },
+          {
+            "ms": 2156,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "special",
+            "source": "touch",
+            "id": 24
+          }
+        ]
+      }
+    },
+    {
+      "size": [
+        667,
+        375
+      ],
+      "checks": [
+        {
+          "name": "home",
+          "errors": [],
+          "controls": 6,
+          "canvas": [
+            1334,
+            750
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "settings",
+          "errors": [],
+          "controls": 3,
+          "canvas": [
+            1334,
+            750
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "guide",
+          "errors": [],
+          "controls": 2,
+          "canvas": [
+            1334,
+            750
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "gear",
+          "errors": [],
+          "controls": 8,
+          "canvas": [
+            1334,
+            750
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "skills",
+          "errors": [],
+          "controls": 7,
+          "canvas": [
+            1334,
+            750
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "skins",
+          "errors": [],
+          "controls": 8,
+          "canvas": [
+            1334,
+            750
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "shop",
+          "errors": [],
+          "controls": 4,
+          "canvas": [
+            1334,
+            750
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "purchase",
+          "errors": [],
+          "controls": 4,
+          "canvas": [
+            1334,
+            750
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "campaign",
+          "errors": [],
+          "controls": 6,
+          "canvas": [
+            1334,
+            750
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "fight",
+          "errors": [],
+          "controls": 9,
+          "canvas": [
+            1334,
+            750
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "paused",
+          "errors": [],
+          "controls": 4,
+          "canvas": [
+            1334,
+            750
+          ],
+          "dpr": 2,
+          "minTarget": 45
+        },
+        {
+          "name": "fight-guide",
+          "errors": [],
+          "controls": 2,
+          "canvas": [
+            1334,
+            750
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        }
+      ],
+      "touch": {
+        "centers": {
+          "up": {
+            "x": 105,
+            "y": 215
+          },
+          "down": {
+            "x": 105,
+            "y": 329
+          },
+          "left": {
+            "x": 48,
+            "y": 272
+          },
+          "right": {
+            "x": 162,
+            "y": 272
+          },
+          "light": {
+            "x": 464,
+            "y": 321
+          },
+          "heavy": {
+            "x": 542,
+            "y": 310
+          },
+          "guard": {
+            "x": 616,
+            "y": 325
+          },
+          "special": {
+            "x": 616,
+            "y": 249
+          }
+        },
+        "contacts": [
+          {
+            "ms": 1934,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "left",
+            "source": "touch",
+            "id": 17
+          },
+          {
+            "ms": 1951,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "left",
+            "source": "touch",
+            "id": 17
+          },
+          {
+            "ms": 1967,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "right",
+            "source": "touch",
+            "id": 18
+          },
+          {
+            "ms": 1985,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "right",
+            "source": "touch",
+            "id": 18
+          },
+          {
+            "ms": 2002,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "up",
+            "source": "touch",
+            "id": 19
+          },
+          {
+            "ms": 2019,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "up",
+            "source": "touch",
+            "id": 19
+          },
+          {
+            "ms": 2034,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "down",
+            "source": "touch",
+            "id": 20
+          },
+          {
+            "ms": 2051,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "down",
+            "source": "touch",
+            "id": 20
+          },
+          {
+            "ms": 2069,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "light",
+            "source": "touch",
+            "id": 21
+          },
+          {
+            "ms": 2084,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "light",
+            "source": "touch",
+            "id": 21
+          },
+          {
+            "ms": 2101,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "heavy",
+            "source": "touch",
+            "id": 22
+          },
+          {
+            "ms": 2120,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "heavy",
+            "source": "touch",
+            "id": 22
+          },
+          {
+            "ms": 2135,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "guard",
+            "source": "touch",
+            "id": 23
+          },
+          {
+            "ms": 2152,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "guard",
+            "source": "touch",
+            "id": 23
+          },
+          {
+            "ms": 2168,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "special",
+            "source": "touch",
+            "id": 24
+          },
+          {
+            "ms": 2186,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "special",
+            "source": "touch",
+            "id": 24
+          }
+        ]
+      }
+    },
+    {
+      "size": [
+        844,
+        390
+      ],
+      "checks": [
+        {
+          "name": "home",
+          "errors": [],
+          "controls": 6,
+          "canvas": [
+            1688,
+            780
+          ],
+          "dpr": 3,
+          "minTarget": 43
+        },
+        {
+          "name": "settings",
+          "errors": [],
+          "controls": 3,
+          "canvas": [
+            1688,
+            780
+          ],
+          "dpr": 3,
+          "minTarget": 43
+        },
+        {
+          "name": "guide",
+          "errors": [],
+          "controls": 2,
+          "canvas": [
+            1688,
+            780
+          ],
+          "dpr": 3,
+          "minTarget": 43
+        },
+        {
+          "name": "gear",
+          "errors": [],
+          "controls": 8,
+          "canvas": [
+            1688,
+            780
+          ],
+          "dpr": 3,
+          "minTarget": 43
+        },
+        {
+          "name": "skills",
+          "errors": [],
+          "controls": 7,
+          "canvas": [
+            1688,
+            780
+          ],
+          "dpr": 3,
+          "minTarget": 43
+        },
+        {
+          "name": "skins",
+          "errors": [],
+          "controls": 8,
+          "canvas": [
+            1688,
+            780
+          ],
+          "dpr": 3,
+          "minTarget": 43
+        },
+        {
+          "name": "shop",
+          "errors": [],
+          "controls": 4,
+          "canvas": [
+            1688,
+            780
+          ],
+          "dpr": 3,
+          "minTarget": 43
+        },
+        {
+          "name": "purchase",
+          "errors": [],
+          "controls": 4,
+          "canvas": [
+            1688,
+            780
+          ],
+          "dpr": 3,
+          "minTarget": 43
+        },
+        {
+          "name": "campaign",
+          "errors": [],
+          "controls": 6,
+          "canvas": [
+            1688,
+            780
+          ],
+          "dpr": 3,
+          "minTarget": 43
+        },
+        {
+          "name": "fight",
+          "errors": [],
+          "controls": 9,
+          "canvas": [
+            1688,
+            780
+          ],
+          "dpr": 3,
+          "minTarget": 43
+        },
+        {
+          "name": "paused",
+          "errors": [],
+          "controls": 4,
+          "canvas": [
+            1688,
+            780
+          ],
+          "dpr": 3,
+          "minTarget": 47
+        },
+        {
+          "name": "fight-guide",
+          "errors": [],
+          "controls": 2,
+          "canvas": [
+            1688,
+            780
+          ],
+          "dpr": 3,
+          "minTarget": 43
+        }
+      ],
+      "touch": {
+        "centers": {
+          "up": {
+            "x": 122,
+            "y": 223
+          },
+          "down": {
+            "x": 122,
+            "y": 342
+          },
+          "left": {
+            "x": 62,
+            "y": 283
+          },
+          "right": {
+            "x": 181,
+            "y": 283
+          },
+          "light": {
+            "x": 620,
+            "y": 334
+          },
+          "heavy": {
+            "x": 701,
+            "y": 322
+          },
+          "guard": {
+            "x": 778,
+            "y": 338
+          },
+          "special": {
+            "x": 778,
+            "y": 258
+          }
+        },
+        "contacts": [
+          {
+            "ms": 1970,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "left",
+            "source": "touch",
+            "id": 17
+          },
+          {
+            "ms": 1988,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "left",
+            "source": "touch",
+            "id": 17
+          },
+          {
+            "ms": 2005,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "right",
+            "source": "touch",
+            "id": 18
+          },
+          {
+            "ms": 2020,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "right",
+            "source": "touch",
+            "id": 18
+          },
+          {
+            "ms": 2038,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "up",
+            "source": "touch",
+            "id": 19
+          },
+          {
+            "ms": 2056,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "up",
+            "source": "touch",
+            "id": 19
+          },
+          {
+            "ms": 2071,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "down",
+            "source": "touch",
+            "id": 20
+          },
+          {
+            "ms": 2087,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "down",
+            "source": "touch",
+            "id": 20
+          },
+          {
+            "ms": 2105,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "light",
+            "source": "touch",
+            "id": 21
+          },
+          {
+            "ms": 2121,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "light",
+            "source": "touch",
+            "id": 21
+          },
+          {
+            "ms": 2139,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "heavy",
+            "source": "touch",
+            "id": 22
+          },
+          {
+            "ms": 2154,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "heavy",
+            "source": "touch",
+            "id": 22
+          },
+          {
+            "ms": 2172,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "guard",
+            "source": "touch",
+            "id": 23
+          },
+          {
+            "ms": 2188,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "guard",
+            "source": "touch",
+            "id": 23
+          },
+          {
+            "ms": 2205,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "special",
+            "source": "touch",
+            "id": 24
+          },
+          {
+            "ms": 2222,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "special",
+            "source": "touch",
+            "id": 24
+          }
+        ]
+      }
+    },
+    {
+      "size": [
+        932,
+        430
+      ],
+      "checks": [
+        {
+          "name": "home",
+          "errors": [],
+          "controls": 6,
+          "canvas": [
+            1864,
+            860
+          ],
+          "dpr": 3,
+          "minTarget": 47
+        },
+        {
+          "name": "settings",
+          "errors": [],
+          "controls": 3,
+          "canvas": [
+            1864,
+            860
+          ],
+          "dpr": 3,
+          "minTarget": 48
+        },
+        {
+          "name": "guide",
+          "errors": [],
+          "controls": 2,
+          "canvas": [
+            1864,
+            860
+          ],
+          "dpr": 3,
+          "minTarget": 47
+        },
+        {
+          "name": "gear",
+          "errors": [],
+          "controls": 8,
+          "canvas": [
+            1864,
+            860
+          ],
+          "dpr": 3,
+          "minTarget": 47
+        },
+        {
+          "name": "skills",
+          "errors": [],
+          "controls": 7,
+          "canvas": [
+            1864,
+            860
+          ],
+          "dpr": 3,
+          "minTarget": 47
+        },
+        {
+          "name": "skins",
+          "errors": [],
+          "controls": 8,
+          "canvas": [
+            1864,
+            860
+          ],
+          "dpr": 3,
+          "minTarget": 47
+        },
+        {
+          "name": "shop",
+          "errors": [],
+          "controls": 4,
+          "canvas": [
+            1864,
+            860
+          ],
+          "dpr": 3,
+          "minTarget": 47
+        },
+        {
+          "name": "purchase",
+          "errors": [],
+          "controls": 4,
+          "canvas": [
+            1864,
+            860
+          ],
+          "dpr": 3,
+          "minTarget": 47
+        },
+        {
+          "name": "campaign",
+          "errors": [],
+          "controls": 6,
+          "canvas": [
+            1864,
+            860
+          ],
+          "dpr": 3,
+          "minTarget": 47
+        },
+        {
+          "name": "fight",
+          "errors": [],
+          "controls": 9,
+          "canvas": [
+            1864,
+            860
+          ],
+          "dpr": 3,
+          "minTarget": 47
+        },
+        {
+          "name": "paused",
+          "errors": [],
+          "controls": 4,
+          "canvas": [
+            1864,
+            860
+          ],
+          "dpr": 3,
+          "minTarget": 52
+        },
+        {
+          "name": "fight-guide",
+          "errors": [],
+          "controls": 2,
+          "canvas": [
+            1864,
+            860
+          ],
+          "dpr": 3,
+          "minTarget": 47
+        }
+      ],
+      "touch": {
+        "centers": {
+          "up": {
+            "x": 134,
+            "y": 246
+          },
+          "down": {
+            "x": 134,
+            "y": 377
+          },
+          "left": {
+            "x": 69,
+            "y": 312
+          },
+          "right": {
+            "x": 199,
+            "y": 312
+          },
+          "light": {
+            "x": 685,
+            "y": 368
+          },
+          "heavy": {
+            "x": 774,
+            "y": 355
+          },
+          "guard": {
+            "x": 859,
+            "y": 373
+          },
+          "special": {
+            "x": 859,
+            "y": 285
+          }
+        },
+        "contacts": [
+          {
+            "ms": 1919,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "left",
+            "source": "touch",
+            "id": 17
+          },
+          {
+            "ms": 1935,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "left",
+            "source": "touch",
+            "id": 17
+          },
+          {
+            "ms": 1954,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "right",
+            "source": "touch",
+            "id": 18
+          },
+          {
+            "ms": 1971,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "right",
+            "source": "touch",
+            "id": 18
+          },
+          {
+            "ms": 1986,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "up",
+            "source": "touch",
+            "id": 19
+          },
+          {
+            "ms": 2003,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "up",
+            "source": "touch",
+            "id": 19
+          },
+          {
+            "ms": 2019,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "down",
+            "source": "touch",
+            "id": 20
+          },
+          {
+            "ms": 2036,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "down",
+            "source": "touch",
+            "id": 20
+          },
+          {
+            "ms": 2053,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "light",
+            "source": "touch",
+            "id": 21
+          },
+          {
+            "ms": 2069,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "light",
+            "source": "touch",
+            "id": 21
+          },
+          {
+            "ms": 2087,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "heavy",
+            "source": "touch",
+            "id": 22
+          },
+          {
+            "ms": 2103,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "heavy",
+            "source": "touch",
+            "id": 22
+          },
+          {
+            "ms": 2120,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "guard",
+            "source": "touch",
+            "id": 23
+          },
+          {
+            "ms": 2137,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "guard",
+            "source": "touch",
+            "id": 23
+          },
+          {
+            "ms": 2154,
+            "type": "pointerdown",
+            "trusted": true,
+            "action": "special",
+            "source": "touch",
+            "id": 24
+          },
+          {
+            "ms": 2170,
+            "type": "pointercancel",
+            "trusted": true,
+            "action": "special",
+            "source": "touch",
+            "id": 24
+          }
+        ]
+      }
+    }
+  ],
+  "features": [
+    "cancel",
+    "failure",
+    "success",
+    "duplicate after reload",
+    "two currencies",
+    "cosmetic equip",
+    "settings",
+    "v1 loadout and progression",
+    "v1 duplicate purchases",
+    "pre-skill v1 migration",
+    "non-touch desktop notice"
+  ],
+  "arenas": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "upgrade": {
+    "previous": {
+      "version": 1,
+      "cleared": 4,
+      "wins": 10,
+      "coins": 50,
+      "crystals": 70,
+      "sound": false,
+      "reduced": true,
+      "gear": "charm",
+      "ownedGear": [
+        "none",
+        "wraps",
+        "charm",
+        "boots"
+      ],
+      "skill": "finisher",
+      "ownedSkills": [
+        "standard",
+        "reversal",
+        "finisher"
+      ],
+      "skin": "frost",
+      "ownedSkins": [
+        "jade",
+        "gold",
+        "violet",
+        "frost"
+      ],
+      "receipts": [
+        {
+          "sku": "inkrivals.starter.v1",
+          "transactionId": "local-inkrivals.starter.v1"
+        },
+        {
+          "sku": "inkrivals.crystals.v1",
+          "transactionId": "local-inkrivals.crystals.v1"
+        }
+      ]
+    },
+    "afterReequipAndDuplicateCheck": {
+      "version": 1,
+      "cleared": 4,
+      "wins": 10,
+      "coins": 50,
+      "crystals": 70,
+      "sound": false,
+      "reduced": true,
+      "gear": "boots",
+      "ownedGear": [
+        "none",
+        "wraps",
+        "charm",
+        "boots"
+      ],
+      "skill": "reversal",
+      "ownedSkills": [
+        "standard",
+        "reversal",
+        "finisher"
+      ],
+      "skin": "violet",
+      "ownedSkins": [
+        "jade",
+        "gold",
+        "violet",
+        "frost"
+      ],
+      "receipts": [
+        {
+          "sku": "inkrivals.starter.v1",
+          "transactionId": "local-inkrivals.starter.v1"
+        },
+        {
+          "sku": "inkrivals.crystals.v1",
+          "transactionId": "local-inkrivals.crystals.v1"
+        }
+      ]
+    },
+    "beforeSkills": {
+      "version": 1,
+      "cleared": 4,
+      "wins": 10,
+      "coins": 310,
+      "crystals": 70,
+      "sound": false,
+      "reduced": true,
+      "gear": "charm",
+      "ownedGear": [
+        "none",
+        "wraps",
+        "charm",
+        "boots"
+      ],
+      "skin": "frost",
+      "ownedSkins": [
+        "jade",
+        "gold",
+        "violet",
+        "frost"
+      ],
+      "receipts": [
+        {
+          "sku": "inkrivals.starter.v1",
+          "transactionId": "local-inkrivals.starter.v1"
+        },
+        {
+          "sku": "inkrivals.crystals.v1",
+          "transactionId": "local-inkrivals.crystals.v1"
+        }
+      ]
+    },
+    "migrated": {
+      "version": 1,
+      "cleared": 4,
+      "wins": 10,
+      "coins": 190,
+      "crystals": 70,
+      "sound": false,
+      "reduced": true,
+      "gear": "charm",
+      "ownedGear": [
+        "none",
+        "wraps",
+        "charm",
+        "boots"
+      ],
+      "skin": "frost",
+      "ownedSkins": [
+        "jade",
+        "gold",
+        "violet",
+        "frost"
+      ],
+      "receipts": [
+        {
+          "sku": "inkrivals.starter.v1",
+          "transactionId": "local-inkrivals.starter.v1"
+        },
+        {
+          "sku": "inkrivals.crystals.v1",
+          "transactionId": "local-inkrivals.crystals.v1"
+        }
+      ],
+      "skill": "reversal",
+      "ownedSkills": [
+        "standard",
+        "reversal"
+      ]
+    }
+  }
+}

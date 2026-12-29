@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {launch,phone,save,base,key,wait} from './phone.mjs'
+import {launch,phone,save,base,key,wait,pads} from './phone.mjs'
 
 const browser=await launch()
 const report={base,browser:browser.version(),screens:[],features:[],arenas:[]}
@@ -13,6 +13,10 @@ async function audit(page,name){
     rects.forEach((a,i)=>{
       if(a.x<-.1||a.right>innerWidth+.1||a.top<-.1||a.bottom>innerHeight+.1)errors.push(id(i)+' offscreen')
       if(visible[i].scrollWidth>visible[i].clientWidth+2||visible[i].scrollHeight>visible[i].clientHeight+2)errors.push(id(i)+' clips')
+      if(visible[i].dataset.action){
+        if(Math.min(a.width,a.height)<43.99)errors.push(id(i)+' touch target under 44px')
+        if(!visible[i].getAttribute('aria-label'))errors.push(id(i)+' missing label')
+      }
       const b=document.elementFromPoint(a.x+a.width/2,a.y+a.height/2)
       if(!visible[i].contains(b)) errors.push(id(i)+' blocked')
       for(let j=0;j<i;j++){
@@ -32,12 +36,35 @@ async function audit(page,name){
   assert.deepEqual(data.errors,[],name)
   return {name,...data}
 }
+// Hit each rendered center, not prescribed locations. A press followed by OS
+// cancellation must affect the intended pad only and must leave no input held.
+async function centerTouches(page,calibrate,press,cancel){
+  const centers=await calibrate()
+  assert.deepEqual(Object.keys(centers).sort(),[...pads].sort())
+  assert(centers.left.x<centers.up.x&&centers.up.x<centers.right.x)
+  assert(centers.up.y<centers.left.y&&centers.left.y<centers.down.y)
+  const start=await page.evaluate(()=>window.events.length)
+  for(const pad of pads){
+    await press(pad)
+    const held=await page.locator('.held').evaluateAll(nodes=>nodes.map(n=>n.dataset.action))
+    assert.deepEqual(held,[pad],pad+' center')
+    await cancel()
+    assert.equal(await page.locator('.held').count(),0,pad+' cancel')
+  }
+  const contacts=await page.evaluate(n=>window.events.slice(n).filter(e=>e.source==='touch'),start)
+  assert(contacts.every(e=>e.trusted))
+  assert.deepEqual(contacts.filter(e=>e.type==='pointerdown').map(e=>e.action),pads)
+  const cancels=contacts.filter(e=>e.type==='pointercancel').map(e=>e.id)
+  assert.deepEqual(cancels,contacts.filter(e=>e.type==='pointerdown').map(e=>e.id))
+  return {centers,contacts}
+}
 async function sizes(){
   for(const [w,h,d] of [[320,568,2],[390,844,3],[568,320,2],[667,375,2],[844,390,3],[932,430,3]]){
     const {page,open,tap,press,lift,calibrate,cancel,shot,end}=await phone(browser,w,h,d)
     await open()
     await wait(160)
     const checks=[]
+    let touch
     const test=async name=>checks.push(await audit(page,name))
     if(w<h){
       await test('rotate')
@@ -51,7 +78,7 @@ async function sizes(){
       await page.locator('[data-state=live]').waitFor()
       await test('practice')
       await shot('screens/'+h+'x'+w+'-practice')
-      await calibrate()
+      touch=await centerTouches(page,calibrate,press,cancel)
       await press('guard')
       await page.setViewportSize({width:w,height:h})
       await wait(100)
@@ -90,7 +117,7 @@ async function sizes(){
       await page.locator('[data-state=live]').waitFor()
       await test('fight')
       await shot('screens/'+w+'x'+h+'-fight')
-      await calibrate()
+      touch=await centerTouches(page,calibrate,press,cancel)
       await press('left')
       await press('guard',2)
       assert.equal(await page.locator('.held').count(),2)
@@ -107,7 +134,7 @@ async function sizes(){
       }
       const input=await page.evaluate(()=>window.events.filter(e=>e.source==='touch'))
       assert(input.some(e=>e.trusted&&e.type==='pointercancel'))
-      assert.equal(new Set(input.filter(e=>e.type==='pointerdown'&&e.action).map(e=>e.action).filter(k=>['left','right','light','heavy','guard','special'].includes(k))).size,6)
+      assert.equal(new Set(input.filter(e=>e.type==='pointerdown'&&e.action).map(e=>e.action).filter(k=>pads.includes(k))).size,pads.length)
       await tap('pause')
       await test('paused')
       await tap('guide')
@@ -129,7 +156,7 @@ async function sizes(){
       assert.equal(await page.locator('.panel.pause').count(),1)
       await tap('home')
     }
-    report.screens.push({size:[w,h],checks})
+    report.screens.push({size:[w,h],checks,touch})
     console.log('PASS',w,h,checks.length)
     await end()
   }
@@ -183,13 +210,86 @@ async function commerce(){
   console.log('PASS mock store + settings + skins')
   report.features.push('cancel','failure','success','duplicate after reload','two currencies','cosmetic equip','settings')
 }
+// Frozen v1 fields, not a fixture built from the current profile factory.
+// Four first clears, six rematches and both mocks cover every unlock.
+async function upgrade(){
+  const {page,open,tap,profile,shot,end}=await phone(browser)
+  const previous={
+    version:1,cleared:4,wins:10,coins:50,crystals:70,sound:false,reduced:true,
+    gear:'charm',ownedGear:['none','wraps','charm','boots'],
+    skill:'finisher',ownedSkills:['standard','reversal','finisher'],
+    skin:'frost',ownedSkins:['jade','gold','violet','frost'],
+    receipts:[
+      {sku:'inkrivals.starter.v1',transactionId:'local-inkrivals.starter.v1'},
+      {sku:'inkrivals.crystals.v1',transactionId:'local-inkrivals.crystals.v1'}
+    ]
+  }
+  const load=async data=>{
+    await page.evaluate(([k,p])=>localStorage.setItem(k,JSON.stringify(p)),[key,data])
+    await page.reload()
+    await page.locator('#ui.home').waitFor()
+    await page.evaluate(()=>document.fonts.ready)
+    assert.deepEqual(await profile(),data)
+  }
+  await open()
+  await load(previous)
+  assert.equal(await page.locator('.profile em').textContent(),'10승')
+  assert.deepEqual(await page.locator('.balance span').allTextContents(),['50','70'])
+  await tap('campaign')
+  assert.equal(await page.locator('.stops .locked').count(),0)
+  assert.equal(await page.locator('.stops .selected').getAttribute('data-go'),'chapter-3')
+  await tap('start')
+  await page.locator('[data-state=live]').waitFor()
+  assert.deepEqual(await page.locator('.names em').allTextContents(),['115 / 115','136 / 136'])
+  await shot('v1-boss')
+  await tap('pause')
+  await tap('home')
+  assert.deepEqual(await profile(),previous)
+
+  const expected=structuredClone(previous)
+  for(const [tab,slot,choice] of [['gear','gear','boots'],['skills','skill','reversal'],['skins','skin','violet']]){
+    await tap(tab)
+    const equipped=()=>page.locator('.items .equipped').getAttribute('data-go')
+    assert.equal(await equipped(),'equip-'+previous[slot])
+    await tap('equip-'+choice)
+    expected[slot]=choice
+    assert.equal(await equipped(),'equip-'+choice)
+    assert.deepEqual(await profile(),expected)
+  }
+  await page.reload()
+  await page.locator('#ui.home').waitFor()
+  assert.deepEqual(await profile(),expected)
+  await tap('shop')
+  assert.equal(await page.locator('.offers .owned').count(),2)
+  for(const i of [0,1]){
+    await tap('buy-'+i)
+    assert.match(await page.locator('#toast').textContent(),/이미 지급/)
+    assert.equal(await page.locator('.panel.buy').count(),0)
+    assert.deepEqual(await profile(),expected)
+  }
+  // Before the skill slot existed, both skill properties were absent.
+  const {skill,ownedSkills,...early}=previous
+  early.coins+=260
+  await load(early)
+  await tap('gear')
+  await tap('skills')
+  assert.equal(await page.locator('.items .equipped').getAttribute('data-go'),'equip-standard')
+  await tap('equip-reversal')
+  const migrated={...early,coins:early.coins-120,skill:'reversal',ownedSkills:['standard','reversal']}
+  await page.reload()
+  assert.deepEqual(await profile(),migrated)
+  report.upgrade={previous,afterReequipAndDuplicateCheck:expected,beforeSkills:early,migrated}
+  report.features.push('v1 loadout and progression','v1 duplicate purchases','pre-skill v1 migration')
+  await end()
+  console.log('PASS deployed v1 profile, stage, owned items, duplicate receipts, early v1 migration')
+}
 async function arenas(){
   const {page,open,tap,shot,calibrate,press,lift,end}=await phone(browser)
   const time=new Date('2026-10-01T02:00:00Z')
   await page.clock.install({time})
   await page.clock.pauseAt(new Date(time.getTime()+1000))
   await open()
-  // Only this screenshot context uses a chapter-selection fixture. No combat state edits.
+  // Select arenas via a profile fixture. No combat state edits.
   await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({version:1,cleared:3,coins:330,crystals:30,wins:3,gear:'none',skin:'jade',ownedGear:['none'],ownedSkins:['jade'],receipts:[],sound:true,reduced:false})),key)
   await page.reload()
   await page.evaluate(()=>document.fonts.ready)
@@ -238,6 +338,7 @@ try{
   const which=process.argv[2]
   if(!which||which==='sizes')await sizes()
   if(!which||which==='shop')await commerce()
+  if(!which||which==='upgrade')await upgrade()
   if(!which||which==='arenas')await arenas()
   if(!which){
     const desktop=await browser.newPage({viewport:{width:1200,height:760}})

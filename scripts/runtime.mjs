@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {launch,phone,save,wait} from './phone.mjs'
+import {launch,phone,save,wait,pads} from './phone.mjs'
 
 const browser=await launch()
 try{
@@ -39,7 +39,8 @@ try{
   await tap('practice')
   await tap('practice-go')
   await page.locator('[data-state=live]').waitFor()
-  await calibrate()
+  const centers=await calibrate()
+  assert.deepEqual(Object.keys(centers).sort(),[...pads].sort())
   await shot('screens/simulated-insets')
   assert(await page.locator('[data-action]').evaluateAll(nodes=>nodes.every(n=>{
     const r=n.getBoundingClientRect()
@@ -74,7 +75,7 @@ try{
   await page.locator('[data-state=live]').waitFor()
   await wait(1900)
   assert.equal(await page.evaluate(()=>window.probe.connections),count)
-  const result={chrome:browser.version(),viewport:[844,390],measurement:'requestAnimationFrame intervals in emulation, not on hardware',...stats,mutedConnectionsAdded:0,simulatedInsets:[59,59,21]}
+  const result={chrome:browser.version(),viewport:[844,390],measurement:'requestAnimationFrame intervals in emulation, not on hardware',...stats,mutedConnectionsAdded:0,simulatedInsets:[59,59,21],centers}
   console.log(result)
   save('runtime',result)
   await end()

@@ -2,7 +2,7 @@
 // controlled browser clock. No saved chapter fixture or game-state injection.
 import assert from 'node:assert/strict'
 import {Match,MOVES} from '../src/combat.ts'
-import {launch,phone,save} from './phone.mjs'
+import {launch,phone,save,pads} from './phone.mjs'
 
 function record(rival,seed,cadence,delay){
   const m=new Match({rival,seed,gear:'none'})
@@ -53,7 +53,8 @@ try{
     await run(112)
     await page.evaluate(seed=>{Math.random=()=>seed/0xffffffff},plan.seed)
     await tap('start')
-    await calibrate()
+    const centers=await calibrate()
+    assert.deepEqual(Object.keys(centers).sort(),[...pads].sort())
     await run(1120)
     assert.equal(await page.locator('#ui').getAttribute('data-state'),'live')
     // Playwright's controlled requestAnimationFrame interval is 16 ms.
@@ -75,7 +76,9 @@ try{
       prev=s.buttons
     }
     for(const k of prev) await lift(k==='right'?1:2)
-    await run(1536)
+    await run(48)
+    await shot('finish-'+(plan.rival+1))
+    await run(1488)
     const hp=await page.locator('.player em').textContent()
     console.log('chapter',plan.rival+1,'expected',plan.hp,'got',hp,await page.locator('.enemy em').textContent())
     await shot('clear-'+(plan.rival+1))

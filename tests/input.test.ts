@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {TouchState} from '../src/input'
+import {TouchState,directionsAt} from '../src/input'
 
 test('tap entirely between ticks still queues exactly one edge',()=>{
   const s=new TouchState()
@@ -44,4 +44,27 @@ test('reset drops held and buffered inputs across pause, cancel or rotation',()=
   s.set(11)
   s.set(11,'left')
   assert.deepEqual([...s.read().pressed],['left'])
+})
+
+test('diagonal pad sectors, neutral and independent attack fingers',()=>{
+  const input=new TouchState()
+  assert.deepEqual(directionsAt(.1,-.1),[])
+  assert.deepEqual(directionsAt(-.49,.8),['left','down'])
+  assert.deepEqual(directionsAt(0,-.8),['up'])
+  assert.deepEqual(directionsAt(.84,.2),['right'])
+  input.set(1,'right')
+  input.read()
+  input.set(1,directionsAt(.7,-.8))
+  input.set(2,'light')
+  assert.deepEqual([...input.read().pressed],['up','light'])
+  input.set(1,directionsAt(.8,-.68))
+  assert.equal(input.read().pressed.size,0)
+  input.set(1,directionsAt(0,0))
+  assert.deepEqual([...input.held],['light'])
+  input.set(1,['down','right'])
+  input.set(3,'down')
+  input.set(1)
+  assert.deepEqual([...input.held],['light','down'])
+  input.reset()
+  assert.equal(input.held.size+input.read().pressed.size,0)
 })

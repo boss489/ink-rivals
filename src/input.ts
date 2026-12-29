@@ -1,19 +1,33 @@
 import type { Action, Input } from './types'
 
+// dx/dy are normalized to a half pad. The four diagonal sectors let either
+// thumb hold two directions without generating an extra left/right tap.
+export function directionsAt(dx:number,dy:number):Action[]{
+  const x=Math.abs(dx),y=Math.abs(dy)
+  if(Math.max(x,y)<.19)return []
+  const result:Action[]=[]
+  if(x>=y*.52)result.push(dx<0?'left':'right')
+  if(y>=x*.52)result.push(dy<0?'up':'down')
+  return result
+}
+
 export class TouchState {
-  private pointers=new Map<number,Action>()
+  private pointers=new Map<number,readonly Action[]>()
   held=new Set<Action>()
   private pressed=new Set<Action>()
 
-  set(id:number,action?:Action){
-    const before=this.pointers.get(id)
-    if(before===action) return
-    if(action) this.pointers.set(id,action)
+  set(id:number,action?:Action|readonly Action[]){
+    const before=this.pointers.get(id)??[]
+    const next=typeof action==='string'?[action]:action??[]
+    if(next.length===before.length&&next.every(k=>before.includes(k)))return
+    if(next.length)this.pointers.set(id,next)
     else this.pointers.delete(id)
-    if(before && !Array.from(this.pointers.values()).includes(before)) this.held.delete(before)
-    if(action && !this.held.has(action)){
-      this.pressed.add(action)
-      this.held.add(action)
+    for(const k of before){
+      if(!Array.from(this.pointers.values()).some(a=>a.includes(k)))this.held.delete(k)
+    }
+    for(const k of next)if(!this.held.has(k)){
+      this.pressed.add(k)
+      this.held.add(k)
     }
   }
   read():Input {
@@ -29,40 +43,48 @@ export class TouchState {
 }
 
 export function attachControls(root:HTMLElement,input:TouchState,active:()=>boolean,cancel:()=>void){
-  const get=(e:EventTarget|null)=>(e as Element|null)?.closest<HTMLElement>('[data-action]')
   const highlight=()=>root.querySelectorAll<HTMLElement>('[data-action]').forEach(b=>{
     b.classList.toggle('held',input.held.has(b.dataset.action as Action))
   })
+  const sticks=new Map<number,DOMRect>()
+  const aim=(e:PointerEvent,r:DOMRect)=>input.set(e.pointerId,directionsAt(
+    2*(e.clientX-r.left)/r.width-1,2*(e.clientY-r.top)/r.height-1))
   root.addEventListener('pointerdown',e=>{
-    const b=get(e.target)
-    if(!b || !active() || e.button!==0) return
+    const target=e.target as Element
+    const b=target.closest<HTMLElement>('[data-action]')
+    const pad=target.closest<HTMLElement>('.move')
+    if(!active()||e.button!==0||(!b&&!pad))return
     e.preventDefault()
-    b.setPointerCapture(e.pointerId)
-    input.set(e.pointerId,b.dataset.action as Action)
+    const handle=b??pad!
+    handle.setPointerCapture(e.pointerId)
+    if(pad)sticks.set(e.pointerId,pad.getBoundingClientRect())
+    if(b)input.set(e.pointerId,b.dataset.action as Action)
+    else aim(e,sticks.get(e.pointerId)!)
     highlight()
   })
   root.addEventListener('pointermove',e=>{
-    const b=get(e.target)
-    if(!b?.hasPointerCapture(e.pointerId) || !active()) return
-    if(b.dataset.action==='right' || b.dataset.action==='left'){
-      const side=get(document.elementFromPoint(e.clientX,e.clientY))?.dataset.action
-      if(side==='right'||side==='left') {
-        input.set(e.pointerId,side)
-        highlight()
-      }
+    const rect=sticks.get(e.pointerId)
+    if(rect&&active()){
+      aim(e,rect)
+      highlight()
     }
   })
   const release=(e:PointerEvent)=>{
-    if(!get(e.target)) return
+    sticks.delete(e.pointerId)
     input.set(e.pointerId)
     highlight()
   }
   root.addEventListener('pointerup',release)
   root.addEventListener('lostpointercapture',release)
-  root.addEventListener('pointercancel',()=>{
+  const reset=()=>{
+    sticks.clear()
     input.reset()
-    cancel()
     highlight()
+  }
+  root.addEventListener('pointercancel',()=>{
+    reset()
+    cancel()
   })
   root.addEventListener('contextmenu',e=>e.preventDefault())
+  return reset
 }

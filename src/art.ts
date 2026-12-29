@@ -1,3 +1,4 @@
+import {Effects} from './effects'
 import {drawFighter} from './fighter'
 import {drawArena} from './arena'
 import {Match, MOVES} from './combat'
@@ -72,17 +73,16 @@ function logo(){
   return sheet
 }
 
-type Fx=HitEvent & {life:number}
 export class Art {
   private c:Ctx
   private height=444
   private title?:HTMLCanvasElement
   private cast=new Match({rival:0,gear:'none'})
-  private fx:Fx[]=[]
+  private fx=new Effects()
   private camera=480
   private zoom=1
-  private shake=0
-  private now=0
+  private leftPad=255
+  private rightPad=835
   constructor(private canvas:HTMLCanvasElement) {
     this.c=canvas.getContext('2d',{alpha:false})!
     this.resize()
@@ -97,12 +97,20 @@ export class Art {
     this.height=960*h/w
     this.c.setTransform(this.canvas.width/960,0,0,this.canvas.height/this.height,0,0)
   }
+  // Read actual geometry only on entry and resize. Keep the feet inside
+  // the open lane between the D-pad and the raised special button.
+  frameControls(root:HTMLElement){
+    const rect=this.canvas.getBoundingClientRect()
+    if(!rect.width)return
+    const move=root.querySelector('.move')!.getBoundingClientRect()
+    const special=root.querySelector('.special')!.getBoundingClientRect()
+    this.leftPad=(move.right-rect.left)*960/rect.width+11
+    this.rightPad=(special.left-rect.left)*960/rect.width-14
+  }
   reset(){
-    this.fx=[]
-    this.shake=0
+    this.fx.reset()
     this.camera=480
     this.zoom=1
-    this.now=0
   }
   menu(screen:string,id:number,profile:Profile,t:number){
     const c=this.c,h=this.height, home=screen==='home', versus=screen==='campaign'
@@ -150,60 +158,75 @@ export class Art {
     }
     c.restore()
   }
-  onEvent(event:HitEvent){
-    if(event.kind==='whiff'||event.kind==='special') return
-    this.fx.push({...event,life:0})
-    this.shake=Math.max(this.shake,event.kind==='ko'?10:event.damage>13?6:3)
-  }
-  advance(){
-    this.fx=this.fx.filter(e=>++e.life<32)
-    this.shake*=.76
-    this.now++
-  }
+  onEvent(event:HitEvent){this.fx.emit(event)}
+  advance(){this.fx.advance()}
   fight(match:Match,p:Profile){
     const {player,enemy}=match, c=this.c,h=this.height,g=h*.74
-    const t=match.tick/60
-    const reduced=p.reduced
-    const center=(player.x+enemy.x)/2
-    const focus=center
-    const desired=Math.min(1.42,h/375,775/(enemy.x-player.x+155))
-    this.zoom+=(desired-this.zoom)*.08
-    this.camera+=(focus-this.camera)*.09
-    const scale=Math.min(this.zoom,900/(enemy.x-player.x+128))
-    const aim=Math.max(enemy.x-434/scale+42,Math.min(player.x+434/scale-42,this.camera))
-    drawArena(c,rivals[match.options.rival].stage,h,g,reduced?0:t,(aim-480)/192)
+    const t=match.tick/60, reduced=p.reduced
+    const gap=enemy.x-player.x
+    const actors=[player,enemy]
+    const altitude=Math.max(player.height,enemy.height)
+    // Anticipate the apex on take-off. The second clamp is a hard safe
+    // area for the tallest silhouette, independent of render cadence.
+    const limit=h*.548/(168+altitude)
+    const fit=(this.rightPad-this.leftPad)/(gap+160)
+    const desired=Math.min(1.4,h/375,fit,reduced||altitude>0?h/486:Infinity)
+    this.zoom+=(desired-this.zoom)*(desired<this.zoom ? .14 : .075)
+    const scale=Math.min(this.zoom,limit,fit)
+    const bias=Math.min(1,Math.max(0,(gap-110)/170))*(this.leftPad+this.rightPad-960)/2
+    this.camera+=((player.x+enemy.x)/2-bias/scale-this.camera)*.10
+    const leftLimit=player.x-84+(480-this.leftPad)/scale
+    const rightLimit=enemy.x+76-(this.rightPad-480)/scale
+    const aim=Math.max(rightLimit,Math.min(leftLimit,this.camera))
+    const accent=skins[p.skin].color
+    drawArena(c,rivals[match.options.rival].stage,h,g,reduced?0:t,reduced?0:(aim-480)/192)
     c.save()
-    const noise=reduced?0:this.shake
-    c.translate(480+noise*Math.sin(this.now*2),g+noise*Math.cos(this.now*2.3))
+    c.beginPath()
+    c.rect(0,h*.174,960,h*.826)
+    c.clip()
+    if(!reduced){
+      this.fx.rush(c,h,actors)
+      this.fx.offset(c)
+    }
+    c.translate(480,g)
     c.scale(scale,scale)
     c.translate(-aim,0)
-    for(const f of [player,enemy]){
+    if(!reduced)this.fx.backdrop(c,accent)
+    const render=(f:Fighter)=>{
+      c.save()
+      c.translate(f.x,-f.height)
+      drawFighter(c,f,match.options.rival,p.skin,t,p.gear,gap,reduced,f.id?player.low:enemy.low)
+      c.restore()
+    }
+    for(const f of actors){
+      c.save()
+      const falloff=Math.min(1,f.height/110)
+      c.globalAlpha=1-.57*falloff
       c.fillStyle='#140c20a6'
       c.beginPath()
-      c.ellipse(f.x,1,61,6,0,0,TAU)
+      c.ellipse(f.x,1,61-26*falloff,6-falloff*2,0,0,TAU)
       c.fill()
-      if(f.mode==='dodge'||(f.mode==='attack' && f.move==='special' && f.frame>=9 && f.frame<19)){
+      c.restore()
+      this.fx.charge(c,f,f.id?'#ff513e':accent,reduced)
+      const rush=f.mode==='attack' && (f.move==='special'||f.move==='smash')
+        && Math.abs(f.frame-MOVES[f.move].startup)<6
+      if(!reduced&&(f.mode==='dodge'||rush||f.mode==='attack'&&f.move==='dive'&&f.vy<0)){
         c.save()
-        c.globalAlpha=.19
-        c.translate(f.x-(f.velocity>0?1:-1)*34,0)
-        drawFighter(c,f,match.options.rival,p.skin,t,p.gear,enemy.x-player.x)
+        c.globalAlpha=.16
+        c.translate(-(rush?f.face*39:f.velocity*4),f.vy*3)
+        render(f)
         c.restore()
       }
     }
-    const render=(f:Fighter)=>{
-      c.save()
-      c.translate(f.x,0)
-      drawFighter(c,f,match.options.rival,p.skin,t,p.gear,enemy.x-player.x)
-      c.restore()
-    }
     if(player.mode==='attack'){render(enemy);render(player)}
     else {render(player);render(enemy)}
-    for(const e of this.fx) this.impact(e,p)
+    this.fx.draw(c,accent,reduced)
+    this.fx.labels(c,player,enemy,(h*.194+24-g)/scale)
     c.restore()
     if(enemy.mode==='attack' && enemy.move==='smash' && enemy.frame<MOVES.smash.startup){
       const k=enemy.frame/MOVES.smash.startup
       c.save()
-      c.translate(480,h*.226)
+      c.translate(altitude>40?704:480,h*.226)
       poly(c,'#200d19ee',-104,-14,111,-14,100,14,-113,14)
       c.fillStyle='#fe5735'
       c.fillRect(-102,14,202*k,5)
@@ -215,53 +238,5 @@ export class Art {
       c.fillText(k>.86?'지금 가드!':'파쇄격  ·  회피 준비',0,6)
       c.restore()
     }
-  }
-  private impact(e:Fx,p:Profile){
-    const c=this.c,t=e.life
-    const block=e.kind==='guard'||e.kind==='parry'
-    const color=block?'#77eaff':e.target===1?skins[p.skin].color:'#ff5326'
-    c.save()
-    c.translate(e.x,e.y)
-    if(t<17 && e.kind!=='dodge'){
-      c.save()
-      const strength=e.kind==='ko'?1.65:e.damage>=15?1.23:block?.81:1
-      c.scale(strength,strength)
-      c.globalAlpha=1-(t/17)**2
-      c.strokeStyle=color
-      c.lineWidth=4-t*.2
-      c.beginPath()
-      c.arc(0,0,12+t*2.9,0,TAU)
-      c.stroke()
-      for(let i=0;i<19;i++){
-        c.rotate(2.4)
-        const start=2+t*(1.4+i%3)
-        const end=start+(1-t/17)*(18+(i*37)%39)
-        const width=i%3===0?6:2
-        poly(c,i%2?color:'#fff0ae',start,-width,end,0,start,width)
-      }
-      if(t<8){
-        c.rotate(.49)
-        const s=1-t/9
-        c.scale(s,s)
-        poly(c,'#fffef0',-65,0,-12,-7,0,-50,9,-9,78,0,10,8,0,53,-8,11)
-      }
-      c.restore()
-    }
-    const label=e.kind==='hit'?(e.counter?'COUNTER  ':'')+e.damage:
-      e.kind==='parry'?'PARRY!':e.kind==='break'?'BREAK!':e.kind==='dodge'?'DODGE':e.kind==='guard'?'GUARD':''
-    if(label){
-      c.translate(e.target===1?51:-51,-e.y-168-Math.min(17,t*1.3))
-      c.transform(1,0,-.14,1,0,0)
-      c.globalAlpha=Math.min(1,(32-t)/10)
-      c.font='800 '+(label.length>3?19:28)+'px "Barlow Condensed"'
-      c.textAlign='center'
-      c.lineWidth=5
-      c.lineJoin='round'
-      c.strokeStyle='#10101b'
-      c.fillStyle=block?'#89efff':e.counter?'#ffd354':'#fff8dc'
-      c.strokeText(label,0,0)
-      c.fillText(label,0,0)
-    }
-    c.restore()
   }
 }

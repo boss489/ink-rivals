@@ -1,11 +1,6 @@
-import { chromium } from 'playwright'
-import { mkdirSync } from 'node:fs'
-import { resolve } from 'node:path'
-process.env.TMPDIR=resolve('.cache/browser')
-mkdirSync(process.env.TMPDIR,{recursive:true})
-const base=process.env.BASE_URL||'http://127.0.0.1:4173/ink-rivals/'
+import {base,launch,output} from './phone.mjs'
 const round=process.argv[2]||'after'
-const browser=await chromium.launch({channel:'chrome',headless:true,args:['--disable-background-networking']})
+const browser=await launch()
 try{
 for (const [width,height] of [[844,390],[568,320]]){
   const page=await browser.newPage({isMobile:true,hasTouch:true,viewport:{width,height},deviceScaleFactor:2})
@@ -16,7 +11,7 @@ for (const [width,height] of [[844,390],[568,320]]){
   await page.goto(base)
   await page.evaluate(()=>document.fonts.ready)
   await page.clock.runFor(1104)
-  const shot=async(name)=>page.screenshot({path:'artifacts/review/'+round+'-'+width+'-'+name+'.png',scale:'css'})
+  const shot=async(name)=>page.screenshot({path:output+'/'+round+'-'+width+'-'+name+'.png',scale:'css'})
   const tap=async key=>{
     const box=await page.locator('[data-go="'+key+'"]').boundingBox()
     if(!box)throw Error('not found '+key)

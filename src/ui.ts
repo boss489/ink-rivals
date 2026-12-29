@@ -82,12 +82,21 @@ export function settings(p:Profile){
 
 export function guide(paused:boolean){
   return title('HOW TO PLAY','조작법')+`
-    <div class="guide">
-      <p>${icon('right')}<b>이동</b>방향을 두 번 누르면 짧게 회피합니다.</p>
-      <p>${icon('light')}<b>약공격</b>가까이서 세 번 누르면 3연타가 나갑니다.</p>
-      <p>${icon('heavy')}<b>강공격</b>두 번 막으면 빨간 게이지가 차서 가드가 깨집니다.</p>
-      <p>${icon('guard')}<b>가드</b>길게 눌러 막거나, 맞기 직전에 눌러 튕겨 내세요.</p>
-      <p>${icon('special')}<b>필살기</b>노란 게이지가 차면 돌진 공격을 쓸 수 있습니다.</p>
+    <div class="manual">
+      <section><h3>기본 조작</h3>
+        <p><b>← →</b>이동 · 두 번 눌러 회피</p>
+        <p><b>↑ ↓</b>점프 · 앉아 잽 피하기 · 대각선 이동</p>
+        <p><b>약 × 3</b>잽 → 몸통 → 돌려차기</p>
+        <p><b>강</b>후려차기 · 두 번 맞혀 가드 깨기</p>
+        <p><b>가드</b>유지해 방어 · 직전에 눌러 반격</p>
+      </section>
+      <section><h3>자세별 기술</h3>
+        <p><b>↓ + 약</b>하단 쓸기 · 상대가 서 있을 때</p>
+        <p><b>↓ + 강</b>어퍼컷 · 적중 후 ↑, 약으로 추격</p>
+        <p><b>공중</b>약은 공중킥 · 강은 급강하</p>
+        <p><b>↓ + 가드</b>하단 방어 · 공중킥은 서서 방어</p>
+        <p><b>필살</b>노란 기가 차면 지상에서 돌진</p>
+      </section>
     </div><div class="buttons">${paused?btn('pause','돌아가기'):btn('practice-go','연습 시작'+icon('arrow'),'primary')}</div>`
 }
 
@@ -121,7 +130,7 @@ export function battle(id:number,practice:boolean) {
     <div class="hud">${bars('player','묵영')}${square('pause','pause','일시 정지')}${bars('enemy',rivals[id].name)}</div>
     <div id="callout"></div><div id="chain"></div>
     ${practice?'<div id="coach"></div>':''}
-    <div class="move">${pad('left','왼쪽')}${pad('right','오른쪽')}</div>
+    <div class="move" role="group" aria-label="방향패드">${pad('up','점프')}${pad('down','앉기')}${pad('left','왼쪽')}${pad('right','오른쪽')}</div>
     <div class="actions">${pad('light','약공격','약')}${pad('heavy','강공격','강')}${pad('guard','가드','가드')}${pad('special','필살기','필살')}</div>`
 }
 export const closeButton=square('close','close','닫기')

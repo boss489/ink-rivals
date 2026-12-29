@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {launch,phone,wait,save,base} from './phone.mjs'
+import {launch,phone,wait,save,base,pads} from './phone.mjs'
 const browser=await launch()
 try {
   const {page,open,tap,calibrate,profile,press,lift,shot,end}=await phone(browser)
@@ -9,7 +9,8 @@ try {
   await tap('campaign')
   await shot('campaign')
   await tap('start')
-  await calibrate()
+  const centers=await calibrate()
+  assert.deepEqual(Object.keys(centers).sort(),[...pads].sort())
   await page.locator('[data-state=live]').waitFor()
   const start=Date.now()
   await press('right')
@@ -48,7 +49,7 @@ try {
   assert(events.every(e=>e.trusted))
   assert(events.some(e=>e.touches===2))
   assert(events.some(e=>e.action==='light'&&e.source==='touch'))
-  save('touch-events',{base,chrome:browser.version(),size:[844,390],dpr:3,outcome,elapsedMs:Date.now()-start,history,events})
+  save('touch-events',{base,chrome:browser.version(),size:[844,390],dpr:3,centers,outcome,elapsedMs:Date.now()-start,history,events})
   await shot(outcome==='VICTORY'?'victory':'defeat')
   assert.equal(outcome,'VICTORY')
   assert.equal((await profile()).coins,90)

@@ -1,16 +1,23 @@
 import {chromium} from 'playwright'
 import {mkdirSync,writeFileSync} from 'node:fs'
-import {resolve} from 'node:path'
+import {dirname,resolve} from 'node:path'
 import assert from 'node:assert/strict'
 
 export const base=process.env.BASE_URL||'http://127.0.0.1:4173/ink-rivals/'
 export const key='ink-rivals:profile:v1'
-export const save=(name,data)=>writeFileSync('artifacts/'+name+'.json',JSON.stringify(data,null,2)+'\n')
+export const output='artifacts/air/after'
+export const pads=['left','right','up','down','light','heavy','guard','special']
+const artifact=name=>{
+  const path=output+'/'+name
+  mkdirSync(dirname(path),{recursive:true})
+  return path
+}
+export const save=(name,data)=>writeFileSync(artifact(name+'.json'),JSON.stringify(data,null,2)+'\n')
 export const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
 export const launch=async()=>{
   process.env.TMPDIR=resolve('.cache/browser')
   mkdirSync(process.env.TMPDIR,{recursive:true})
-  mkdirSync('artifacts',{recursive:true})
+  mkdirSync(output,{recursive:true})
   return chromium.launch({channel:'chrome',headless:true,args:['--disable-background-networking']})
 }
 
@@ -43,7 +50,7 @@ export async function phone(browser,width=844,height=390,deviceScaleFactor=3) {
     assert(b,'no target '+k)
     await page.touchscreen.tap(b.x+b.width/2,b.y+b.height/2)
   }
-  const shot=async name=>page.screenshot({path:'artifacts/'+name+'.png',scale:'css'})
+  const shot=async name=>page.screenshot({path:artifact(name+'.png'),scale:'css'})
   const profile=async()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key)
   const touches=new Map()
   let coords={}
