@@ -1,0 +1,51 @@
+
+> ink-rivals@1.0.0 test
+> node --import tsx --test tests/*.test.ts
+
+✔ practice prompts react to attack distance, missed attacks and a successful block (1.040666ms)
+✔ opposing directions cancel, movement stops on release, boots give 20% more travel (1.058875ms)
+✔ double taps dodge in the selected direction, held movement does not retrigger (0.21675ms)
+✔ startup, active and recovery are distinct, with exact reach and one contact per move (1.069458ms)
+✔ missing the first active frame can still hit a target entering range before recovery (0.129625ms)
+✔ hitstop freezes both poses and positions while accepting a buffered three-hit chain (0.258042ms)
+✔ cancel recovery on contact into heavy or special, never on a miss (0.2385ms)
+✔ pause and cancellation clear all pending attacks, queued guard and double-tap history (0.158625ms)
+✔ ordinary guard takes pressure, release drops guard, a seven-frame parry creates a punish (0.638916ms)
+✔ two heavy strikes visibly break the sentinel guard and expose a stun window (0.328917ms)
+✔ boss windup is readable, armored after 12 ticks, dodgeable and vulnerable to parry (0.57375ms)
+✔ gear bonuses and full-meter threshold affect gameplay, an early special consumes nothing (0.145459ms)
+✔ four enemy opening sequences have distinct timing and moves (1.152ms)
+✔ at half health the boss switches from a pair to a rushing three-hit follow-up (0.371667ms)
+✔ full enemy meter signals a visible guard, a single lunge and a full spend (1.010042ms)
+✔ a passive fighter loses once, KO animation continues, practice instead restores health (0.915958ms)
+✔ all chapters are beatable with no purchases or equipment and repeated jabs are punishable (9.550375ms)
+✔ varying attack cadence and reaction delay: defense improves late-chapter outcomes (135.616916ms)
+ℹ chapter 1 scripted wins: offense 140/140, with guard 140/140
+ℹ chapter 2 scripted wins: offense 100/140, with guard 118/140
+ℹ chapter 3 scripted wins: offense 15/140, with guard 88/140
+ℹ chapter 4 scripted wins: offense 0/140, with guard 127/140
+✔ reversal rewards a timed parry and finisher boosts only the third connected light (0.283ms)
+✔ tap entirely between ticks still queues exactly one edge (0.521208ms)
+✔ two thumbs, a slide and independent releases (0.062125ms)
+✔ second pointer on the same button must not prematurely release it or cause a second tap (0.063334ms)
+✔ reset drops held and buffered inputs across pause, cancel or rotation (0.05075ms)
+✔ fresh profiles have independent inventories and initialize only the game namespace (0.791208ms)
+✔ invalid versions, progress, balances, settings, inventories and receipts are rejected (0.305ms)
+✔ corrupt and incompatible saves remain untouched while session progress works (0.147666ms)
+✔ a denied read or failed write switches to an in-memory session (0.112833ms)
+✔ invalid updates cannot partially overwrite current or stored progress (0.098542ms)
+✔ practice, losses and invalid or locked fights cannot pay out (0.0835ms)
+✔ one campaign pays for the crystal skin with no purchases, replays pay coins only (0.068291ms)
+✔ insufficient funds and unknown items leave selection, inventory and balances intact (0.756083ms)
+✔ unlocking spends the correct currency once, re-equipping after reload is free (0.398959ms)
+✔ cancellation, failure and malformed receipts grant no currency or entitlement (0.316625ms)
+✔ mock purchases survive reload and reject duplicate SKUs or transaction IDs (0.440417ms)
+✔ older v1 saves retain progression and new technique selections cost coins once (0.278666ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 230.187708

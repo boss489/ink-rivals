@@ -1,0 +1,47 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {TouchState} from '../src/input'
+
+test('tap entirely between ticks still queues exactly one edge',()=>{
+  const s=new TouchState()
+  s.set(5,'light')
+  s.set(5)
+  const first=s.read()
+  assert.deepEqual([...first.pressed],['light'])
+  assert.equal(first.held.size,0)
+  assert.equal(s.read().pressed.size,0)
+})
+test('two thumbs, a slide and independent releases',()=>{
+  const s=new TouchState()
+  s.set(4,'left')
+  s.set(8,'guard')
+  assert.deepEqual([...s.read().pressed],['left','guard'])
+  s.set(4,'right')
+  assert.deepEqual([...s.read().pressed],['right'])
+  assert.deepEqual([...s.held],['guard','right'])
+  s.set(8)
+  assert.deepEqual([...s.read().held],['right'])
+  s.set(4)
+  assert.equal(s.held.size,0)
+})
+test('second pointer on the same button must not prematurely release it or cause a second tap',()=>{
+  const s=new TouchState()
+  s.set(4,'guard')
+  s.read()
+  s.set(9,'guard')
+  assert.equal(s.read().pressed.size,0)
+  s.set(4)
+  assert.ok(s.held.has('guard'))
+  s.set(9)
+  assert.equal(s.held.size,0)
+})
+test('reset drops held and buffered inputs across pause, cancel or rotation',()=>{
+  const s=new TouchState()
+  s.set(11,'left')
+  s.set(14,'heavy')
+  s.reset()
+  assert.equal(s.held.size+s.read().pressed.size,0)
+  s.set(11)
+  s.set(11,'left')
+  assert.deepEqual([...s.read().pressed],['left'])
+})

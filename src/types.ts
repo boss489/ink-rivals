@@ -1,0 +1,30 @@
+export type Action = 'left'|'right'|'light'|'heavy'|'guard'|'special'
+export type Move = 'jab'|'cross'|'kick'|'heavy'|'special'|'smash'
+export type Mode = 'idle'|'walk'|'attack'|'guard'|'hurt'|'block'|'dodge'|'ko'|'stunned'
+export type Skin = 'jade'|'gold'|'violet'|'frost'
+export type Gear = 'none'|'wraps'|'charm'|'boots'
+export type Skill = 'standard'|'reversal'|'finisher'
+export type Input = { held: ReadonlySet<Action>, pressed: ReadonlySet<Action> }
+export interface Fighter {
+  id: 0|1  // player or CPU
+  x: number
+  face: 1|-1
+  hp: number
+  maxHp: number
+  meter: number  // 0..100
+  mode: Mode
+  frame: number  // ticks since mode started, 0-based
+  move: Move
+  velocity: number // signed x speed
+  combo: number
+}
+export type HitEvent = {
+  kind: 'hit'|'guard'|'parry'|'dodge'|'whiff'|'special'|'ko'|'break'
+  target: 0|1
+  x: number
+  y: number // NEGATIVE relative to ground
+  damage: number
+  move: Move
+  counter?:boolean
+}
+export type MatchOptions = { rival: number, gear: Gear, skill?:Skill, practice?:boolean, seed?:number }

@@ -1,0 +1,127 @@
+import {icon} from './icons'
+import {gears,skills,skins,products,rivals,stages,type Profile} from './progress'
+
+
+export type Screen='home'|'shop'|'gear'|'campaign'|'fight'
+const btn=(id:string,html:string,style='',label='')=>
+  `<button data-go="${id}" class="${style}" ${label?'aria-label="'+label+'"':''}>${html}</button>`
+const square=(id:string,symbol:string,label:string)=>btn(id,icon(symbol),'square',label)
+const title=(en:string,ko:string)=>`<h2><small>${en}</small>${ko}</h2>`
+const balance=(p:Profile)=>`<div class="balance"><span>${icon('coin')}${p.coins}</span><span>${icon('gem')}${p.crystals}</span></div>`
+function head(p:Profile,title:string){
+  return `<header>${square('home','back','홈으로')}<h1>${title}</h1>${balance(p)}</header>`
+}
+export function home(p:Profile){
+  return `<header><div class="profile"><img src="./ink.svg" alt=""><div><b>묵영</b><em>${p.wins}승</em>
+    <div>${rivals.map((_,i)=>'<i class="'+(i<p.cleared?'done':'')+'"></i>').join('')}</div>
+    </div></div><div class="row">${balance(p)}${square('guide','book','조작법')}${square('settings','settings','설정')}</div></header>
+    <h1 class="sr">INK RIVALS</h1>
+    <nav class="dock">
+      ${btn('campaign',icon('fight')+'캠페인'+icon('arrow'),'primary')}
+      ${btn('practice',icon('practice')+'연습')}${btn('gear',icon('gear')+'장비')}${btn('shop',icon('shop')+'상점')}
+    </nav>`
+}
+
+export function campaign(p:Profile,id:number) {
+  const r=rivals[id], first=p.cleared===id
+  return head(p,'캠페인')+`
+  <article class="chapter">
+    <div class="stops">${rivals.map((r,n)=>btn('chapter-'+n,
+      (p.cleared<n?icon('lock'):p.cleared>n?icon('check'):'')+(n===3?'BOSS':'0'+(n+1)),(id===n?'selected':'')+(p.cleared<n?' locked':''),'챕터 '+(n+1))).join('')}</div>
+    <div class="intro"><small>${id===3?'FINAL BOSS':'CHAPTER 0'+(id+1)} <b>/</b> ${stages[r.stage]}</small>
+    <h2>${r.name} <em>${r.style}</em></h2><p>${r.hint}</p></div>
+    <div class="row">${btn('start','대결 시작'+icon('arrow'),'primary')}
+      <div class="prize">${first?'첫 승리':'재승리'} 보상<span>${icon('coin')}${first?r.reward:40}${first?icon('gem')+([10,10,10,20][id]):''}</span></div>
+    </div></article>`
+}
+
+export type InventoryTab='gear'|'skills'|'skins'
+export function loadout(p:Profile,tab:InventoryTab){
+  const [items,owned,on] = tab==='skins'?[skins,p.ownedSkins,p.skin]:
+    tab==='skills'?[skills,p.ownedSkills,p.skill]:[gears,p.ownedGear,p.gear]
+  return head(p,'장비')+`
+  <article class="inventory">
+    <div class="tabs">${btn('gear','장비',tab==='gear'?'selected':'')}${btn('skills','기술',tab==='skills'?'selected':'')}${btn('skins','외형',tab==='skins'?'selected':'')}</div>
+    <div class="items" style="grid-template-rows:repeat(${Object.keys(items).length},1fr)">${Object.entries(items).map(([key,item])=>{
+      const effect='effect' in item?item.effect:'능력치 변화 없음'
+      const badge='color' in item?'<i style="background:'+item.color+'"></i>':icon(tab==='gear'?'gear':'special')
+      const price=icon('gems' in item&&item.gems?'gem':'coin')+item.cost
+      return btn('equip-'+key,badge+
+        '<div>'+item.name+'<small>'+effect+'</small></div>'+
+        '<span>'+(on===key?icon('check')+'장착 중':(owned as string[]).includes(key)?'장착':price)+'</span>',on===key?'equipped':'')
+    }).join('')}</div>
+    <p>미보유 항목은 선택하면 해금과 동시에 장착됩니다.</p>
+  </article>`
+}
+
+export function shop(p:Profile){
+  return head(p,'상점')+`
+  <article class="shop"><div class="disclaimer"><b>모의 구매 / 실제 결제 없음</b> 상품별 1회</div>
+    <div class="offers">${products.map((v,i)=>{
+      const done=p.receipts.some(r=>r.sku===v.sku)
+      return `<section>${icon(v.icon)}<div><h3>${v.name}</h3><p>${v.contents}</p></div>
+        ${btn('buy-'+i,done?icon('check')+'지급 완료':'모의 구매',done?'owned':'primary')}</section>`
+    }).join('')}</div>
+    <p>캠페인 첫 승리 보상으로도 결정 50개를 모을 수 있습니다. ${btn('skins','외형 보기 '+icon('arrow'),'link')}</p>
+  </article>`
+}
+
+export function purchase(index:number){
+  const v=products[index]
+  return `<b class="warning">모의 구매 / 실제 결제 없음</b>${title('SIMULATION',v.name)}
+  <p>${v.contents}</p><code>${v.sku}</code>
+  <div class="buttons">${btn('cancel','취소')}${btn('failure','실패 테스트')}${btn('success','성공 테스트','primary')}</div>`
+}
+
+export function settings(p:Profile){
+  return title('OPTIONS','설정')+`<div class="settings">
+    ${btn('sound',icon(p.sound?'sound':'mute')+'타격음 · 효과음 <b>'+(p.sound?'켜짐':'꺼짐')+'</b>')}
+    ${btn('reduced','화면 흔들림 · 배경 움직임 <b>'+(p.reduced?'꺼짐':'켜짐')+'</b>')}
+  </div><p>진행 상황은 이 브라우저에 저장됩니다.</p>`
+}
+
+export function guide(paused:boolean){
+  return title('HOW TO PLAY','조작법')+`
+    <div class="guide">
+      <p>${icon('right')}<b>이동</b>방향을 두 번 누르면 짧게 회피합니다.</p>
+      <p>${icon('light')}<b>약공격</b>가까이서 세 번 누르면 3연타가 나갑니다.</p>
+      <p>${icon('heavy')}<b>강공격</b>두 번 막으면 빨간 게이지가 차서 가드가 깨집니다.</p>
+      <p>${icon('guard')}<b>가드</b>길게 눌러 막거나, 맞기 직전에 눌러 튕겨 내세요.</p>
+      <p>${icon('special')}<b>필살기</b>노란 게이지가 차면 돌진 공격을 쓸 수 있습니다.</p>
+    </div><div class="buttons">${paused?btn('pause','돌아가기'):btn('practice-go','연습 시작'+icon('arrow'),'primary')}</div>`
+}
+
+export function pause() {
+  return title('PAUSED','일시 정지')+`
+    <div class="buttons">${btn('home',icon('home')+'홈')}${btn('guide','조작법')}${btn('retry','재시작')}${btn('resume','계속','primary')}</div>`
+}
+
+export function result(id:number,practice:boolean,won:boolean,best:number,loot:{coins:number,crystals:number,first:boolean}){
+  const clear=loot.first&&id===3
+  const next=won&&id<3&&!practice
+  return `<div class="result">
+    <small>${practice?'PRACTICE':clear?'ALL CLEAR':'CHAPTER 0'+(id+1)} &nbsp; / &nbsp; VS ${rivals[id].name}</small>
+    <strong class="${won?'win':''}">${won?'VICTORY':'DEFEAT'}</strong>
+    <h3>${practice?'연습 완료':clear?'모든 챕터 정복!':won?'승리':'패배'} &nbsp;·&nbsp; 최고 ${best}연타</h3>
+    ${loot.coins?`<p class="loot">${loot.first?'첫 승리':'재승리'} 보상 ${icon('coin')} +${loot.coins} ${loot.crystals?icon('gem')+' +'+loot.crystals:''}</p>`:
+    '<p>'+(practice?'연습에서는 보상이 지급되지 않습니다.':rivals[id].hint)+'</p>'}
+    <div class="buttons">${btn('home',icon('home')+'홈')}${btn('gear','장비')}${btn('retry',icon('retry')+'재경기',next?'':'primary')}${next?btn('next','다음 챕터'+icon('arrow'),'primary'):''}</div>
+  </div>`
+}
+
+export function battle(id:number,practice:boolean) {
+  const bars=(side:string,name:string)=>`
+    <div class="stats ${side}">
+      <div class="names"><b>${name}</b><em></em></div>
+      <div class="hp" role="meter" aria-label="${name} 체력" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+      <div class="meters"><div class="power"><i></i></div><div class="pressure"><i></i></div></div>
+    </div>`
+  const pad=(id:string,label:string,short='')=>`<button class="pad ${id}" data-action="${id}" aria-label="${label}">${icon(id)}${short?'<span>'+short+'</span>':''}</button>`
+  return `
+    <div class="hud">${bars('player','묵영')}${square('pause','pause','일시 정지')}${bars('enemy',rivals[id].name)}</div>
+    <div id="callout"></div><div id="chain"></div>
+    ${practice?'<div id="coach"></div>':''}
+    <div class="move">${pad('left','왼쪽')}${pad('right','오른쪽')}</div>
+    <div class="actions">${pad('light','약공격','약')}${pad('heavy','강공격','강')}${pad('guard','가드','가드')}${pad('special','필살기','필살')}</div>`
+}
+export const closeButton=square('close','close','닫기')

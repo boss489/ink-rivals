@@ -1,0 +1,708 @@
+{
+  "base": "http://127.0.0.1:4173/ink-rivals/",
+  "browser": "159.0.8154.113",
+  "screens": [
+    {
+      "size": [
+        320,
+        568
+      ],
+      "checks": [
+        {
+          "name": "rotate",
+          "errors": [],
+          "controls": 0,
+          "canvas": [
+            300,
+            150
+          ],
+          "dpr": 2,
+          "minTarget": null
+        },
+        {
+          "name": "rotated-home",
+          "errors": [],
+          "controls": 6,
+          "canvas": [
+            1136,
+            640
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "practice-guide",
+          "errors": [],
+          "controls": 2,
+          "canvas": [
+            1136,
+            640
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "practice",
+          "errors": [],
+          "controls": 7,
+          "canvas": [
+            1136,
+            640
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "rotation-pause",
+          "errors": [],
+          "controls": 4,
+          "canvas": [
+            1136,
+            640
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        }
+      ]
+    },
+    {
+      "size": [
+        390,
+        844
+      ],
+      "checks": [
+        {
+          "name": "rotate",
+          "errors": [],
+          "controls": 0,
+          "canvas": [
+            300,
+            150
+          ],
+          "dpr": 3,
+          "minTarget": null
+        },
+        {
+          "name": "rotated-home",
+          "errors": [],
+          "controls": 6,
+          "canvas": [
+            1688,
+            780
+          ],
+          "dpr": 3,
+          "minTarget": 43
+        },
+        {
+          "name": "practice-guide",
+          "errors": [],
+          "controls": 2,
+          "canvas": [
+            1688,
+            780
+          ],
+          "dpr": 3,
+          "minTarget": 43
+        },
+        {
+          "name": "practice",
+          "errors": [],
+          "controls": 7,
+          "canvas": [
+            1688,
+            780
+          ],
+          "dpr": 3,
+          "minTarget": 43
+        },
+        {
+          "name": "rotation-pause",
+          "errors": [],
+          "controls": 4,
+          "canvas": [
+            1688,
+            780
+          ],
+          "dpr": 3,
+          "minTarget": 47
+        }
+      ]
+    },
+    {
+      "size": [
+        568,
+        320
+      ],
+      "checks": [
+        {
+          "name": "home",
+          "errors": [],
+          "controls": 6,
+          "canvas": [
+            1136,
+            640
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "settings",
+          "errors": [],
+          "controls": 3,
+          "canvas": [
+            1136,
+            640
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "guide",
+          "errors": [],
+          "controls": 2,
+          "canvas": [
+            1136,
+            640
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "gear",
+          "errors": [],
+          "controls": 8,
+          "canvas": [
+            1136,
+            640
+          ],
+          "dpr": 2,
+          "minTarget": 40
+        },
+        {
+          "name": "skills",
+          "errors": [],
+          "controls": 7,
+          "canvas": [
+            1136,
+            640
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "skins",
+          "errors": [],
+          "controls": 8,
+          "canvas": [
+            1136,
+            640
+          ],
+          "dpr": 2,
+          "minTarget": 40
+        },
+        {
+          "name": "shop",
+          "errors": [],
+          "controls": 4,
+          "canvas": [
+            1136,
+            640
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "purchase",
+          "errors": [],
+          "controls": 4,
+          "canvas": [
+            1136,
+            640
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "campaign",
+          "errors": [],
+          "controls": 6,
+          "canvas": [
+            1136,
+            640
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "fight",
+          "errors": [],
+          "controls": 7,
+          "canvas": [
+            1136,
+            640
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "paused",
+          "errors": [],
+          "controls": 4,
+          "canvas": [
+            1136,
+            640
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "fight-guide",
+          "errors": [],
+          "controls": 2,
+          "canvas": [
+            1136,
+            640
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        }
+      ]
+    },
+    {
+      "size": [
+        667,
+        375
+      ],
+      "checks": [
+        {
+          "name": "home",
+          "errors": [],
+          "controls": 6,
+          "canvas": [
+            1334,
+            750
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "settings",
+          "errors": [],
+          "controls": 3,
+          "canvas": [
+            1334,
+            750
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "guide",
+          "errors": [],
+          "controls": 2,
+          "canvas": [
+            1334,
+            750
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "gear",
+          "errors": [],
+          "controls": 8,
+          "canvas": [
+            1334,
+            750
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "skills",
+          "errors": [],
+          "controls": 7,
+          "canvas": [
+            1334,
+            750
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "skins",
+          "errors": [],
+          "controls": 8,
+          "canvas": [
+            1334,
+            750
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "shop",
+          "errors": [],
+          "controls": 4,
+          "canvas": [
+            1334,
+            750
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "purchase",
+          "errors": [],
+          "controls": 4,
+          "canvas": [
+            1334,
+            750
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "campaign",
+          "errors": [],
+          "controls": 6,
+          "canvas": [
+            1334,
+            750
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "fight",
+          "errors": [],
+          "controls": 7,
+          "canvas": [
+            1334,
+            750
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        },
+        {
+          "name": "paused",
+          "errors": [],
+          "controls": 4,
+          "canvas": [
+            1334,
+            750
+          ],
+          "dpr": 2,
+          "minTarget": 45
+        },
+        {
+          "name": "fight-guide",
+          "errors": [],
+          "controls": 2,
+          "canvas": [
+            1334,
+            750
+          ],
+          "dpr": 2,
+          "minTarget": 42
+        }
+      ]
+    },
+    {
+      "size": [
+        844,
+        390
+      ],
+      "checks": [
+        {
+          "name": "home",
+          "errors": [],
+          "controls": 6,
+          "canvas": [
+            1688,
+            780
+          ],
+          "dpr": 3,
+          "minTarget": 43
+        },
+        {
+          "name": "settings",
+          "errors": [],
+          "controls": 3,
+          "canvas": [
+            1688,
+            780
+          ],
+          "dpr": 3,
+          "minTarget": 43
+        },
+        {
+          "name": "guide",
+          "errors": [],
+          "controls": 2,
+          "canvas": [
+            1688,
+            780
+          ],
+          "dpr": 3,
+          "minTarget": 43
+        },
+        {
+          "name": "gear",
+          "errors": [],
+          "controls": 8,
+          "canvas": [
+            1688,
+            780
+          ],
+          "dpr": 3,
+          "minTarget": 43
+        },
+        {
+          "name": "skills",
+          "errors": [],
+          "controls": 7,
+          "canvas": [
+            1688,
+            780
+          ],
+          "dpr": 3,
+          "minTarget": 43
+        },
+        {
+          "name": "skins",
+          "errors": [],
+          "controls": 8,
+          "canvas": [
+            1688,
+            780
+          ],
+          "dpr": 3,
+          "minTarget": 43
+        },
+        {
+          "name": "shop",
+          "errors": [],
+          "controls": 4,
+          "canvas": [
+            1688,
+            780
+          ],
+          "dpr": 3,
+          "minTarget": 43
+        },
+        {
+          "name": "purchase",
+          "errors": [],
+          "controls": 4,
+          "canvas": [
+            1688,
+            780
+          ],
+          "dpr": 3,
+          "minTarget": 43
+        },
+        {
+          "name": "campaign",
+          "errors": [],
+          "controls": 6,
+          "canvas": [
+            1688,
+            780
+          ],
+          "dpr": 3,
+          "minTarget": 43
+        },
+        {
+          "name": "fight",
+          "errors": [],
+          "controls": 7,
+          "canvas": [
+            1688,
+            780
+          ],
+          "dpr": 3,
+          "minTarget": 43
+        },
+        {
+          "name": "paused",
+          "errors": [],
+          "controls": 4,
+          "canvas": [
+            1688,
+            780
+          ],
+          "dpr": 3,
+          "minTarget": 47
+        },
+        {
+          "name": "fight-guide",
+          "errors": [],
+          "controls": 2,
+          "canvas": [
+            1688,
+            780
+          ],
+          "dpr": 3,
+          "minTarget": 43
+        }
+      ]
+    },
+    {
+      "size": [
+        932,
+        430
+      ],
+      "checks": [
+        {
+          "name": "home",
+          "errors": [],
+          "controls": 6,
+          "canvas": [
+            1864,
+            860
+          ],
+          "dpr": 3,
+          "minTarget": 47
+        },
+        {
+          "name": "settings",
+          "errors": [],
+          "controls": 3,
+          "canvas": [
+            1864,
+            860
+          ],
+          "dpr": 3,
+          "minTarget": 48
+        },
+        {
+          "name": "guide",
+          "errors": [],
+          "controls": 2,
+          "canvas": [
+            1864,
+            860
+          ],
+          "dpr": 3,
+          "minTarget": 47
+        },
+        {
+          "name": "gear",
+          "errors": [],
+          "controls": 8,
+          "canvas": [
+            1864,
+            860
+          ],
+          "dpr": 3,
+          "minTarget": 47
+        },
+        {
+          "name": "skills",
+          "errors": [],
+          "controls": 7,
+          "canvas": [
+            1864,
+            860
+          ],
+          "dpr": 3,
+          "minTarget": 47
+        },
+        {
+          "name": "skins",
+          "errors": [],
+          "controls": 8,
+          "canvas": [
+            1864,
+            860
+          ],
+          "dpr": 3,
+          "minTarget": 47
+        },
+        {
+          "name": "shop",
+          "errors": [],
+          "controls": 4,
+          "canvas": [
+            1864,
+            860
+          ],
+          "dpr": 3,
+          "minTarget": 47
+        },
+        {
+          "name": "purchase",
+          "errors": [],
+          "controls": 4,
+          "canvas": [
+            1864,
+            860
+          ],
+          "dpr": 3,
+          "minTarget": 47
+        },
+        {
+          "name": "campaign",
+          "errors": [],
+          "controls": 6,
+          "canvas": [
+            1864,
+            860
+          ],
+          "dpr": 3,
+          "minTarget": 47
+        },
+        {
+          "name": "fight",
+          "errors": [],
+          "controls": 7,
+          "canvas": [
+            1864,
+            860
+          ],
+          "dpr": 3,
+          "minTarget": 47
+        },
+        {
+          "name": "paused",
+          "errors": [],
+          "controls": 4,
+          "canvas": [
+            1864,
+            860
+          ],
+          "dpr": 3,
+          "minTarget": 52
+        },
+        {
+          "name": "fight-guide",
+          "errors": [],
+          "controls": 2,
+          "canvas": [
+            1864,
+            860
+          ],
+          "dpr": 3,
+          "minTarget": 47
+        }
+      ]
+    }
+  ],
+  "features": [
+    "cancel",
+    "failure",
+    "success",
+    "duplicate after reload",
+    "two currencies",
+    "cosmetic equip",
+    "settings",
+    "non-touch desktop notice"
+  ],
+  "arenas": [
+    0,
+    1,
+    2,
+    3
+  ]
+}

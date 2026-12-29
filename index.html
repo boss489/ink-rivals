@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <meta name="theme-color" content="#111118" />
+  <link rel="icon" href="./ink.svg" />
+  <title>INK RIVALS · 잉크 라이벌즈</title>
+</head>
+<body>
+  <main id="game" aria-label="잉크 라이벌즈">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <section id="ui"></section>
+    <div id="overlay"></div>
+    <div id="toast" role="status"></div>
+  </main>
+  <aside id="portrait">
+    <div>INK <b>RIVALS</b></div>
+    <svg viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 53A40 40 0 0 1 53 8M42 1l12 7-10 10M88 43A40 40 0 0 1 43 88M54 95l-12-7 10-10"/><g transform="rotate(60 48 48)"><rect x="32" y="19" width="32" height="58" rx="5"/><path d="M46 70h4"/></g></svg>
+    <strong>휴대폰을 가로로 돌려 주세요</strong>
+    <p>가로 화면에서 양손으로 플레이하세요.</p>
+  </aside>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,2739 @@
+{
+  "runs": [
+    {
+      "rival": 0,
+      "seed": 1,
+      "cadence": 14,
+      "delay": 9,
+      "segments": [
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 3
+        },
+        {
+          "buttons": [],
+          "ticks": 10
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 2
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 11
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 3
+        },
+        {
+          "buttons": [],
+          "ticks": 10
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 7
+        },
+        {
+          "buttons": [
+            "guard"
+          ],
+          "ticks": 10
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 10
+        },
+        {
+          "buttons": [
+            "right",
+            "special"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "special"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 5
+        },
+        {
+          "buttons": [],
+          "ticks": 8
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 12
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 12
+        },
+        {
+          "buttons": [
+            "guard"
+          ],
+          "ticks": 6
+        },
+        {
+          "buttons": [],
+          "ticks": 9
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 12
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 2
+        }
+      ],
+      "hp": 51,
+      "guards": 0,
+      "hits": 5,
+      "won": true
+    },
+    {
+      "rival": 1,
+      "seed": 1,
+      "cadence": 14,
+      "delay": 9,
+      "segments": [
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "guard"
+          ],
+          "ticks": 2
+        },
+        {
+          "buttons": [],
+          "ticks": 9
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 8
+        },
+        {
+          "buttons": [
+            "guard"
+          ],
+          "ticks": 10
+        },
+        {
+          "buttons": [],
+          "ticks": 9
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "special"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 12
+        },
+        {
+          "buttons": [
+            "guard"
+          ],
+          "ticks": 6
+        },
+        {
+          "buttons": [],
+          "ticks": 9
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "special"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "special"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "special"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 10
+        },
+        {
+          "buttons": [],
+          "ticks": 3
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 1
+        }
+      ],
+      "hp": 57,
+      "guards": 2,
+      "hits": 7,
+      "won": true
+    },
+    {
+      "rival": 2,
+      "seed": 1,
+      "cadence": 14,
+      "delay": 9,
+      "segments": [
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 5
+        },
+        {
+          "buttons": [
+            "guard"
+          ],
+          "ticks": 7
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 8
+        },
+        {
+          "buttons": [
+            "guard"
+          ],
+          "ticks": 10
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 9
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 2
+        },
+        {
+          "buttons": [
+            "guard"
+          ],
+          "ticks": 6
+        },
+        {
+          "buttons": [],
+          "ticks": 5
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 3
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 10
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "special"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "special"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "special"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 3
+        },
+        {
+          "buttons": [],
+          "ticks": 10
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 12
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "guard"
+          ],
+          "ticks": 6
+        },
+        {
+          "buttons": [],
+          "ticks": 5
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 5
+        }
+      ],
+      "hp": 24,
+      "guards": 1,
+      "hits": 7,
+      "won": true
+    },
+    {
+      "rival": 3,
+      "seed": 1,
+      "cadence": 14,
+      "delay": 9,
+      "segments": [
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 3
+        },
+        {
+          "buttons": [
+            "guard"
+          ],
+          "ticks": 45
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 7
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 12
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "special"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "special"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 2
+        },
+        {
+          "buttons": [
+            "guard"
+          ],
+          "ticks": 45
+        },
+        {
+          "buttons": [],
+          "ticks": 8
+        },
+        {
+          "buttons": [
+            "special"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "special"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "special"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 12
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 6
+        },
+        {
+          "buttons": [],
+          "ticks": 7
+        },
+        {
+          "buttons": [
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "right",
+            "heavy"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 2
+        },
+        {
+          "buttons": [],
+          "ticks": 11
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 9
+        },
+        {
+          "buttons": [
+            "guard"
+          ],
+          "ticks": 2
+        },
+        {
+          "buttons": [],
+          "ticks": 2
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "special"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 10
+        },
+        {
+          "buttons": [
+            "right"
+          ],
+          "ticks": 3
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        },
+        {
+          "buttons": [
+            "light"
+          ],
+          "ticks": 1
+        },
+        {
+          "buttons": [],
+          "ticks": 13
+        }
+      ],
+      "hp": 21,
+      "guards": 0,
+      "hits": 9,
+      "won": true
+    }
+  ],
+  "done": {
+    "version": 1,
+    "cleared": 4,
+    "coins": 510,
+    "crystals": 50,
+    "wins": 4,
+    "gear": "none",
+    "skin": "jade",
+    "skill": "standard",
+    "ownedSkills": [
+      "standard"
+    ],
+    "ownedGear": [
+      "none"
+    ],
+    "ownedSkins": [
+      "jade"
+    ],
+    "receipts": [],
+    "sound": false,
+    "reduced": false
+  }
+}

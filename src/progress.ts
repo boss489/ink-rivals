@@ -1,0 +1,176 @@
+import type { Gear, Skin, Skill } from './types'
+
+export const rivals = [
+  { name:'단풍', style:'돌려차기', stage:0, reward:90, hint:'발차기를 막고 가까이 붙어 약공격을 이어 가세요.' },
+  { name:'제비', style:'연속 돌진', stage:1, reward:110, hint:'빠른 연타를 끝까지 막은 뒤 강공격으로 밀어내세요.' },
+  { name:'철벽', style:'방어와 반격', stage:1, reward:130, hint:'강공격 두 번으로 가드를 깨고, 필살기는 막으세요.' },
+  { name:'적월', style:'파쇄격', stage:2, reward:180, hint:'파쇄격은 가드를 뚫습니다. 직전에 막거나 뒤로 두 번 눌러 피하세요.' }
+]
+export const stages = ['노을 고개','빗속의 도심','월식의 성채']
+export const skins: Record<Skin,{name:string, color:string, cost:number, gems?:boolean}> = {
+  jade:{name:'청옥', color:'#47ffda', cost:0},
+  gold:{name:'금빛', color:'#ffce45', cost:120},
+  violet:{name:'자운', color:'#bf89ff', cost:190},
+  frost:{name:'서리', color:'#acf0ff', cost:50, gems:true}
+}
+export const gears: Record<Gear,{name:string, effect:string, cost:number}> = {
+  none:{name:'맨손',effect:'기본 능력치',cost:0},
+  wraps:{name:'강철 붕대',effect:'타격 피해 +10%',cost:80},
+  charm:{name:'수호 부적',effect:'최대 체력 +15',cost:100},
+  boots:{name:'질풍 각반',effect:'이동 거리 +20%',cost:100}
+}
+
+export const skills:Record<Skill,{name:string, effect:string, cost:number}> = {
+  standard:{name:'기본기',effect:'추가 효과 없음',cost:0},
+  reversal:{name:'기공 반격',effect:'튕겨 내면 기 28 추가 충전',cost:120},
+  finisher:{name:'연환각',effect:'약공격 3연타 막타 위력 +6',cost:140}
+}
+
+export const products = [
+  {sku:'inkrivals.starter.v1', name:'첫걸음 팩', contents:'코인 150 + 결정 20', coins:150, crystals:20, icon:'box'},
+  {sku:'inkrivals.crystals.v1', name:'서리 결정 팩', contents:'결정 50 · 서리 외형 교환 가능', coins:0, crystals:50, icon:'gem'}
+] as const
+
+export type Sku = typeof products[number]['sku']
+type Receipt = {sku:Sku, transactionId:string}
+type Purchase = {status:'success', receipt:Receipt} | {status:'cancel'|'failure'}
+export interface BillingProvider {
+  purchase(sku:Sku): Promise<Purchase>
+}
+
+export class MockBilling implements BillingProvider {
+  constructor(private outcome:Purchase['status']){}
+  async purchase(sku:Sku): Promise<Purchase> {
+    if (this.outcome !== 'success') return {status:this.outcome}
+    return {status:'success', receipt:{sku, transactionId:'local-'+sku}}
+  }
+}
+
+export const SAVE_KEY = 'ink-rivals:profile:v1'
+export type Profile = {
+  version:1, cleared:number, coins:number, crystals:number, wins:number,
+  gear:Gear, skill:Skill, ownedSkills:Skill[], skin:Skin, ownedGear:Gear[], ownedSkins:Skin[],
+  receipts:Receipt[], sound:boolean, reduced:boolean
+}
+export function fresh():Profile {
+  return { version:1, cleared:0, coins:0, crystals:0, wins:0, gear:'none', skin:'jade',
+    skill:'standard', ownedSkills:['standard'], ownedGear:['none'], ownedSkins:['jade'], receipts:[], sound:true, reduced:false }
+}
+
+function isKnown<T extends object>(table:T, value:unknown): value is keyof T {
+  return typeof value === 'string' && Object.hasOwn(table,value)
+}
+function validReceipt(r:Receipt) {
+  return r && products.some(p=>p.sku===r.sku) && typeof r.transactionId==='string' && /^[a-zA-Z0-9._-]{1,128}$/.test(r.transactionId)
+}
+
+export function decode(raw:string):Profile {
+  const p:Profile=JSON.parse(raw)
+  // Early v1 saves predate the technique slot.
+  if(p?.version===1 && !Object.hasOwn(p,'skill') && !Object.hasOwn(p,'ownedSkills')){
+    p.skill='standard'
+    p.ownedSkills=['standard']
+  }
+  if (p?.version!==1 || ![p.cleared,p.wins,p.coins,p.crystals].every(n=>Number.isSafeInteger(n) && n>=0)
+    || p.cleared>rivals.length || p.cleared>p.wins || typeof p.sound!=='boolean' || typeof p.reduced!=='boolean'
+    || !Array.isArray(p.ownedSkills) || !p.ownedSkills.includes('standard') || !p.ownedSkills.includes(p.skill)
+    || new Set(p.ownedSkills).size!==p.ownedSkills.length || !p.ownedSkills.every(k=>isKnown(skills,k))
+    || !Array.isArray(p.ownedGear) || !p.ownedGear.includes('none') || !p.ownedGear.includes(p.gear)
+    || new Set(p.ownedGear).size!==p.ownedGear.length || !p.ownedGear.every(k=>isKnown(gears,k)) || !Array.isArray(p.ownedSkins)
+    || new Set(p.ownedSkins).size!==p.ownedSkins.length || !p.ownedSkins.includes('jade') || !p.ownedSkins.includes(p.skin) || !p.ownedSkins.every(k=>isKnown(skins,k))
+    || !Array.isArray(p.receipts) || !p.receipts.every(validReceipt)
+    || new Set(p.receipts.map(r=>r.sku)).size!==p.receipts.length
+    || new Set(p.receipts.map(r=>r.transactionId)).size!==p.receipts.length) throw Error('invalid profile')
+  return p
+}
+
+export function settle(p:Profile, rival:number, won:boolean, practice:boolean) {
+  if(!Number.isInteger(rival) || !rivals[rival] || rival>p.cleared || practice || !won) {
+    return {coins:0, crystals:0, first:false}
+  }
+  const first = rival===p.cleared
+  const coins = first?rivals[rival].reward:40
+  const crystals = first?[10,10,10,20][rival]:0
+  p.coins+=coins
+  p.crystals+=crystals
+  p.wins++
+  if(first) p.cleared++
+  return {coins, crystals, first}
+}
+
+export function equip(p:Profile, item:string):string {
+  if(isKnown(skills,item)) {
+    const s=skills[item]
+    if(!p.ownedSkills.includes(item)){
+      if (p.coins<s.cost) return '코인이 부족합니다'
+      p.coins-=s.cost
+      p.ownedSkills.push(item)
+    }
+    p.skill=item
+    return s.name+' 장착 완료'
+  }
+  if(isKnown(gears,item)) {
+    const g=gears[item]
+    if(!p.ownedGear.includes(item)){
+      if (p.coins<g.cost) return '코인이 부족합니다'
+      p.coins-=g.cost
+      p.ownedGear.push(item)
+    }
+    p.gear=item
+    return g.name+' 장착 완료'
+  }
+  if(isKnown(skins,item)) {
+    const s=skins[item]
+    const currency=s.gems?'crystals':'coins'
+    if(!p.ownedSkins.includes(item)){
+      if (p[currency]<s.cost) return (s.gems?'결정이':'코인이')+' 부족합니다'
+      p[currency]-=s.cost
+      p.ownedSkins.push(item)
+    }
+    p.skin=item
+    return s.name+' 적용 완료'
+  }
+  return '알 수 없는 아이템입니다'
+}
+
+export function fulfill(p:Profile, result:Purchase) {
+  if(result.status==='cancel') return '모의 구매를 취소했습니다'
+  if(result.status!=='success' || !validReceipt(result.receipt)) return '모의 구매 실패 · 지급된 상품이 없습니다'
+  const r=result.receipt
+  if(p.receipts.some(item=>item.sku===r.sku || item.transactionId===r.transactionId)) return '이미 지급된 상품입니다'
+  const product=products.find(item=>item.sku===r.sku)!
+  p.coins+=product.coins
+  p.crystals+=product.crystals
+  p.receipts.push(r)
+  return product.name+' 지급 완료'
+}
+
+// Never overwrite a corrupt or incompatible profile. Keep the current session playable.
+export class Profiles {
+  current=fresh()
+  temporary=false
+  constructor(private storage:Pick<Storage,'getItem'|'setItem'>, reduced=false){
+    this.current.reduced=reduced
+    this.reload()
+  }
+
+  reload() {
+    if(this.temporary) return
+    try {
+      const raw=this.storage.getItem(SAVE_KEY)
+      if(raw!==null) this.current=decode(raw)
+    } catch { this.temporary=true }
+  }
+
+  update<T>(mutate:(p:Profile)=>T):T {
+    this.reload()
+    const next=structuredClone(this.current)
+    const result=mutate(next)
+    const raw=JSON.stringify(next)
+    this.current=decode(raw)
+    if(!this.temporary) {
+      try { this.storage.setItem(SAVE_KEY,raw) } catch { this.temporary=true }
+    }
+    return result
+  }
+}

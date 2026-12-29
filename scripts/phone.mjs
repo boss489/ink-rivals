@@ -1,0 +1,73 @@
+import {chromium} from 'playwright'
+import {mkdirSync,writeFileSync} from 'node:fs'
+import {resolve} from 'node:path'
+import assert from 'node:assert/strict'
+
+export const base=process.env.BASE_URL||'http://127.0.0.1:4173/ink-rivals/'
+export const key='ink-rivals:profile:v1'
+export const save=(name,data)=>writeFileSync('artifacts/'+name+'.json',JSON.stringify(data,null,2)+'\n')
+export const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+export const launch=async()=>{
+  process.env.TMPDIR=resolve('.cache/browser')
+  mkdirSync(process.env.TMPDIR,{recursive:true})
+  mkdirSync('artifacts',{recursive:true})
+  return chromium.launch({channel:'chrome',headless:true,args:['--disable-background-networking']})
+}
+
+export async function phone(browser,width=844,height=390,deviceScaleFactor=3) {
+  const page=await browser.newPage({viewport:{width,height},deviceScaleFactor,isMobile:true,hasTouch:true,locale:'ko-KR'})
+  const cdp=await page.context().newCDPSession(page)
+  const errors=[]
+  page.on('pageerror',e=>errors.push(String(e)))
+  page.on('response',r=>{if(r.status()>=400) errors.push(r.status()+' '+r.url())})
+  page.on('request',r=>{if(!r.url().startsWith(base)) errors.push(r.url())})
+  await page.addInitScript(()=>{
+    window.events=[]
+    for (const type of ['pointerdown','pointerup','pointercancel','touchstart','touchend','touchcancel']){
+      document.addEventListener(type,e=>{
+        const b=e.target.closest('button')
+        window.events.push({ms:Math.round(performance.now()),type:e.type,trusted:e.isTrusted,
+          action:b?.dataset.action||b?.dataset.go,touches:e.touches?.length,source:e.pointerType,id:e.pointerId})
+      },true)
+    }
+  })
+  const open=async()=>{
+    await page.goto(base)
+    await page.evaluate(()=>document.fonts.ready)
+    await page.waitForFunction(()=>document.querySelector('#ui.home'))
+  }
+  const action=k=>'[data-action="'+k+'"]'
+  const go=k=>'[data-go="'+k+'"]'
+  const tap=async k=>{
+    const b=await page.locator(go(k)).last().boundingBox()
+    assert(b,'no target '+k)
+    await page.touchscreen.tap(b.x+b.width/2,b.y+b.height/2)
+  }
+  const shot=async name=>page.screenshot({path:'artifacts/'+name+'.png',scale:'css'})
+  const profile=async()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key)
+  const touches=new Map()
+  let coords={}
+  const calibrate=async()=>coords=await page.locator('[data-action]').evaluateAll(nodes=>Object.fromEntries(nodes.map(b=>{
+    const {x,y,width,height}=b.getBoundingClientRect()
+    return [b.dataset.action,{x:Math.round(x+width/2),y:Math.round(y+height/2)}]
+  })))
+  const press=async(k,id=1)=>{
+    assert(coords[k],k)
+    touches.set(id,{...coords[k],id})
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[touches.get(id)]})
+  }
+  const lift=async(id=1)=>{
+    const ended=touches.get(id)
+    touches.delete(id)
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:touches.size?[ended]:[]})
+  }
+  const cancel=async()=>{
+    touches.clear()
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]})
+  }
+  const end=async()=>{
+    await page.close()
+    assert.deepEqual(errors,[])
+  }
+  return {page,cdp,open,tap,go,action,calibrate,profile,press,lift,cancel,shot,end}
+}
