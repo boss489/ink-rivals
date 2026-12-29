@@ -1,0 +1,2626 @@
+{
+  "base": "http://127.0.0.1:4191/ink-rivals/",
+  "browser": "159.0.8154.113",
+  "screens": [
+    {
+      "size": [
+        568,
+        320
+      ],
+      "dpr": 2,
+      "checks": [
+        {
+          "name": "default",
+          "boxes": {
+            "close": {
+              "x": 422.421875,
+              "y": 36.265625,
+              "w": 42,
+              "h": 42
+            },
+            "dpad": {
+              "x": 116.640625,
+              "y": 114.546875,
+              "w": 163.953125,
+              "h": 44
+            },
+            "joystick": {
+              "x": 287.40625,
+              "y": 114.546875,
+              "w": 163.953125,
+              "h": 44
+            },
+            "sound": {
+              "x": 116.640625,
+              "y": 191.65625,
+              "w": 334.71875,
+              "h": 42
+            },
+            "reduced": {
+              "x": 116.640625,
+              "y": 238.921875,
+              "w": 334.71875,
+              "h": 42
+            }
+          },
+          "errors": []
+        },
+        {
+          "name": "selected",
+          "boxes": {
+            "close": {
+              "x": 422.421875,
+              "y": 36.265625,
+              "w": 42,
+              "h": 42
+            },
+            "dpad": {
+              "x": 116.640625,
+              "y": 114.546875,
+              "w": 163.953125,
+              "h": 44
+            },
+            "joystick": {
+              "x": 287.40625,
+              "y": 114.546875,
+              "w": 163.953125,
+              "h": 44
+            },
+            "sound": {
+              "x": 116.640625,
+              "y": 191.65625,
+              "w": 334.71875,
+              "h": 42
+            },
+            "reduced": {
+              "x": 116.640625,
+              "y": 238.921875,
+              "w": 334.71875,
+              "h": 42
+            }
+          },
+          "errors": []
+        },
+        {
+          "name": "guide",
+          "boxes": {
+            "close": {
+              "x": 494.890625,
+              "y": 34.828125,
+              "w": 42,
+              "h": 42
+            },
+            "practice-go": {
+              "x": 232.34375,
+              "y": 240.375,
+              "w": 103.28125,
+              "h": 42
+            }
+          },
+          "errors": []
+        },
+        {
+          "name": "idle",
+          "boxes": {
+            "hud": {
+              "x": 17.03125,
+              "y": 11.515625,
+              "w": 533.9375,
+              "h": 44.078125
+            },
+            "coach": {
+              "x": 182.234375,
+              "y": 273.09375,
+              "w": 162.125,
+              "h": 30.90625
+            },
+            "stick": {
+              "x": 17.03125,
+              "y": 162.625,
+              "w": 144.578125,
+              "h": 144.578125
+            },
+            "light": {
+              "x": 365.03125,
+              "y": 247.359375,
+              "w": 59.84375,
+              "h": 59.84375
+            },
+            "heavy": {
+              "x": 431.28125,
+              "y": 237.75,
+              "w": 59.84375,
+              "h": 59.84375
+            },
+            "guard": {
+              "x": 497.53125,
+              "y": 253.765625,
+              "w": 53.4375,
+              "h": 53.4375
+            },
+            "special": {
+              "x": 497.53125,
+              "y": 188.578125,
+              "w": 53.4375,
+              "h": 53.4375
+            }
+          },
+          "errors": []
+        },
+        {
+          "name": "crouch",
+          "boxes": {
+            "hud": {
+              "x": 17.03125,
+              "y": 11.515625,
+              "w": 533.9375,
+              "h": 44.078125
+            },
+            "coach": {
+              "x": 180.5390625,
+              "y": 273.09375,
+              "w": 165.515625,
+              "h": 30.90625
+            },
+            "stick": {
+              "x": 17.03125,
+              "y": 162.625,
+              "w": 144.578125,
+              "h": 144.578125
+            },
+            "light": {
+              "x": 365.03125,
+              "y": 247.359375,
+              "w": 59.84375,
+              "h": 59.84375
+            },
+            "heavy": {
+              "x": 431.28125,
+              "y": 237.75,
+              "w": 59.84375,
+              "h": 59.84375
+            },
+            "guard": {
+              "x": 497.53125,
+              "y": 253.765625,
+              "w": 53.4375,
+              "h": 53.4375
+            },
+            "special": {
+              "x": 497.53125,
+              "y": 188.578125,
+              "w": 53.4375,
+              "h": 53.4375
+            }
+          },
+          "errors": []
+        },
+        {
+          "name": "rotation-pause",
+          "boxes": {
+            "home": {
+              "x": 137.734375,
+              "y": 168.859375,
+              "w": 69.5625,
+              "h": 42
+            },
+            "guide": {
+              "x": 216.046875,
+              "y": 168.859375,
+              "w": 69.421875,
+              "h": 42
+            },
+            "retry": {
+              "x": 294.21875,
+              "y": 168.859375,
+              "w": 69.421875,
+              "h": 42
+            },
+            "resume": {
+              "x": 372.390625,
+              "y": 168.859375,
+              "w": 57.875,
+              "h": 42
+            }
+          },
+          "errors": []
+        },
+        {
+          "name": "resume",
+          "boxes": {
+            "hud": {
+              "x": 17.03125,
+              "y": 11.515625,
+              "w": 533.9375,
+              "h": 44.078125
+            },
+            "coach": {
+              "x": 182.234375,
+              "y": 273.09375,
+              "w": 162.125,
+              "h": 30.90625
+            },
+            "stick": {
+              "x": 17.03125,
+              "y": 162.625,
+              "w": 144.578125,
+              "h": 144.578125
+            },
+            "light": {
+              "x": 365.03125,
+              "y": 247.359375,
+              "w": 59.84375,
+              "h": 59.84375
+            },
+            "heavy": {
+              "x": 431.28125,
+              "y": 237.75,
+              "w": 59.84375,
+              "h": 59.84375
+            },
+            "guard": {
+              "x": 497.53125,
+              "y": 253.765625,
+              "w": 53.4375,
+              "h": 53.4375
+            },
+            "special": {
+              "x": 497.53125,
+              "y": 188.578125,
+              "w": 53.4375,
+              "h": 53.4375
+            }
+          },
+          "errors": []
+        },
+        {
+          "name": "insets",
+          "boxes": {
+            "hud": {
+              "x": 34,
+              "y": 11.515625,
+              "w": 500,
+              "h": 44.078125
+            },
+            "coach": {
+              "x": 184.578125,
+              "y": 249.75,
+              "w": 157.4375,
+              "h": 46.0625
+            },
+            "stick": {
+              "x": 34,
+              "y": 154.421875,
+              "w": 144.578125,
+              "h": 144.578125
+            },
+            "light": {
+              "x": 348.0625,
+              "y": 239.15625,
+              "w": 59.84375,
+              "h": 59.84375
+            },
+            "heavy": {
+              "x": 414.3125,
+              "y": 229.546875,
+              "w": 59.84375,
+              "h": 59.84375
+            },
+            "guard": {
+              "x": 480.5625,
+              "y": 245.5625,
+              "w": 53.4375,
+              "h": 53.4375
+            },
+            "special": {
+              "x": 480.5625,
+              "y": 180.375,
+              "w": 53.4375,
+              "h": 53.4375
+            }
+          },
+          "errors": []
+        }
+      ],
+      "positions": [
+        {
+          "direction": "neutral",
+          "dx": 0,
+          "dy": 0
+        },
+        {
+          "direction": "down",
+          "dx": 0,
+          "dy": 39.75897979736328
+        },
+        {
+          "direction": "neutral",
+          "dx": 0,
+          "dy": 0
+        },
+        {
+          "direction": "right",
+          "dx": 39.75898742675781,
+          "dy": 0
+        },
+        {
+          "direction": "neutral",
+          "dx": 0,
+          "dy": 0
+        },
+        {
+          "direction": "neutral",
+          "dx": 0,
+          "dy": 0
+        }
+      ],
+      "events": [
+        {
+          "ms": 109,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "settings",
+          "source": "touch",
+          "id": 2
+        },
+        {
+          "ms": 232,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "settings",
+          "touches": 1
+        },
+        {
+          "ms": 232,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "settings",
+          "source": "touch",
+          "id": 2
+        },
+        {
+          "ms": 232,
+          "type": "touchend",
+          "trusted": true,
+          "action": "settings",
+          "touches": 0
+        },
+        {
+          "ms": 258,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "joystick",
+          "source": "touch",
+          "id": 3
+        },
+        {
+          "ms": 258,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "joystick",
+          "touches": 1
+        },
+        {
+          "ms": 258,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "joystick",
+          "source": "touch",
+          "id": 3
+        },
+        {
+          "ms": 258,
+          "type": "touchend",
+          "trusted": true,
+          "action": "joystick",
+          "touches": 0
+        },
+        {
+          "ms": 324,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "close",
+          "source": "touch",
+          "id": 4
+        },
+        {
+          "ms": 324,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "close",
+          "touches": 1
+        },
+        {
+          "ms": 324,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "close",
+          "source": "touch",
+          "id": 4
+        },
+        {
+          "ms": 324,
+          "type": "touchend",
+          "trusted": true,
+          "action": "close",
+          "touches": 0
+        },
+        {
+          "ms": 341,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "practice",
+          "source": "touch",
+          "id": 5
+        },
+        {
+          "ms": 341,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "practice",
+          "touches": 1
+        },
+        {
+          "ms": 342,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "practice",
+          "source": "touch",
+          "id": 5
+        },
+        {
+          "ms": 342,
+          "type": "touchend",
+          "trusted": true,
+          "action": "practice",
+          "touches": 0
+        },
+        {
+          "ms": 408,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "practice-go",
+          "source": "touch",
+          "id": 6
+        },
+        {
+          "ms": 408,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "practice-go",
+          "touches": 1
+        },
+        {
+          "ms": 408,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "practice-go",
+          "source": "touch",
+          "id": 6
+        },
+        {
+          "ms": 408,
+          "type": "touchend",
+          "trusted": true,
+          "action": "practice-go",
+          "touches": 0
+        },
+        {
+          "ms": 1792,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "joystick",
+          "source": "touch",
+          "id": 7
+        },
+        {
+          "ms": 1792,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "joystick",
+          "touches": 1
+        },
+        {
+          "ms": 1891,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "joystick",
+          "source": "touch",
+          "id": 7
+        },
+        {
+          "ms": 1891,
+          "type": "touchend",
+          "trusted": true,
+          "action": "joystick",
+          "touches": 0
+        },
+        {
+          "ms": 1925,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "joystick",
+          "source": "touch",
+          "id": 8
+        },
+        {
+          "ms": 1925,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "joystick",
+          "touches": 1
+        },
+        {
+          "ms": 1991,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "joystick",
+          "source": "touch",
+          "id": 8
+        },
+        {
+          "ms": 1991,
+          "type": "touchend",
+          "trusted": true,
+          "action": "joystick",
+          "touches": 0
+        },
+        {
+          "ms": 2009,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "resume",
+          "source": "touch",
+          "id": 9
+        },
+        {
+          "ms": 2009,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "resume",
+          "touches": 1
+        },
+        {
+          "ms": 2009,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "resume",
+          "source": "touch",
+          "id": 9
+        },
+        {
+          "ms": 2009,
+          "type": "touchend",
+          "trusted": true,
+          "action": "resume",
+          "touches": 0
+        },
+        {
+          "ms": 2041,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "pause",
+          "source": "touch",
+          "id": 10
+        },
+        {
+          "ms": 2041,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "pause",
+          "touches": 1
+        },
+        {
+          "ms": 2041,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "pause",
+          "source": "touch",
+          "id": 10
+        },
+        {
+          "ms": 2041,
+          "type": "touchend",
+          "trusted": true,
+          "action": "pause",
+          "touches": 0
+        },
+        {
+          "ms": 2058,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "retry",
+          "source": "touch",
+          "id": 11
+        },
+        {
+          "ms": 2058,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "retry",
+          "touches": 1
+        },
+        {
+          "ms": 2058,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "retry",
+          "source": "touch",
+          "id": 11
+        },
+        {
+          "ms": 2058,
+          "type": "touchend",
+          "trusted": true,
+          "action": "retry",
+          "touches": 0
+        }
+      ]
+    },
+    {
+      "size": [
+        667,
+        375
+      ],
+      "dpr": 2,
+      "checks": [
+        {
+          "name": "default",
+          "boxes": {
+            "close": {
+              "x": 503.09375,
+              "y": 50.125,
+              "w": 42,
+              "h": 45
+            },
+            "dpad": {
+              "x": 137.25,
+              "y": 138.5625,
+              "w": 192.25,
+              "h": 48.75
+            },
+            "joystick": {
+              "x": 337.5,
+              "y": 138.5625,
+              "w": 192.25,
+              "h": 48.75
+            },
+            "sound": {
+              "x": 137.25,
+              "y": 225.046875,
+              "w": 392.5,
+              "h": 45
+            },
+            "reduced": {
+              "x": 137.25,
+              "y": 276.234375,
+              "w": 392.5,
+              "h": 45
+            }
+          },
+          "errors": []
+        },
+        {
+          "name": "selected",
+          "boxes": {
+            "close": {
+              "x": 503.09375,
+              "y": 50.125,
+              "w": 42,
+              "h": 45
+            },
+            "dpad": {
+              "x": 137.25,
+              "y": 138.5625,
+              "w": 192.25,
+              "h": 48.75
+            },
+            "joystick": {
+              "x": 337.5,
+              "y": 138.5625,
+              "w": 192.25,
+              "h": 48.75
+            },
+            "sound": {
+              "x": 137.25,
+              "y": 225.046875,
+              "w": 392.5,
+              "h": 45
+            },
+            "reduced": {
+              "x": 137.25,
+              "y": 276.234375,
+              "w": 392.5,
+              "h": 45
+            }
+          },
+          "errors": []
+        },
+        {
+          "name": "guide",
+          "boxes": {
+            "close": {
+              "x": 588.65625,
+              "y": 44.515625,
+              "w": 42,
+              "h": 42
+            },
+            "practice-go": {
+              "x": 276.171875,
+              "y": 281.84375,
+              "w": 114.65625,
+              "h": 45
+            }
+          },
+          "errors": []
+        },
+        {
+          "name": "idle",
+          "boxes": {
+            "hud": {
+              "x": 20,
+              "y": 13.5,
+              "w": 627,
+              "h": 49.796875
+            },
+            "coach": {
+              "x": 219.1171875,
+              "y": 318.21875,
+              "w": 179.890625,
+              "h": 34.28125
+            },
+            "stick": {
+              "x": 20,
+              "y": 187.171875,
+              "w": 169.078125,
+              "h": 169.078125
+            },
+            "light": {
+              "x": 429.125,
+              "y": 286.125,
+              "w": 70.125,
+              "h": 70.125
+            },
+            "heavy": {
+              "x": 506.75,
+              "y": 274.859375,
+              "w": 70.125,
+              "h": 70.125
+            },
+            "guard": {
+              "x": 584.375,
+              "y": 293.625,
+              "w": 62.625,
+              "h": 62.625
+            },
+            "special": {
+              "x": 584.375,
+              "y": 217.234375,
+              "w": 62.625,
+              "h": 62.625
+            }
+          },
+          "errors": []
+        },
+        {
+          "name": "crouch",
+          "boxes": {
+            "hud": {
+              "x": 20,
+              "y": 13.5,
+              "w": 627,
+              "h": 49.796875
+            },
+            "coach": {
+              "x": 217.234375,
+              "y": 318.21875,
+              "w": 183.65625,
+              "h": 34.28125
+            },
+            "stick": {
+              "x": 20,
+              "y": 187.171875,
+              "w": 169.078125,
+              "h": 169.078125
+            },
+            "light": {
+              "x": 429.125,
+              "y": 286.125,
+              "w": 70.125,
+              "h": 70.125
+            },
+            "heavy": {
+              "x": 506.75,
+              "y": 274.859375,
+              "w": 70.125,
+              "h": 70.125
+            },
+            "guard": {
+              "x": 584.375,
+              "y": 293.625,
+              "w": 62.625,
+              "h": 62.625
+            },
+            "special": {
+              "x": 584.375,
+              "y": 217.234375,
+              "w": 62.625,
+              "h": 62.625
+            }
+          },
+          "errors": []
+        },
+        {
+          "name": "rotation-pause",
+          "boxes": {
+            "home": {
+              "x": 171.109375,
+              "y": 198.65625,
+              "w": 77.25,
+              "h": 45
+            },
+            "guide": {
+              "x": 258.0625,
+              "y": 198.65625,
+              "w": 77.078125,
+              "h": 45
+            },
+            "retry": {
+              "x": 344.84375,
+              "y": 198.65625,
+              "w": 77.078125,
+              "h": 45
+            },
+            "resume": {
+              "x": 431.625,
+              "y": 198.65625,
+              "w": 64.25,
+              "h": 45
+            }
+          },
+          "errors": []
+        },
+        {
+          "name": "resume",
+          "boxes": {
+            "hud": {
+              "x": 20,
+              "y": 13.5,
+              "w": 627,
+              "h": 49.796875
+            },
+            "coach": {
+              "x": 219.1171875,
+              "y": 318.21875,
+              "w": 179.890625,
+              "h": 34.28125
+            },
+            "stick": {
+              "x": 20,
+              "y": 187.171875,
+              "w": 169.078125,
+              "h": 169.078125
+            },
+            "light": {
+              "x": 429.125,
+              "y": 286.125,
+              "w": 70.125,
+              "h": 70.125
+            },
+            "heavy": {
+              "x": 506.75,
+              "y": 274.859375,
+              "w": 70.125,
+              "h": 70.125
+            },
+            "guard": {
+              "x": 584.375,
+              "y": 293.625,
+              "w": 62.625,
+              "h": 62.625
+            },
+            "special": {
+              "x": 584.375,
+              "y": 217.234375,
+              "w": 62.625,
+              "h": 62.625
+            }
+          },
+          "errors": []
+        },
+        {
+          "name": "insets",
+          "boxes": {
+            "hud": {
+              "x": 34,
+              "y": 13.5,
+              "w": 599,
+              "h": 49.796875
+            },
+            "coach": {
+              "x": 219.1171875,
+              "y": 315.96875,
+              "w": 179.890625,
+              "h": 34.28125
+            },
+            "stick": {
+              "x": 34,
+              "y": 184.921875,
+              "w": 169.078125,
+              "h": 169.078125
+            },
+            "light": {
+              "x": 415.125,
+              "y": 283.875,
+              "w": 70.125,
+              "h": 70.125
+            },
+            "heavy": {
+              "x": 492.75,
+              "y": 272.609375,
+              "w": 70.125,
+              "h": 70.125
+            },
+            "guard": {
+              "x": 570.375,
+              "y": 291.375,
+              "w": 62.625,
+              "h": 62.625
+            },
+            "special": {
+              "x": 570.375,
+              "y": 214.984375,
+              "w": 62.625,
+              "h": 62.625
+            }
+          },
+          "errors": []
+        }
+      ],
+      "positions": [
+        {
+          "direction": "neutral",
+          "dx": 0,
+          "dy": 0
+        },
+        {
+          "direction": "down",
+          "dx": 0,
+          "dy": 46.496490478515625
+        },
+        {
+          "direction": "neutral",
+          "dx": 0,
+          "dy": 0
+        },
+        {
+          "direction": "right",
+          "dx": 46.49648666381836,
+          "dy": 0
+        },
+        {
+          "direction": "neutral",
+          "dx": 0,
+          "dy": 0
+        },
+        {
+          "direction": "neutral",
+          "dx": 0,
+          "dy": 0
+        }
+      ],
+      "events": [
+        {
+          "ms": 63,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "settings",
+          "source": "touch",
+          "id": 2
+        },
+        {
+          "ms": 65,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "settings",
+          "touches": 1
+        },
+        {
+          "ms": 65,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "settings",
+          "source": "touch",
+          "id": 2
+        },
+        {
+          "ms": 65,
+          "type": "touchend",
+          "trusted": true,
+          "action": "settings",
+          "touches": 0
+        },
+        {
+          "ms": 80,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "joystick",
+          "source": "touch",
+          "id": 3
+        },
+        {
+          "ms": 80,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "joystick",
+          "touches": 1
+        },
+        {
+          "ms": 80,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "joystick",
+          "source": "touch",
+          "id": 3
+        },
+        {
+          "ms": 80,
+          "type": "touchend",
+          "trusted": true,
+          "action": "joystick",
+          "touches": 0
+        },
+        {
+          "ms": 144,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "close",
+          "source": "touch",
+          "id": 4
+        },
+        {
+          "ms": 145,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "close",
+          "touches": 1
+        },
+        {
+          "ms": 145,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "close",
+          "source": "touch",
+          "id": 4
+        },
+        {
+          "ms": 145,
+          "type": "touchend",
+          "trusted": true,
+          "action": "close",
+          "touches": 0
+        },
+        {
+          "ms": 161,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "practice",
+          "source": "touch",
+          "id": 5
+        },
+        {
+          "ms": 161,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "practice",
+          "touches": 1
+        },
+        {
+          "ms": 161,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "practice",
+          "source": "touch",
+          "id": 5
+        },
+        {
+          "ms": 161,
+          "type": "touchend",
+          "trusted": true,
+          "action": "practice",
+          "touches": 0
+        },
+        {
+          "ms": 228,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "practice-go",
+          "source": "touch",
+          "id": 6
+        },
+        {
+          "ms": 228,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "practice-go",
+          "touches": 1
+        },
+        {
+          "ms": 228,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "practice-go",
+          "source": "touch",
+          "id": 6
+        },
+        {
+          "ms": 228,
+          "type": "touchend",
+          "trusted": true,
+          "action": "practice-go",
+          "touches": 0
+        },
+        {
+          "ms": 1611,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "joystick",
+          "source": "touch",
+          "id": 7
+        },
+        {
+          "ms": 1612,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "joystick",
+          "touches": 1
+        },
+        {
+          "ms": 1729,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "joystick",
+          "source": "touch",
+          "id": 7
+        },
+        {
+          "ms": 1729,
+          "type": "touchend",
+          "trusted": true,
+          "action": "joystick",
+          "touches": 0
+        },
+        {
+          "ms": 1761,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "joystick",
+          "source": "touch",
+          "id": 8
+        },
+        {
+          "ms": 1761,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "joystick",
+          "touches": 1
+        },
+        {
+          "ms": 1844,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "joystick",
+          "source": "touch",
+          "id": 8
+        },
+        {
+          "ms": 1844,
+          "type": "touchend",
+          "trusted": true,
+          "action": "joystick",
+          "touches": 0
+        },
+        {
+          "ms": 1863,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "resume",
+          "source": "touch",
+          "id": 9
+        },
+        {
+          "ms": 1863,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "resume",
+          "touches": 1
+        },
+        {
+          "ms": 1863,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "resume",
+          "source": "touch",
+          "id": 9
+        },
+        {
+          "ms": 1863,
+          "type": "touchend",
+          "trusted": true,
+          "action": "resume",
+          "touches": 0
+        },
+        {
+          "ms": 1896,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "pause",
+          "source": "touch",
+          "id": 10
+        },
+        {
+          "ms": 1896,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "pause",
+          "touches": 1
+        },
+        {
+          "ms": 1896,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "pause",
+          "source": "touch",
+          "id": 10
+        },
+        {
+          "ms": 1896,
+          "type": "touchend",
+          "trusted": true,
+          "action": "pause",
+          "touches": 0
+        },
+        {
+          "ms": 1911,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "retry",
+          "source": "touch",
+          "id": 11
+        },
+        {
+          "ms": 1911,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "retry",
+          "touches": 1
+        },
+        {
+          "ms": 1911,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "retry",
+          "source": "touch",
+          "id": 11
+        },
+        {
+          "ms": 1911,
+          "type": "touchend",
+          "trusted": true,
+          "action": "retry",
+          "touches": 0
+        }
+      ]
+    },
+    {
+      "size": [
+        844,
+        390
+      ],
+      "dpr": 3,
+      "checks": [
+        {
+          "name": "default",
+          "boxes": {
+            "close": {
+              "x": 596.90625,
+              "y": 52.453125,
+              "w": 43.21875,
+              "h": 46.796875
+            },
+            "dpad": {
+              "x": 223.28125,
+              "y": 143.765625,
+              "w": 193.65625,
+              "h": 50.6875
+            },
+            "joystick": {
+              "x": 427.0625,
+              "y": 143.765625,
+              "w": 193.65625,
+              "h": 50.6875
+            },
+            "sound": {
+              "x": 223.28125,
+              "y": 233.671875,
+              "w": 397.4375,
+              "h": 46.796875
+            },
+            "reduced": {
+              "x": 223.28125,
+              "y": 286.890625,
+              "w": 397.4375,
+              "h": 46.796875
+            }
+          },
+          "errors": []
+        },
+        {
+          "name": "selected",
+          "boxes": {
+            "close": {
+              "x": 596.90625,
+              "y": 52.453125,
+              "w": 43.21875,
+              "h": 46.796875
+            },
+            "dpad": {
+              "x": 223.28125,
+              "y": 143.765625,
+              "w": 193.65625,
+              "h": 50.6875
+            },
+            "joystick": {
+              "x": 427.0625,
+              "y": 143.765625,
+              "w": 193.65625,
+              "h": 50.6875
+            },
+            "sound": {
+              "x": 223.28125,
+              "y": 233.671875,
+              "w": 397.4375,
+              "h": 46.796875
+            },
+            "reduced": {
+              "x": 223.28125,
+              "y": 286.890625,
+              "w": 397.4375,
+              "h": 46.796875
+            }
+          },
+          "errors": []
+        },
+        {
+          "name": "guide",
+          "boxes": {
+            "close": {
+              "x": 710.328125,
+              "y": 46.609375,
+              "w": 42.890625,
+              "h": 42.890625
+            },
+            "practice-go": {
+              "x": 362.359375,
+              "y": 292.734375,
+              "w": 119.25,
+              "h": 46.796875
+            }
+          },
+          "errors": []
+        },
+        {
+          "name": "idle",
+          "boxes": {
+            "hud": {
+              "x": 33.75,
+              "y": 14.03125,
+              "w": 776.5,
+              "h": 51.765625
+            },
+            "coach": {
+              "x": 303.0859375,
+              "y": 330.921875,
+              "w": 187.140625,
+              "h": 35.6875
+            },
+            "stick": {
+              "x": 33.75,
+              "y": 194.515625,
+              "w": 175.984375,
+              "h": 175.984375
+            },
+            "light": {
+              "x": 583.625,
+              "y": 297.5625,
+              "w": 72.9375,
+              "h": 72.9375
+            },
+            "heavy": {
+              "x": 664.375,
+              "y": 285.84375,
+              "w": 72.9375,
+              "h": 72.9375
+            },
+            "guard": {
+              "x": 745.125,
+              "y": 305.375,
+              "w": 65.125,
+              "h": 65.125
+            },
+            "special": {
+              "x": 745.125,
+              "y": 225.921875,
+              "w": 65.125,
+              "h": 65.125
+            }
+          },
+          "errors": []
+        },
+        {
+          "name": "crouch",
+          "boxes": {
+            "hud": {
+              "x": 33.75,
+              "y": 14.03125,
+              "w": 776.5,
+              "h": 51.765625
+            },
+            "coach": {
+              "x": 301.125,
+              "y": 330.921875,
+              "w": 191.0625,
+              "h": 35.6875
+            },
+            "stick": {
+              "x": 33.75,
+              "y": 194.515625,
+              "w": 175.984375,
+              "h": 175.984375
+            },
+            "light": {
+              "x": 583.625,
+              "y": 297.5625,
+              "w": 72.9375,
+              "h": 72.9375
+            },
+            "heavy": {
+              "x": 664.375,
+              "y": 285.84375,
+              "w": 72.9375,
+              "h": 72.9375
+            },
+            "guard": {
+              "x": 745.125,
+              "y": 305.375,
+              "w": 65.125,
+              "h": 65.125
+            },
+            "special": {
+              "x": 745.125,
+              "y": 225.921875,
+              "w": 65.125,
+              "h": 65.125
+            }
+          },
+          "errors": []
+        },
+        {
+          "name": "rotation-pause",
+          "boxes": {
+            "home": {
+              "x": 253.109375,
+              "y": 206.25,
+              "w": 80.328125,
+              "h": 46.796875
+            },
+            "guide": {
+              "x": 343.53125,
+              "y": 206.25,
+              "w": 80.171875,
+              "h": 46.796875
+            },
+            "retry": {
+              "x": 433.796875,
+              "y": 206.25,
+              "w": 80.171875,
+              "h": 46.796875
+            },
+            "resume": {
+              "x": 524.0625,
+              "y": 206.25,
+              "w": 66.828125,
+              "h": 46.796875
+            }
+          },
+          "errors": []
+        },
+        {
+          "name": "resume",
+          "boxes": {
+            "hud": {
+              "x": 33.75,
+              "y": 14.03125,
+              "w": 776.5,
+              "h": 51.765625
+            },
+            "coach": {
+              "x": 303.0859375,
+              "y": 330.921875,
+              "w": 187.140625,
+              "h": 35.6875
+            },
+            "stick": {
+              "x": 33.75,
+              "y": 194.515625,
+              "w": 175.984375,
+              "h": 175.984375
+            },
+            "light": {
+              "x": 583.625,
+              "y": 297.5625,
+              "w": 72.9375,
+              "h": 72.9375
+            },
+            "heavy": {
+              "x": 664.375,
+              "y": 285.84375,
+              "w": 72.9375,
+              "h": 72.9375
+            },
+            "guard": {
+              "x": 745.125,
+              "y": 305.375,
+              "w": 65.125,
+              "h": 65.125
+            },
+            "special": {
+              "x": 745.125,
+              "y": 225.921875,
+              "w": 65.125,
+              "h": 65.125
+            }
+          },
+          "errors": []
+        },
+        {
+          "name": "insets",
+          "boxes": {
+            "hud": {
+              "x": 59,
+              "y": 14.03125,
+              "w": 726,
+              "h": 51.765625
+            },
+            "coach": {
+              "x": 303.0859375,
+              "y": 329.421875,
+              "w": 187.140625,
+              "h": 35.6875
+            },
+            "stick": {
+              "x": 59,
+              "y": 193.015625,
+              "w": 175.984375,
+              "h": 175.984375
+            },
+            "light": {
+              "x": 558.375,
+              "y": 296.0625,
+              "w": 72.9375,
+              "h": 72.9375
+            },
+            "heavy": {
+              "x": 639.125,
+              "y": 284.34375,
+              "w": 72.9375,
+              "h": 72.9375
+            },
+            "guard": {
+              "x": 719.875,
+              "y": 303.875,
+              "w": 65.125,
+              "h": 65.125
+            },
+            "special": {
+              "x": 719.875,
+              "y": 224.421875,
+              "w": 65.125,
+              "h": 65.125
+            }
+          },
+          "errors": []
+        }
+      ],
+      "positions": [
+        {
+          "direction": "neutral",
+          "dx": 0,
+          "dy": 0
+        },
+        {
+          "direction": "down",
+          "dx": 0,
+          "dy": 48.39569091796875
+        },
+        {
+          "direction": "neutral",
+          "dx": 0,
+          "dy": 0
+        },
+        {
+          "direction": "right",
+          "dx": 48.39570617675781,
+          "dy": 0
+        },
+        {
+          "direction": "neutral",
+          "dx": 0,
+          "dy": 0
+        },
+        {
+          "direction": "neutral",
+          "dx": 0,
+          "dy": 0
+        }
+      ],
+      "events": [
+        {
+          "ms": 71,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "settings",
+          "source": "touch",
+          "id": 2
+        },
+        {
+          "ms": 72,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "settings",
+          "touches": 1
+        },
+        {
+          "ms": 72,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "settings",
+          "source": "touch",
+          "id": 2
+        },
+        {
+          "ms": 72,
+          "type": "touchend",
+          "trusted": true,
+          "action": "settings",
+          "touches": 0
+        },
+        {
+          "ms": 89,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "joystick",
+          "source": "touch",
+          "id": 3
+        },
+        {
+          "ms": 89,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "joystick",
+          "touches": 1
+        },
+        {
+          "ms": 89,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "joystick",
+          "source": "touch",
+          "id": 3
+        },
+        {
+          "ms": 89,
+          "type": "touchend",
+          "trusted": true,
+          "action": "joystick",
+          "touches": 0
+        },
+        {
+          "ms": 154,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "close",
+          "source": "touch",
+          "id": 4
+        },
+        {
+          "ms": 154,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "close",
+          "touches": 1
+        },
+        {
+          "ms": 154,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "close",
+          "source": "touch",
+          "id": 4
+        },
+        {
+          "ms": 154,
+          "type": "touchend",
+          "trusted": true,
+          "action": "close",
+          "touches": 0
+        },
+        {
+          "ms": 171,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "practice",
+          "source": "touch",
+          "id": 5
+        },
+        {
+          "ms": 171,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "practice",
+          "touches": 1
+        },
+        {
+          "ms": 171,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "practice",
+          "source": "touch",
+          "id": 5
+        },
+        {
+          "ms": 171,
+          "type": "touchend",
+          "trusted": true,
+          "action": "practice",
+          "touches": 0
+        },
+        {
+          "ms": 238,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "practice-go",
+          "source": "touch",
+          "id": 6
+        },
+        {
+          "ms": 238,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "practice-go",
+          "touches": 1
+        },
+        {
+          "ms": 238,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "practice-go",
+          "source": "touch",
+          "id": 6
+        },
+        {
+          "ms": 238,
+          "type": "touchend",
+          "trusted": true,
+          "action": "practice-go",
+          "touches": 0
+        },
+        {
+          "ms": 1638,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "joystick",
+          "source": "touch",
+          "id": 7
+        },
+        {
+          "ms": 1638,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "joystick",
+          "touches": 1
+        },
+        {
+          "ms": 1754,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "joystick",
+          "source": "touch",
+          "id": 7
+        },
+        {
+          "ms": 1754,
+          "type": "touchend",
+          "trusted": true,
+          "action": "joystick",
+          "touches": 0
+        },
+        {
+          "ms": 1787,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "joystick",
+          "source": "touch",
+          "id": 8
+        },
+        {
+          "ms": 1787,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "joystick",
+          "touches": 1
+        },
+        {
+          "ms": 1870,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "joystick",
+          "source": "touch",
+          "id": 8
+        },
+        {
+          "ms": 1870,
+          "type": "touchend",
+          "trusted": true,
+          "action": "joystick",
+          "touches": 0
+        },
+        {
+          "ms": 1889,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "resume",
+          "source": "touch",
+          "id": 9
+        },
+        {
+          "ms": 1889,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "resume",
+          "touches": 1
+        },
+        {
+          "ms": 1889,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "resume",
+          "source": "touch",
+          "id": 9
+        },
+        {
+          "ms": 1889,
+          "type": "touchend",
+          "trusted": true,
+          "action": "resume",
+          "touches": 0
+        },
+        {
+          "ms": 1920,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "pause",
+          "source": "touch",
+          "id": 10
+        },
+        {
+          "ms": 1920,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "pause",
+          "touches": 1
+        },
+        {
+          "ms": 1920,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "pause",
+          "source": "touch",
+          "id": 10
+        },
+        {
+          "ms": 1920,
+          "type": "touchend",
+          "trusted": true,
+          "action": "pause",
+          "touches": 0
+        },
+        {
+          "ms": 1938,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "retry",
+          "source": "touch",
+          "id": 11
+        },
+        {
+          "ms": 1938,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "retry",
+          "touches": 1
+        },
+        {
+          "ms": 1938,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "retry",
+          "source": "touch",
+          "id": 11
+        },
+        {
+          "ms": 1938,
+          "type": "touchend",
+          "trusted": true,
+          "action": "retry",
+          "touches": 0
+        }
+      ]
+    },
+    {
+      "size": [
+        932,
+        430
+      ],
+      "dpr": 3,
+      "checks": [
+        {
+          "name": "default",
+          "boxes": {
+            "close": {
+              "x": 658.921875,
+              "y": 57.5625,
+              "w": 47.65625,
+              "h": 51.59375
+            },
+            "dpad": {
+              "x": 246.84375,
+              "y": 158.59375,
+              "w": 213.5625,
+              "h": 55.890625
+            },
+            "joystick": {
+              "x": 471.578125,
+              "y": 158.59375,
+              "w": 213.5625,
+              "h": 55.890625
+            },
+            "sound": {
+              "x": 246.84375,
+              "y": 257.71875,
+              "w": 438.296875,
+              "h": 51.59375
+            },
+            "reduced": {
+              "x": 246.84375,
+              "y": 316.40625,
+              "w": 438.296875,
+              "h": 51.59375
+            }
+          },
+          "errors": []
+        },
+        {
+          "name": "selected",
+          "boxes": {
+            "close": {
+              "x": 658.921875,
+              "y": 57.5625,
+              "w": 47.65625,
+              "h": 51.59375
+            },
+            "dpad": {
+              "x": 246.84375,
+              "y": 158.59375,
+              "w": 213.5625,
+              "h": 55.890625
+            },
+            "joystick": {
+              "x": 471.578125,
+              "y": 158.59375,
+              "w": 213.5625,
+              "h": 55.890625
+            },
+            "sound": {
+              "x": 246.84375,
+              "y": 257.71875,
+              "w": 438.296875,
+              "h": 51.59375
+            },
+            "reduced": {
+              "x": 246.84375,
+              "y": 316.40625,
+              "w": 438.296875,
+              "h": 51.59375
+            }
+          },
+          "errors": []
+        },
+        {
+          "name": "guide",
+          "boxes": {
+            "close": {
+              "x": 783.984375,
+              "y": 51.125,
+              "w": 47.296875,
+              "h": 47.296875
+            },
+            "practice-go": {
+              "x": 400.25,
+              "y": 322.828125,
+              "w": 131.46875,
+              "h": 51.59375
+            }
+          },
+          "errors": []
+        },
+        {
+          "name": "idle",
+          "boxes": {
+            "hud": {
+              "x": 37.265625,
+              "y": 15.46875,
+              "w": 857.46875,
+              "h": 57.09375
+            },
+            "coach": {
+              "x": 334.6640625,
+              "y": 364.84375,
+              "w": 206.390625,
+              "h": 39.359375
+            },
+            "stick": {
+              "x": 37.265625,
+              "y": 214.875,
+              "w": 193.625,
+              "h": 193.625
+            },
+            "light": {
+              "x": 644.875,
+              "y": 328.078125,
+              "w": 80.421875,
+              "h": 80.421875
+            },
+            "heavy": {
+              "x": 733.90625,
+              "y": 315.15625,
+              "w": 80.421875,
+              "h": 80.421875
+            },
+            "guard": {
+              "x": 822.9375,
+              "y": 336.703125,
+              "w": 71.796875,
+              "h": 71.796875
+            },
+            "special": {
+              "x": 822.9375,
+              "y": 249.109375,
+              "w": 71.796875,
+              "h": 71.796875
+            }
+          },
+          "errors": []
+        },
+        {
+          "name": "crouch",
+          "boxes": {
+            "hud": {
+              "x": 37.265625,
+              "y": 15.46875,
+              "w": 857.46875,
+              "h": 57.09375
+            },
+            "coach": {
+              "x": 332.5,
+              "y": 364.84375,
+              "w": 210.71875,
+              "h": 39.359375
+            },
+            "stick": {
+              "x": 37.265625,
+              "y": 214.875,
+              "w": 193.625,
+              "h": 193.625
+            },
+            "light": {
+              "x": 644.875,
+              "y": 328.078125,
+              "w": 80.421875,
+              "h": 80.421875
+            },
+            "heavy": {
+              "x": 733.90625,
+              "y": 315.15625,
+              "w": 80.421875,
+              "h": 80.421875
+            },
+            "guard": {
+              "x": 822.9375,
+              "y": 336.703125,
+              "w": 71.796875,
+              "h": 71.796875
+            },
+            "special": {
+              "x": 822.9375,
+              "y": 249.109375,
+              "w": 71.796875,
+              "h": 71.796875
+            }
+          },
+          "errors": []
+        },
+        {
+          "name": "rotation-pause",
+          "boxes": {
+            "home": {
+              "x": 279.796875,
+              "y": 227.46875,
+              "w": 88.578125,
+              "h": 51.59375
+            },
+            "guide": {
+              "x": 379.5,
+              "y": 227.46875,
+              "w": 88.390625,
+              "h": 51.59375
+            },
+            "retry": {
+              "x": 479.015625,
+              "y": 227.46875,
+              "w": 88.390625,
+              "h": 51.59375
+            },
+            "resume": {
+              "x": 578.53125,
+              "y": 227.46875,
+              "w": 73.671875,
+              "h": 51.59375
+            }
+          },
+          "errors": []
+        },
+        {
+          "name": "resume",
+          "boxes": {
+            "hud": {
+              "x": 37.265625,
+              "y": 15.46875,
+              "w": 857.46875,
+              "h": 57.09375
+            },
+            "coach": {
+              "x": 334.6640625,
+              "y": 364.84375,
+              "w": 206.390625,
+              "h": 39.359375
+            },
+            "stick": {
+              "x": 37.265625,
+              "y": 214.875,
+              "w": 193.625,
+              "h": 193.625
+            },
+            "light": {
+              "x": 644.875,
+              "y": 328.078125,
+              "w": 80.421875,
+              "h": 80.421875
+            },
+            "heavy": {
+              "x": 733.90625,
+              "y": 315.15625,
+              "w": 80.421875,
+              "h": 80.421875
+            },
+            "guard": {
+              "x": 822.9375,
+              "y": 336.703125,
+              "w": 71.796875,
+              "h": 71.796875
+            },
+            "special": {
+              "x": 822.9375,
+              "y": 249.109375,
+              "w": 71.796875,
+              "h": 71.796875
+            }
+          },
+          "errors": []
+        },
+        {
+          "name": "insets",
+          "boxes": {
+            "hud": {
+              "x": 59,
+              "y": 15.46875,
+              "w": 814,
+              "h": 57.09375
+            },
+            "coach": {
+              "x": 334.6640625,
+              "y": 365.34375,
+              "w": 206.390625,
+              "h": 39.359375
+            },
+            "stick": {
+              "x": 59,
+              "y": 215.375,
+              "w": 193.625,
+              "h": 193.625
+            },
+            "light": {
+              "x": 623.140625,
+              "y": 328.578125,
+              "w": 80.421875,
+              "h": 80.421875
+            },
+            "heavy": {
+              "x": 712.171875,
+              "y": 315.65625,
+              "w": 80.421875,
+              "h": 80.421875
+            },
+            "guard": {
+              "x": 801.203125,
+              "y": 337.203125,
+              "w": 71.796875,
+              "h": 71.796875
+            },
+            "special": {
+              "x": 801.203125,
+              "y": 249.609375,
+              "w": 71.796875,
+              "h": 71.796875
+            }
+          },
+          "errors": []
+        }
+      ],
+      "positions": [
+        {
+          "direction": "neutral",
+          "dx": 0,
+          "dy": 0
+        },
+        {
+          "direction": "down",
+          "dx": 0,
+          "dy": 53.24688720703125
+        },
+        {
+          "direction": "neutral",
+          "dx": 0,
+          "dy": 0
+        },
+        {
+          "direction": "right",
+          "dx": 53.24687194824219,
+          "dy": 0
+        },
+        {
+          "direction": "neutral",
+          "dx": 0,
+          "dy": 0
+        },
+        {
+          "direction": "neutral",
+          "dx": 0,
+          "dy": 0
+        }
+      ],
+      "events": [
+        {
+          "ms": 71,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "settings",
+          "source": "touch",
+          "id": 2
+        },
+        {
+          "ms": 72,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "settings",
+          "touches": 1
+        },
+        {
+          "ms": 73,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "settings",
+          "source": "touch",
+          "id": 2
+        },
+        {
+          "ms": 73,
+          "type": "touchend",
+          "trusted": true,
+          "action": "settings",
+          "touches": 0
+        },
+        {
+          "ms": 89,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "joystick",
+          "source": "touch",
+          "id": 3
+        },
+        {
+          "ms": 89,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "joystick",
+          "touches": 1
+        },
+        {
+          "ms": 89,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "joystick",
+          "source": "touch",
+          "id": 3
+        },
+        {
+          "ms": 89,
+          "type": "touchend",
+          "trusted": true,
+          "action": "joystick",
+          "touches": 0
+        },
+        {
+          "ms": 169,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "close",
+          "source": "touch",
+          "id": 4
+        },
+        {
+          "ms": 169,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "close",
+          "touches": 1
+        },
+        {
+          "ms": 169,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "close",
+          "source": "touch",
+          "id": 4
+        },
+        {
+          "ms": 169,
+          "type": "touchend",
+          "trusted": true,
+          "action": "close",
+          "touches": 0
+        },
+        {
+          "ms": 186,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "practice",
+          "source": "touch",
+          "id": 5
+        },
+        {
+          "ms": 186,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "practice",
+          "touches": 1
+        },
+        {
+          "ms": 186,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "practice",
+          "source": "touch",
+          "id": 5
+        },
+        {
+          "ms": 186,
+          "type": "touchend",
+          "trusted": true,
+          "action": "practice",
+          "touches": 0
+        },
+        {
+          "ms": 270,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "practice-go",
+          "source": "touch",
+          "id": 6
+        },
+        {
+          "ms": 270,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "practice-go",
+          "touches": 1
+        },
+        {
+          "ms": 270,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "practice-go",
+          "source": "touch",
+          "id": 6
+        },
+        {
+          "ms": 270,
+          "type": "touchend",
+          "trusted": true,
+          "action": "practice-go",
+          "touches": 0
+        },
+        {
+          "ms": 1687,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "joystick",
+          "source": "touch",
+          "id": 7
+        },
+        {
+          "ms": 1687,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "joystick",
+          "touches": 1
+        },
+        {
+          "ms": 1819,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "joystick",
+          "source": "touch",
+          "id": 7
+        },
+        {
+          "ms": 1819,
+          "type": "touchend",
+          "trusted": true,
+          "action": "joystick",
+          "touches": 0
+        },
+        {
+          "ms": 1852,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "joystick",
+          "source": "touch",
+          "id": 8
+        },
+        {
+          "ms": 1852,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "joystick",
+          "touches": 1
+        },
+        {
+          "ms": 1937,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "joystick",
+          "source": "touch",
+          "id": 8
+        },
+        {
+          "ms": 1937,
+          "type": "touchend",
+          "trusted": true,
+          "action": "joystick",
+          "touches": 0
+        },
+        {
+          "ms": 1954,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "resume",
+          "source": "touch",
+          "id": 9
+        },
+        {
+          "ms": 1954,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "resume",
+          "touches": 1
+        },
+        {
+          "ms": 1954,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "resume",
+          "source": "touch",
+          "id": 9
+        },
+        {
+          "ms": 1954,
+          "type": "touchend",
+          "trusted": true,
+          "action": "resume",
+          "touches": 0
+        },
+        {
+          "ms": 1986,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "pause",
+          "source": "touch",
+          "id": 10
+        },
+        {
+          "ms": 1986,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "pause",
+          "touches": 1
+        },
+        {
+          "ms": 1986,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "pause",
+          "source": "touch",
+          "id": 10
+        },
+        {
+          "ms": 1986,
+          "type": "touchend",
+          "trusted": true,
+          "action": "pause",
+          "touches": 0
+        },
+        {
+          "ms": 2004,
+          "type": "pointerdown",
+          "trusted": true,
+          "action": "retry",
+          "source": "touch",
+          "id": 11
+        },
+        {
+          "ms": 2004,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "retry",
+          "touches": 1
+        },
+        {
+          "ms": 2004,
+          "type": "pointerup",
+          "trusted": true,
+          "action": "retry",
+          "source": "touch",
+          "id": 11
+        },
+        {
+          "ms": 2004,
+          "type": "touchend",
+          "trusted": true,
+          "action": "retry",
+          "touches": 0
+        }
+      ]
+    }
+  ]
+}

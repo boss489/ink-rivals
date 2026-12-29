@@ -14,7 +14,7 @@ function head(p:Profile,title:string){
 export function home(p:Profile){
   return `<header><div class="profile"><img src="./ink.svg" alt=""><div><b>묵영</b><em>${p.wins}승</em>
     <div>${rivals.map((_,i)=>'<i class="'+(i<p.cleared?'done':'')+'"></i>').join('')}</div>
-    </div></div><div class="row">${balance(p)}${square('guide','book','조작법')}${square('settings','settings','설정')}</div></header>
+    </div></div><div class="row">${balance(p)}${square('guide','book','조작법')}${btn('settings',icon('settings')+'설정','square options')}</div></header>
     <h1 class="sr">INK RIVALS</h1>
     <nav class="dock">
       ${btn('campaign',icon('fight')+'캠페인'+icon('arrow'),'primary')}
@@ -73,19 +73,29 @@ export function purchase(index:number){
   <div class="buttons">${btn('cancel','취소')}${btn('failure','실패 테스트')}${btn('success','성공 테스트','primary')}</div>`
 }
 
-export function settings(p:Profile){
-  return title('OPTIONS','설정')+`<div class="settings">
-    ${btn('sound',icon(p.sound?'sound':'mute')+'타격음 · 효과음 <b>'+(p.sound?'켜짐':'꺼짐')+'</b>')}
-    ${btn('reduced','화면 흔들림 · 배경 움직임 <b>'+(p.reduced?'꺼짐':'켜짐')+'</b>')}
-  </div><p>진행 상황은 이 브라우저에 저장됩니다.</p>`
+type Controls=Profile['controls']
+const modes={dpad:'방향 패드',joystick:'조이스틱'}
+export function settings(p:Profile,temporary:boolean){
+  const option=(mode:Controls)=>`<button data-go="${mode}" aria-pressed="${p.controls===mode}">
+    ${icon(mode)}${modes[mode]}${p.controls===mode?icon('check'):''}</button>`
+  const hint=p.controls==='joystick'?'가운데에서 밀어 이동 · 위로 밀어 점프':'화살표로 이동하고, 위를 눌러 점프하세요.'
+  return title('OPTIONS','설정')+`
+    <div class="choice-label"><h3>왼손 조작</h3><small>${temporary?'이번 세션에서만 적용':'자동 저장'}</small></div>
+    <div class="control-choice" role="group" aria-label="왼손 조작">${option('dpad')}${option('joystick')}</div>
+    <p role="status">${modes[p.controls]} 적용 중 · ${hint}</p>
+    <div class="preferences">
+      ${btn('sound',icon(p.sound?'sound':'mute')+'타격음 · 효과음 <b>'+(p.sound?'켜짐':'꺼짐')+'</b>')}
+      ${btn('reduced','화면 흔들림 · 배경 움직임 <b>'+(p.reduced?'꺼짐':'켜짐')+'</b>')}
+    </div>`
 }
 
-export function guide(paused:boolean){
+export function guide(paused:boolean,controls:Controls){
+  const stick=controls==='joystick'
   return title('HOW TO PLAY','조작법')+`
     <div class="manual">
-      <section><h3>기본 조작</h3>
-        <p><b>← →</b>이동 · 두 번 눌러 회피</p>
-        <p><b>↑ ↓</b>점프 · 앉아 잽 피하기 · 대각선 이동</p>
+      <section><h3>${modes[controls]} · 홈 설정에서 변경</h3>
+        <p><b>← →</b>${stick?'이동 · 같은 쪽 두 번 탭해 회피':'이동 · 두 번 눌러 회피'}</p>
+        <p><b>↑ ↓</b>${stick?'점프 · 앉기 · ↗로 전진 점프':'점프 · 앉아 잽 피하기 · 대각선 이동'}</p>
         <p><b>약 × 3</b>잽 → 몸통 → 돌려차기</p>
         <p><b>강</b>후려차기 · 두 번 맞혀 가드 깨기</p>
         <p><b>가드</b>유지해 방어 · 직전에 눌러 반격</p>
@@ -118,7 +128,7 @@ export function result(id:number,practice:boolean,won:boolean,best:number,loot:{
   </div>`
 }
 
-export function battle(id:number,practice:boolean) {
+export function battle(id:number,practice:boolean,controls:Controls) {
   const bars=(side:string,name:string)=>`
     <div class="stats ${side}">
       <div class="names"><b>${name}</b><em></em></div>
@@ -130,7 +140,10 @@ export function battle(id:number,practice:boolean) {
     <div class="hud">${bars('player','묵영')}${square('pause','pause','일시 정지')}${bars('enemy',rivals[id].name)}</div>
     <div id="callout"></div><div id="chain"></div>
     ${practice?'<div id="coach"></div>':''}
-    <div class="move" role="group" aria-label="방향패드">${pad('up','점프')}${pad('down','앉기')}${pad('left','왼쪽')}${pad('right','오른쪽')}</div>
+    ${controls==='joystick'?`<div class="move joystick" role="group" aria-label="가상 조이스틱" data-direction="neutral">
+      <div class="compass" aria-hidden="true">${['up','right','down','left'].map(dir=>icon(dir)).join('')}</div>
+      <div class="knob" aria-hidden="true"></div></div>`:
+    `<div class="move" role="group" aria-label="방향패드">${pad('up','점프')}${pad('down','앉기')}${pad('left','왼쪽')}${pad('right','오른쪽')}</div>`}
     <div class="actions">${pad('light','약공격','약')}${pad('heavy','강공격','강')}${pad('guard','가드','가드')}${pad('special','필살기','필살')}</div>`
 }
 export const closeButton=square('close','close','닫기')

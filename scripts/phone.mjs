@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 
 export const base=process.env.BASE_URL||'http://127.0.0.1:4173/ink-rivals/'
 export const key='ink-rivals:profile:v1'
-export const output='artifacts/air/after'
+export const output='artifacts/joystick'
 export const pads=['left','right','up','down','light','heavy','guard','special']
 const artifact=name=>{
   const path=output+'/'+name
@@ -34,7 +34,7 @@ export async function phone(browser,width=844,height=390,deviceScaleFactor=3) {
       document.addEventListener(type,e=>{
         const b=e.target.closest('button')
         window.events.push({ms:Math.round(performance.now()),type:e.type,trusted:e.isTrusted,
-          action:b?.dataset.action||b?.dataset.go,touches:e.touches?.length,source:e.pointerType,id:e.pointerId})
+          action:b?.dataset.action||b?.dataset.go||(e.target.closest('.joystick')?'joystick':undefined),touches:e.touches?.length,source:e.pointerType,id:e.pointerId})
       },true)
     }
   })
@@ -58,10 +58,15 @@ export async function phone(browser,width=844,height=390,deviceScaleFactor=3) {
     const {x,y,width,height}=b.getBoundingClientRect()
     return [b.dataset.action,{x:Math.round(x+width/2),y:Math.round(y+height/2)}]
   })))
+  const contact=async(type,point,id)=>{
+    touches.set(id,{...point,id})
+    await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:[touches.get(id)]})
+  }
+  const pressAt=(point,id=1)=>contact('touchStart',point,id)
+  const moveTo=(point,id=1)=>contact('touchMove',point,id)
   const press=async(k,id=1)=>{
     assert(coords[k],k)
-    touches.set(id,{...coords[k],id})
-    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[touches.get(id)]})
+    await pressAt(coords[k],id)
   }
   const lift=async(id=1)=>{
     const ended=touches.get(id)
@@ -76,5 +81,5 @@ export async function phone(browser,width=844,height=390,deviceScaleFactor=3) {
     await page.close()
     assert.deepEqual(errors,[])
   }
-  return {page,cdp,open,tap,go,action,calibrate,profile,press,lift,cancel,shot,end}
+  return {page,cdp,open,tap,go,action,calibrate,profile,press,pressAt,moveTo,lift,cancel,shot,end}
 }

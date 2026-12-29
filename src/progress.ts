@@ -50,11 +50,11 @@ export const SAVE_KEY = 'ink-rivals:profile:v1'
 export type Profile = {
   version:1, cleared:number, coins:number, crystals:number, wins:number,
   gear:Gear, skill:Skill, ownedSkills:Skill[], skin:Skin, ownedGear:Gear[], ownedSkins:Skin[],
-  receipts:Receipt[], sound:boolean, reduced:boolean
+  receipts:Receipt[], sound:boolean, reduced:boolean, controls:'dpad'|'joystick'
 }
 export function fresh():Profile {
   return { version:1, cleared:0, coins:0, crystals:0, wins:0, gear:'none', skin:'jade',
-    skill:'standard', ownedSkills:['standard'], ownedGear:['none'], ownedSkins:['jade'], receipts:[], sound:true, reduced:false }
+    skill:'standard', ownedSkills:['standard'], ownedGear:['none'], ownedSkins:['jade'], receipts:[], sound:true, reduced:false, controls:'dpad' }
 }
 
 function isKnown<T extends object>(table:T, value:unknown): value is keyof T {
@@ -81,6 +81,8 @@ export function decode(raw:string):Profile {
     || !Array.isArray(p.receipts) || !p.receipts.every(validReceipt)
     || new Set(p.receipts.map(r=>r.sku)).size!==p.receipts.length
     || new Set(p.receipts.map(r=>r.transactionId)).size!==p.receipts.length) throw Error('invalid profile')
+  // A missing or unsupported input preference must not invalidate a v1 save.
+  if (p.controls !== 'joystick') p.controls = 'dpad'
   return p
 }
 

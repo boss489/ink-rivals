@@ -241,12 +241,32 @@ async function upgrade(){
   await tap('start')
   await page.locator('[data-state=live]').waitFor()
   assert.deepEqual(await page.locator('.names em').allTextContents(),['115 / 115','136 / 136'])
+  assert.equal(await page.locator('.move [data-action]').count(),4)
   await shot('v1-boss')
   await tap('pause')
   await tap('home')
   assert.deepEqual(await profile(),previous)
 
-  const expected=structuredClone(previous)
+  // The first write to a deployed v1 profile can be the user's choice
+  // of a joystick. Changing it must preserve every other stored field.
+  await tap('settings')
+  assert.equal(await page.locator('[data-go=dpad]').getAttribute('aria-pressed'),'true')
+  await tap('joystick')
+  await tap('close')
+  await page.reload()
+  await page.locator('#ui.home').waitFor()
+  const expected={...previous,controls:'joystick'}
+  assert.deepEqual(await profile(),expected)
+  await tap('campaign')
+  await tap('start')
+  await page.locator('[data-state=live]').waitFor()
+  assert.equal(await page.locator('.move.joystick[data-direction=neutral]').count(),1)
+  assert.deepEqual(await page.locator('.names em').allTextContents(),['115 / 115','136 / 136'])
+  await shot('v1-joystick')
+  await tap('pause')
+  await tap('home')
+  assert.deepEqual(await profile(),expected)
+  report.features.push('deployed v1 D-pad to joystick on first write')
   for(const [tab,slot,choice] of [['gear','gear','boots'],['skills','skill','reversal'],['skins','skin','violet']]){
     await tap(tab)
     const equipped=()=>page.locator('.items .equipped').getAttribute('data-go')
@@ -275,7 +295,7 @@ async function upgrade(){
   await tap('skills')
   assert.equal(await page.locator('.items .equipped').getAttribute('data-go'),'equip-standard')
   await tap('equip-reversal')
-  const migrated={...early,coins:early.coins-120,skill:'reversal',ownedSkills:['standard','reversal']}
+  const migrated={...early,controls:'dpad',coins:early.coins-120,skill:'reversal',ownedSkills:['standard','reversal']}
   await page.reload()
   assert.deepEqual(await profile(),migrated)
   report.upgrade={previous,afterReequipAndDuplicateCheck:expected,beforeSkills:early,migrated}

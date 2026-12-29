@@ -22,7 +22,7 @@ test('fresh profiles have independent inventories and initialize only the game n
   const store = memoryStorage()
   store.setItem('other-game', 'unrelated')
   const profile = new Profiles(store, true)
-  assert.deepEqual(profile.current, { ...fresh(), reduced: true })
+  assert.deepEqual(profile.current, { ...fresh(), reduced: true, controls: 'dpad' })
   assert.equal(store.values.size, 1)
   profile.update(p => {
     p.sound = false
@@ -208,9 +208,10 @@ test('mock purchases survive reload and reject duplicate SKUs or transaction IDs
 
 test('older v1 saves retain progression and new technique selections cost coins once',()=>{
   const store=memoryStorage()
-  const {skill,ownedSkills,...early}=fresh()
+  const {skill,ownedSkills,controls,...early}=fresh()
   store.setItem(SAVE_KEY,JSON.stringify({...early,coins:150,cleared:1,wins:1}))
   const profiles=new Profiles(store)
+  assert.equal(profiles.current.controls,controls)
   assert.equal(profiles.current.skill,skill)
   assert.deepEqual(profiles.current.ownedSkills,ownedSkills)
   profiles.update(p=>equip(p,'finisher'))
@@ -222,4 +223,45 @@ test('older v1 saves retain progression and new technique selections cost coins 
   assert.equal(restored.current.skill,'finisher')
   assert.equal(restored.current.cleared,1)
   assert.throws(()=>decode(JSON.stringify({...early,skill:'finisher'})))
+})
+
+test('missing or unsupported controls keep v1 progress intact and migrate only on write', () => {
+  const saved = fresh()
+  settle(saved, 0, true, false)
+  fulfill(saved, receipt(starter.sku, 'starter-1'))
+  equip(saved, 'wraps')
+  equip(saved, 'finisher')
+  for (const controls of [undefined, null, 1, 'unknown', ['joystick']]) {
+    const store = memoryStorage()
+    const raw = JSON.stringify({ ...saved, controls })
+    store.setItem(SAVE_KEY, raw)
+    const profile = new Profiles(store)
+    assert.equal(profile.temporary, false)
+    assert.deepEqual(profile.current, saved)
+    assert.equal(store.getItem(SAVE_KEY), raw)
+    profile.update(p => { p.sound = false })
+    assert.deepEqual(JSON.parse(store.getItem(SAVE_KEY)!), { ...saved, sound: false, controls: 'dpad' })
+  }
+})
+
+test('both control choices survive reloads, rewards and duplicate receipt checks', () => {
+  const store = memoryStorage()
+  const settings = new Profiles(store)
+  const other = new Profiles(store)
+  const purchase = receipt(starter.sku, 'starter-1')
+  settings.update(p => { p.controls = 'joystick' })
+  other.update(p => {
+    settle(p, 0, true, false)
+    fulfill(p, purchase)
+    equip(p, 'gold')
+  })
+  const loaded = new Profiles(store)
+  assert.equal(loaded.current.controls, 'joystick')
+  assert.equal(loaded.current.skin, 'gold')
+  assert.equal(loaded.current.coins, 120)
+  settings.update(p => {
+    p.controls = 'dpad'
+    fulfill(p, purchase)
+  })
+  assert.deepEqual(new Profiles(store).current, { ...loaded.current, controls: 'dpad' })
 })

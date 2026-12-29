@@ -8,6 +8,8 @@ const shapes:Record<string,string>={
   book:'<path d="M12 7Q7 4 2 5v13q5-1 10 2 5-3 10-2V5q-5-1-10 2Zm0 0v13"/>',
   sound:'<path d="M3 9h4l5-5v16l-5-5H3zm13-1q3 4 0 8m3-11q5 7 0 14"/>',
   mute:'<path d="M3 9h4l5-5v16l-5-5H3zm13 0 6 6m0-6-6 6"/>',
+  joystick:'<circle cx="12" cy="12" r="10"/><circle cx="14" cy="10" r="5" fill="currentColor"/>',
+  dpad:'<path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/>',
   settings:'<path d="M4 7h6m4 0h6M4 17h10m4 0h2"/><circle cx="11" cy="7" r="2.5"/><circle cx="16" cy="17" r="2.5"/>',
   practice:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/>',
   gear:'<path d="M8 3 3 6l-1 6 4-1v9h12v-9l4 1-1-6-5-3-4 6zM6 16l9-12M18 16l-7-5m-5 5h12"/>',

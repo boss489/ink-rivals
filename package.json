@@ -9,6 +9,7 @@
     "test": "node --import tsx --test tests/*.test.ts",
     "build": "npm run typecheck && vite build",
     "preview": "vite preview",
+    "verify:joystick": "node scripts/stick-live.mjs && node scripts/stick-sizes.mjs",
     "verify:mobile": "node scripts/mobile.mjs",
     "verify:air": "node scripts/air.mjs && node scripts/air-live.mjs",
     "verify:live": "node scripts/play.mjs",

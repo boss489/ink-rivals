@@ -235,7 +235,7 @@ export class Match {
     if (pressed.has('down')) this.lowTap = 3
     if (pressed.has('up')) {
       this.jumpBuffer = 15
-      this.jumpDir = Number(input.held.has('right')) - Number(input.held.has('left'))
+      this.jumpDir = input.jumpAxis ?? (Number(input.held.has('right')) - Number(input.held.has('left')))
       this.tapTime = this.lowTap = 0
       command = null
     }

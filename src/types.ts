@@ -4,7 +4,7 @@ export type Mode = 'crouch'|'jump'|'land'|'idle'|'walk'|'attack'|'guard'|'hurt'|
 export type Skin = 'jade'|'gold'|'violet'|'frost'
 export type Gear = 'none'|'wraps'|'charm'|'boots'
 export type Skill = 'standard'|'reversal'|'finisher'
-export type Input = { held: ReadonlySet<Action>, pressed: ReadonlySet<Action> }
+export type Input = { held: ReadonlySet<Action>, pressed: ReadonlySet<Action>, jumpAxis?:number }
 export interface Fighter {
   id: 0|1  // player or CPU
   x: number

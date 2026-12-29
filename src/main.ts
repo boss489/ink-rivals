@@ -22,6 +22,7 @@ type Panel='settings'|'guide'|'pause'|'buy'|'result'|'practice'
 let screen:views.Screen='home', panel:Panel|null=null
 let id=0, sku=0, busy=false, warning=false
 let tab:views.InventoryTab='gear'
+let matchControls=profiles.current.controls
 let coach=new Coach()
 let match:Match|null=null, practice=false, best=0, intro=0, outro=0, chainTime=0
 let last=0, elapsed=0, menuTime=0, toastTimer=0
@@ -90,7 +91,9 @@ function start(training:boolean){
   intro=66
   art.reset()
   ui.className='fight'
-  ui.innerHTML=views.battle(id,practice)
+  // Each match keeps its own layout, even if another tab changes settings.
+  matchControls=profiles.current.controls
+  ui.innerHTML=views.battle(id,practice,matchControls)
   art.frameControls(ui)
   ui.removeAttribute('data-state')
   ui.removeAttribute('data-stance')
@@ -145,14 +148,23 @@ async function navigate(go:string){
     case 'home':menu('home');break
     case 'campaign':id=Math.min(3,p.cleared);menu('campaign');break
     case 'next':id++;menu('campaign');break
-    case 'guide':popup('guide',views.guide(!!match));break
-    case 'settings':popup('settings',views.settings(p));break
+    case 'guide':popup('guide',views.guide(!!match,match?matchControls:p.controls));break
+    case 'settings':
+      if(screen==='home')popup('settings',views.settings(p,profiles.temporary))
+      break
+    case 'dpad':
+    case 'joystick':
+      if(screen!=='home'||panel!=='settings'||p.controls===go)break
+      profiles.update(save=>{save.controls=go})
+      popup('settings',views.settings(profiles.current,profiles.temporary))
+      overlay.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus({preventScroll:true})
+      break
     case 'sound':
     case 'reduced':
       profiles.update(save=>{save[go]=!save[go]})
       sound.enabled=profiles.current.sound
       if(sound.enabled) sound.unlock()
-      popup('settings',views.settings(profiles.current));break
+      popup('settings',views.settings(profiles.current,profiles.temporary));break
     case 'gear':
     case 'skills':
     case 'skins':tab=go;menu('gear');break
@@ -160,7 +172,7 @@ async function navigate(go:string){
     case 'cancel':
     case 'failure':
     case 'success':await purchase(go);break
-    case 'practice':popup('practice',views.guide(false));break
+    case 'practice':popup('practice',views.guide(false,p.controls));break
     case 'practice-go':start(true);break
     case 'start':start(false);break
     case 'retry':start(practice);break
@@ -212,7 +224,8 @@ window.addEventListener('storage',e=>{
   if(e.key===SAVE_KEY){
     profiles.reload()
     sound.enabled=profiles.current.sound
-    if(screen!=='fight'&&!panel) menu(screen)
+    if(panel==='settings')popup('settings',views.settings(profiles.current,profiles.temporary))
+    else if(screen!=='fight'&&!panel) menu(screen)
   }
 })
 
