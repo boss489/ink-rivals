@@ -3,9 +3,9 @@ import {mkdirSync,writeFileSync} from 'node:fs'
 import {dirname,resolve} from 'node:path'
 import assert from 'node:assert/strict'
 
-export const base=process.env.BASE_URL||'http://127.0.0.1:5193/ink-rivals/'
+export const base=process.env.BASE_URL||'http://127.0.0.1:5196/ink-rivals/'
 export const key='ink-rivals:profile:v1'
-export const output='artifacts/dojo/regression'
+export const output='artifacts/skybreak/regression'
 export const pads=['left','right','up','down','light','heavy','guard','special','grab','tech']
 const artifact=name=>{
   const path=output+'/'+name

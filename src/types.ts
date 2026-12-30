@@ -1,8 +1,8 @@
 import type { ArtId, Hero } from './roster'
 export type Action = 'up'|'down'|'left'|'right'|'light'|'heavy'|'guard'|'special'|'tech'|'grab'
 export type Move = 'sweep'|'uppercut'|'airKick'|'dive'|'jab'|'cross'|'kick'|'heavy'|'special'|'smash'
-  |'grab'|'signature'|'lowHook'|'heel'|'skyPalm'|'skyFall'|ArtId
-export type Mode = 'crouch'|'jump'|'land'|'idle'|'walk'|'attack'|'guard'|'hurt'|'block'|'dodge'|'ko'|'stunned'|'throw'|'caught'|'down'
+  |'grab'|'signature'|'lowHook'|'heel'|'skyPalm'|'skyFall'|'soar'|'eject'|'nova'|ArtId
+export type Mode = 'crouch'|'jump'|'land'|'idle'|'walk'|'attack'|'guard'|'hurt'|'block'|'dodge'|'ko'|'stunned'|'throw'|'caught'|'down'|'charge'
 export type Skin = 'jade'|'gold'|'violet'|'frost'
 export type Gear = 'none'|'wraps'|'charm'|'boots'
 export type Skill = 'standard'|'reversal'|'finisher'
@@ -28,11 +28,12 @@ export interface Fighter {
   cooldowns: [number, number]
   hitIndex: number
   armed: boolean
+  high: boolean    // committed high-altitude pursuit, up to landing
   slamming: boolean
   readonly reach: number
 }
 export type HitEvent = {
-  kind: 'jump'|'land'|'hit'|'guard'|'parry'|'dodge'|'whiff'|'special'|'ko'|'break'|'cast'|'tech'|'catch'
+  kind: 'jump'|'land'|'hit'|'guard'|'parry'|'dodge'|'whiff'|'special'|'ko'|'break'|'cast'|'tech'|'catch'|'charge'|'full'|'crash'|'wall'|'breach'
   target: 0|1
   x: number
   y: number // NEGATIVE relative to ground
@@ -42,5 +43,5 @@ export type HitEvent = {
 }
 export type MatchOptions = {
   rival: number, gear: Gear, skill?:Skill, practice?:boolean, seed?:number,
-  hero?:Hero, arts?:[ArtId|null,ArtId|null], drill?:'idle'|'guard'|'grab'|'strike'|'jump'
+  hero?:Hero, arts?:[ArtId|null,ArtId|null], drill?:'idle'|'guard'|'grab'|'strike'|'jump'|'power'|'wall'
 }

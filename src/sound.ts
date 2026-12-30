@@ -1,6 +1,10 @@
 import type {HitEvent,Move} from './types'
+import type {Hero} from './roster'
+
+const finishWeights:Record<Hero,number>={ink:1,swift:1.32,titan:.66,reed:1.57,kite:.84}
 
 const pitchWeights:Partial<Record<Move,number>>={
+  soar:1.34,eject:.72,nova:.58,
   uppercut:1.28,rise:1.4,skyPalm:1.17,skyFall:.68,dive:.69,smash:.69,sweep:.83,
   airKick:1.12,grab:.56,slide:.84,quake:.61,reel:1.28,palm:1.08,counter:1.32,
   signature:.93,flurry:1.35,heel:.76,wheel:1.13,meteor:.66,pierce:.88
@@ -10,7 +14,43 @@ const pitchWeights:Partial<Record<Move,number>>={
 export class Sound {
   private ctx?:AudioContext
   private noise?:AudioBuffer
-  enabled=true
+  private wind?:{source:AudioBufferSourceNode,filter:BiquadFilterNode,gain:GainNode}
+  private audible=true
+  get enabled(){return this.audible}
+  set enabled(value:boolean){
+    this.audible=value
+    if(!value)this.setCharging(false,0)
+  }
+  // One filtered breath of noise, following the actual charge rather than
+  // the lifetime of the button. Do not queue future pulses across a pause.
+  setCharging(active:boolean,meter:number){
+    const c=this.ctx
+    if(!active||!this.enabled||!this.noise||!c||c.state!=='running'||meter>=100){
+      if(this.wind){
+        const {source,gain}=this.wind
+        const t=source.context.currentTime
+        gain.gain.cancelScheduledValues(t)
+        gain.gain.setTargetAtTime(0,t,.002)
+        source.stop(t+.01)
+        this.wind=undefined
+      }
+      return
+    }
+    if(!this.wind){
+      const source=c.createBufferSource(),filter=c.createBiquadFilter(),gain=c.createGain()
+      source.buffer=this.noise
+      source.loop=true
+      filter.type='bandpass'
+      filter.Q.value=2.6
+      gain.gain.value=0
+      source.connect(filter).connect(gain).connect(c.destination)
+      source.start()
+      this.wind={source,filter,gain}
+    }
+    const t=c.currentTime,k=meter*.01
+    this.wind.filter.frequency.setTargetAtTime(330+k*k*1880,t,.035)
+    this.wind.gain.gain.setTargetAtTime(.19+k*.12,t,.025)
+  }
   unlock(){
     if(!this.enabled || !window.AudioContext) return
     try {
@@ -23,7 +63,8 @@ export class Sound {
       }
     } catch { this.enabled=false }
   }
-  play(kind:HitEvent['kind']|'ui', big=false, move?:Move){
+  play(kind:HitEvent['kind']|'ui', big=false, move?:Move, hero?:Hero){
+    if(kind==='charge')return // sustained by setCharging until interrupted
     const c=this.ctx
     if(!this.enabled || !c || !this.noise || c.state!=='running') return
     const t=c.currentTime
@@ -36,10 +77,13 @@ export class Sound {
       dodge:[0.15,130,0.035,1300,0.28],whiff:[0.115,187,0.028,1300,0.18],
       tech:[.17,1360,.13,5600,.27],catch:[.09,182,.25,731,.39],
       cast:[.16,92,.071,1420,.24],
+      full:[.23,520,.1,3100,.16],
+      crash:[.31,101,.32,1280,.48],wall:[.16,183,.21,2050,.33],breach:[.27,112,.26,4700,.52],
       ko:[0.32,88,0.35,900,0.38]
     }[kind]
     // Give upward, low and diving contacts different weight and transients.
-    const weight=move&&(kind==='hit'||kind==='cast')?pitchWeights[move]??1:1
+    const weight=move==='special'&&hero&&kind==='hit'?finishWeights[hero]
+      :move&&(kind==='hit'||kind==='cast')?pitchWeights[move]??1:1
     const env=(amount:number, length:number)=>{
       const g=c.createGain()
       g.gain.setValueAtTime(0,t)
@@ -50,7 +94,7 @@ export class Sound {
     }
     const osc=c.createOscillator()
     osc.frequency.setValueAtTime(pitch*weight,t)
-    osc.frequency.exponentialRampToValueAtTime(kind==='parry'?820:kind==='jump'?205:kind==='tech'?510:kind==='cast'?280*weight:45,t+duration*0.7)
+    osc.frequency.exponentialRampToValueAtTime(kind==='full'?1090:kind==='parry'?820:kind==='jump'?205:kind==='tech'?510:kind==='cast'?280*weight:45,t+duration*0.7)
     osc.connect(env(volume,duration))
     osc.start(t)
     osc.stop(t+duration)

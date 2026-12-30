@@ -1,3 +1,4 @@
+import {LEFT, RIGHT} from './boundary'
 import {Effects} from './effects'
 import {heroes} from './roster'
 import {drawFighter} from './fighter'
@@ -80,6 +81,7 @@ export class Art {
   private title?:HTMLCanvasElement
   private cast=new Match({rival:0,gear:'none'})
   private fx=new Effects()
+  private vertical=0
   private camera=480
   private zoom=1
   private leftPad=255
@@ -112,6 +114,7 @@ export class Art {
   }
   reset(){
     this.fx.reset()
+    this.vertical=0
     this.camera=480
     this.zoom=1
   }
@@ -176,8 +179,8 @@ export class Art {
   }
   onEvent(event:HitEvent){this.fx.emit(event)}
   advance(){this.fx.advance()}
-  fight(match:Match,p:Profile){
-    const {player,enemy}=match, c=this.c,h=this.height,g=h*.74
+  fight(match:Match,p:Profile,stage=rivals[match.options.rival].stage){
+    const {player,enemy}=match, c=this.c,h=this.height,floor=h*.74
     const t=match.tick/60, reduced=p.reduced
     const gap=enemy.x-player.x
     const actors=[player,enemy]
@@ -186,16 +189,24 @@ export class Art {
     // area for the tallest silhouette, independent of render cadence.
     const captured=actors.find(f=>f.mode==='caught')
     const overhead=captured?Math.min(1,captured.frame/11)*55:0
-    const limit=h*.548/((player.hero==='reed'||player.hero==='kite'?182:168)+Math.max(altitude,overhead))
+    // Track the lower feet. Only zoom out for the altitude difference so
+    // the upper body stays below the HUD even after a missed follow-up.
+    const low=Math.min(player.height,enemy.height)
+    const target=player.high||enemy.high?Math.max(0,low-38):0
+    this.vertical=Math.min(low+6,this.vertical+(target-this.vertical)*.32)
+    const limit=h*.548/((player.hero==='reed'||player.hero==='kite'?182:168)+Math.max(altitude-this.vertical,overhead))
     // A prone fighter extends a full head past the standing rear foot.
     // Lead the throw by a few frames so the head clears the grab control
     // without abruptly reframing the hit or shrinking the normal guard.
     const prone=(f:Fighter)=>f.mode==='caught'?Math.min(1,Math.max(0,(f.frame-15)/8))
       :f.mode==='down'?Math.min(1,f.slamming?1:f.frame/8,(30-f.frame)/10):0
     const rightFall=prone(enemy)
-    const right=this.rightPad-rightFall*40
+    // Reserve room for the horizontal hurt pose *before* the wall hits;
+    // the head sweeps past the feet when the kick sends a fighter flying.
+    const flying=enemy.impactMove==='eject'||enemy.high&&enemy.slamming
+    const right=this.rightPad-(flying?60:rightFall*40)
     const leftMargin=84+27*prone(player)
-    const rightMargin=76+35*rightFall
+    const rightMargin=flying?122:76+35*rightFall
     const fit=(right-this.leftPad)/(gap+leftMargin+rightMargin)
     const desired=Math.min(1.4,h/375,fit,reduced||altitude>0?h/486:Infinity)
     this.zoom+=(desired-this.zoom)*(desired<this.zoom ? .14 : .075)
@@ -206,7 +217,17 @@ export class Art {
     const rightLimit=enemy.x+rightMargin-(right-480)/scale
     const aim=Math.max(rightLimit,Math.min(leftLimit,this.camera))
     const accent=p.skin==='jade'?heroes[player.hero].color:skins[p.skin].color
-    drawArena(c,rivals[match.options.rival].stage,h,g,reduced?0:t,reduced?0:(aim-480)/192)
+    const lift=this.vertical*scale,g=floor+lift
+    const gate=match.boundary
+    const side=gate.fracture?gate.side:player.x+enemy.x>=960?1:-1
+    const screenX=(x:number)=>480+(x-aim)*scale
+    const wallX=screenX((side===1?RIGHT+42:LEFT-42)-gate.origin)
+    this.fx.align(gate.origin)
+    drawArena(c,stage,h,floor,reduced?0:t,reduced?0:(aim-480)/192,{
+      lift,wallX,otherWallX:screenX(side===1?LEFT-42:RIGHT+42),
+      wallY:gate.fracture?g-gate.height*scale:flying?g-(enemy.height+80)*scale:undefined,side,fracture:gate.fracture,travel:gate.travel,
+      charge:player.mode==='charge'?Math.min(1,(player.frame+5)/20):0,chargeX:screenX(player.x),reduced
+    })
     c.save()
     c.beginPath()
     c.rect(0,h*.174,960,h*.826)
@@ -236,7 +257,7 @@ export class Art {
       c.restore()
       this.fx.charge(c,f,f.id?'#ff513e':accent,reduced)
       const rush=f.mode==='attack' && (f.move==='special'||f.move==='smash'||f.move==='rush'||f.move==='wheel'
-        ||f.move==='slide'||f.move==='meteor'||f.move==='signature'&&f.hero==='swift')
+        ||f.move==='soar'||f.move==='nova'||f.move==='eject'||f.move==='slide'||f.move==='meteor'||f.move==='signature'&&f.hero==='swift')
         && Math.abs(f.frame-MOVES[f.move].startup)<6
       if(!reduced&&(f.mode==='dodge'||rush||f.mode==='attack'&&f.move==='dive'&&f.vy<0)){
         c.save()

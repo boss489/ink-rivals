@@ -1,51 +1,11 @@
-// The two scrolling plates and the floor are painted once per stage/resize.
+// Static layers are painted once per stage/resize.
 // Coordinates are in arena units (960 wide) even on high-density displays.
-type Pen = CanvasRenderingContext2D
-type Paint = string | CanvasGradient
-type Rand = () => number
-const TAU = Math.PI * 2
-const PAD = 32
-const WIDTH = 960 + PAD * 2
-const { sin, cos } = Math
+import {type Pen, type Paint, type Rand, PAD, WIDTH, TAU, seed, ramp, box, disk, glow, line, poly} from './arena-ink'
+import {annexes, annexSky, commuter, upperSky, horizons} from './annex'
+import {type ArenaView, breach, winds} from './breach'
+export type {ArenaView} from './breach'
 
-function seed(n: number): Rand {
-  return () => ((n = Math.imul(1664525, n) + 1013904223 >>> 0) / 4294967296)
-}
-function ramp(c: Pen, y: number, end: number, ...colors: string[]) {
-  const grad = c.createLinearGradient(0, y, 0, end)
-  colors.forEach((v, i) => grad.addColorStop(i / (colors.length - 1), v))
-  return grad
-}
-function box(c: Pen, p: Paint, x: number, y: number, w: number, h: number) {
-  c.fillStyle = p
-  c.fillRect(x, y, w, h)
-}
-function disk(c: Pen, p: Paint, x: number, y: number, r: number) {
-  c.beginPath()
-  c.arc(x, y, r, 0, TAU)
-  c.fillStyle = p
-  c.fill()
-}
-function glow(c: Pen, x: number, y: number, r: number, color: string) {
-  const g = c.createRadialGradient(x, y, 0, x, y, r)
-  g.addColorStop(0, color)
-  g.addColorStop(1, color.slice(0, 7) + '00')
-  box(c, g, x-r, y-r, 2*r, 2*r)
-}
-function poly(c: Pen, p: Paint, ...xy: number[]) {
-  c.beginPath()
-  for (let i=0; i<xy.length; i+=2) c.lineTo(xy[i], xy[i+1])
-  c.closePath()
-  c.fillStyle = p
-  c.fill()
-}
-function line(c: Pen, p: Paint, w: number, ...xy: number[]) {
-  c.beginPath()
-  for (let i=0; i<xy.length; i+=2) c.lineTo(xy[i], xy[i+1])
-  c.lineWidth = w
-  c.strokeStyle = p
-  c.stroke()
-}
+const {sin,cos}=Math
 
 const skyColors = [
   ['#ba3940','#ff7a3e','#ffbc6b','#ffe791','#ffac59'],
@@ -287,11 +247,17 @@ function city(c: Pen, rand: Rand, g: number, front: boolean) {
         if (rand()<0.67) box(c,'#47b3c8',30+i*9,y+j*29+10,6,10)
       }
     }
-    // Cables span the skyline in two different planes.
+    // Suspend the canopy wires from a visible aircraft beacon,
+    // so they have a natural end when the camera climbs above them.
+    const mast=side===1 ? 252 : 237
+    box(c,ink,mast-1.3,-25,2.6,g-87)
+    box(c,ink,mast-14,-20,28,4)
+    disk(c,'#ffa489',mast,-28,2)
+    glow(c,mast,-28,14,'#ff5794ac')
     for (let i=0; i<3; i++) {
       c.beginPath()
       c.moveTo(-PAD,y-105+i*6)
-      c.quadraticCurveTo(102, y+69+i*31, 285+i*29, -20)
+      c.quadraticCurveTo(102, y+69+i*31, mast-12+i*12, -18)
       c.strokeStyle=ink
       c.lineWidth=2-i*0.63
       c.stroke()
@@ -397,7 +363,10 @@ function citadel(c: Pen, rand: Rand, g: number, front: boolean) {
 const groundColors = [
   ['#fca85d','#a34236','#492139','#170f22'],
   ['#72e6e4','#1f667e','#1c3352','#090e22'],
-  ['#ff8a32','#91242a','#4f1325','#180a1b']
+  ['#ff8a32','#91242a','#4f1325','#180a1b'],
+  ['#d0fcab','#32877b','#22555c','#13172d'],
+  ['#ffe595','#ad407e','#472264','#11132e'],
+  ['#9dfffe','#506bc7','#262d74','#0b0b2b']
 ]
 function floor(c: Pen, rand: Rand, g: number, h: number, stage: number) {
   const y=g-23, height=h-y
@@ -408,7 +377,7 @@ function floor(c: Pen, rand: Rand, g: number, h: number, stage: number) {
   box(c, rim, -PAD,y,WIDTH,1.4)
   box(c, rim+'88', -PAD,y+7,WIDTH,1.8)
   // Converging joints and a narrow illuminated strip on each tile edge.
-  const cx = [575,373,480][stage]
+  const cx = [575,373,480,455,613,510][stage]
   for(let i=-8;i<=8;i++) {
     const a = cx+i*89, b = cx+i*(89+height*0.96)
     if (stage===0 && i%3!==0) continue
@@ -423,7 +392,7 @@ function floor(c: Pen, rand: Rand, g: number, h: number, stage: number) {
     const x = rand()*WIDTH-PAD, level=rand(), size=rand()**3
     box(c,rand()<0.45 ? ink+'64' : rim+'4c',x,y+9+level*(height-9),1+size*43,0.35+level*size*2.6)
   }
-  const light = ['#ffd27560','#b5fff767','#ff632378'][stage]
+  const light = ['#ffd27560','#b5fff767','#ff632378','#c9f79e9c','#ffdcbd94','#c2f6ff9e'][stage]
   for (const x of stage === 1 ? [110,cx,850] : [cx]) {
     const tint = x===110 ? '#ff488a7e' : light
     for (let i=0;i<240;i++) {
@@ -454,6 +423,30 @@ function floor(c: Pen, rand: Rand, g: number, h: number, stage: number) {
       c.rotate(TAU/36)
       poly(c,'#f97327',179,-11,200,0,179,11,186,0)
       if(i%3===0) poly(c,'#ef7033',146,-7,56,0,146,7)
+    }
+    c.restore()
+  }
+  if(stage===3){
+    for(let i=0;i<133;i++){
+      const x=rand()*WIDTH-PAD,t=rand(),v=y+11+t*height
+      poly(c,rand()<.5?'#ffb4baa9':'#ff69809b',x-7,v+2,x+3,v-3,x+6,v,x+1,v+2)
+    }
+  }else if(stage===4){
+    // Double rails and a segmented strip light.
+    for(const v of [g+27,g+35]){
+      box(c,ink,-PAD,v,WIDTH,5)
+      box(c,'#9dfaffb8',-PAD,v,WIDTH,1.6)
+    }
+    for(let i=0;i<42;i++)box(c,'#ff75e0',i*24,y+3,17,1.8)
+  }else if(stage===5){
+    c.save()
+    c.translate(510,g+16)
+    c.scale(1,.15)
+    for(let i=0;i<12;i++){
+      c.rotate(TAU/12)
+      const length=i%3?192:298
+      poly(c,'#b4ebffba',length,0,120,20,141,0,120,-20)
+      line(c,'#89ecffc4',3,120,-20,64,-17,120,20)
     }
     c.restore()
   }
@@ -518,12 +511,12 @@ function sparks(c: Pen,time: number,g: number) {
   c.stroke()
 }
 
-function plate(top: number, bottom: number, draw: (ctx: Pen) => void) {
+function plate(top: number, bottom: number, draw: (ctx: Pen) => void, scale=2) {
   const canvas = document.createElement('canvas')
-  canvas.width = WIDTH*2
-  canvas.height = Math.ceil((bottom-top)*2)
+  canvas.width = WIDTH*scale
+  canvas.height = Math.ceil((bottom-top)*scale)
   const c = canvas.getContext('2d')!
-  c.scale(2,2)
+  c.scale(scale,scale)
   c.translate(PAD,-top)
   draw(c)
   return canvas
@@ -543,34 +536,114 @@ function grain(c: Pen, g:number, rand: Rand) {
   c.fillStyle=c.createPattern(tile,'repeat')!
   c.fillRect(-PAD,0,WIDTH,g)
 }
-// Only one arena is resident. The upper plates overlap the floor by a few pixels.
-function prepare(stage: number, height: number, ground: number) {
-  const rand = seed(1299+stage)
-  const scene = [temple,city,citadel][stage]
-  const back = plate(0,ground,c=>{
-    sky(c,stage,ground,rand)
-    scene(c,rand,ground,false)
-  })
-  const mid = plate(0,ground,c=>{
+const SKY_TOP=240, OVERHANG=144
+
+function prepare(stage:number,height:number,ground:number){
+  const rand=seed(1299+stage)
+  const scene=[temple,city,citadel,...annexes][stage]
+  const skyPlate=plate(-SKY_TOP,ground,c=>{
+    const high=seed(303+stage)
+    box(c,ramp(c,-SKY_TOP,0,upperSky[stage],horizons[stage]),-PAD,-SKY_TOP,WIDTH,SKY_TOP+1)
+    for(let i=0;i<180;i++){
+      const x=high()*WIDTH-PAD, y=-high()*SKY_TOP
+      disk(c,'#ffffff85',x,y,high())
+      if(i%6===0){
+        const w=20+high()*152
+        poly(c,'#ffcdec21',x-w,y,x,y-8,x+w,y-11,x+w*.3,y-6)
+      }
+    }
+    if(stage<3)sky(c,stage,ground,rand)
+    else annexSky(c,stage-3,ground,rand)
+  },1)
+  const back=plate(0,ground,c=>scene(c,rand,ground,false))
+  const mid=plate(-OVERHANG,ground,c=>{
     scene(c,rand,ground,true)
     grain(c,ground,rand)
   })
-  const deck = plate(ground-24,height,c=>floor(c,rand,ground,height,stage))
-  return { stage, height, ground, back, mid, deck }
+  const deck=plate(ground-24,height,c=>floor(c,rand,ground,height,stage))
+  return {stage,height,ground,skyPlate,back,mid,deck}
 }
-let plates: ReturnType<typeof prepare> | undefined
 
-export function drawArena(ctx: Pen, stage: number, height: number, ground: number, time: number, pan: number): void {
-  if (!plates || stage!==plates.stage || height!==plates.height || ground!==plates.ground)
-    plates = prepare(stage,height,ground)
-  const {back,mid,deck} = plates
+type Scene=ReturnType<typeof prepare>
+let cache:{stage:number,height:number,ground:number,base?:Scene,annex?:Scene}|undefined
+
+function paintSky(c:Pen,scene:Scene,lift:number,pan:number){
+  const {skyPlate,ground,height}=scene
+  const y=Math.min(SKY_TOP,lift*.63)
+  c.drawImage(skyPlate,-PAD-pan*5,y-SKY_TOP,WIDTH,skyPlate.height)
+  // Cap the horizon under the distant hills, including very tall displays.
+  if(y+ground<height)
+    c.drawImage(skyPlate,0,skyPlate.height-4,WIDTH,1,-PAD,y+ground-2,WIDTH,height-ground-y+4)
+}
+
+function paintLandscape(c:Pen,scene:Scene,lift:number,pan:number,time:number,x:number,reduced:boolean){
+  const {back,mid,deck,stage,ground,height}=scene
+  c.save()
+  if(x){
+    // Keep moving props inside their own area. With reduced motion, the
+    // same reveal passes across two stationary views instead of a fast pan.
+    const left=x<0
+    const edge=left?x+961:x-1, far=left?0:960
+    c.beginPath()
+    c.moveTo(far,0)
+    // The same splintered edge clips both plates. Keep the offsets inside
+    // their painted overscan, even at full horizontal camera deflection.
+    for(let i=0;i<height/17;i++){
+      const dx=i*23%17-8,y=i*17
+      c.lineTo(edge+dx,y)
+      c.lineTo(edge-dx*.53,y+9)
+    }
+    c.lineTo(edge,height)
+    c.lineTo(far,height)
+    c.clip()
+    if(!reduced)c.translate(x,0)
+  }
+  const y=ground+lift
+  const far=Math.max(lift-20,lift*.69)
+  if(far<height)c.drawImage(back,-PAD-pan*9,far,WIDTH,back.height/2)
+  if(stage===4)commuter(c,time,y)
+  if(lift-OVERHANG<height)c.drawImage(mid,-PAD-pan*21,lift-OVERHANG,WIDTH,mid.height/2)
+  if(y-24<height)c.drawImage(deck,-PAD,y-24,WIDTH,deck.height/2)
+  c.restore()
+}
+
+export function drawArena(ctx: Pen, stage: number, height: number, ground: number, time: number, pan: number, view?:ArenaView): void {
+  if(!cache || cache.stage!==stage || cache.height!==height || cache.ground!==ground)
+    cache={stage,height,ground}
+  const t=view?.travel??0, lift=view?.lift??0, side=view?.side??1
   const shift=Math.max(-1,Math.min(1,pan))
-  ctx.drawImage(back,-PAD-shift*5,0,WIDTH,back.height/2)
-  ctx.drawImage(mid,-PAD-shift*21,0,WIDTH,mid.height/2)
-  ctx.drawImage(deck,-PAD,ground-24,WIDTH,deck.height/2)
+  const reduced=view?.reduced??false
+  if(reduced)time=0
+  // Only the brief handoff needs both areas. Prepaint the destination
+  // during the crack so traversal never reconstructs layers per frame.
+  if(t<1)cache.base??=prepare(stage,height,ground)
+  if(view?.fracture || t>0)cache.annex??=prepare(stage+3,height,ground)
+  if(t===1)cache.base=undefined
+  const {base,annex}=cache
   ctx.save()
-  if (stage===0) breeze(ctx,time,ground)
-  else if (stage===1) rain(ctx,time,ground)
-  else sparks(ctx,time,ground)
+  if(t<1 && base)paintSky(ctx,base,lift,shift)
+  if(t>0 && annex){
+    ctx.save()
+    ctx.globalAlpha*=t
+    paintSky(ctx,annex,lift,shift)
+    ctx.restore()
+  }
+  // The horizon changes slowly while the moving floor carries the scene.
+  if(t<1 && base)paintLandscape(ctx,base,lift,shift,time,-side*960*t,reduced)
+  if(t>0 && annex)paintLandscape(ctx,annex,lift,shift,time,side*960*(1-t),reduced)
+  const y=ground+lift
+  if(stage===0 && t<.5)breeze(ctx,time,y)
+  else if(stage===1 && t<.5)rain(ctx,time,y)
+  else sparks(ctx,time,y)
+  if(view){
+    if(view.fracture<1 && !t && view.otherWallX!=null){
+      ctx.save()
+      ctx.globalAlpha*=1-view.fracture
+      breach(ctx,stage,height,y,{...view,fracture:0,wallX:view.otherWallX,wallY:undefined,side:side===1?-1:1})
+      ctx.restore()
+    }
+    breach(ctx,stage,height,y,view)
+    winds(ctx,height,y,time,view)
+  }
   ctx.restore()
 }

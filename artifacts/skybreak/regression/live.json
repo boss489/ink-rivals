@@ -1,0 +1,2219 @@
+{
+  "base": "http://127.0.0.1:5196/ink-rivals/",
+  "version": "159.0.8154.113",
+  "viewport": [
+    568,
+    320
+  ],
+  "dpr": 2,
+  "samples": [
+    {
+      "direction": "neutral",
+      "stance": "standing",
+      "x": 89.3203125,
+      "y": 234.9140625
+    },
+    {
+      "direction": "neutral",
+      "stance": "standing",
+      "x": 80.64562225341797,
+      "y": 224.79359436035156
+    },
+    {
+      "direction": "neutral",
+      "stance": "standing",
+      "x": 89.3203125,
+      "y": 220.4562530517578
+    },
+    {
+      "direction": "neutral",
+      "stance": "standing",
+      "x": 105.22390747070312,
+      "y": 234.9140625
+    },
+    {
+      "direction": "right",
+      "stance": "standing",
+      "x": 127.60678100585938,
+      "y": 224.19384765625
+    },
+    {
+      "direction": "right",
+      "stance": "standing",
+      "x": 124.59515380859375,
+      "y": 216.5711441040039
+    },
+    {
+      "direction": "right",
+      "stance": "standing",
+      "x": 124.01026916503906,
+      "y": 215.48768615722656
+    },
+    {
+      "direction": "right",
+      "stance": "standing",
+      "x": 125.16395568847656,
+      "y": 217.7091064453125
+    },
+    {
+      "direction": "right",
+      "stance": "standing",
+      "x": 129.0499267578125,
+      "y": 236.44213104248047
+    },
+    {
+      "direction": "neutral",
+      "stance": "standing",
+      "x": 89.3203125,
+      "y": 234.9140625
+    },
+    {
+      "direction": "neutral",
+      "stance": "standing",
+      "x": 89.3203125,
+      "y": 234.9140625
+    },
+    {
+      "direction": "right",
+      "stance": "standing",
+      "x": 129.0792999267578,
+      "y": 234.9140625
+    },
+    {
+      "direction": "down-right",
+      "stance": "standing",
+      "x": 117.43415832519531,
+      "y": 263.0279006958008
+    },
+    {
+      "direction": "down",
+      "stance": "standing",
+      "x": 89.3203125,
+      "y": 274.6730422973633
+    },
+    {
+      "direction": "down-left",
+      "stance": "standing",
+      "x": 61.20646667480469,
+      "y": 263.0279006958008
+    },
+    {
+      "direction": "left",
+      "stance": "standing",
+      "x": 49.56132698059082,
+      "y": 234.9140625
+    },
+    {
+      "direction": "up-left",
+      "stance": "standing",
+      "x": 61.20646667480469,
+      "y": 206.8002166748047
+    },
+    {
+      "direction": "up",
+      "stance": "standing",
+      "x": 89.3203125,
+      "y": 195.1550750732422
+    },
+    {
+      "direction": "up-right",
+      "stance": "standing",
+      "x": 117.43415832519531,
+      "y": 206.8002166748047
+    },
+    {
+      "direction": "neutral",
+      "stance": "standing",
+      "x": 89.3203125,
+      "y": 234.9140625
+    },
+    {
+      "direction": "down",
+      "stance": "low",
+      "x": 89.3203125,
+      "y": 274.6730422973633
+    },
+    {
+      "direction": "neutral",
+      "stance": "standing",
+      "x": 89.3203125,
+      "y": 234.9140625
+    },
+    {
+      "direction": "neutral",
+      "stance": "standing",
+      "x": 89.3203125,
+      "y": 234.9140625
+    },
+    {
+      "direction": "neutral",
+      "stance": "standing",
+      "x": 89.3203125,
+      "y": 234.9140625
+    },
+    {
+      "direction": "neutral",
+      "stance": "standing",
+      "x": 89.3203125,
+      "y": 234.9140625
+    },
+    {
+      "direction": "neutral",
+      "stance": "standing",
+      "x": 89.3203125,
+      "y": 234.9140625
+    },
+    {
+      "direction": "neutral",
+      "stance": "standing",
+      "x": 89.3203125,
+      "y": 234.9140625
+    },
+    {
+      "direction": "neutral",
+      "stance": "standing",
+      "x": 89.3203125,
+      "y": 234.9140625
+    },
+    {
+      "direction": "neutral",
+      "stance": "standing",
+      "x": 89.3203125,
+      "y": 234.9140625
+    },
+    {
+      "direction": "neutral",
+      "stance": "standing",
+      "x": 89.3203125,
+      "y": 234.9140625
+    },
+    {
+      "direction": "neutral",
+      "stance": "standing",
+      "x": 89.3203125,
+      "y": 234.9140625
+    },
+    {
+      "direction": "right",
+      "stance": "standing",
+      "x": 129.0792999267578,
+      "y": 234.9140625
+    },
+    {
+      "direction": "up-right",
+      "stance": "air",
+      "x": 117.43415832519531,
+      "y": 206.8002166748047
+    },
+    {
+      "direction": "up-right",
+      "stance": "air",
+      "x": 117.43415832519531,
+      "y": 206.8002166748047
+    },
+    {
+      "direction": "neutral",
+      "stance": "air",
+      "x": 89.3203125,
+      "y": 234.9140625
+    },
+    {
+      "direction": "neutral",
+      "stance": "standing",
+      "x": 89.3203125,
+      "y": 234.9140625
+    },
+    {
+      "direction": "neutral",
+      "stance": "standing",
+      "x": 89.3203125,
+      "y": 234.9140625
+    }
+  ],
+  "jumpToHitMs": 535,
+  "health": [
+    "100 / 100",
+    "64 / 86"
+  ],
+  "outcome": "VICTORY",
+  "campaign": [
+    "75 / 100",
+    "0 / 86"
+  ],
+  "events": [
+    {
+      "ms": 31,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "settings",
+      "source": "touch",
+      "id": 2
+    },
+    {
+      "ms": 42,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "settings",
+      "touches": 1
+    },
+    {
+      "ms": 42,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "settings",
+      "source": "touch",
+      "id": 2
+    },
+    {
+      "ms": 42,
+      "type": "touchend",
+      "trusted": true,
+      "action": "settings",
+      "touches": 0
+    },
+    {
+      "ms": 48,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "close",
+      "source": "touch",
+      "id": 3
+    },
+    {
+      "ms": 48,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "close",
+      "touches": 1
+    },
+    {
+      "ms": 48,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "close",
+      "source": "touch",
+      "id": 3
+    },
+    {
+      "ms": 48,
+      "type": "touchend",
+      "trusted": true,
+      "action": "close",
+      "touches": 0
+    },
+    {
+      "ms": 64,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "practice",
+      "source": "touch",
+      "id": 4
+    },
+    {
+      "ms": 64,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "practice",
+      "touches": 1
+    },
+    {
+      "ms": 64,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "practice",
+      "source": "touch",
+      "id": 4
+    },
+    {
+      "ms": 64,
+      "type": "touchend",
+      "trusted": true,
+      "action": "practice",
+      "touches": 0
+    },
+    {
+      "ms": 83,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "practice-go",
+      "source": "touch",
+      "id": 5
+    },
+    {
+      "ms": 83,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "practice-go",
+      "touches": 1
+    },
+    {
+      "ms": 84,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "practice-go",
+      "source": "touch",
+      "id": 5
+    },
+    {
+      "ms": 84,
+      "type": "touchend",
+      "trusted": true,
+      "action": "practice-go",
+      "touches": 0
+    },
+    {
+      "ms": 1232,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "joystick",
+      "source": "touch",
+      "id": 6
+    },
+    {
+      "ms": 1233,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "joystick",
+      "touches": 1
+    },
+    {
+      "type": "pointermove",
+      "source": "touch",
+      "id": 6,
+      "trusted": true,
+      "x": 92.93476867675781,
+      "y": 242.86585998535156,
+      "ms": 1264
+    },
+    {
+      "type": "pointermove",
+      "source": "touch",
+      "id": 6,
+      "trusted": true,
+      "x": 80.64562225341797,
+      "y": 224.79359436035156,
+      "ms": 1280
+    },
+    {
+      "type": "pointermove",
+      "source": "touch",
+      "id": 6,
+      "trusted": true,
+      "x": 89.3203125,
+      "y": 220.4562530517578,
+      "ms": 1314
+    },
+    {
+      "type": "pointermove",
+      "source": "touch",
+      "id": 6,
+      "trusted": true,
+      "x": 105.22390747070312,
+      "y": 234.9140625,
+      "ms": 1332
+    },
+    {
+      "type": "pointermove",
+      "source": "touch",
+      "id": 6,
+      "trusted": true,
+      "x": 143.537109375,
+      "y": 219.7333526611328,
+      "ms": 1364
+    },
+    {
+      "type": "pointermove",
+      "source": "touch",
+      "id": 6,
+      "trusted": true,
+      "x": 143.537109375,
+      "y": 206.72132873535156,
+      "ms": 1397
+    },
+    {
+      "type": "pointermove",
+      "source": "touch",
+      "id": 6,
+      "trusted": true,
+      "x": 143.537109375,
+      "y": 204.5526580810547,
+      "ms": 1430
+    },
+    {
+      "type": "pointermove",
+      "source": "touch",
+      "id": 6,
+      "trusted": true,
+      "x": 143.537109375,
+      "y": 208.88999938964844,
+      "ms": 1464
+    },
+    {
+      "type": "pointermove",
+      "source": "touch",
+      "id": 6,
+      "trusted": true,
+      "x": 277.2718811035156,
+      "y": 242.14297485351562,
+      "ms": 1497
+    },
+    {
+      "type": "pointermove",
+      "source": "touch",
+      "id": 6,
+      "trusted": true,
+      "x": 89.3203125,
+      "y": 234.9140625,
+      "ms": 1530
+    },
+    {
+      "ms": 1548,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "joystick",
+      "source": "touch",
+      "id": 6
+    },
+    {
+      "ms": 1548,
+      "type": "touchend",
+      "trusted": true,
+      "action": "joystick",
+      "touches": 0
+    },
+    {
+      "ms": 1565,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "joystick",
+      "source": "touch",
+      "id": 7
+    },
+    {
+      "ms": 1565,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "joystick",
+      "touches": 1
+    },
+    {
+      "type": "pointermove",
+      "source": "touch",
+      "id": 7,
+      "trusted": true,
+      "x": 141.36843872070312,
+      "y": 234.9140625,
+      "ms": 1582
+    },
+    {
+      "type": "pointermove",
+      "source": "touch",
+      "id": 7,
+      "trusted": true,
+      "x": 126.12389373779297,
+      "y": 271.7176513671875,
+      "ms": 1614
+    },
+    {
+      "type": "pointermove",
+      "source": "touch",
+      "id": 7,
+      "trusted": true,
+      "x": 89.3203125,
+      "y": 286.9621887207031,
+      "ms": 1647
+    },
+    {
+      "type": "pointermove",
+      "source": "touch",
+      "id": 7,
+      "trusted": true,
+      "x": 52.51673126220703,
+      "y": 271.7176513671875,
+      "ms": 1680
+    },
+    {
+      "type": "pointermove",
+      "source": "touch",
+      "id": 7,
+      "trusted": true,
+      "x": 37.272186279296875,
+      "y": 234.9140625,
+      "ms": 1714
+    },
+    {
+      "type": "pointermove",
+      "source": "touch",
+      "id": 7,
+      "trusted": true,
+      "x": 52.51673126220703,
+      "y": 198.1104736328125,
+      "ms": 1747
+    },
+    {
+      "type": "pointermove",
+      "source": "touch",
+      "id": 7,
+      "trusted": true,
+      "x": 89.3203125,
+      "y": 182.86593627929688,
+      "ms": 1780
+    },
+    {
+      "type": "pointermove",
+      "source": "touch",
+      "id": 7,
+      "trusted": true,
+      "x": 126.12389373779297,
+      "y": 198.1104736328125,
+      "ms": 1813
+    },
+    {
+      "ms": 1832,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "joystick",
+      "source": "touch",
+      "id": 7
+    },
+    {
+      "ms": 1833,
+      "type": "touchend",
+      "trusted": true,
+      "action": "joystick",
+      "touches": 0
+    },
+    {
+      "ms": 1850,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "pause",
+      "source": "touch",
+      "id": 8
+    },
+    {
+      "ms": 1850,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "pause",
+      "touches": 1
+    },
+    {
+      "ms": 1850,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "pause",
+      "source": "touch",
+      "id": 8
+    },
+    {
+      "ms": 1850,
+      "type": "touchend",
+      "trusted": true,
+      "action": "pause",
+      "touches": 0
+    },
+    {
+      "ms": 1866,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "retry",
+      "source": "touch",
+      "id": 9
+    },
+    {
+      "ms": 1866,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "retry",
+      "touches": 1
+    },
+    {
+      "ms": 1866,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "retry",
+      "source": "touch",
+      "id": 9
+    },
+    {
+      "ms": 1866,
+      "type": "touchend",
+      "trusted": true,
+      "action": "retry",
+      "touches": 0
+    },
+    {
+      "ms": 3015,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "joystick",
+      "source": "touch",
+      "id": 10
+    },
+    {
+      "ms": 3015,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "joystick",
+      "touches": 1
+    },
+    {
+      "ms": 3049,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "guard",
+      "source": "touch",
+      "id": 11
+    },
+    {
+      "ms": 3049,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "guard",
+      "touches": 2
+    },
+    {
+      "ms": 3164,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "joystick",
+      "source": "touch",
+      "id": 12
+    },
+    {
+      "ms": 3164,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "joystick",
+      "touches": 3
+    },
+    {
+      "ms": 3181,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "joystick",
+      "source": "touch",
+      "id": 10
+    },
+    {
+      "ms": 3181,
+      "type": "touchend",
+      "trusted": true,
+      "action": "joystick",
+      "touches": 2
+    },
+    {
+      "type": "pointermove",
+      "source": "touch",
+      "id": 12,
+      "trusted": true,
+      "x": 139.9226531982422,
+      "y": 227.68515014648438,
+      "ms": 3213
+    },
+    {
+      "ms": 3231,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "joystick",
+      "source": "touch",
+      "id": 12
+    },
+    {
+      "ms": 3231,
+      "type": "touchend",
+      "trusted": true,
+      "action": "joystick",
+      "touches": 1
+    },
+    {
+      "ms": 3247,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "guard",
+      "source": "touch",
+      "id": 11
+    },
+    {
+      "ms": 3247,
+      "type": "touchend",
+      "trusted": true,
+      "action": "guard",
+      "touches": 0
+    },
+    {
+      "ms": 3264,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "joystick",
+      "source": "touch",
+      "id": 13
+    },
+    {
+      "ms": 3264,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "joystick",
+      "touches": 1
+    },
+    {
+      "ms": 3281,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "guard",
+      "source": "touch",
+      "id": 14
+    },
+    {
+      "ms": 3281,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "guard",
+      "touches": 2
+    },
+    {
+      "ms": 3298,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 15
+    },
+    {
+      "ms": 3298,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "light",
+      "touches": 3
+    },
+    {
+      "ms": 3316,
+      "type": "pointercancel",
+      "trusted": true,
+      "action": "joystick",
+      "source": "touch",
+      "id": 13
+    },
+    {
+      "ms": 3316,
+      "type": "pointercancel",
+      "trusted": true,
+      "action": "guard",
+      "source": "touch",
+      "id": 14
+    },
+    {
+      "ms": 3316,
+      "type": "pointercancel",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 15
+    },
+    {
+      "ms": 3316,
+      "type": "touchcancel",
+      "trusted": true,
+      "action": "joystick",
+      "touches": 0
+    },
+    {
+      "ms": 3316,
+      "type": "touchcancel",
+      "trusted": true,
+      "action": "guard",
+      "touches": 0
+    },
+    {
+      "ms": 3316,
+      "type": "touchcancel",
+      "trusted": true,
+      "action": "light",
+      "touches": 0
+    },
+    {
+      "ms": 3332,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "joystick",
+      "source": "touch",
+      "id": 16
+    },
+    {
+      "ms": 3332,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "joystick",
+      "touches": 1
+    },
+    {
+      "ms": 3348,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "resume",
+      "source": "touch",
+      "id": 17
+    },
+    {
+      "ms": 3348,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "resume",
+      "touches": 2
+    },
+    {
+      "ms": 3348,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "resume",
+      "source": "touch",
+      "id": 17
+    },
+    {
+      "ms": 3348,
+      "type": "touchend",
+      "trusted": true,
+      "action": "resume",
+      "touches": 1
+    },
+    {
+      "ms": 3398,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "joystick",
+      "source": "touch",
+      "id": 16
+    },
+    {
+      "ms": 3398,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "joystick",
+      "touches": 1
+    },
+    {
+      "ms": 3416,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "guard",
+      "source": "touch",
+      "id": 18
+    },
+    {
+      "ms": 3416,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "guard",
+      "touches": 2
+    },
+    {
+      "ms": 3431,
+      "type": "pointercancel",
+      "trusted": true,
+      "action": "joystick",
+      "source": "touch",
+      "id": 16
+    },
+    {
+      "ms": 3432,
+      "type": "pointercancel",
+      "trusted": true,
+      "action": "guard",
+      "source": "touch",
+      "id": 18
+    },
+    {
+      "ms": 3432,
+      "type": "touchcancel",
+      "trusted": true,
+      "action": "joystick",
+      "touches": 0
+    },
+    {
+      "ms": 3432,
+      "type": "touchcancel",
+      "trusted": true,
+      "action": "guard",
+      "touches": 0
+    },
+    {
+      "ms": 3447,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "retry",
+      "source": "touch",
+      "id": 19
+    },
+    {
+      "ms": 3447,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "retry",
+      "touches": 1
+    },
+    {
+      "ms": 3447,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "retry",
+      "source": "touch",
+      "id": 19
+    },
+    {
+      "ms": 3447,
+      "type": "touchend",
+      "trusted": true,
+      "action": "retry",
+      "touches": 0
+    },
+    {
+      "ms": 4599,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "joystick",
+      "source": "touch",
+      "id": 20
+    },
+    {
+      "ms": 4599,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "joystick",
+      "touches": 1
+    },
+    {
+      "ms": 4615,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "joystick",
+      "source": "touch",
+      "id": 20
+    },
+    {
+      "ms": 4616,
+      "type": "touchend",
+      "trusted": true,
+      "action": "joystick",
+      "touches": 0
+    },
+    {
+      "ms": 4630,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "retry",
+      "source": "touch",
+      "id": 21
+    },
+    {
+      "ms": 4631,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "retry",
+      "touches": 1
+    },
+    {
+      "ms": 4631,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "retry",
+      "source": "touch",
+      "id": 21
+    },
+    {
+      "ms": 4631,
+      "type": "touchend",
+      "trusted": true,
+      "action": "retry",
+      "touches": 0
+    },
+    {
+      "ms": 7132,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "joystick",
+      "source": "touch",
+      "id": 22
+    },
+    {
+      "ms": 7132,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "joystick",
+      "touches": 1
+    },
+    {
+      "ms": 7149,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "joystick",
+      "source": "touch",
+      "id": 22
+    },
+    {
+      "ms": 7149,
+      "type": "touchend",
+      "trusted": true,
+      "action": "joystick",
+      "touches": 0
+    },
+    {
+      "ms": 7215,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "joystick",
+      "source": "touch",
+      "id": 23
+    },
+    {
+      "ms": 7216,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "joystick",
+      "touches": 1
+    },
+    {
+      "ms": 7232,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "joystick",
+      "source": "touch",
+      "id": 23
+    },
+    {
+      "ms": 7232,
+      "type": "touchend",
+      "trusted": true,
+      "action": "joystick",
+      "touches": 0
+    },
+    {
+      "ms": 7432,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "pause",
+      "source": "touch",
+      "id": 24
+    },
+    {
+      "ms": 7432,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "pause",
+      "touches": 1
+    },
+    {
+      "ms": 7432,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "pause",
+      "source": "touch",
+      "id": 24
+    },
+    {
+      "ms": 7432,
+      "type": "touchend",
+      "trusted": true,
+      "action": "pause",
+      "touches": 0
+    },
+    {
+      "ms": 7448,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "retry",
+      "source": "touch",
+      "id": 25
+    },
+    {
+      "ms": 7448,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "retry",
+      "touches": 1
+    },
+    {
+      "ms": 7448,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "retry",
+      "source": "touch",
+      "id": 25
+    },
+    {
+      "ms": 7448,
+      "type": "touchend",
+      "trusted": true,
+      "action": "retry",
+      "touches": 0
+    },
+    {
+      "ms": 8582,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "joystick",
+      "source": "touch",
+      "id": 26
+    },
+    {
+      "ms": 8583,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "joystick",
+      "touches": 1
+    },
+    {
+      "type": "pointermove",
+      "source": "touch",
+      "id": 26,
+      "trusted": true,
+      "x": 143.537109375,
+      "y": 234.9140625,
+      "ms": 8599
+    },
+    {
+      "type": "pointermove",
+      "source": "touch",
+      "id": 26,
+      "trusted": true,
+      "x": 136.30819702148438,
+      "y": 187.92617797851562,
+      "ms": 8763
+    },
+    {
+      "ms": 9064,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "heavy",
+      "source": "touch",
+      "id": 27
+    },
+    {
+      "ms": 9065,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "heavy",
+      "touches": 2
+    },
+    {
+      "ms": 9082,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "heavy",
+      "source": "touch",
+      "id": 27
+    },
+    {
+      "ms": 9082,
+      "type": "touchend",
+      "trusted": true,
+      "action": "heavy",
+      "touches": 1
+    },
+    {
+      "ms": 9398,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "joystick",
+      "source": "touch",
+      "id": 26
+    },
+    {
+      "ms": 9398,
+      "type": "touchend",
+      "trusted": true,
+      "action": "joystick",
+      "touches": 0
+    },
+    {
+      "ms": 9599,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "pause",
+      "source": "touch",
+      "id": 28
+    },
+    {
+      "ms": 9599,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "pause",
+      "touches": 1
+    },
+    {
+      "ms": 9599,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "pause",
+      "source": "touch",
+      "id": 28
+    },
+    {
+      "ms": 9599,
+      "type": "touchend",
+      "trusted": true,
+      "action": "pause",
+      "touches": 0
+    },
+    {
+      "ms": 9615,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "home",
+      "source": "touch",
+      "id": 29
+    },
+    {
+      "ms": 9615,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "home",
+      "touches": 1
+    },
+    {
+      "ms": 9615,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "home",
+      "source": "touch",
+      "id": 29
+    },
+    {
+      "ms": 9615,
+      "type": "touchend",
+      "trusted": true,
+      "action": "home",
+      "touches": 0
+    },
+    {
+      "ms": 9633,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "campaign",
+      "source": "touch",
+      "id": 30
+    },
+    {
+      "ms": 9633,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "campaign",
+      "touches": 1
+    },
+    {
+      "ms": 9633,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "campaign",
+      "source": "touch",
+      "id": 30
+    },
+    {
+      "ms": 9633,
+      "type": "touchend",
+      "trusted": true,
+      "action": "campaign",
+      "touches": 0
+    },
+    {
+      "ms": 9650,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "start",
+      "source": "touch",
+      "id": 31
+    },
+    {
+      "ms": 9650,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "start",
+      "touches": 1
+    },
+    {
+      "ms": 9650,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "start",
+      "source": "touch",
+      "id": 31
+    },
+    {
+      "ms": 9650,
+      "type": "touchend",
+      "trusted": true,
+      "action": "start",
+      "touches": 0
+    },
+    {
+      "ms": 10797,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "joystick",
+      "source": "touch",
+      "id": 32
+    },
+    {
+      "ms": 10797,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "joystick",
+      "touches": 1
+    },
+    {
+      "ms": 11248,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 33
+    },
+    {
+      "ms": 11248,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "light",
+      "touches": 2
+    },
+    {
+      "ms": 11314,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 33
+    },
+    {
+      "ms": 11315,
+      "type": "touchend",
+      "trusted": true,
+      "action": "light",
+      "touches": 1
+    },
+    {
+      "ms": 11465,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 34
+    },
+    {
+      "ms": 11466,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "light",
+      "touches": 2
+    },
+    {
+      "ms": 11531,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 34
+    },
+    {
+      "ms": 11531,
+      "type": "touchend",
+      "trusted": true,
+      "action": "light",
+      "touches": 1
+    },
+    {
+      "ms": 11682,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 35
+    },
+    {
+      "ms": 11682,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "light",
+      "touches": 2
+    },
+    {
+      "ms": 11748,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 35
+    },
+    {
+      "ms": 11748,
+      "type": "touchend",
+      "trusted": true,
+      "action": "light",
+      "touches": 1
+    },
+    {
+      "ms": 11899,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "heavy",
+      "source": "touch",
+      "id": 36
+    },
+    {
+      "ms": 11899,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "heavy",
+      "touches": 2
+    },
+    {
+      "ms": 11967,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "heavy",
+      "source": "touch",
+      "id": 36
+    },
+    {
+      "ms": 11967,
+      "type": "touchend",
+      "trusted": true,
+      "action": "heavy",
+      "touches": 1
+    },
+    {
+      "ms": 12115,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 37
+    },
+    {
+      "ms": 12116,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "light",
+      "touches": 2
+    },
+    {
+      "ms": 12182,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 37
+    },
+    {
+      "ms": 12182,
+      "type": "touchend",
+      "trusted": true,
+      "action": "light",
+      "touches": 1
+    },
+    {
+      "ms": 12330,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 38
+    },
+    {
+      "ms": 12330,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "light",
+      "touches": 2
+    },
+    {
+      "ms": 12399,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 38
+    },
+    {
+      "ms": 12399,
+      "type": "touchend",
+      "trusted": true,
+      "action": "light",
+      "touches": 1
+    },
+    {
+      "ms": 12546,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 39
+    },
+    {
+      "ms": 12547,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "light",
+      "touches": 2
+    },
+    {
+      "ms": 12612,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 39
+    },
+    {
+      "ms": 12613,
+      "type": "touchend",
+      "trusted": true,
+      "action": "light",
+      "touches": 1
+    },
+    {
+      "ms": 12765,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 40
+    },
+    {
+      "ms": 12765,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "light",
+      "touches": 2
+    },
+    {
+      "ms": 12830,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 40
+    },
+    {
+      "ms": 12830,
+      "type": "touchend",
+      "trusted": true,
+      "action": "light",
+      "touches": 1
+    },
+    {
+      "ms": 12981,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "heavy",
+      "source": "touch",
+      "id": 41
+    },
+    {
+      "ms": 12981,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "heavy",
+      "touches": 2
+    },
+    {
+      "ms": 13048,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "heavy",
+      "source": "touch",
+      "id": 41
+    },
+    {
+      "ms": 13048,
+      "type": "touchend",
+      "trusted": true,
+      "action": "heavy",
+      "touches": 1
+    },
+    {
+      "ms": 13197,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 42
+    },
+    {
+      "ms": 13197,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "light",
+      "touches": 2
+    },
+    {
+      "ms": 13264,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 42
+    },
+    {
+      "ms": 13264,
+      "type": "touchend",
+      "trusted": true,
+      "action": "light",
+      "touches": 1
+    },
+    {
+      "ms": 13414,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 43
+    },
+    {
+      "ms": 13414,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "light",
+      "touches": 2
+    },
+    {
+      "ms": 13481,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 43
+    },
+    {
+      "ms": 13481,
+      "type": "touchend",
+      "trusted": true,
+      "action": "light",
+      "touches": 1
+    },
+    {
+      "ms": 13632,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 44
+    },
+    {
+      "ms": 13632,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "light",
+      "touches": 2
+    },
+    {
+      "ms": 13699,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 44
+    },
+    {
+      "ms": 13700,
+      "type": "touchend",
+      "trusted": true,
+      "action": "light",
+      "touches": 1
+    },
+    {
+      "ms": 13846,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 45
+    },
+    {
+      "ms": 13846,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "light",
+      "touches": 2
+    },
+    {
+      "ms": 13914,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 45
+    },
+    {
+      "ms": 13914,
+      "type": "touchend",
+      "trusted": true,
+      "action": "light",
+      "touches": 1
+    },
+    {
+      "ms": 14063,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "heavy",
+      "source": "touch",
+      "id": 46
+    },
+    {
+      "ms": 14063,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "heavy",
+      "touches": 2
+    },
+    {
+      "ms": 14131,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "heavy",
+      "source": "touch",
+      "id": 46
+    },
+    {
+      "ms": 14131,
+      "type": "touchend",
+      "trusted": true,
+      "action": "heavy",
+      "touches": 1
+    },
+    {
+      "ms": 14281,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 47
+    },
+    {
+      "ms": 14282,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "light",
+      "touches": 2
+    },
+    {
+      "ms": 14348,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 47
+    },
+    {
+      "ms": 14348,
+      "type": "touchend",
+      "trusted": true,
+      "action": "light",
+      "touches": 1
+    },
+    {
+      "ms": 14499,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 48
+    },
+    {
+      "ms": 14499,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "light",
+      "touches": 2
+    },
+    {
+      "ms": 14564,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 48
+    },
+    {
+      "ms": 14564,
+      "type": "touchend",
+      "trusted": true,
+      "action": "light",
+      "touches": 1
+    },
+    {
+      "ms": 14715,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 49
+    },
+    {
+      "ms": 14715,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "light",
+      "touches": 2
+    },
+    {
+      "ms": 14781,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 49
+    },
+    {
+      "ms": 14782,
+      "type": "touchend",
+      "trusted": true,
+      "action": "light",
+      "touches": 1
+    },
+    {
+      "ms": 14931,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "special",
+      "source": "touch",
+      "id": 50
+    },
+    {
+      "ms": 14931,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "special",
+      "touches": 2
+    },
+    {
+      "ms": 14998,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "special",
+      "source": "touch",
+      "id": 50
+    },
+    {
+      "ms": 14998,
+      "type": "touchend",
+      "trusted": true,
+      "action": "special",
+      "touches": 1
+    },
+    {
+      "ms": 15148,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "special",
+      "source": "touch",
+      "id": 51
+    },
+    {
+      "ms": 15148,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "special",
+      "touches": 2
+    },
+    {
+      "ms": 15215,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "special",
+      "source": "touch",
+      "id": 51
+    },
+    {
+      "ms": 15215,
+      "type": "touchend",
+      "trusted": true,
+      "action": "special",
+      "touches": 1
+    },
+    {
+      "ms": 15363,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "special",
+      "source": "touch",
+      "id": 52
+    },
+    {
+      "ms": 15363,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "special",
+      "touches": 2
+    },
+    {
+      "ms": 15431,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "special",
+      "source": "touch",
+      "id": 52
+    },
+    {
+      "ms": 15431,
+      "type": "touchend",
+      "trusted": true,
+      "action": "special",
+      "touches": 1
+    },
+    {
+      "ms": 15581,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 53
+    },
+    {
+      "ms": 15581,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "light",
+      "touches": 2
+    },
+    {
+      "ms": 15648,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 53
+    },
+    {
+      "ms": 15648,
+      "type": "touchend",
+      "trusted": true,
+      "action": "light",
+      "touches": 1
+    },
+    {
+      "ms": 15796,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 54
+    },
+    {
+      "ms": 15797,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "light",
+      "touches": 2
+    },
+    {
+      "ms": 15864,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 54
+    },
+    {
+      "ms": 15864,
+      "type": "touchend",
+      "trusted": true,
+      "action": "light",
+      "touches": 1
+    },
+    {
+      "ms": 16014,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 55
+    },
+    {
+      "ms": 16014,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "light",
+      "touches": 2
+    },
+    {
+      "ms": 16080,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 55
+    },
+    {
+      "ms": 16080,
+      "type": "touchend",
+      "trusted": true,
+      "action": "light",
+      "touches": 1
+    },
+    {
+      "ms": 16232,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "heavy",
+      "source": "touch",
+      "id": 56
+    },
+    {
+      "ms": 16232,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "heavy",
+      "touches": 2
+    },
+    {
+      "ms": 16298,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "heavy",
+      "source": "touch",
+      "id": 56
+    },
+    {
+      "ms": 16298,
+      "type": "touchend",
+      "trusted": true,
+      "action": "heavy",
+      "touches": 1
+    },
+    {
+      "ms": 16447,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 57
+    },
+    {
+      "ms": 16447,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "light",
+      "touches": 2
+    },
+    {
+      "ms": 16515,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 57
+    },
+    {
+      "ms": 16515,
+      "type": "touchend",
+      "trusted": true,
+      "action": "light",
+      "touches": 1
+    },
+    {
+      "ms": 16665,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 58
+    },
+    {
+      "ms": 16665,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "light",
+      "touches": 2
+    },
+    {
+      "ms": 16731,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 58
+    },
+    {
+      "ms": 16731,
+      "type": "touchend",
+      "trusted": true,
+      "action": "light",
+      "touches": 1
+    },
+    {
+      "ms": 16881,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 59
+    },
+    {
+      "ms": 16881,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "light",
+      "touches": 2
+    },
+    {
+      "ms": 16947,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 59
+    },
+    {
+      "ms": 16947,
+      "type": "touchend",
+      "trusted": true,
+      "action": "light",
+      "touches": 1
+    },
+    {
+      "ms": 17098,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 60
+    },
+    {
+      "ms": 17098,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "light",
+      "touches": 2
+    },
+    {
+      "ms": 17166,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 60
+    },
+    {
+      "ms": 17166,
+      "type": "touchend",
+      "trusted": true,
+      "action": "light",
+      "touches": 1
+    },
+    {
+      "ms": 17314,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "joystick",
+      "source": "touch",
+      "id": 32
+    },
+    {
+      "ms": 17314,
+      "type": "touchend",
+      "trusted": true,
+      "action": "joystick",
+      "touches": 0
+    }
+  ]
+}

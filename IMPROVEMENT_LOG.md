@@ -1,5 +1,29 @@
 # INK RIVALS 검증 및 개선 기록
 
+## 2026년 12월 30일 · 5064bf8 기반 고공전과 벽 돌파
+
+[조작법](README.md#고공-콤보를-처음-해-본다면) · [설계 근거와 수치](GAME-DESIGN.md) · [신규 실시간 검증](scripts/skybreak.mjs) · [고정 시점 재생](scripts/sky-frames.mjs)
+
+### 플레이와 수정 과정
+
+1. 변경 전 Chrome에서 [공중 4타](artifacts/skybreak/before/live-combo.png)와 [지상 필살 반격](artifacts/skybreak/before/moves/special.png)을 재생했다. 단풍의 체력은 각각 86에서 43, 49로 줄었다. 기존 추격은 일반 점프 높이에서 끝났다. 기가 부족하면 버튼으로 잔량만 확인할 수 있었다. [이전 입력 기록](artifacts/skybreak/before/live-air.json)
+2. 기존 ↑약 동작을 유지하고 ↑기술로 시작하는 분기를 추가했다. 상승 타격이 닿기 직전에 약을 누르면 입력이 사라지는 경우를 고쳤다. 가까운 상대를 추격할 때 처음에 뒤로 밀리던 움직임도 수정했다. 눌러 둔 필살 버튼은 충전이 끝나도 공격을 저절로 내지 않는다.
+3. 첫 실시간 재생에서 [벽에 닿은 상대의 머리](artifacts/skybreak/review/first-split.png)가 잡기 버튼과 포개졌다. 공중에서 옆으로 날아가는 순간부터 눕는 자세의 폭을 반영했다. 벽의 넓은 면도 낮은 난간과 좁은 기둥으로 나눴다. [수정한 충돌 화면](artifacts/skybreak/regression/sky/568-wall.png)과 [돌파 직후](artifacts/skybreak/regression/sky/568-crossing.png)에서 두 인물과 버튼 간격을 확인했다. 서로 다른 좌우 벽을 함께 그려 화면 중심을 지날 때 벽이 바뀌는 현상도 없앴다.
+4. 충전 중 양손 사이의 빛을 게이지에 맞춰 키우고 [연습장](artifacts/skybreak/regression/dojo/568-drills.png)에 기 0 훈련과 벽 근접 훈련을 추가했다. 첫 검사에서는 반격 피해를 정지 상대에게 기대했다. 기본 필살의 피해 31과 반격 37을 구분하고, 정지 상대의 남은 체력 55를 기준으로 재검증했다. [조작법](artifacts/skybreak/regression/dojo/568-guide.png) · [충전](artifacts/skybreak/regression/sky/joystick-charge.png) · [완충](artifacts/skybreak/regression/sky/dpad-ready.png)
+
+### 최종 검사
+
+- Node.js 24에서 `npm run typecheck`, `npm test`, `npm run build` 통과. 기존 117개와 [충전·공중전 15개](tests/sky.test.ts), [벽 충돌 6개](tests/boundary.test.ts)를 합쳐 138개가 통과했다. 양쪽 벽, 다단 공격의 마지막 타격, 사거리, 가드 파괴, 피격과 잡기, 늦은 입력, 착지 후 무적, 전환 도중 이동과 재사용 시간, KO 때 중복 판정을 검사했다.
+- Chrome 159.0.8154.113 모바일 에뮬레이션에서 로컬 프로덕션 주소 `http://127.0.0.1:5196/ink-rivals/`를 열었다. `verify:sky`, `verify:mobile`, `verify:joystick`, `verify:air`, `verify:live`, `verify:campaign`, `verify:review`와 `verify:dojo`를 구성하는 세 스크립트가 통과했다. 개인 브라우저 프로필과 저장소를 사용하지 않았다.
+- [실시간 터치](artifacts/skybreak/regression/sky/live.json)는 방향 패드 568×320, 조이스틱 844×390에서 진행했다. 두 입력 방식에서 각각 338개와 350개의 브라우저 신뢰 이벤트를 기록했다. 짧은 탭, 충전 중 취소·가드·정지·회전, 재시작, 완충 후 손을 떼고 다시 탭해 기 100 → 0, 가드와 헛침을 확인했다. 고공 4타 후 상대의 남은 체력은 강 44, 벽차기 45, 초필살 29였다. 세 곳의 새 구역에서 전투가 이어졌고 충돌과 이동에 추가 피해가 없었다.
+- [고정 시점 32건](artifacts/skybreak/regression/sky/frames.json)은 568×320, 844×390과 동작 줄이기를 켠 667×375, 932×430에서 검사했다. 매번 59틱 장타 → 75틱 벽차기 → 97틱 균열 → 116틱 이동 → 152틱 정원을 비교했다. 재시작 후 78틱 초필살, 102틱 착지, 다음 공중 4타로 253틱 KO 및 승리까지 확인했다. [공중 장타](artifacts/skybreak/regression/sky/844-palm.png) · [초필살](artifacts/skybreak/regression/sky/844-nova.png) · [균열](artifacts/skybreak/regression/sky/844-floor.png) · [동작 줄이기](artifacts/skybreak/regression/sky/667-wall.png)
+- [실시간 기존 연계](artifacts/skybreak/regression/dojo/live.json)는 두 입력 방식 모두 하단 3타, 공중 6타, 착지 8타 후 상대 체력 53, 31, 23이었다. 잡기 성공·풀기·실패, 기술 A와 B, 재사용 제한과 장착 교체도 확인했다. [첫 승리·다시 불러오기·패배·재경기](artifacts/skybreak/regression/touch-events.json)는 브라우저 기본 시간에서 검사했다.
+- [무구매 4챕터](artifacts/skybreak/regression/campaign-replay.json)와 [미션 36개](artifacts/skybreak/regression/dojo/completion.json)는 새 프로필에서 시계와 난수 시드를 고정해 실제 터치로 재생했다. 네 승리 때 플레이어 체력은 51, 45, 80, 7로 시뮬레이션과 일치했다. 5인의 고유기·잡기·필살기와 12개 장착기가 모두 적중했다. 게임 내 재화로 나머지 기술 10개를 구입한 뒤 1,655코인, 80결정, 모의 영수증 0건을 포함해 새로고침 전후 프로필이 같았다.
+- [레이아웃 66건](artifacts/skybreak/regression/dojo/layout.json)과 [모바일 회귀](artifacts/skybreak/regression/mobile-report.json)에서 작은 화면, 가상 안전 영역, DPR 제한, 320×568과 390×844 세로 회전 안내, 이전 v1 저장과 조작 설정, 모의 구매 취소·실패·성공·중복 방지를 확인했다.
+- [실행 간격 측정](artifacts/skybreak/regression/runtime.json)은 844×390에 좌우 59px, 아래 21px 여백을 적용했다. 일반 대련 213개와 고공 추격부터 장벽 돌파까지 151개의 애니메이션 프레임 간격은 각각 중앙값 16.7ms, 95백분위 16.7ms, 최대 16.8ms였다. 지상 강공격으로 벽을 깨는 도중 900ms 일시정지해도 이동을 재개한 뒤 상대의 체력은 69로 유지됐다. Web Audio 출력 신호와 음소거 후 출력 연결이 추가되지 않는 것도 확인했다.
+
+실제 휴대폰의 터치 지연, 발열, 장시간 성능과 스피커 음질은 측정하지 않았다. 검사 범위는 로컬 빌드까지다. 저장 키와 버전, GitHub Pages 경로와 워크플로를 유지했다. 원격 푸시, PR, 배포는 진행하지 않았다.
+
 ## 2026년 12월 30일 · c1f05eb 기반 격투가와 미션 도장
 
 [조작법](README.md) · [참고한 공식 자료와 설계 판단](GAME-DESIGN.md) · [검사 스크립트](scripts/dojo.mjs)

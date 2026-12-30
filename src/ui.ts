@@ -103,16 +103,18 @@ export function guide(paused:boolean,controls:Controls,pattern:string){
         <p><b>잡기</b>근접 가드 공략 · 잡혔을 때 풀기</p>
         <p><b>가드</b>직전에 눌러 반격 · ↓로 하단 방어</p>
         <p><b>강</b>후려차기 · 두 번 맞혀 가드 깨기</p>
+        <p><b>벽 돌파</b>벽에 몰아 강공격 · 한 판에 한 번</p>
       </section>
       <section><h3>자세별 기술</h3>
         <p><b>↓ + 약</b>쓸기 → 약 → 약 또는 강</p>
-        <p><b>↓ + 강</b>띄운 뒤 ↑ + 약으로 추격</p>
+        <p><b>↓ + 강</b>띄우기 · ↑약 추격 / ↑기술 고공</p>
         <p><b>공중</b>약 → 약 → 강 · 내려찍기</p>
         <p><b>기술</b>A 슬롯 · ↓ + 기술은 B 슬롯</p>
-        <p><b>연계</b>적중할 때 다음 버튼을 누르세요.</p>
-        <p><b>필살</b>기가 차면 지상에서 발동</p>
+        <p><b>고공</b>약 → 강 강타 / 기술 벽차기</p>
+        <p><b>기 충전</b>멈춰서 기 버튼 길게 누르기</p>
+        <p><b>필살</b>완충 뒤 다시 탭 · 고공 초필살</p>
       </section>
-    </div><div class="buttons">${paused?btn('pause','돌아가기'):btn('drills','상대 · '+pattern)+btn('missions','콤보 미션')+btn('practice-go','연습 시작'+icon('arrow'),'primary')}</div>`
+    </div><div class="buttons">${paused?btn('pause','돌아가기'):btn('drills','연습장 · '+pattern)+btn('missions','콤보 미션')+btn('practice-go','연습 시작'+icon('arrow'),'primary')}</div>`
 }
 
 export function pause(inMission:boolean,loadout:[ArtId|null,ArtId|null]) {
@@ -139,7 +141,7 @@ export function battle(id:number,practice:boolean,controls:Controls,hero:Hero) {
     <div class="stats ${side}">
       <div class="names"><b>${name}</b><em></em></div>
       <div class="hp" role="meter" aria-label="${name} 체력" aria-valuemin="0" aria-valuemax="100"><i></i></div>
-      <div class="meters"><div class="power"><i></i></div><div class="pressure"><i></i></div></div>
+      <div class="meters"><div class="power" role="meter" aria-label="${name} 기" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="pressure"><i></i></div></div>
     </div>`
   const pad=(id:string,label:string,short='')=>`<button class="pad ${id}" data-action="${id}" aria-label="${label}">${icon(id)}${short?'<span>'+short+'</span>':''}</button>`
   return `

@@ -301,6 +301,27 @@ const techniques:Record<Exclude<Move,Base|'signature'>,Form>={
     load:headKick,close:{...leap,knee:[43,-88],ankle:[58,-51]},
     far:{...impact.heavy,knee:[63,-93],ankle:[101,-64]},joint:'ankle',brush:[1.31,112,33,21]
   },
+  soar:{
+    load:{...tuck,rearElbow:[-28,-68],rearHand:[1,-51],hand:[40,-114]},
+    close:pose([6,-67],[8,-106],[5,-134],[-24,-42],[-57,-18],[41,-83],[28,-43],
+      [45,-121],[54,-155],[23,-71],[47,-94],-.21),
+    far:pose([10,-68],[29,-103],[30,-132],[-13,-37],[-48,-14],[47,-79],[33,-40],
+      [65,-122],[88,-156],[21,-67],[-9,-83],-.22),joint:'rearHand',brush:[-1.24,187,-68,22]
+  },
+  eject:{
+    load:{...tuck,knee:[43,-117],ankle:[25,-81]},
+    close:pose([-4,-70],[-33,-99],[-38,-126],[-30,-39],[-66,-51],[28,-94],[64,-80],
+      [-72,-92],[-103,-113],[-6,-78],[14,-106],-.21),
+    far:pose([25,-64],[-13,-82],[-26,-110],[-5,-39],[-42,-52],[67,-71],[109,-80],
+      [-53,-82],[-85,-103],[9,-53],[35,-80],-.32),joint:'ankle',brush:[-.05,210,15,24]
+  },
+  nova:{
+    load:{...tuck,rearElbow:[-44,-118],rearHand:[-27,-152],elbow:[25,-137],hand:[-5,-156]},
+    close:pose([-15,-85],[16,-57],[41,-71],[-48,-63],[-76,-86],[18,-111],[-5,-143],
+      [37,-29],[55,-7],[-19,-47],[-54,-58],.9),
+    far:pose([14,-93],[47,-67],[74,-80],[-23,-73],[-58,-95],[38,-123],[5,-146],
+      [74,-41],[94,-10],[15,-52],[-19,-64],.85),joint:'rearHand',brush:[1.11,209,-31,31]
+  },
   skyPalm:{
     load:{...tuck,elbow:[26,-130],hand:[-4,-140]},
     close:{...tuck,elbow:[46,-87],hand:[59,-54]},
@@ -377,7 +398,7 @@ function extendedAttack(f:Fighter,action:Form,idle:Pose,distance:number,targetLo
   const tick=f.frame,m=f.move,end=startup+active
   const before=f.hitIndex>0?form(f,f.hitIndex-1):undefined
   const waiting=m==='counter'&&!f.armed
-  const air=m==='skyFall'||m==='skyPalm'
+  const air=m==='skyFall'||m==='skyPalm'||m==='eject'||m==='nova'||m==='soar'
   const jump=m==='vault'||m==='meteor'||(m==='special'&&f.hero==='kite')
   const turnKick=m==='wheel'||action===secondKick
   const delta=tick-startup
@@ -401,6 +422,15 @@ function extendedAttack(f:Fighter,action:Form,idle:Pose,distance:number,targetLo
     stop.hand=offset(stop.rearHand,-8,-12)
     stop.elbow=offset(stop.rearElbow,-9,-29)
     for(const j of joints)target[j]=between(stop[j],target[j],height)
+  }else if(m==='soar'){
+    // Make initial contact under the ribs, then carry the fist overhead.
+    const sweep=1-ease(delta/(active-1))
+    target.rearHand=offset(target.rearHand,sweep*5,sweep*69)
+    target.rearElbow=offset(target.rearElbow,-sweep*13,sweep*59)
+  }else if(m==='nova'){
+    const through=ease(delta/3)
+    target.rearHand=offset(target.rearHand,0,-25+33*through)
+    target.rearElbow=offset(target.rearElbow,0,-13+19*through)
   }else if(m==='rise'){
     const scoop=(1-rise)*(targetLow?1:.47)
     target.rearHand=offset(target.rearHand,-rise*6,72*scoop)
@@ -426,9 +456,9 @@ function extendedAttack(f:Fighter,action:Form,idle:Pose,distance:number,targetLo
       p.ankle=swingFoot(target,rest,p,release,.49*sin(release*PI))
     }
   }
-  const speed=(.85+(jump||m==='special'||m==='rush' ? .52 : 0))*swing*(1-release)
+  const speed=(.85+(jump||m==='special'||m==='rush'||f.high ? .52 : 0))*swing*(1-release)
   const streak=swing*(1-ease((tick-end+1)/6))
-  const windup=delta<0 && (m==='special'||m in arts) ? coil*(1-swing)*(m==='special'?1:.67) : 0
+  const windup=delta<0 && (m==='special'||m==='nova'||m in arts) ? coil*(1-swing)*(m==='special'?1:.67) : 0
   return {p,turn,speed,windup,streak}
 }
 
@@ -439,6 +469,12 @@ const down=pose([-6,-12],[-48,-16],[-76,-20],[34,-10],[70,-8],[23,-35],[53,-8],
   [-79,-9],[-112,-10],[-22,-24],[12,-15],-1.14)
 const topple=pose([-8,-48],[-44,-72],[-67,-88], [21,-22],[40,-9],[29,-56],[68,-39],
   [-73,-48],[-51,-23], [-17,-95],[-3,-122], -.72)
+// An airborne victim folds at the hips under the blow. The shoulders and
+// feet sweep above the pelvis on a plunge, but trail behind a sideways kick.
+const plummet=pose([-4,-35],[-43,-53],[-71,-49],[31,-58],[61,-84],[14,-74],[51,-93],
+  [-73,-76],[-89,-106],[-7,-72],[18,-101],-1.31)
+const tumble=pose([-5,-65],[-48,-68],[-78,-81],[28,-41],[65,-51],[30,-86],[59,-65],
+  [-40,-35],[-6,-21],[-20,-97],[12,-105],-1.04)
 const seized=pose([-6,-58],[4,-98],[12,-121],[-23,-30],[-57,-7],[25,-45],[38,-7],
   [-22,-76],[9,-90],[32,-84],[52,-108],.25)
 const throws:Record<Hero,{lift:Pose,finish:Pose,angle:number,high:number,reach:number}>={
@@ -508,6 +544,13 @@ function animation(f: Fighter, rival: number, time: number, distance: number, ta
   }
   let p = idle, speed = 0, streak = 0, windup = 0, turn = 0
   switch (f.mode) {
+    case 'charge': {
+      const breath=sin(tick*.16)
+      const brace=pose([1,-49],[4,-90+bob],[13,-118+bob],[-30,-27],[-61,-7],[40,-44],[59,-7],
+        [-38,-84],[-18,-58+breath*4],[45,-87],[23,-61+breath*4],.13,11)
+      p=tween(idle,brace,ease((tick+1)/7))
+      break
+    }
     case 'crouch':
       p = tween(idle,crouch,ease((tick+2)/4))
       p.head = offset(p.head,-tight*11,bob*.5)
@@ -679,6 +722,15 @@ function animation(f: Fighter, rival: number, time: number, distance: number, ta
         p.rearHand = offset(p.rearHand,-20*lift,5*lift)
         p.head = offset(p.head,-5*lift,4*lift)
         p.tilt -= lift*.33
+        if(f.high){
+          if(f.slamming){
+            const fall=Math.abs(f.velocity)>12?tumble:plummet
+            p=tween(p,fall,ease((tick+1)/5))
+            p=tween(p,down,1-ease(f.height/65))
+          }else{
+            p=tween(p,topple,ease((tick+1)/9)*.56)
+          }
+        }
       }
       speed = -ease(tick/3)+ease(tick/12)
       break
@@ -1075,7 +1127,57 @@ function projection(c:Ctx,p:Pose,a:Palette,f:Fighter,alpha:number,reduced:boolea
   const dive=m==='meteor'||ultimate&&f.hero==='kite'
   c.save()
   c.globalAlpha*=alpha*(reduced ? .65 : .93)
-  if(m==='palm'||m==='reel'||beam){
+  if(m==='nova'||m==='soar'||m==='eject'||m==='skyFall'&&f.high){
+    const nova=m==='nova',side=m==='eject'
+    const origin=side?p.ankle:m==='skyFall'?p.hand:p.rearHand
+    c.translate(...origin)
+    c.rotate(side?-.05:m==='soar'?-1.2:1.19)
+    const r=(nova?62:43)+max(t,0)*2.1
+    crescent(c,a,-10,0,r,0,11,.65)
+    if(!reduced){
+      crescent(c,a,-39-t*2,0,r*1.36,0,5,.45)
+      if(side||nova)for(const sign of [-1,1]){
+        const dy=sign*r
+        patch(c,a.shade,3,0,-24,dy*.5,-183,dy,-129,dy*.5,-199,dy*.55)
+        patch(c,nova?'#ffbb38':a.bright,2,0,-38,dy*.42,-174,dy*.89,-119,dy*.42)
+        patch(c,a.glint,2,0,-47,dy*.37,-149,dy*.72)
+      }
+    }
+  }else if(ultimate&&f.hero==='ink'){
+    // A hollow ink vortex folds back along the punching arm.
+    c.translate(...p.rearHand)
+    const r=42+max(0,t)*2.5
+    for(const sign of [-1,1]){
+      c.save()
+      c.scale(1,sign)
+      for(let i=0;i<(reduced?1:3);i++){
+        const h=r+9*i,l=155+24*i
+        c.fillStyle=i===0?a.glint:i===1?a.bright:ink
+        c.beginPath()
+        c.moveTo(10,-6)
+        c.bezierCurveTo(4,-h,-73,-h*1.7,-l,-h*.6)
+        c.bezierCurveTo(-l*.56,-h*.97,-27,-h*1.13,10,-6)
+        c.fill()
+      }
+      c.restore()
+    }
+    crescent(c,a,0,0,r,0,10,.59)
+  }else if(ultimate&&f.hero==='swift'){
+    // Each fist writes a distinct cut. The last, straighter stroke binds
+    // the two earlier diagonals to the current fist as the combo completes.
+    c.translate(...(f.hitIndex===1?p.hand:p.rearHand))
+    for(let i=reduced?f.hitIndex:0;i<=f.hitIndex;i++){
+      c.save()
+      c.rotate(i===0?.29:i===1?-.4:-.06)
+      if(i!==f.hitIndex)c.globalAlpha*=.46
+      const w=i===2?18:10
+      patch(c,a.shade,-211,-w*.5,-24,-w,12,0,-73,w)
+      patch(c,a.bright,-193,0,-17,-w*.59,16,0,-61,w*.56)
+      patch(c,a.glint,-124,0,-29,-3,14,0,-32,4)
+      crescent(c,a,-8,0,34+i*9+t,0,6,.64)
+      c.restore()
+    }
+  }else if(m==='palm'||m==='reel'||beam){
     const retract=m==='reel'?ease((t-3)/9):0
     const origin=m==='palm'?between(p.hand,p.rearHand,.5):p.rearHand
     const length=max(12,f.reach-origin[0]-17)*ease((t+4)/4)*(1-retract)
@@ -1096,6 +1198,21 @@ function projection(c:Ctx,p:Pose,a:Palette,f:Fighter,alpha:number,reduced:boolea
         const x=length*(1-((j+t/8+1)%5)/5)
         patch(c,a.glint,x-7,0,x+3,-4,x,0,x+3,4)
       }
+    }else if(ultimate){
+      // A travelling collar traces the active reach of the piercing beam.
+      // The centre line finishes at the opponent-facing edge of the hitbox.
+      const end=length+13, width=15+sin(t*.4)*3
+      patch(c,ink,-81,3,-6,-width-4,end*.76,-15,end+3,0,end*.81,18,-4,width+4)
+      patch(c,a.mid,-57,0,0,-width,end*.8,-9,end,0,end*.8,10,0,width)
+      patch(c,a.bright,-11,1,4,-10,end,0,0,8)
+      patch(c,a.glint,-11,0,6,-4,end,0,9,5)
+      for(let i=0;i<(reduced?1:3);i++){
+        const phase=((t+4)*.09+i/3)%1
+        crescent(c,a,length*phase,0,38+phase*19,-.05,6,.27)
+      }
+      if(!reduced)for(const dir of [-1,1]){
+        patch(c,a.glint,-21,dir*38,length*.24,dir*22,length,dir*16,length*.26,dir*26)
+      }
     }else if(beam){
       patch(c,a.shade,-102,17,-30,-6,length+16,-2,length+29,1,-39,7)
       patch(c,a.bright,-81,1,-19,-6,length+19,0,-18,6)
@@ -1111,18 +1228,33 @@ function projection(c:Ctx,p:Pose,a:Palette,f:Fighter,alpha:number,reduced:boolea
       patch(c,a.glint,0,0,length*.74,-5,length+4,0,length*.74,4)
       for(let i=0;i<3;i++)crescent(c,a,length*(.45+i*.26),0,radius*(.52+i*.26),0,6+i)
     }
-  }else if(pound&&(!ultimate||t>=3)){
+  }else if(pound&&ultimate&&t<3){
+    const [x,y]=p.rearHand
+    crescent(c,a,x,y,57+t*4,1.12,12,.45)
+    crescent(c,a,x-16,y-29,72,1.07,8,.29)
+  }else if(pound){
     // Short, blunt double-fist burst vs. the longer row of eruptions on
     // the ground-wave technique.
     const edge=(f.reach-12)*ease((t+3)/3)
-    const base=p.rearHand[0]-10
+    const base=ultimate?p.rearHand[0]-36:p.rearHand[0]-10
+    if(ultimate){
+      c.save()
+      c.translate(base,0)
+      c.scale(1,.16)
+      c.lineWidth=9
+      c.strokeStyle=a.bright
+      c.beginPath()
+      c.arc(0,0,67+t*9,0,2*PI)
+      c.stroke()
+      c.restore()
+    }
     const count=reduced?4:8
     patch(c,a.bright,-6,0,base,-5,edge,0,base,5)
     patch(c,a.glint,-6,1,base,-2,edge,0,base,2)
     for(let i=0;i<count;i++){
       const x=mix(base,edge,i/count)
-      const h=(ultimate?45:13)+(i*13%23)+max(0,t)*1.25
-      const lean=ultimate?i*7-18:18
+      const h=(ultimate?64:13)+(i*13%23)+max(0,t)*1.25
+      const lean=ultimate?(i/count-.5)*83:18
       patch(c,ink,x-14,-1,x+lean,-h-7,x+5,-h*.29,x+12,-1)
       patch(c,a.bright,x-6,0,x+lean,-h,x+6,-1)
       patch(c,a.glint,x-3,0,x+lean*.6,-h*.73,x+2,-2)
@@ -1131,6 +1263,24 @@ function projection(c:Ctx,p:Pose,a:Palette,f:Fighter,alpha:number,reduced:boolea
   }else if(dive){
     c.translate(...p.ankle)
     c.rotate(-.4)
+    if(ultimate){
+      crescent(c,a,-2,0,64+t*2,PI/2,11,.44)
+      if(!reduced)for(const dir of [-1,1]){
+        c.save()
+        c.scale(dir,1)
+        for(let i=0;i<4;i++){
+          const x=40+i*24,dy=-144+i*18
+          c.beginPath()
+          c.moveTo(0,0)
+          c.quadraticCurveTo(x*.65,-49,x,dy)
+          c.quadraticCurveTo(x*.71,-45,37,-21)
+          c.lineTo(20,-23)
+          c.fillStyle=i%2?a.bright:a.glint
+          c.fill()
+        }
+        c.restore()
+      }
+    }
     for(const sign of [-1,1]){
       const d=sign*(22+f.frame%3)
       patch(c,a.shade,0,0,d,-97,d*2,-127,d*1.39,-59,d*1.64,-65)
@@ -1141,7 +1291,7 @@ function projection(c:Ctx,p:Pose,a:Palette,f:Fighter,alpha:number,reduced:boolea
     crescent(c,a,29,-84,84,m==='counter'?-.55:.48,6)
   }else if(m==='rise'){
     crescent(c,a,25,-102,68,-1.03,6)
-  }else if(m==='flurry'||ultimate&&f.hero==='swift'){
+  }else if(m==='flurry'){
     for(const sign of [-1,1]){
       const y=-91+sign*28+sin(t+f.hitIndex)*8
       patch(c,a.mid,-94,y+sign*21,76,y-5,96,y-8,-35,y+7)
@@ -1274,5 +1424,20 @@ export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
   }
   bone(c,p.rearElbow,p.rearHand,(titan?10:7.4)*size,(titan?11:8)*size,ink,paint,wraps)
   fist(c,p.rearElbow,p.rearHand,paint,ink,size)
+  if(f.mode==='charge'){
+    // Keep the core between both palms even at point-blank range, where
+    // the other fighter can obscure the outer wind and dust.
+    const k=f.meter/100,r=5+k*8
+    c.translate(...between(p.hand,p.rearHand,.5))
+    c.globalAlpha*=ease(f.frame/8)
+    disc(c,paint.shade,[0,0],r+2)
+    disc(c,paint.bright,[0,0],r)
+    disc(c,paint.glint,[0,0],r*.6)
+    if(!reduced)c.rotate(f.frame*.12)
+    for(let i=0;i<3;i++){
+      c.rotate(2*PI/3)
+      patch(c,paint.glint,0,-r*.5,-2,-r,r*.45,-1.75*r,2,-r)
+    }
+  }
   c.restore()
 }

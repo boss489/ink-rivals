@@ -11,6 +11,9 @@ const moves:Record<Move,{angle:number,tint:string,size:number}>={
   signature:{angle:-.38,tint:'#ffe786',size:1.12},
   lowHook:{angle:-.57,tint:'#8afbc1',size:.85},
   heel:{angle:1.15,tint:'#ff9743',size:1.21},
+  soar:{angle:-1.24,tint:'#6af5ff',size:1.18},
+  eject:{angle:-.05,tint:'#ffab50',size:1.31},
+  nova:{angle:1.24,tint:'#ffe65b',size:1.47},
   skyPalm:{angle:.75,tint:'#a4eaff',size:.92},
   skyFall:{angle:1.3,tint:'#ffc476',size:1.18},
   rush:{angle:-.09,tint:arts.rush.color,size:1},
@@ -86,6 +89,120 @@ function dust(c:Pen,e:Burst,accent:string,reduced:boolean){
   c.restore()
 }
 
+// Ground effects remain anchored to the floor while the fighters move.
+function rupture(c:Pen,e:Burst,accent:string,reduced:boolean){
+  const t=e.age
+  const scale=e.move==='nova'?1.18:1
+  const life=mix((94-t)/37)
+  const extent=Math.sqrt(mix((t+1)/9))
+  c.save()
+  c.translate(e.x,1)
+  c.scale(scale,scale)
+  c.save()
+  c.scale(extent,extent*.23)
+  c.globalAlpha=life*.92
+  c.fillStyle=ink
+  c.beginPath()
+  c.ellipse(0,0,62,54,0,0,TAU)
+  c.fill()
+  for(let i=0;i<12;i++){
+    const length=85+(i*29)%83, bend=(i%2?1:-1)*(10+i%3*6)
+    c.rotate(TAU/12)
+    c.beginPath()
+    c.moveTo(25,-12)
+    c.lineTo(67,bend-9)
+    c.lineTo(93,-5)
+    c.lineTo(length,bend)
+    c.lineTo(94,6)
+    c.lineTo(70,bend+10)
+    c.lineTo(45,16)
+    c.fill()
+    if(t<34){
+      c.globalAlpha=(1-t/34)*.94
+      ray(c,i%3?accent:ivory,63,bend,length-63,-bend*.4,7)
+      c.globalAlpha=life*.92
+    }
+  }
+  c.restore()
+  if(!reduced&&t<31){
+    const a=t/31,r=54+Math.sqrt(a)*223
+    c.save()
+    c.scale(1,.16)
+    c.globalAlpha=(1-a)**1.35
+    arc(c,ink,r+6,21,0,TAU)
+    arc(c,accent,r,13,0,TAU)
+    arc(c,ivory,r-6,5,0,TAU)
+    c.restore()
+    // Pieces follow ballistic arcs. No allocation or random numbers per grain.
+    c.globalAlpha=1-a*a
+    for(let i=0;i<24;i++){
+      const direction=i%2?1:-1, k=(i*7)%19
+      const x=direction*(12+(k*11+28)*Math.sqrt(a))
+      const y=-(40+(i*43)%91)*a*(1-a)*3
+      const w=2+i%5
+      ray(c,ink,x,y,direction*14,w*2,w)
+      ray(c,i%3?ivory:accent,x,y-1,direction*10,w,w*.46)
+      ray(c,i%3?accent:'#ffd596',x*.9,0,direction*24,y*.62,w*.76)
+    }
+  }
+  c.restore()
+}
+
+// The fighter remains silhouetted in front of this pool and its rising edges.
+function gather(c:Pen,f:Fighter,accent:string,reduced:boolean){
+  const k=mix(f.meter/100)
+  const t=reduced?0:f.frame
+  const radius=60+k*24
+  const strength=(.59+k*.33)*mix((f.frame+2)/9)
+  c.save()
+  c.translate(f.x,0)
+  c.globalAlpha=strength*(reduced?.6:1)
+  c.save()
+  c.scale(1,.16)
+  arc(c,ink,radius+12,16,0,TAU)
+  arc(c,accent,radius+8,8,0,TAU)
+  for(let i=0;i<3;i++)arc(c,ivory,radius+17,4,t*.081+i*TAU/3,1.41)
+  c.restore()
+  for(const dir of [-1,1]){
+    c.save()
+    c.scale(dir,1)
+    for(let i=0;i<(reduced?1:3);i++){
+      const x=radius-i*13,h=-(126+k*42+i*6),w=sin(t*.17+i*2+dir)*9
+      c.fillStyle=reduced?accent:i===0?ink:i===1?accent:ivory
+      c.beginPath()
+      c.moveTo(15,-3)
+      c.bezierCurveTo(x+8,-11,x+w+21,-57,x*.43+w,h)
+      c.quadraticCurveTo(x+w,-60,x-3,-60)
+      c.lineTo(x+5,-83)
+      c.quadraticCurveTo(x-20,-16,15,-3)
+      c.fill()
+    }
+    if(!reduced)for(let i=0;i<9;i++){
+      const a=((t+17*i+dir*3+60)%53)/53
+      const x=radius+21+(i*17%23)-54*a*a
+      ray(c,i%3?accent:ivory,x,-a*131,-11*a,-(1-a)*39,1+2*(1-a))
+      if(i<4)ray(c,i%2?ink:ivory,radius+49*a,-a*13,31*(1-a),-a*9,3*(1-a))
+    }
+    c.restore()
+  }
+  c.restore()
+}
+
+function slipstream(c:Pen,f:Fighter,accent:string){
+  const speed=mix((Math.abs(f.vy)-4)/12)
+  if(!speed)return
+  c.save()
+  c.globalAlpha=speed*.73
+  c.translate(f.x,-f.height-67)
+  c.scale(f.face,Math.sign(f.vy))
+  for(let i=0;i<11;i++){
+    const x=(i*49)%132-66, y=(i*31+f.frame*9)%96-53
+    const length=55+(i*57)%128
+    ray(c,i%4===0?ivory:i%3===1?accent:ink,x,y,-f.velocity*f.face*4,length,1.6+i%3)
+  }
+  c.restore()
+}
+
 const signatureAngle:Record<Hero,number>={ink:-.17,swift:-.23,titan:1.1,reed:-.1,kite:-1.17}
 const specialAngle:Record<Hero,number>={ink:-.09,swift:-.19,titan:1.31,reed:-.07,kite:1.06}
 function impact(c:Pen,e:Burst,accent:string,reduced:boolean,hero:Hero,behind=false){
@@ -106,18 +223,19 @@ function impact(c:Pen,e:Burst,accent:string,reduced:boolean,hero:Hero,behind=fal
     c.restore()
     return
   }
-  const big=e.finish||e.move==='special'||e.move==='smash'||e.move==='grab'||e.move==='meteor'||e.move==='quake'
+  const big=e.finish||e.move==='nova'||e.move==='eject'||e.move==='soar'||e.move==='special'||e.move==='smash'||e.move==='grab'||e.move==='meteor'||e.move==='quake'
   // Split the strongest impacts across the fighters. The outer wave and
   // long brush strokes radiate behind the head, the contact spark in front.
   const layered=big&&!block&&!reduced
   if(behind&&!layered)return
   const color=block?'#78e8ff':move.tint
-  const factor=(block?.81:move.size)*(e.finish?1.22:1)*(reduced?.76:1)
+  const speedHit=e.move==='special'&&e.target&&hero==='swift'&&!e.finish
+  const factor=(block?.81:speedHit?1:move.size)*(e.finish?1.22:1)*(reduced?.76:1)
   const fade=mix(1-t/25)
   c.save()
   c.translate(e.x,e.y)
   c.scale((e.target?1:-1)*factor,factor)
-  const angle=e.move==='signature'?signatureAngle[hero]:e.move==='special'?specialAngle[hero]:move.angle
+  const angle=e.move==='signature'?signatureAngle[hero]:e.move==='special'?specialAngle[e.target?hero:'ink']:move.angle
   c.rotate(block?0:angle)
   c.globalAlpha=fade
   if(block){
@@ -190,14 +308,43 @@ function impact(c:Pen,e:Burst,accent:string,reduced:boolean,hero:Hero,behind=fal
 
 export class Effects {
   private bursts:Burst[]=[]
+  private crater?:Burst
+  private ready?:Burst
+  private origin=0
   private shake=0
   private now=0
 
   reset(){
     this.bursts=[]
+    this.crater=this.ready=undefined
+    this.origin=0
     this.shake=this.now=0
   }
+  // Existing marks are in local fight-space. Rebase them once when the
+  // boundary moves, never when the camera pans or changes zoom.
+  align(origin:number){
+    const delta=origin-this.origin
+    if(!delta)return
+    for(const e of this.bursts)e.x-=delta
+    if(this.crater)this.crater.x-=delta
+    if(this.ready)this.ready.x-=delta
+    this.origin=origin
+  }
   emit(e:HitEvent){
+    if(e.kind==='charge')return
+    if(e.kind==='full'){
+      this.ready={...e,x:e.x+(e.target?18:-18),age:0,finish:false}
+      return
+    }
+    if(e.kind==='crash'){
+      this.crater={...e,age:0,finish:false}
+      this.shake=max(this.shake,e.move==='nova'?7:5)
+      return
+    }
+    if(e.kind==='wall'||e.kind==='breach'){
+      this.shake=max(this.shake,e.kind==='wall'?3:4)
+      return
+    }
     if(e.kind==='special'||e.kind==='whiff'||e.kind==='cast')return
     if(e.kind==='tech')this.bursts=this.bursts.filter(b=>b.kind!=='catch')
     if(e.kind==='ko'){
@@ -212,6 +359,8 @@ export class Effects {
       this.shake=max(this.shake,e.damage>=14?5.8:e.kind==='parry'?4:2.5)
   }
   advance(){
+    if(this.crater&&++this.crater.age>=94)this.crater=undefined
+    if(this.ready&&++this.ready.age>=22)this.ready=undefined
     for(const b of this.bursts)b.age++
     while(this.bursts.length&&this.bursts[0].age>=32)this.bursts.shift()
     this.shake*=.75
@@ -224,7 +373,7 @@ export class Effects {
   // the action. They stop before the central silhouettes and the HUD.
   rush(c:Pen,h:number,actors:Fighter[]){
     const finish=this.bursts.some(e=>e.finish&&e.age<16)
-    const source=actors.find(f=>f.mode==='attack'&&(f.move==='special'||f.move==='smash')
+    const source=actors.find(f=>f.mode==='attack'&&(f.move==='special'||f.move==='nova'||f.move==='smash')
       &&Math.abs(f.frame-MOVES[f.move].startup)<12)
     if(!finish&&!source)return
     c.save()
@@ -243,7 +392,9 @@ export class Effects {
     c.restore()
   }
   charge(c:Pen,f:Fighter,accent:string,reduced:boolean){
-    if(f.mode!=='attack'||(f.move!=='special'&&f.move!=='smash'))return
+    if(f.mode==='charge')return gather(c,f,accent,reduced)
+    if(!reduced&&f.high&&f.height>0)slipstream(c,f,accent)
+    if(f.mode!=='attack'||(f.move!=='special'&&f.move!=='nova'&&f.move!=='smash'))return
     const t=f.frame-MOVES[f.move].startup
     if(t>12)return
     const power=t<0?(f.frame+1)/MOVES[f.move].startup:1-t/13
@@ -252,7 +403,8 @@ export class Effects {
     c.scale(f.face,1)
     c.globalAlpha=power*(reduced?.48:.94)
     if(t < -6){
-      if(f.move==='smash'||f.hero==='reed')c.translate(-54,-40)
+      if(f.move==='nova')c.translate(-17,-68)
+      else if(f.move==='smash'||f.hero==='reed')c.translate(-54,-40)
       else if(f.hero==='titan')c.translate(-7,-69)
       else if(f.hero==='kite')c.translate(32,34)
       else c.translate(-16,23)
@@ -277,6 +429,7 @@ export class Effects {
       }
     }else{
       if(f.move==='special')c.rotate(specialAngle[f.hero])
+      else if(f.move==='nova')c.rotate(1.19)
       for(let i=0;i<(reduced?5:18);i++){
         const y=(i*37)%115-57
         const l=74+(i*67)%164
@@ -289,11 +442,23 @@ export class Effects {
     c.restore()
   }
   backdrop(c:Pen,playerColor:string,hero:Hero){
+    if(this.crater)rupture(c,this.crater,this.crater.target?playerColor:'#ff583e',false)
+    if(this.ready){
+      const t=this.ready.age
+      c.save()
+      c.translate(this.ready.x,-76)
+      c.globalAlpha=1-t/22
+      for(let i=0;i<6;i++){
+        arc(c,i%2?playerColor:ivory,59+t*3,6,t*.06+i*PI/3,.89)
+      }
+      c.restore()
+    }
     for(const e of this.bursts){
       if(e.kind==='hit'||e.kind==='break')impact(c,e,e.target?playerColor:'#ff583e',false,hero,true)
     }
   }
   draw(c:Pen,playerColor:string,reduced:boolean,hero:Hero){
+    if(reduced&&this.crater)rupture(c,this.crater,this.crater.target?playerColor:'#ff583e',true)
     for(const e of this.bursts){
       if(e.kind==='jump'||e.kind==='land')dust(c,e,e.target?'#ff583e':playerColor,reduced)
       else impact(c,e,e.target?playerColor:'#ff583e',reduced,hero)

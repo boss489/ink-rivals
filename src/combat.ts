@@ -1,3 +1,4 @@
+import {Boundary, LEFT, RIGHT, MIN_DISTANCE} from './boundary'
 import { arts, heroes, type ArtId, type Hero } from './roster'
 import type { Fighter, HitEvent, Input, MatchOptions, Mode, Move } from './types'
 
@@ -9,6 +10,9 @@ export const MOVES = {
   signature: { startup: 11, active: 4, recovery: 21, reach: 125, damage: 12, push: 14, stun: 19, pressure: 33,  step: 16 },
   lowHook:   { startup: 8,  active: 4, recovery: 17, reach: 122, damage: 7,  push: 8,  stun: 19, pressure: 20,  step: 28 },
   heel:      { startup: 14, active: 4, recovery: 25, reach: 132, damage: 14, push: 39, stun: 24, pressure: 53,  step: 16 },
+  soar:      { startup: 7,  active: 5, recovery: 24, reach: 132, damage: 9,  push: 8,  stun: 26, pressure: 20,  step: 0 },
+  eject:     { startup: 9,  active: 5, recovery: 23, reach: 132, damage: 15, push: 88, stun: 28, pressure: 39,  step: 0 },
+  nova:      { startup: 12, active: 5, recovery: 27, reach: 130, damage: 34, push: 32, stun: 31, pressure: 80,  step: 0 },
   skyPalm:   { startup: 6,  active: 5, recovery: 18, reach: 122, damage: 7,  push: 6,  stun: 21, pressure: 21,  step: 0 },
   skyFall:   { startup: 8,  active: 7, recovery: 18, reach: 125, damage: 16, push: 28, stun: 25, pressure: 39,  step: 0 },
   rush:      { startup: 11, active: 5, recovery: 26, reach: 104, damage: 10, push: 7,  stun: 19, pressure: 26,  step: 110 },
@@ -43,6 +47,9 @@ const STRIKES: Record<Move, {level: Level, bottom: number, top: number}> = {
   signature: { level: 'mid',      bottom: 70,  top: 102 },
   lowHook:   { level: 'mid',      bottom: 52,  top: 82 },
   heel:      { level: 'overhead', bottom: 45,  top: 130 },
+  soar:      { level: 'mid',      bottom: 25,  top: 160 },
+  eject:     { level: 'mid',      bottom: 41,  top: 98 },
+  nova:      { level: 'overhead', bottom: -30, top: 78 },
   skyPalm:   { level: 'overhead', bottom: 18,  top: 95 },
   skyFall:   { level: 'overhead', bottom: -16, top: 37 },
   rush:      { level: 'mid',      bottom: 65,  top: 96 },
@@ -86,7 +93,6 @@ const FINISHERS:Record<Hero,{damage:number,reach:number,step:number,pressure:num
 const GRAVITY = 0.44
 const JUMP_VELOCITY = 9.46 // 44 ticks, 106.5 units at the apex
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n))
-const LEFT = 69, RIGHT = 960 - LEFT, MIN_DISTANCE = 67
 const DODGE_FRAMES = 20
 const OPPONENTS = [
   { hp: 86,  speed: 2.2,  power: 0.65, charge: 32 },
@@ -114,7 +120,9 @@ class Actor implements Fighter {
   clean = false
   armed = false
   airHits = 0
+  high = false
   slamming = false
+  impactMove: Move | null = null
   grabLock = 0
   artChain = new Set<ArtId>()
   launched = false
@@ -217,6 +225,7 @@ const PRACTICE: Intent[] = ['heavy', 'wait', 'sweep', 'back', 'airKick', 'wait',
 type Command = 'grab' | 'slot0' | 'slot1' | 'light' | 'heavy' | 'special' | 'left' | 'right' | 'sweep' | 'uppercut'
 
 export class Match {
+  readonly boundary = new Boundary()
   readonly player: Actor
   readonly enemy: Actor
   readonly options: MatchOptions
@@ -234,6 +243,7 @@ export class Match {
   private events: HitEvent[] = []
   private buffered: Command | null = null
   private bufferTime = 0
+  private chargeTicks: number | null = null
   private guardTap = 0
   private jumpBuffer = 0
   private jumpDir = 0
@@ -261,12 +271,12 @@ export class Match {
     this.player = new Actor(0, heroes[hero].hp + (options.gear === 'charm' ? 15 : 0), hero)
     this.enemy = new Actor(1, OPPONENTS[options.rival].hp)
     if(options.practice && options.drill){
-      this.player.x=440
-      this.enemy.x=520
+      this.player.x=options.drill==='wall'?690:440
+      this.enemy.x=this.player.x+80
     }
     this.enemy.meter = 0
     this.seed = options.seed ?? 73
-    if (options.practice) this.player.meter = 100
+    if (options.practice) this.player.meter = options.drill === 'power' ? 0 : 100
   }
 
   private random() {
@@ -275,7 +285,7 @@ export class Match {
   }
 
   private emit(kind: HitEvent['kind'], target: Actor, move: Move, damage = 0, counter = false, impact?: number) {
-    const feet = kind === 'jump' || kind === 'land'
+    const feet = kind === 'jump' || kind === 'land' || kind === 'crash'
     const x = feet ? target.x : target.x + 18 * target.face
     const y = feet ? 0 : -(impact ?? target.height + (target.low ? 55 : 99))
     this.events.push({ kind, target: target.id, x, y, move, damage, counter })
@@ -286,7 +296,13 @@ export class Match {
     this.noticeEnd = this.tick + duration
   }
 
+  private stopCharge() {
+    this.chargeTicks = null
+    if (this.player.mode === 'charge') this.player.enter('idle')
+  }
+
   clearInput() {
+    this.stopCharge()
     this.techAttempt = false
     this.landingLink = false
     this.buffered = null
@@ -299,6 +315,15 @@ export class Match {
   private read(input: Input) {
     const { pressed } = input
     const p = this.player
+    // An interrupted hold must never re-arm on landing, wakeup or resume.
+    const solo = input.held.size === 1 && input.held.has('special') &&
+      (pressed.size === 0 || pressed.size === 1 && pressed.has('special'))
+    if (!solo || p.meter >= 100 || !(p.free || p.mode === 'charge')) {
+      this.stopCharge()
+    } else if (pressed.has('special') && !p.height && !this.buffered && !this.jumpBuffer && !this.guardTap && !this.lowTap) {
+      this.stopCharge()
+      this.chargeTicks = 0
+    }
     if (p.mode === 'caught') {
       if (pressed.has('grab') && p.frame < THROW_ESCAPE_TICKS) this.techAttempt = true
       return
@@ -307,6 +332,21 @@ export class Match {
     // Air edges never spill into a grounded attack. A second strike needs
     // an actual aerial hit, and a deliberate chase has a bounded input buffer.
     if (p.height > 0) {
+      if (p.mode === 'attack' && (p.move === 'soar' || p.high && p.move === 'skyPalm')) {
+        const command = pressed.has('special') && p.meter >= 100 ? 'special' : pressed.has('tech') ? 'slot0'
+          : pressed.has('heavy') ? 'heavy' : pressed.has('light') ? 'light' : null
+        if (command) {
+          this.buffered = command
+          // Allow a tap during take-off. follow still requires a confirmed hit.
+          this.bufferTime = p.move === 'soar' ? 21 : 18
+        } else if (pressed.has('special')) this.tip('초필살 · 기 100 필요')
+        return
+      }
+      if (p.mode === 'jump' && p.launched && p.frame < 14 && pressed.has('tech')) {
+        this.buffered = 'slot0'
+        this.bufferTime = 1
+        return
+      }
       if ((p.mode === 'jump' && !p.airStrike) ||
           (p.mode === 'attack' && (p.move === 'airKick' || p.move === 'skyPalm'))) {
         if (pressed.has('light') || pressed.has('heavy')) {
@@ -375,17 +415,25 @@ export class Match {
     f.move = move
     f.launched = false
     f.low = move === 'sweep' || move === 'uppercut' || move === 'slide' || move === 'lowHook'
-    if (move === 'skyPalm') {
+    // Aim once at windup. Both bodies continue to move under gravity and
+    // the normal horizontal and vertical hit tests decide the result.
+    if (move === 'soar' || f.high) {
+      const target = f.id ? this.player : this.enemy
+      f.velocity = f.face * clamp(((target.x - f.x) * f.face - 80) / m.startup, 0.55, 6)
+      if (f.high) {
+        const offset = move === 'skyFall' || move === 'nova' ? 18 : 0
+        f.vy = clamp(target.vy + (target.height + offset - f.height) / m.startup, -12, 16)
+      }
+    } else if (move === 'skyPalm') {
       // The second hit floats both players briefly, but cannot add a second launch.
       f.vy = Math.min(1, (101-f.height)*.1)
       f.velocity = f.face*1.1
       const target = f.id ? this.player : this.enemy
       if (target.height && target.mode === 'hurt') target.vy = Math.min(4, (100-target.height)*.1)
-    }
-    if (move === 'skyFall') f.vy = 1
+    } else if (move === 'skyFall') f.vy = 1
     if (move === 'grab') this.tip(f.id ? '잡기!  점프 또는 잡기' : '잡기 시도', 17)
-    if (move === 'airKick' || move === 'dive') f.airStrike = move
-    if (move === 'smash' || move === 'special') {
+    if (move === 'airKick' || move === 'dive' || move === 'soar') f.airStrike = move
+    if (move === 'smash' || move === 'special' || move === 'nova') {
       f.meter = 0
       this.emit('special', f, move)
     }
@@ -429,10 +477,10 @@ export class Match {
     const since=p.frame-p.impactFrame
     if (command==='left'||command==='right'||command==='grab'||!p.connected||p.nextHit||since<2) return
     const canChain = move==='jab' || move==='cross' || move==='lowHook' || move==='sweep' ||
-      move==='airKick' || move==='skyPalm' || move==='signature' && p.hero==='ink' ||
+      move==='soar' || move==='airKick' || move==='skyPalm' || move==='signature' && p.hero==='ink' ||
       move==='rush' || move==='reel' || move==='slide'
     if (!canChain) return
-    if (since>10) {
+    if (since>(p.high?20:10)) {
       this.tip('연계 늦음')
       this.buffered=null
       return
@@ -447,7 +495,22 @@ export class Match {
     let next:Move|undefined
     if (p.height) {
       if (!p.clean || !this.enemy.height || this.enemy.mode!=='hurt') return
-      if (move==='airKick') next=light?'skyPalm':'skyFall'
+      if (p.high) {
+        // Let the ascent develop even when the next input arrives in hitstop.
+        if (this.landingLink || this.enemy.slamming || since < (move === 'soar' ? 14 : 8)) return
+        if (light && move === 'soar') next = 'skyPalm'
+        else if (heavy) next = 'skyFall'
+        else if (tech) next = 'eject'
+        else if (command === 'special' && p.meter === 100) next = 'nova'
+        else if (light && move === 'skyPalm') {
+          this.landingLink = true
+          p.vy = -25
+          this.enemy.vy = -22
+          this.buffered = null
+          this.tip('착지 추격')
+          return
+        }
+      } else if (move==='airKick') next=light?'skyPalm':'skyFall'
       else if (move==='skyPalm' && heavy) next='skyFall'
       else if (move==='skyPalm' && light && !this.landingLink) {
         // Trade a spike for a quick descent and a single grounded follow-up.
@@ -487,16 +550,32 @@ export class Match {
 
   private control(input: Input) {
     const p = this.player
+    if (this.chargeTicks !== null && ++this.chargeTicks > 12) {
+      if (p.mode !== 'charge') {
+        p.enter('charge')
+        this.emit('charge', p, 'special')
+      }
+      p.charge(1)
+      if (p.meter === 100) {
+        this.stopCharge()
+        this.emit('full', p, 'special')
+        this.tip('기 완충 · 필살 다시 탭')
+      }
+    }
     const command = this.buffered
     const chase = p.mode === 'attack' && p.launched && this.enemy.height > 0
     if (this.jumpBuffer && (p.free || chase)) {
       this.jump(p, this.jumpDir || (chase ? 1 : 0))
+      p.launched = chase
       this.jumpBuffer = 0
       this.tapTime = 0
     }
     if (p.mode === 'jump' && !p.airStrike && command) {
       if (command === 'light' || command === 'sweep') this.attack(p, 'airKick')
       if (command === 'heavy' || command === 'uppercut') this.attack(p, 'dive')
+      if ((command === 'slot0' || command === 'slot1') && p.launched && this.enemy.height && this.enemy.mode === 'hurt') {
+        this.attack(p, 'soar')
+      }
       this.buffered = null
     } else if (p.mode==='attack' && command) {
       this.follow(command)
@@ -526,7 +605,7 @@ export class Match {
     if (drill==='guard') {
       if (gap>123) e.walk(-2)
       else e.defend(false)
-    } else if (drill==='idle') {
+    } else if (drill==='idle' || drill==='power' || drill==='wall') {
       e.walk(gap>84?-2:0)
     } else if (gap>84) e.walk(-2.6)
     else if (--this.drillReady>0) e.walk(0)
@@ -712,8 +791,8 @@ export class Match {
         f.vy = Math.min(f.vy, -4.8)
         f.velocity = f.face * 5.25
       }
-      if (f.mode === 'attack' && f.move === 'skyFall' && f.frame >= MOVES.skyFall.startup) f.vy = -9
-      if (f.mode === 'hurt' || f.mode === 'ko' || f.mode === 'stunned') f.velocity *= 0.88
+      if (!f.high && f.mode === 'attack' && f.move === 'skyFall' && f.frame >= MOVES.skyFall.startup) f.vy = -9
+      if (f.mode === 'hurt' || f.mode === 'ko' || f.mode === 'stunned') f.velocity *= f.impactMove === 'eject' ? 0.98 : 0.88
       f.height += f.vy
       f.vy -= GRAVITY
       if (f.height <= 1e-7) {
@@ -724,6 +803,12 @@ export class Match {
           if (f.slamming) f.enter('down', 30)
           else f.duration = f.frame + (f.airHits > 1 ? 16 : 9)
         }
+        if (f.impactMove) {
+          this.emit('crash', f, f.impactMove)
+          this.freeze = Math.max(this.freeze, f.impactMove === 'nova' ? 6 : 4)
+          f.impactMove = null
+        }
+        f.high = false
         f.airStrike = null
         this.emit('land', f, f.move)
         if (!f.id) {
@@ -751,6 +836,14 @@ export class Match {
     const p = this.player, e = this.enemy
     this.integrate(p)
     this.integrate(e)
+    const impact = this.boundary.advance(p, e)
+    if (impact) {
+      this.events.push(impact)
+      if (impact.kind === 'wall') {
+        this.freeze = Math.max(this.freeze, 4)
+        this.tip('벽 충돌', 14)
+      } else this.tip('장벽 돌파', 30)
+    }
     if (e.x - p.x < MIN_DISTANCE) {
       p.x = clamp((p.x + e.x - MIN_DISTANCE) / 2, LEFT, RIGHT - MIN_DISTANCE)
       e.x = p.x + MIN_DISTANCE
@@ -783,7 +876,7 @@ export class Match {
   private takeHold(a:Actor,d:Actor) {
     // Throws ignore both guard heights, but cannot loop through stun or
     // catch the first airborne, attacking or protected wake-up frame.
-    if (d.grabLock || d.height || d.vy || !(d.free || d.mode === 'attack')) return
+    if (d.grabLock || d.height || d.vy || !(d.free || d.mode === 'attack' || d.mode === 'charge')) return
     if (d.mode === 'attack' && d.move === 'grab' && d.frame < MOVES.grab.startup + MOVES.grab.active) {
       this.escape(a,d)
       return
@@ -820,6 +913,29 @@ export class Match {
       this.emit('hit',d,'grab',damage,false,25)
       this.freeze = 8
       this.applyDamage(a,d,damage)
+    }
+  }
+
+  private highHit(a: Actor, d: Actor) {
+    // No altitude snaps: pick the impulse for a common apex with the same
+    // discrete gravity used for jumps. A third aerial contact always ends it.
+    const move = a.move
+    if (!d.slamming && (move === 'soar' || move === 'skyPalm')) {
+      const peak = move === 'soar' ? 340 : 390
+      for (const f of [a, d]) {
+        f.high = true
+        f.vy = Math.sqrt(2 * GRAVITY * Math.max(0, peak - f.height)) - GRAVITY / 2
+      }
+      a.velocity = a.face * 1.2
+      d.velocity = a.face * 4
+      this.tip(move === 'soar' ? '고공 추격 · 약' : '약 착지 · 강 강타 · 기술 벽차기', 25)
+    } else if (a.high) {
+      d.slamming = true
+      d.impactMove = move
+      d.vy = move === 'eject' ? -15 : move === 'nova' ? -32 : -24
+      d.velocity = a.face * (move === 'eject' ? 30 : 8)
+      a.vy = move === 'eject' ? -8 : move === 'nova' ? -27 : -19
+      a.velocity = a.face * (move === 'eject' ? 2 : 1)
     }
   }
 
@@ -877,7 +993,7 @@ export class Match {
     const strength = special?.damage ?? (move === 'signature' ? SIGNATURES[a.hero].damage : m.damage)
     const pressure = special?.pressure ?? m.pressure
     const big = strength >= 17
-    const counter = !guarding && (d.mode === 'stunned' || d.mode === 'attack')
+    const counter = !guarding && (d.mode === 'stunned' || d.mode === 'attack' || d.mode === 'charge')
     const armored = d.mode === 'attack' && (
       d.move === 'smash' && d.frame >= 12 && d.frame < MOVES.smash.startup ||
       d.hero === 'titan' && d.move === 'signature' && d.frame >= 3 && d.frame < MOVES.signature.startup)
@@ -919,9 +1035,12 @@ export class Match {
       a.combo = count
       a.clean = !armored
       if (!a.id && count > 1) this.tip(count + '타 연계 성공')
-      if (!d.id) this.landingLink = false
+      if (!d.id) {
+        this.landingLink = false
+        this.stopCharge()
+      }
       d.charge(9)
-      if (move !== 'special' && move !== 'smash') a.charge(strength + 3)
+      if (move !== 'special' && move !== 'smash' && move !== 'nova') a.charge(strength + 3)
       if (!armored) {
         const stun = m.stun
         const knockdown = move === 'heel' || move === 'quake' || move === 'meteor' || move === 'skyFall' ||
@@ -936,6 +1055,7 @@ export class Match {
             : move === 'skyPalm' ? -0.6 : Math.min(-5.5, d.vy)
           if (d.juggled && (move === 'airKick' || move === 'skyPalm')) d.velocity = a.face * 1.4
           d.juggled = true
+          if (move === 'soar' || a.high) this.highHit(a, d)
         } else if (knockdown) {
           d.enter('down',30)
         } else if (launch && !d.juggled) {
@@ -949,6 +1069,7 @@ export class Match {
           if (move === 'uppercut') this.regroup = 36
         }
       }
+      if (!armored && !a.nextHit) this.boundary.hit(d, move, damage)
       this.emit('hit', d, move, damage, counter && !armored, impact)
       this.freeze = big ? 7 : move === 'kick' ? 5 : 4
     }

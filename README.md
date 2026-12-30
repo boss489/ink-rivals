@@ -1,8 +1,27 @@
 # INK RIVALS
 
-모바일 가로 화면에서 양손 엄지로 겨루는 싱글 플레이 2D 격투 게임입니다. 다섯 격투가 중 한 명을 골라 세 경기장에서 네 상대를 이기세요. 한 판은 한 번의 K.O.로 끝납니다. 계정, 서버, 광고, 실제 결제, 배경 음악은 없습니다.
+모바일 가로 화면에서 양손 엄지로 겨루는 싱글 플레이 2D 격투 게임입니다. 다섯 격투가 중 한 명을 골라 세 경기장에서 네 상대를 이기세요. 벽 너머에는 경기장마다 새로운 전장이 하나씩 있습니다. 한 판은 한 번의 K.O.로 끝납니다. 계정, 서버, 광고, 실제 결제, 배경 음악은 없습니다.
 
-![하단에서 공중을 거쳐 다시 지상으로 이어진 8타](artifacts/dojo/regression/dojo/joystick-eight.png)
+![고공에서 상대를 벽 쪽으로 날리는 묵영](artifacts/skybreak/regression/sky/844-eject.png)
+
+## 고공 콤보를 처음 해 본다면
+
+1. 홈에서 **연습 → 연습장 → 정지 → 연습 시작**을 누르세요. 아래를 누른 채 **강**으로 상대를 띄웁니다.
+2. 어퍼컷이 맞으면 아래에서 손을 떼고 **↑ + 기술**을 누르세요. 방향 패드는 위 버튼을 누르고, 조이스틱은 위로 밉니다. 기술 칸이 비었거나 재사용 중이어도 추격할 수 있습니다.
+3. 상승 타격이 닿을 때 **약**으로 한 번 더 띄우세요. 장타가 닿으면 다음 동작을 하나 고릅니다. 아무것도 누르지 않으면 두 격투가가 그대로 떨어집니다.
+
+| 마지막 입력 | 결과 |
+|---|---|
+| 강 | 상대를 바닥으로 내리꽂습니다. 쓰러진 동안 거리를 좁히세요. |
+| 기술 | 옆으로 날립니다. 벽에 힘 있게 부딪히면 새 전장으로 넘어갑니다. |
+| 필살 | 기 100을 써서 공중 초필살 ‘하늘 가르기’를 발동합니다. |
+| 약 | 상대를 따라 내려가 착지하며 잽을 냅니다. 약 두 번으로 지상 연타를 이으세요. |
+
+**기 모으기**는 연습장의 **기 충전**에서 바로 해 볼 수 있습니다. 바닥에 멈춰서 오른쪽 위 **기 충전**을 길게 누르세요. 기 0에서 약 1.87초면 가득 찹니다. 버튼이 금색으로 바뀌면 손을 뗀 뒤 **필살**을 다시 눌러야 발동합니다. 충전 중에는 반격과 잡기에 취약합니다. 움직이거나 다른 동작을 하면 충전이 끊깁니다.
+
+**벽 돌파**를 고르면 벽 근처에서 기가 가득 찬 채로 시작합니다. 바로 필살을 누르거나 상대를 더 몰아붙인 뒤 강을 맞히세요. 도장은 **연화 정원**, 도시는 **자광 고가교**, 성채는 **별무덤**으로 연결됩니다. 한 판에 한 번, 어느 쪽이든 돌파할 수 있습니다. 남은 체력과 기, 기술 재사용 시간은 그대로 이어집니다.
+
+[기 모으기](artifacts/skybreak/regression/sky/joystick-charge.png) · [공중 장타](artifacts/skybreak/regression/sky/844-palm.png) · [초필살](artifacts/skybreak/regression/sky/844-nova.png) · [지면 강타](artifacts/skybreak/regression/sky/844-floor.png) · [벽 충돌](artifacts/skybreak/regression/sky/568-wall.png) · [돌파](artifacts/skybreak/regression/sky/568-crossing.png) · [착지 8타](artifacts/dojo/regression/dojo/joystick-eight.png)
 
 [게임 설계와 출처](GAME-DESIGN.md) · [검증 및 개선 기록](IMPROVEMENT_LOG.md) · [홈](artifacts/dojo/regression/dojo/568-home.png) · [격투가](artifacts/dojo/regression/dojo/568-roster.png) · [미션](artifacts/dojo/regression/dojo/568-missions.png) · [특수기](artifacts/dojo/regression/dojo/568-arts.png) · [보스](artifacts/dojo/regression/boss-parry.png) · [최종 승리](artifacts/dojo/regression/clear-4.png)
 
@@ -44,7 +63,7 @@ npm run dev
 
 ## 연습과 전투
 
-**연습 → 상대**에서 자유 대련, 정지, 가드, 잡기, 타격, 점프 중 하나를 고르세요. 자유 대련에서는 첫 후려차기를 막고 한 걸음 들어가 보세요. 어퍼컷은 잽보다 짧아서 처음부터 가까이 붙어야 합니다. 약공격을 두 번 맞히고 **↓ + 강**으로 띄우세요. 주먹이 닿아 화면이 잠깐 멈출 때 **↓를 떼고 ↑ + 약**을 누르면 공중 킥으로 4타가 이어집니다. 연습에서는 기가 가득 찬 상태로 시작하며 플레이어 체력이 소진되면 회복됩니다. 연습 승리는 캠페인 진도와 보상에 영향을 주지 않습니다.
+**연습 → 연습장**에서 전장을 고르고 자유 대련, 정지, 가드, 잡기, 타격, 점프, 기 충전, 벽 돌파 중 하나를 누르세요. 자유 대련에서는 첫 후려차기를 막고 한 걸음 들어가 보세요. 어퍼컷은 잽보다 짧아서 처음부터 가까이 붙어야 합니다. 약공격을 두 번 맞히고 **↓ + 강**으로 띄우세요. 주먹이 닿아 화면이 잠깐 멈출 때 **↓를 떼고 ↑ + 약**을 누르면 공중 킥으로 4타가 이어집니다. 기 충전 외의 연습에서는 기가 가득 찬 상태로 시작하며 플레이어 체력이 소진되면 회복됩니다. 연습 승리는 캠페인 진도와 보상에 영향을 주지 않습니다.
 
 | 입력 | 동작 |
 |---|---|
@@ -58,7 +77,7 @@ npm run dev
 | 가드 / ↓ + 가드 | 후려차기와 공중 공격은 서서, 하단 쓸기는 앉아서 막습니다. 몸통은 둘 다 막을 수 있습니다. 맞기 직전에 가드하면 상대를 튕겨 냅니다. |
 | 잡기 | 가까이 붙어 가드를 뚫습니다. 상대가 잡으려 하면 먼저 점프하거나 회피하세요. 잡힌 직후 버튼이 ‘풀기’로 바뀌면 0.25초 안에 다시 누르세요. |
 | 기술 / ↓ + 기술 | 지상에서 장착한 A / B 슬롯을 사용합니다. 버튼에 남은 재사용 시간이 표시됩니다. |
-| 필살 | 지상에서 노란 기가 100일 때 격투가별 필살기를 씁니다. 부족할 때 누르면 현재 기를 표시합니다. |
+| 필살 | 지상에서 노란 기가 100일 때 격투가별 필살기를 씁니다. 기가 부족하면 짧게 눌러 잔량을 확인하거나 길게 눌러 모읍니다. |
 | 상단 일시 정지 | 조작법, 계속, 재시작, 홈을 선택할 수 있습니다. |
 
 [잽 피하기](artifacts/air/after/moves/duck-jab.png) · [이동 점프](artifacts/air/after/live-jump.png) · [하단 쓸기](artifacts/air/after/moves/sweep.png) · [급강하](artifacts/air/after/live-dive.png) · [필살기](artifacts/air/after/moves/special.png)
@@ -73,7 +92,8 @@ npm run dev
 |---|---|
 | 하단 3타 | ↓를 유지하며 약 → 약 → 약. 마지막에 위에서 내리칩니다. |
 | 공중 6타 | 약 → 약 → ↓강 → ↑약 → 약 → 강. 어퍼컷 적중 직후 방향을 위로 바꾸세요. |
-| 착지 8타 | ↓약 → 약 → 강 → ↑약 → 약 → 약 → 약 → 약. 공중에서 세 번째 약을 누르면 착지하며 잽을 냅니다. 방향을 놓고 약 두 번으로 마무리하세요. |
+| 고공 4타 | ↓강 → ↑기술 → 약 → 강 / 기술 / 필살. 마지막 한 번은 원하는 마무리를 고르세요. |
+| 착지 8타 | ↓약 → 약 → 강 → ↑약 → 약 → 약 → 약 → 약. 공중에서 세 번째 약을 누르면 착지하며 잽을 냅니다. 방향을 놓고 약 두 번으로 마무리하세요. ↑약을 ↑기술로 바꾸면 고공에서 내려옵니다. |
 | 필살 연계 | 기가 가득 찼을 때 약 → 약 → 필살. 연습에서 바로 시도할 수 있습니다. |
 
 ### 특수기 장착
@@ -88,13 +108,14 @@ npm run dev
 npm run typecheck
 npm test
 npm run build
-npm run preview -- --host 127.0.0.1 --port 5193 --strictPort
+npm run preview -- --host 127.0.0.1 --port 5196 --strictPort
 ```
 
-[빌드 미리보기](http://127.0.0.1:5193/ink-rivals/)를 실행한 채 다른 터미널에서 아래 검사를 실행합니다. Playwright는 설치된 Google Chrome을 별도 임시 프로필로 실행합니다. 기본 주소는 위 미리보기 경로이며 환경 변수 `BASE_URL`로 바꿀 수 있습니다. 끝에 슬래시를 포함하세요.
+[빌드 미리보기](http://127.0.0.1:5196/ink-rivals/)를 실행한 채 다른 터미널에서 아래 검사를 실행합니다. Playwright는 설치된 Google Chrome을 별도 임시 프로필로 실행합니다. 기본 주소는 위 미리보기 경로이며 환경 변수 `BASE_URL`로 바꿀 수 있습니다. 끝에 슬래시를 포함하세요.
 
 | 명령 | 검증 범위 |
 |---|---|
+| `npm run verify:sky` | 두 방식의 실시간 충전·중단·고공 4타·세 전장 전환과 네 가로 해상도의 고정 시점 타격·착지·KO 검사 |
 | `npm run verify:dojo` | 메뉴와 가상 안전 영역, 두 조작 방식의 실시간 하단·공중·착지·잡기, 고정 시계로 새 프로필부터 캠페인과 미션, 기술 장착 및 격투가 검증 |
 | `npm run verify:joystick` | 실제 시간의 조이스틱 8방향, 멀티터치, 회피와 공중 공격, 첫 승리, 설정 재진입, 방향 패드 복귀, 가로 4종과 회전·안전 영역 |
 | `npm run verify:mobile` | 세로 2종, 가로 4종, 회전, DPR, 터치 취소, 중단·복구, 이전 v1 저장 호환, 모의 구매, 외형, 경기장과 보스 반격 |
@@ -102,9 +123,9 @@ npm run preview -- --host 127.0.0.1 --port 5193 --strictPort
 | `npm run verify:live` | 브라우저 기본 시간에서 첫 대결, 멀티 터치, 보상, 장비, 다시 불러오기, 패배와 재경기 |
 | `npm run verify:campaign` | 새 프로필에서 고정 시계로 네 챕터 터치 재생, 무구매 클리어, 기술·외형 장착과 저장 |
 | `npm run verify:review` | 두 가로 크기에서 동일 시점의 주요 화면을 다시 촬영 |
-| `node scripts/runtime.mjs` | 효과음 신호, 음소거, 화면 갱신 간격과 가상 안전 영역 |
+| `node scripts/runtime.mjs` | 효과음 신호, 음소거, 일반·고공전 갱신 간격, 강공격 벽 돌파 도중 정지와 복귀, 가상 안전 영역 |
 
-검사 결과는 [artifacts/dojo/regression](artifacts/dojo/regression/)에 생성됩니다. 이번 변경에서 단위 테스트 117개, 타입 검사와 프로덕션 빌드를 통과했습니다. [실시간 터치 기록](artifacts/dojo/regression/dojo/live.json) · [배치 검사](artifacts/dojo/regression/dojo/layout.json) · [모바일 회귀](artifacts/dojo/regression/mobile-report.json) · [36개 미션과 장착기 기록](artifacts/dojo/regression/dojo/completion.json) · [검증 상세](IMPROVEMENT_LOG.md)
+검사 결과는 [artifacts/skybreak/regression](artifacts/skybreak/regression/)에 생성됩니다. 이번 버전에서 단위 테스트 138개, 타입 검사와 프로덕션 빌드를 통과했습니다. [실시간 고공전](artifacts/skybreak/regression/sky/live.json) · [프레임별 기록](artifacts/skybreak/regression/sky/frames.json) · [배치 검사](artifacts/skybreak/regression/dojo/layout.json) · [모바일 회귀](artifacts/skybreak/regression/mobile-report.json) · [36개 미션과 장착기 기록](artifacts/skybreak/regression/dojo/completion.json) · [검증 상세](IMPROVEMENT_LOG.md)
 
 Chrome 모바일 에뮬레이션으로 검증했으며 실제 휴대폰의 터치감, 프레임 속도와 음향은 미검증입니다. 개발용 URL은 Vite의 개발 서버 요청이 추가되므로 최종 검사는 빌드 미리보기를 사용하세요. Playwright 테스트는 게임 번들에 들어가지 않습니다.
 

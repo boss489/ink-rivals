@@ -15,7 +15,8 @@
     "verify:air": "node scripts/air.mjs && node scripts/air-live.mjs",
     "verify:live": "node scripts/play.mjs",
     "verify:campaign": "node --import tsx scripts/campaign.mjs",
-    "verify:review": "node scripts/review.mjs"
+    "verify:review": "node scripts/review.mjs",
+    "verify:sky": "node scripts/skybreak.mjs && node --import tsx scripts/sky-frames.mjs"
   },
   "devDependencies": {
     "@fontsource/anton": "^6.0.1",

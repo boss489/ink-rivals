@@ -5,13 +5,16 @@ import {missions,type Mission,type MissionRun} from './missions'
 import {rivals,type Profile} from './progress'
 import type {MatchOptions} from './types'
 
-export const drills={free:'자유 대련',idle:'정지',guard:'가드',grab:'잡기',strike:'타격',jump:'점프'}
+export const drills={free:'자유 대련',idle:'정지',guard:'가드',grab:'잡기',strike:'타격',jump:'점프',power:'기 충전',wall:'벽 돌파'}
 export type Pattern=NonNullable<MatchOptions['drill']>|'free'
-export function opponents(pattern:Pattern){
-  return `<h2><small>SPARRING</small>연습 상대</h2>
-    <div class="opponents">${Object.entries(drills).map(([key,name])=>
+export function opponents(pattern:Pattern,stage:number){
+  return `<h2><small>SPARRING</small>연습장</h2>
+    <p>전장을 먼저 고른 뒤 연습할 항목을 누르세요.</p>
+    <div class="opponents arenas">${['도장','도시','성채'].map((name,i)=>
+      btn('arena-'+i,(i===stage?icon('check'):'')+name,i===stage?'active':'')).join('')}</div>
+    <div class="opponents drills-list">${Object.entries(drills).map(([key,name])=>
       btn('drill-'+key,(pattern===key?icon('check'):'')+name,pattern===key?'active':'')).join('')}</div>
-    <p>자유 대련은 단풍의 기본 패턴, 나머지는 근거리 반복 연습입니다.</p>`
+    <p>기 충전은 기 0으로, 나머지는 기 100으로 시작합니다.</p>`
 }
 
 const price=(cost:number,gems=false)=>icon(gems?'gem':'coin')+cost

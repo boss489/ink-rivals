@@ -65,6 +65,55 @@ try{
   assert(stats.samples>10)
   await tap('pause')
   await tap('home')
+  // Include the frame which allocates the destination scenery. No screen
+  // capture during sampling, and no changes to the browser or game clock.
+  const practice=async drill=>{
+    for(const k of ['practice','drills','drill-'+drill,'practice-go'])await tap(k)
+    await calibrate()
+    await page.locator('[data-state=live]').waitFor()
+  }
+  const strike=async k=>{
+    const hp=parseInt(await page.locator('.enemy em').textContent())
+    await press(k,2)
+    await lift(2)
+    await page.waitForFunction(v=>parseInt(document.querySelector('.enemy em').textContent)<v,hp,{timeout:1500})
+  }
+  await practice('idle')
+  await page.evaluate(()=>{window.probe.intervals=[];window.probe.measuring=true})
+  await press('down')
+  await strike('heavy')
+  await lift()
+  await press('up')
+  await strike('tech')
+  await lift()
+  await strike('light')
+  await strike('tech')
+  await page.locator('[data-zone=annex]').waitFor({timeout:2500})
+  const sky=await page.evaluate(()=>{
+    window.probe.measuring=false
+    const times=window.probe.intervals.sort((a,b)=>a-b)
+    return {samples:times.length,medianMs:times[Math.floor(times.length*.5)],
+      p95Ms:times[Math.floor(times.length*.95)],maxMs:times.at(-1)}
+  })
+  assert(sky.samples>20)
+  assert.equal(parseInt(await page.locator('.enemy em').textContent()),45)
+  await tap('pause')
+  await tap('home')
+  await practice('wall')
+  await press('right')
+  await wait(800)
+  await lift()
+  await strike('heavy')
+  await page.locator('[data-zone=crossing]').waitFor({timeout:1800})
+  await tap('pause')
+  await wait(900)
+  assert.equal(await page.locator('#ui').getAttribute('data-zone'),'crossing')
+  await tap('resume')
+  await page.locator('[data-zone=annex]').waitFor({timeout:2000})
+  const heavyHP=parseInt(await page.locator('.enemy em').textContent())
+  assert.equal(heavyHP,69)
+  await tap('pause')
+  await tap('home')
   await tap('settings')
   await tap('sound')
   await wait(300)
@@ -75,7 +124,7 @@ try{
   await page.locator('[data-state=live]').waitFor()
   await wait(1900)
   assert.equal(await page.evaluate(()=>window.probe.connections),count)
-  const result={chrome:browser.version(),viewport:[844,390],measurement:'requestAnimationFrame intervals in emulation, not on hardware',...stats,mutedConnectionsAdded:0,simulatedInsets:[59,59,21],centers}
+  const result={chrome:browser.version(),viewport:[844,390],measurement:'requestAnimationFrame intervals in emulation, not on hardware',...stats,sky,heavyHP,mutedConnectionsAdded:0,simulatedInsets:[59,59,21],centers}
   console.log(result)
   save('runtime',result)
   await end()

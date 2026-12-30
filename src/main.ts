@@ -1,3 +1,4 @@
+import {destinations} from './boundary'
 import '@fontsource/anton/latin-400.css'
 import '@fontsource/barlow-condensed/latin-800.css'
 import {Coach} from './coach'
@@ -10,7 +11,7 @@ import {drills,opponents,board,roster,arsenal,verdict,groups,stepLabel,prerequis
 import {Art} from './art'
 import {Match,THROW_ESCAPE_TICKS} from './combat'
 import {TouchState,attachControls} from './input'
-import {MockBilling,Profiles,SAVE_KEY,equip,fulfill,products,settle,type BillingProvider} from './progress'
+import {rivals,MockBilling,Profiles,SAVE_KEY,equip,fulfill,products,settle,type BillingProvider} from './progress'
 import {Sound} from './sound'
 import * as views from './ui'
 
@@ -31,6 +32,7 @@ let matchControls=profiles.current.controls
 let preview:Hero=profiles.current.hero, focusArt:ArtId=profiles.current.arts[0]??'rush'
 let lesson=missions[0], run:MissionRun|null=null, granted=false, finishDelay=0
 let pattern:Pattern='free'
+let practiceStage=0, stage=0
 let coach=new Coach()
 let match:Match|null=null, practice=false, best=0, intro=0, outro=0, chainTime=0
 let last=0, elapsed=0, menuTime=0, toastTimer=0
@@ -53,6 +55,7 @@ function checkStorage(){
   }
 }
 function resetInput(){
+  sound.setCharging(false,0)
   releaseControls()
   match?.clearInput()
   elapsed=last=0
@@ -106,6 +109,7 @@ function start(training:boolean,mission?:Mission){
   }
   if(training)id=0
   if(mission)id=mission.rival
+  stage=training&&!mission?practiceStage:rivals[id].stage
   run=mission?new MissionRun(mission):null
   finishDelay=0
   granted=false
@@ -171,6 +175,10 @@ async function navigate(go:string){
     menu('arts')
     toast(msg)
   }
+  if(/^arena-[012]$/.test(go)){
+    practiceStage=Number(go.slice(6))
+    popup('drills',opponents(pattern,practiceStage))
+  }
   if(go.startsWith('drill-')){
     pattern=go.slice(6) as Pattern
     popup('practice',views.guide(false,p.controls,drills[pattern]))
@@ -203,7 +211,7 @@ async function navigate(go:string){
     case 'roster':preview=p.hero;menu('roster');break
     case 'arts':menu('arts');break
     case 'missions':menu('missions');break
-    case 'drills':popup('drills',opponents(pattern));break
+    case 'drills':popup('drills',opponents(pattern,practiceStage));break
     case 'select-hero':{
       const msg=profiles.update(save=>selectHero(save,preview))
       menu('roster')
@@ -332,7 +340,11 @@ function hud(m:Match){
       group.querySelector('em')!.textContent=f.hp+' / '+f.maxHp
       group.style.setProperty('--hp',String(f.hp/f.maxHp))
     }
-    group.style.setProperty('--meter',String(f.meter*.01))
+    const meter=group.querySelector('.power')!
+    if(meter.getAttribute('aria-valuenow')!==String(f.meter)){
+      meter.setAttribute('aria-valuenow',String(f.meter))
+      group.style.setProperty('--meter',String(f.meter*.01))
+    }
     group.style.setProperty('--pressure',String(f.pressure*.01))
   }
   const stance=m.player.height>0?'air':m.player.low?'low':'standing'
@@ -353,20 +365,38 @@ function hud(m:Match){
   const key=m.options.arts?.[slot]
   const cd=Math.ceil(m.player.cooldowns[slot]/6)/10
   const label=key?arts[key].name:'미장착'
-  write('.tech span',cd?cd+'초':key?'기술 '+(slot?'B':'A'):'빈 슬롯')
+  const high=f.high&&f.mode==='attack'&&(f.move==='soar'||f.move==='skyPalm')
+  const chase=f.launched&&m.enemy.height>0&&(f.mode==='attack'||f.mode==='jump'&&f.frame<14)
+  const branch=high?'벽차기':chase?'↑추격':''
+  write('.tech span',branch||(cd?cd+'초':key?'기술 '+(slot?'B':'A'):'빈 슬롯'))
   const tech=el('.pad.tech')
-  if(tech.dataset.slot!==String(slot)){
-    tech.dataset.slot=String(slot)
-    tech.setAttribute('aria-label',(slot?'아래 기술 B ':'기술 A ')+label)
-    tech.style.color=key?arts[key].color:'#cdcad5'
+  const mode=branch||String(slot)
+  if(tech.dataset.slot!==mode){
+    tech.dataset.slot=mode
+    tech.setAttribute('aria-label',high?'고공 벽차기':(slot?'아래 기술 B ':'기술 A ')+label+(chase?' · 위와 함께 고공 추격':''))
+    tech.style.color=branch?'#a5f8ff':key?arts[key].color:'#cdcad5'
   }
-  tech.classList.toggle('cooling',!!cd||!key)
+  tech.classList.toggle('branch',!!branch)
+  tech.classList.toggle('cooling',!branch&&(!!cd||!key))
+  const full=f.meter===100, charging=f.mode==='charge'
+  const special=el('.special')
+  sound.setCharging(charging&&!panel&&!finishDelay,f.meter)
+  special.classList.toggle('ready',full)
+  special.classList.toggle('charging',charging)
+  special.classList.toggle('nova',high&&full)
+  const title=full?high?'초필살':'필살':charging?'충전 중':'기 충전'
+  if(special.getAttribute('aria-label')!==title){
+    special.setAttribute('aria-label',title)
+    write('.special span',title)
+  }
+  const zone=m.boundary.travel===1?'annex':m.boundary.fracture?'crossing':'start'
+  if(ui.dataset.zone!==zone)ui.dataset.zone=zone
+  if(!run)write('#route',zone==='annex'?destinations[stage]:zone==='crossing'?(m.boundary.side===1?'→ ':'← ')+destinations[stage]:f.high?'고공 연계':'')
   const caught=m.player.mode==='caught'
   const escape=caught&&m.player.frame<THROW_ESCAPE_TICKS
   write('.grab span',escape?'풀기':caught?'늦음':'잡기')
   el('.grab').classList.toggle('escape',escape)
   write('#notice',caught&&!escape?'풀기 늦음':m.notice)
-  el('.special').classList.toggle('ready',m.player.meter>=100)
   if(id===3)el('.enemy').classList.toggle('enraged',m.enemy.hp<=m.enemy.maxHp/2)
 }
 function frame(m:Match){
@@ -390,9 +420,13 @@ function frame(m:Match){
     chainTime=48
   }
   const events=m.step(commands)
+  if(m.player.mode==='charge'||events.some(e=>e.kind==='full')){
+    write('#chain','기 '+m.player.meter+' / 100')
+    chainTime=24
+  }
   if(chainTime && --chainTime===0)el('#chain').textContent=''
   for(const e of events){
-    sound.play(e.kind,e.damage>=14,e.move)
+    sound.play(e.kind,e.damage>=14,e.move,e.target===1?m.player.hero:undefined)
     art.onEvent(e)
     if(e.kind==='hit' && e.target===1){
       best=Math.max(best,m.player.combo)
@@ -440,7 +474,7 @@ function frame(m:Match){
 function paint(){
   if(portrait.matches) return
   if(match){
-    art.fight(match,profiles.current)
+    art.fight(match,profiles.current,stage)
     hud(match)
   } else art.menu(screen,id,screen==='roster'?{...profiles.current,hero:preview}:profiles.current,menuTime)
 }
