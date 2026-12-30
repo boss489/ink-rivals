@@ -1,7 +1,7 @@
 import {LEFT, RIGHT} from './boundary'
 import {Effects} from './effects'
 import {heroes} from './roster'
-import {drawFighter} from './fighter'
+import {drawFighter,strikePoint} from './fighter'
 import {drawArena} from './arena'
 import {Match, MOVES} from './combat'
 import {rivals, skins, type Profile} from './progress'
@@ -177,7 +177,18 @@ export class Art {
     }
     c.restore()
   }
-  onEvent(event:HitEvent){this.fx.emit(event)}
+  onEvent(event:HitEvent,match:Match){
+    // Sample on the contact tick, before catch-up frames can advance
+    // either fighter. Keep combat and mission events immutable.
+    if(event.kind==='hit'||event.kind==='guard'||event.kind==='break'||event.kind==='parry'){
+      const attacker=event.target?match.player:match.enemy
+      const target=event.target?match.enemy:match.player
+      const point=strikePoint(attacker,target,match.options.rival,match.tick/60)
+      if(point)event={...event,...point}
+    }
+    this.fx.align(match.boundary.origin)
+    this.fx.emit(event)
+  }
   advance(){this.fx.advance()}
   fight(match:Match,p:Profile,stage=rivals[match.options.rival].stage){
     const {player,enemy}=match, c=this.c,h=this.height,floor=h*.74
@@ -223,19 +234,18 @@ export class Art {
     const screenX=(x:number)=>480+(x-aim)*scale
     const wallX=screenX((side===1?RIGHT+42:LEFT-42)-gate.origin)
     this.fx.align(gate.origin)
+    c.save()
+    const top=h*.174
+    const clipTop=reduced?top:this.fx.offset(c,h,player.hero,top)
     drawArena(c,stage,h,floor,reduced?0:t,reduced?0:(aim-480)/192,{
       lift,wallX,otherWallX:screenX(side===1?LEFT-42:RIGHT+42),
       wallY:gate.fracture?g-gate.height*scale:flying?g-(enemy.height+80)*scale:undefined,side,fracture:gate.fracture,travel:gate.travel,
       charge:player.mode==='charge'?Math.min(1,(player.frame+5)/20):0,chargeX:screenX(player.x),reduced
     })
-    c.save()
     c.beginPath()
-    c.rect(0,h*.174,960,h*.826)
+    c.rect(0,clipTop,960,h-clipTop)
     c.clip()
-    if(!reduced){
-      this.fx.rush(c,h,actors)
-      this.fx.offset(c)
-    }
+    if(!reduced)this.fx.rush(c,h,actors)
     c.translate(480,g)
     c.scale(scale,scale)
     c.translate(-aim,0)
@@ -243,7 +253,7 @@ export class Art {
     const render=(f:Fighter)=>{
       c.save()
       c.translate(f.x,-f.height)
-      drawFighter(c,f,match.options.rival,p.skin,t,p.gear,gap,reduced,f.id?player.low:enemy.low)
+      drawFighter(c,f,match.options.rival,p.skin,t,p.gear,gap,reduced,f.id?player.low:enemy.low,this.fx.reaction(f.id))
       c.restore()
     }
     for(const f of actors){

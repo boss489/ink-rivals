@@ -1,0 +1,504 @@
+{
+  "base": "http://127.0.0.1:5197/ink-rivals/",
+  "chrome": "159.0.8154.113",
+  "runs": [
+    {
+      "w": 568,
+      "h": 320,
+      "mode": "dpad",
+      "checks": {
+        "charge": {
+          "hp": [
+            100,
+            86
+          ],
+          "meter": 39,
+          "chain": "기 39 / 100",
+          "label": "충전 중",
+          "notice": "",
+          "coach": "충전 중 · 맞기 전에 손을 떼고 가드!",
+          "link": "",
+          "stance": "standing",
+          "zone": "start",
+          "state": "live",
+          "at": 2833
+        },
+        "ready": {
+          "hp": [
+            100,
+            86
+          ],
+          "meter": 100,
+          "chain": "",
+          "label": "필살",
+          "notice": "",
+          "coach": "완충! 손을 뗀 뒤 필살을 누르세요.",
+          "link": "",
+          "zone": "start",
+          "stance": "standing",
+          "state": "live",
+          "at": 9020
+        },
+        "super": {
+          "hp": [
+            100,
+            55
+          ],
+          "meter": 0,
+          "chain": "",
+          "label": "기 충전",
+          "notice": "",
+          "coach": "필살 적중! 기 버튼을 길게 눌러 충전하세요.",
+          "link": "",
+          "zone": "start",
+          "stance": "standing",
+          "state": "live",
+          "at": 9371
+        },
+        "high-heavy": {
+          "hp": [
+            100,
+            44
+          ],
+          "meter": 100,
+          "chain": "4 HIT",
+          "label": "필살",
+          "notice": "4타 연계 성공",
+          "coach": "급강하! 착지한 뒤 다시 접근하세요.",
+          "link": "",
+          "zone": "start",
+          "stance": "air",
+          "state": "live",
+          "at": 12169
+        },
+        "crash": {
+          "hp": [
+            100,
+            44
+          ],
+          "meter": 100,
+          "chain": "4 HIT",
+          "label": "필살",
+          "notice": "4타 연계 성공",
+          "coach": "지면 강타! 일어날 때는 잠시 무적입니다.",
+          "link": "",
+          "zone": "start",
+          "stance": "air",
+          "state": "live",
+          "at": 12537
+        },
+        "high-special": {
+          "hp": [
+            100,
+            29
+          ],
+          "meter": 0,
+          "chain": "4 HIT",
+          "label": "기 충전",
+          "notice": "4타 연계 성공",
+          "coach": "초필살 · 하늘 가르기",
+          "link": "",
+          "zone": "start",
+          "stance": "air",
+          "state": "live",
+          "at": 15620
+        },
+        "high-tech": {
+          "hp": [
+            100,
+            45
+          ],
+          "meter": 100,
+          "chain": "4 HIT",
+          "label": "필살",
+          "notice": "4타 연계 성공",
+          "coach": "벽까지 날려 보내면 새 전장이 열립니다.",
+          "link": "",
+          "zone": "start",
+          "stance": "air",
+          "state": "live",
+          "at": 18870
+        },
+        "split": {
+          "hp": [
+            100,
+            45
+          ],
+          "meter": 100,
+          "chain": "4 HIT",
+          "label": "필살",
+          "notice": "벽 충돌",
+          "coach": "벽 충돌! 상대의 착지를 확인하세요.",
+          "link": "",
+          "zone": "crossing",
+          "stance": "air",
+          "state": "live",
+          "at": 19209
+        },
+        "garden": {
+          "hp": [
+            100,
+            45
+          ],
+          "meter": 100,
+          "chain": "",
+          "label": "필살",
+          "notice": "",
+          "coach": "벽 돌파! 다시 거리를 좁히세요.",
+          "link": "",
+          "zone": "annex",
+          "stance": "standing",
+          "state": "live",
+          "at": 20042
+        },
+        "travel1": {
+          "hp": [
+            100,
+            55
+          ],
+          "meter": 0,
+          "chain": "",
+          "label": "기 충전",
+          "notice": "장벽 돌파",
+          "coach": "벽 돌파! 다시 거리를 좁히세요.",
+          "link": "",
+          "zone": "crossing",
+          "stance": "standing",
+          "state": "live",
+          "at": 23633
+        },
+        "annex1": {
+          "hp": [
+            100,
+            55
+          ],
+          "meter": 0,
+          "chain": "",
+          "label": "기 충전",
+          "notice": "",
+          "coach": "벽 돌파! 다시 거리를 좁히세요.",
+          "link": "",
+          "zone": "annex",
+          "stance": "standing",
+          "state": "live",
+          "at": 24487
+        },
+        "travel2": {
+          "hp": [
+            100,
+            55
+          ],
+          "meter": 0,
+          "chain": "",
+          "label": "기 충전",
+          "notice": "장벽 돌파",
+          "coach": "벽 돌파! 다시 거리를 좁히세요.",
+          "link": "",
+          "zone": "crossing",
+          "stance": "standing",
+          "state": "live",
+          "at": 27688
+        },
+        "annex2": {
+          "hp": [
+            100,
+            55
+          ],
+          "meter": 0,
+          "chain": "",
+          "label": "기 충전",
+          "notice": "",
+          "coach": "벽 돌파! 다시 거리를 좁히세요.",
+          "link": "",
+          "zone": "annex",
+          "stance": "standing",
+          "state": "live",
+          "at": 28528
+        },
+        "guard": {
+          "hp": [
+            100,
+            86
+          ],
+          "meter": 4,
+          "chain": "",
+          "label": "기 충전",
+          "notice": "막힘",
+          "coach": "강공격 두 번으로 가드를 깨 보세요.",
+          "link": "",
+          "zone": "start",
+          "stance": "standing",
+          "state": "live",
+          "at": 31293
+        },
+        "miss": {
+          "hp": [
+            100,
+            86
+          ],
+          "meter": 100,
+          "chain": "",
+          "label": "필살",
+          "notice": "",
+          "coach": "닿지 않았어요. 한 걸음 더 가까이!",
+          "link": "",
+          "zone": "start",
+          "stance": "standing",
+          "state": "live",
+          "at": 33220
+        }
+      },
+      "trusted": 338,
+      "multi": 9
+    },
+    {
+      "w": 844,
+      "h": 390,
+      "mode": "joystick",
+      "checks": {
+        "charge": {
+          "hp": [
+            100,
+            86
+          ],
+          "meter": 41,
+          "chain": "기 41 / 100",
+          "label": "충전 중",
+          "notice": "",
+          "coach": "충전 중 · 맞기 전에 손을 떼고 가드!",
+          "link": "",
+          "stance": "standing",
+          "zone": "start",
+          "state": "live",
+          "at": 2757
+        },
+        "ready": {
+          "hp": [
+            100,
+            86
+          ],
+          "meter": 100,
+          "chain": "",
+          "label": "필살",
+          "notice": "",
+          "coach": "완충! 손을 뗀 뒤 필살을 누르세요.",
+          "link": "",
+          "zone": "start",
+          "stance": "standing",
+          "state": "live",
+          "at": 8983
+        },
+        "super": {
+          "hp": [
+            100,
+            55
+          ],
+          "meter": 0,
+          "chain": "",
+          "label": "기 충전",
+          "notice": "",
+          "coach": "필살 적중! 기 버튼을 길게 눌러 충전하세요.",
+          "link": "",
+          "zone": "start",
+          "stance": "standing",
+          "state": "live",
+          "at": 9339
+        },
+        "high-heavy": {
+          "hp": [
+            100,
+            44
+          ],
+          "meter": 100,
+          "chain": "4 HIT",
+          "label": "필살",
+          "notice": "4타 연계 성공",
+          "coach": "급강하! 착지한 뒤 다시 접근하세요.",
+          "link": "",
+          "zone": "start",
+          "stance": "air",
+          "state": "live",
+          "at": 12038
+        },
+        "crash": {
+          "hp": [
+            100,
+            44
+          ],
+          "meter": 100,
+          "chain": "4 HIT",
+          "label": "필살",
+          "notice": "4타 연계 성공",
+          "coach": "지면 강타! 일어날 때는 잠시 무적입니다.",
+          "link": "",
+          "zone": "start",
+          "stance": "air",
+          "state": "live",
+          "at": 12356
+        },
+        "high-special": {
+          "hp": [
+            100,
+            29
+          ],
+          "meter": 0,
+          "chain": "4 HIT",
+          "label": "기 충전",
+          "notice": "4타 연계 성공",
+          "coach": "초필살 · 하늘 가르기",
+          "link": "",
+          "zone": "start",
+          "stance": "air",
+          "state": "live",
+          "at": 15459
+        },
+        "high-tech": {
+          "hp": [
+            100,
+            45
+          ],
+          "meter": 100,
+          "chain": "4 HIT",
+          "label": "필살",
+          "notice": "4타 연계 성공",
+          "coach": "벽까지 날려 보내면 새 전장이 열립니다.",
+          "link": "",
+          "zone": "start",
+          "stance": "air",
+          "state": "live",
+          "at": 18755
+        },
+        "split": {
+          "hp": [
+            100,
+            45
+          ],
+          "meter": 100,
+          "chain": "4 HIT",
+          "label": "필살",
+          "notice": "벽 충돌",
+          "coach": "벽 충돌! 상대의 착지를 확인하세요.",
+          "link": "",
+          "zone": "crossing",
+          "stance": "air",
+          "state": "live",
+          "at": 19030
+        },
+        "garden": {
+          "hp": [
+            100,
+            45
+          ],
+          "meter": 100,
+          "chain": "",
+          "label": "필살",
+          "notice": "",
+          "coach": "벽 돌파! 다시 거리를 좁히세요.",
+          "link": "",
+          "zone": "annex",
+          "stance": "standing",
+          "state": "live",
+          "at": 19899
+        },
+        "travel1": {
+          "hp": [
+            100,
+            55
+          ],
+          "meter": 0,
+          "chain": "",
+          "label": "기 충전",
+          "notice": "장벽 돌파",
+          "coach": "벽 돌파! 다시 거리를 좁히세요.",
+          "link": "",
+          "zone": "crossing",
+          "stance": "standing",
+          "state": "live",
+          "at": 23698
+        },
+        "annex1": {
+          "hp": [
+            100,
+            55
+          ],
+          "meter": 0,
+          "chain": "",
+          "label": "기 충전",
+          "notice": "",
+          "coach": "벽 돌파! 다시 거리를 좁히세요.",
+          "link": "",
+          "zone": "annex",
+          "stance": "standing",
+          "state": "live",
+          "at": 24085
+        },
+        "travel2": {
+          "hp": [
+            100,
+            55
+          ],
+          "meter": 0,
+          "chain": "",
+          "label": "기 충전",
+          "notice": "장벽 돌파",
+          "coach": "벽 돌파! 다시 거리를 좁히세요.",
+          "link": "",
+          "zone": "crossing",
+          "stance": "standing",
+          "state": "live",
+          "at": 27308
+        },
+        "annex2": {
+          "hp": [
+            100,
+            55
+          ],
+          "meter": 0,
+          "chain": "",
+          "label": "기 충전",
+          "notice": "",
+          "coach": "벽 돌파! 다시 거리를 좁히세요.",
+          "link": "",
+          "zone": "annex",
+          "stance": "standing",
+          "state": "live",
+          "at": 28172
+        },
+        "guard": {
+          "hp": [
+            100,
+            86
+          ],
+          "meter": 4,
+          "chain": "",
+          "label": "기 충전",
+          "notice": "막힘",
+          "coach": "강공격 두 번으로 가드를 깨 보세요.",
+          "link": "",
+          "zone": "start",
+          "stance": "standing",
+          "state": "live",
+          "at": 31064
+        },
+        "miss": {
+          "hp": [
+            100,
+            86
+          ],
+          "meter": 100,
+          "chain": "",
+          "label": "필살",
+          "notice": "",
+          "coach": "닿지 않았어요. 한 걸음 더 가까이!",
+          "link": "",
+          "zone": "start",
+          "stance": "standing",
+          "state": "live",
+          "at": 33009
+        }
+      },
+      "trusted": 350,
+      "multi": 9
+    }
+  ]
+}

@@ -4,6 +4,12 @@
 
 ![고공에서 상대를 벽 쪽으로 날리는 묵영](artifacts/skybreak/regression/sky/844-eject.png)
 
+## 타격감 비교
+
+연습장에서 **약 → 약**을 누르면 짧은 잽과 두 번째 주먹의 차이를 볼 수 있습니다. 다시 시작해 **강**을 누르면 발이 닿는 순간 먹선이 뻗고, 상대의 상체와 카메라가 차례로 반동을 받습니다. **설정**에서 효과음을 끄거나 동작을 줄일 수 있습니다. 조작법과 연계 타이밍은 그대로입니다.
+
+[같은 입력으로 본 18개 장면과 측정 결과](artifacts/impact/README.md) · [기존 타격음](artifacts/impact/audio/before.wav) · [새 타격음](artifacts/impact/audio/after.wav) · [파형](artifacts/impact/audio/waveform.svg)
+
 ## 고공 콤보를 처음 해 본다면
 
 1. 홈에서 **연습 → 연습장 → 정지 → 연습 시작**을 누르세요. 아래를 누른 채 **강**으로 상대를 띄웁니다.
@@ -125,7 +131,9 @@ npm run preview -- --host 127.0.0.1 --port 5196 --strictPort
 | `npm run verify:review` | 두 가로 크기에서 동일 시점의 주요 화면을 다시 촬영 |
 | `node scripts/runtime.mjs` | 효과음 신호, 음소거, 일반·고공전 갱신 간격, 강공격 벽 돌파 도중 정지와 복귀, 가상 안전 영역 |
 
-검사 결과는 [artifacts/skybreak/regression](artifacts/skybreak/regression/)에 생성됩니다. 이번 버전에서 단위 테스트 138개, 타입 검사와 프로덕션 빌드를 통과했습니다. [실시간 고공전](artifacts/skybreak/regression/sky/live.json) · [프레임별 기록](artifacts/skybreak/regression/sky/frames.json) · [배치 검사](artifacts/skybreak/regression/dojo/layout.json) · [모바일 회귀](artifacts/skybreak/regression/mobile-report.json) · [36개 미션과 장착기 기록](artifacts/skybreak/regression/dojo/completion.json) · [검증 상세](IMPROVEMENT_LOG.md)
+검사 결과의 기본 경로는 [artifacts/skybreak/regression](artifacts/skybreak/regression/)입니다. 환경 변수 `INK_EVIDENCE`로 실행별 폴더를 지정할 수 있습니다. 타격감 개선판은 단위 테스트 143개, 타입 검사와 프로덕션 빌드를 통과했습니다. [최신 재현 절차](artifacts/impact/README.md#재현)에는 화면과 음향을 비교하는 방법도 있습니다.
+
+이전 고공전 업데이트의 기록입니다. [실시간 고공전](artifacts/skybreak/regression/sky/live.json) · [프레임별 기록](artifacts/skybreak/regression/sky/frames.json) · [배치 검사](artifacts/skybreak/regression/dojo/layout.json) · [모바일 회귀](artifacts/skybreak/regression/mobile-report.json) · [36개 미션과 장착기 기록](artifacts/skybreak/regression/dojo/completion.json) · [검증 상세](IMPROVEMENT_LOG.md)
 
 Chrome 모바일 에뮬레이션으로 검증했으며 실제 휴대폰의 터치감, 프레임 속도와 음향은 미검증입니다. 개발용 URL은 Vite의 개발 서버 요청이 추가되므로 최종 검사는 빌드 미리보기를 사용하세요. Playwright 테스트는 게임 번들에 들어가지 않습니다.
 

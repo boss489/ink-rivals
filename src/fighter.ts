@@ -2,7 +2,7 @@
 // is always forward. The simulation owns facing, contact and all frame counts.
 import { MOVES } from './combat'
 import { heroes, arts, type Hero, type ArtId } from './roster'
-import type { Fighter, Gear, Move, Skin } from './types'
+import type { Fighter, Gear, HitEvent, Move, Skin } from './types'
 
 type Point = [number, number]
 type Pose = {
@@ -393,6 +393,10 @@ function swingFoot(from: Pose, to: Pose, p: Pose, t: number, fold=0): Point {
   foot[1] = min(-7,foot[1])
   return foot
 }
+// Save the last half of the extension for the final frame of startup.
+// Nothing advances through the opponent during hitstop.
+const drive=(delta:number,span:number)=>ease(clamp(1+delta/span)**2.4)
+
 function extendedAttack(f:Fighter,action:Form,idle:Pose,distance:number,targetLow:boolean) {
   const {startup,active,recovery}=MOVES[f.move]
   const tick=f.frame,m=f.move,end=startup+active
@@ -402,7 +406,7 @@ function extendedAttack(f:Fighter,action:Form,idle:Pose,distance:number,targetLo
   const jump=m==='vault'||m==='meteor'||(m==='special'&&f.hero==='kite')
   const turnKick=m==='wheel'||action===secondKick
   const delta=tick-startup
-  const swing=waiting?0:ease(1+delta/(before?3:jump?7:m==='heel'||m==='quake'?6:4))
+  const swing=waiting?0:drive(delta,before?3:jump?7:m==='heel'||m==='quake'?6:4)
   const release=ease((tick-end)/(recovery*(air ? .88 : .72)))
   const stretch=clamp((distance-67)/(f.reach-67))
   const contact=(v:Form)=>tween(v.close,v.far,stretch)
@@ -519,7 +523,66 @@ function caught(f:Fighter,distance:number){
   if(pivot.tilt>PI+down.tilt)pivot.tilt-=2*PI
   return tween(pivot,down,slam)
 }
-function animation(f: Fighter, rival: number, time: number, distance: number, targetLow = false) {
+type Reaction=Pick<HitEvent,'move'|'counter'|'kind'>&{age:number}
+
+// Parry switches the attacking actor to stun before the renderer sees it.
+// Reconstruct only the contact keyframe, without rewinding combat state.
+function parried(f:Fighter):Fighter{
+  return {...f,mode:'attack',frame:MOVES[f.move].startup,reach:f.reach}
+}
+
+// Only the skeleton absorbs the impulse. Vary the point of rotation between
+// a folded body blow, a swept shin and the head snapping back on a high hit.
+function recoil(p:Pose,f:Fighter,r:Reaction,reduced:boolean) {
+  const m=r.move
+  const lift=m==='uppercut'||m==='rise'||m==='soar'
+  const body=m==='cross'||m==='lowHook'||m==='rush'
+  const low=m==='sweep'||m==='slide'
+  const power=r.counter||MOVES[m].damage>=16||m==='eject'||f.mode==='ko'
+  const pressure=power ? 1 : lift ? .78 : .57
+  const hit=pressure*(1-ease(f.frame/5))*(reduced ? .45 : 1)
+  if((f.mode==='guard'&&r.kind==='parry'||f.mode==='block'&&r.kind==='guard')&&r.age<8){
+    // A parry bats the attack away, a block folds the elbows into the ribs.
+    const deflect=f.mode==='guard'?1:-1
+    const k=hit*(1-ease(r.age/8))
+    p.hand=offset(p.hand,9*deflect*k,-8*deflect*k)
+    p.rearHand=offset(p.rearHand,6*deflect*k,-6*deflect*k)
+    p.head=offset(p.head,-6*k,4*k)
+    p.tilt+=.12*k
+    return
+  }
+  if(f.mode!=='hurt'&&f.mode!=='ko'&&f.mode!=='down')return
+  if(!f.height&&f.slamming){
+    p.ankle=offset(p.ankle,-3*hit,-15*hit)
+    p.hand=offset(p.hand,0,-9*hit)
+    return
+  }
+  if(f.height>0){
+    if(f.slamming){
+      // The hands and feet trail the spine as the attacker drives through it.
+      p.head=offset(p.head,-6*hit,11*hit)
+      p.hand=offset(p.hand,0,-15*hit)
+      p.ankle=offset(p.ankle,0,-14*hit)
+    }
+    return
+  }
+  if(low){
+    p.knee=offset(p.knee,-16*hit,-21*hit)
+    p.ankle=offset(p.ankle,-43*hit,-28*hit)
+  }
+  p.hip=offset(p.hip,-9*hit,(lift?-6:4)*hit)
+  p.chest=offset(p.chest,(body?-9:-19)*hit,(body?14:lift?-9:3)*hit)
+  p.head=offset(p.head,(body?5:-31)*hit,(body?27:lift?-12:-3)*hit)
+  p.tilt+=(body ? .68 : -.56)*hit
+  p.rearElbow=offset(p.rearElbow,-24*hit,7*hit)
+  p.rearHand=offset(p.rearHand,-30*hit,(lift?20:10)*hit)
+  p.elbow=offset(p.elbow,-9*hit,5*hit)
+  p.hand=offset(p.hand,2*hit,(body?19:lift?14:-9)*hit)
+}
+
+type Motion = {p:Pose,speed:number,streak:number,windup:number,turn:number}
+function animation(f: Fighter, rival: number, time: number, distance: number, targetLow = false,
+                   reaction?:Reaction, reduced=false):Motion {
   const tick = f.frame
   const beat = time*4.6 + f.id*2
   const bob = sin(beat)*2 + sin(beat*2)*.6
@@ -632,7 +695,7 @@ function animation(f: Fighter, rival: number, time: number, distance: number, ta
       const leg = m==='kick' || m==='heavy' || air
       const charged = m === 'special' || m === 'smash'
       const end = startup+active
-      const swing = ease((tick-startup)/(charged || m==='sweep' ? 5 : 4)+1)
+      const swing = drive(tick-startup,charged || m==='sweep' ? 5 : 4)
       const release = ease((tick-end)/(recovery*(air ? .9 : .72)))
       const coil = ease((tick+1)/(startup*(m === 'smash' ? .55 : .6)))
       const rest = air ? flight(f) : idle
@@ -659,6 +722,13 @@ function animation(f: Fighter, rival: number, time: number, distance: number, ta
         const drop = targetLow ? 1 : ease((tick-startup+1)/4)
         target.knee = offset(target.knee,2*drop,17*drop*ease((distance-85)/50))
         target.ankle = offset(target.ankle,0,max(0,-82-target.ankle[1])*drop)
+        if(targetLow) {
+          // A folded high knee passes above a crouch. Drop it and send
+          // the shin forward so the shoe can bite into the low guard.
+          const lower=max(0,-90-target.knee[1])
+          target.knee=offset(target.knee,-lower*.26,lower)
+          target.ankle=offset(target.ankle,lower*.37,lower*.45)
+        }
       }
       if (m==='kick') {
         const fold = sin(PI*clamp((distance-67)/(f.reach-67)))
@@ -725,7 +795,7 @@ function animation(f: Fighter, rival: number, time: number, distance: number, ta
         if(f.high){
           if(f.slamming){
             const fall=Math.abs(f.velocity)>12?tumble:plummet
-            p=tween(p,fall,ease((tick+1)/5))
+            p=tween(p,fall,.32+.68*ease(tick/4))
             p=tween(p,down,1-ease(f.height/65))
           }else{
             p=tween(p,topple,ease((tick+1)/9)*.56)
@@ -737,11 +807,20 @@ function animation(f: Fighter, rival: number, time: number, distance: number, ta
     case 'stunned':
       p = tween(stun,idle,ease((tick-22)/12))
       p.head = offset(p.head,cos(beat*2)*4,bob)
+      if(reaction?.kind==='parry'&&f.move===reaction.move&&tick<6&&reaction.age<14){
+        const contact=animation(parried(f),rival,time,distance,targetLow)
+        p=tween(contact.p,p,ease(tick/6))
+        speed=-sin(PI*tick/6)
+      }
       break
     case 'ko': {
       const reel = tween(idle,stagger,ease((tick+1)/4))
       const impact = f.slamming&&!f.height ? 1 : clamp((tick-11)/12)**2*(1-ease(f.height/44))
       p = tween(tween(reel,topple,ease((tick-3)/8)),down,impact)
+      if(f.height&&f.slamming){
+        const folded=tween(stagger,reaction?.move==='eject'?tumble:plummet,.44+.56*ease(tick/5))
+        p=tween(folded,down,1-ease(f.height/95))
+      }
       if (tick > 23 && f.height===0) {
         const bounce = sin(clamp((tick-23)/10)*PI)
         p.head = offset(p.head,0,-bounce*9)
@@ -755,6 +834,29 @@ function animation(f: Fighter, rival: number, time: number, distance: number, ta
       break
     }
   }
+  if (f.mode==='attack'&&f.move!=='grab'&&(f.move!=='counter'||f.armed)) {
+    // Store weight in the back leg, then let the shoulder carry past the
+    // point of contact. The feet and striking limb stay on their own paths.
+    const age=tick-MOVES[f.move].startup
+    const load=ease((age+8)/5)*(1-ease((age+3)/3))
+    const carry=ease(age/2)*(1-ease((age-2)/5))
+    const amount=(MOVES[f.move].damage>=16?1:.63)*(reduced ? .6 : 1)
+    // Shift the weight from the planted rear foot at the very end of
+    // Reed's extra reach. His named finishers have their own contact poses.
+    const reach=f.hero==='reed'&&f.move!=='special'&&f.move!=='signature'
+      ?heroes.reed.reach*ease((distance-80)/(f.reach-80))*ease((age+3)/3)*(1-ease((age-2)/6)):0
+    if(reach){
+      for(const j of ['elbow','hand','rearElbow','rearHand','knee','ankle'] as const)
+        p[j]=offset(p[j],reach,0)
+    }
+    const x=(carry*6-load*8)*amount+reach*.66
+    const y=(load*6+carry*2)*amount
+    p.chest=offset(p.chest,x,y)
+    p.head=offset(p.head,x*1.15,y)
+    p.hip=offset(p.hip,x*.5,y*.5)
+    p.tilt+=x*.012
+  }
+  if(reaction&&reaction.age<18&&f.frame<5)recoil(p,f,reaction,reduced)
   if (f.height<=0 && f.mode!=='ko' && f.mode!=='caught' && f.mode!=='throw' && f.mode!=='down' && distance<215) {
     // Pull the planted lead foot in during a clinch so opposing shoes never
     // pass through each other. Exclude the lifted foot during kick contact.
@@ -1042,19 +1144,49 @@ const strokes: Record<Base,Stroke> = {
   airKick:  [ .03,133, 64,17],
   dive:     [ .74,189, -8,23],
 }
+// Use a knee instead of the boot when the lower leg is folded at close
+// range. The paint trail and the hit effect share the same surface point.
+function tip(p:Pose,f:Fighter):Point{
+  const m=f.move
+  const joint=form(f)?.joint??(m==='jab'?'hand':
+    m==='kick'||m==='heavy'||m==='sweep'||m==='airKick'||m==='dive'?'ankle':'rearHand')
+  if(joint==='ankle'){
+    const fold=m==='kick'||m==='heavy'||m==='wheel'||m==='signature'
+      ?ease((p.ankle[1]-p.knee[1])/34)*(1-ease((p.ankle[0]-p.knee[0]-8)/22)):0
+    return between(offset(p.ankle,13,0),offset(p.knee,9,0),fold)
+  }
+  if(joint==='hand'||joint==='rearHand'){
+    const [x,y]=p[joint]
+    const [ex,ey]=joint==='hand'?p.elbow:p.rearElbow
+    const t=9/max(1,hypot(x-ex,y-ey))
+    return [x+(x-ex)*t,y+(y-ey)*t]
+  }
+  return offset(p[joint],8,0)
+}
+
+export function strikePoint(attacker:Fighter,target:Fighter,rival:number,time:number){
+  const m=attacker.move
+  if(attacker.mode==='stunned'&&attacker.frame===0)attacker=parried(attacker)
+  // Projectiles, ground waves and throws land away from the hand. These
+  // keep the simulation's own intersection with the defender.
+  if(attacker.mode!=='attack'||m==='grab'||m==='pierce'||m==='palm'||m==='reel'||m==='quake'||
+     m==='special'&&attacker.hero==='reed')return
+  const gap=Math.abs(target.x-attacker.x)
+  const {p}=animation(attacker,rival,time,gap,target.low)
+  const [x,y]=tip(p,attacker)
+  return {x:attacker.x+attacker.face*x,y:y-attacker.height}
+}
+
 function swipe(c: Ctx, p: Pose, a: Palette, f: Fighter, opacity: number, reduced: boolean) {
   const m = f.move
   const action=form(f)
   const [angle,length,bend,width] = action?.brush??strokes[m as Base]
-  const [x,y] = action ? p[action.joint] : m==='kick' || m==='heavy'
-    ? between(p.ankle,p.knee,ease((p.ankle[1]-p.knee[1])/34))
-    : m==='sweep' || m==='airKick' || m==='dive' ? p.ankle
-    : m==='jab' ? p.hand : p.rearHand
+  const [x,y]=tip(p,f)
   const age = f.frame-MOVES[m].startup
   const growth = clamp((age+4)/4)
   c.save()
-  c.globalAlpha *= opacity*(reduced ? .63 : 1)
-  c.translate(x+6,y)
+  c.globalAlpha *= opacity*(reduced ? .63 : 1)*(1-.74*ease((age-1)/4))
+  c.translate(x,y)
   // Shorten the arc to the available distance above the floor, especially
   // on a rising fist that first hits a crouching opponent.
   const dy=cos(angle)*bend-sin(angle)*length
@@ -1077,6 +1209,13 @@ function swipe(c: Ctx, p: Pose, a: Palette, f: Fighter, opacity: number, reduced
     c.quadraticCurveTo(-length*t*.32,top+edge*1.3,tip,top*.4)
     c.fillStyle = color
     c.fill()
+  }
+  // The speed smear collapses to a fine brush line on recovery.
+  // Keep the actual fist visible in front of the trailing silhouette.
+  if(!reduced&&age>=-1&&age<3){
+    const stretch=1-ease(age/3)
+    stroke(ink,.03,1.75*stretch,1.04,7)
+    stroke(a.glint,.5,1.12*stretch,.78,4)
   }
   stroke(a.shade,.1,1.15,1.02,9)
   stroke(a.mid,-.1,.89,.96,11)
@@ -1320,11 +1459,11 @@ function grapple(c:Ctx,f:Fighter,a:Palette,reduced:boolean){
 
 export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
                             time: number, gear: Gear = 'none', distance = Infinity,
-                            reduced = false, targetLow = false): void {
+                            reduced = false, targetLow = false, reaction?:Reaction): void {
   const style = f.id===0 ? -1 : rival
   const boss = style===3, hero = style<0
   const paint = hero && skin==='jade' ? heroPaint[f.hero] : palettes[hero ? skin : boss ? 'boss' : 'rival']
-  const { p, speed, streak, windup, turn } = animation(f,rival,time,distance,targetLow)
+  const { p, speed, streak, windup, turn } = animation(f,rival,time,distance,targetLow,reaction,reduced)
   const titan = hero && f.hero==='titan'
   const size = hero ? builds[f.hero] : boss ? 1.29 : style===2 ? 1.15 : style===1 ? .91 : 1
   const front = offset(p.chest,p.twist,3), back = offset(p.chest,-p.twist,3)

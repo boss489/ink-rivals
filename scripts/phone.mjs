@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 
 export const base=process.env.BASE_URL||'http://127.0.0.1:5196/ink-rivals/'
 export const key='ink-rivals:profile:v1'
-export const output='artifacts/skybreak/regression'
+export const output=process.env.INK_EVIDENCE||'artifacts/skybreak/regression'
 export const pads=['left','right','up','down','light','heavy','guard','special','grab','tech']
 const artifact=name=>{
   const path=output+'/'+name
@@ -25,6 +25,7 @@ export async function phone(browser,width=844,height=390,deviceScaleFactor=3) {
   const page=await browser.newPage({viewport:{width,height},deviceScaleFactor,isMobile:true,hasTouch:true,locale:'ko-KR'})
   const cdp=await page.context().newCDPSession(page)
   const errors=[]
+  page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
   page.on('pageerror',e=>errors.push(String(e)))
   page.on('response',r=>{if(r.status()>=400) errors.push(r.status()+' '+r.url())})
   page.on('request',r=>{if(!r.url().startsWith(base)) errors.push(r.url())})
