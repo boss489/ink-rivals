@@ -1,0 +1,599 @@
+{
+  "base": "http://127.0.0.1:5193/ink-rivals/",
+  "browser": "159.0.8154.113",
+  "size": [
+    568,
+    320
+  ],
+  "dpr": 2,
+  "pad": {
+    "up": {
+      "x": 89,
+      "y": 186
+    },
+    "down": {
+      "x": 89,
+      "y": 284
+    },
+    "left": {
+      "x": 40,
+      "y": 235
+    },
+    "right": {
+      "x": 138,
+      "y": 235
+    },
+    "light": {
+      "x": 395,
+      "y": 277
+    },
+    "heavy": {
+      "x": 461,
+      "y": 268
+    },
+    "guard": {
+      "x": 524,
+      "y": 280
+    },
+    "special": {
+      "x": 524,
+      "y": 215
+    }
+  },
+  "slide": {
+    "id": 1,
+    "x": 138,
+    "y": 190
+  },
+  "impact": 531,
+  "hp": [
+    "100 / 100",
+    "64 / 86"
+  ],
+  "contacts": [
+    {
+      "action": "light",
+      "ms": 769,
+      "health": [
+        "100 / 100",
+        "76 / 86"
+      ]
+    },
+    {
+      "action": "light",
+      "ms": 988,
+      "health": [
+        "100 / 100",
+        "67 / 86"
+      ]
+    },
+    {
+      "action": "heavy",
+      "ms": 1284,
+      "health": [
+        "100 / 100",
+        "55 / 86"
+      ]
+    },
+    {
+      "action": "light",
+      "ms": 1500,
+      "health": [
+        "100 / 100",
+        "41 / 86"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "ms": 152,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "practice",
+      "source": "touch",
+      "id": 2
+    },
+    {
+      "ms": 332,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "practice",
+      "touches": 1
+    },
+    {
+      "ms": 333,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "practice",
+      "source": "touch",
+      "id": 2
+    },
+    {
+      "ms": 333,
+      "type": "touchend",
+      "trusted": true,
+      "action": "practice",
+      "touches": 0
+    },
+    {
+      "ms": 360,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "practice-go",
+      "source": "touch",
+      "id": 3
+    },
+    {
+      "ms": 360,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "practice-go",
+      "touches": 1
+    },
+    {
+      "ms": 360,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "practice-go",
+      "source": "touch",
+      "id": 3
+    },
+    {
+      "ms": 360,
+      "type": "touchend",
+      "trusted": true,
+      "action": "practice-go",
+      "touches": 0
+    },
+    {
+      "ms": 1509,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "down",
+      "source": "touch",
+      "id": 4
+    },
+    {
+      "ms": 1510,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "down",
+      "touches": 1
+    },
+    {
+      "ms": 1542,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "guard",
+      "source": "touch",
+      "id": 5
+    },
+    {
+      "ms": 1542,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "guard",
+      "touches": 2
+    },
+    {
+      "ms": 1627,
+      "type": "pointercancel",
+      "trusted": true,
+      "action": "down",
+      "source": "touch",
+      "id": 4
+    },
+    {
+      "ms": 1627,
+      "type": "pointercancel",
+      "trusted": true,
+      "action": "guard",
+      "source": "touch",
+      "id": 5
+    },
+    {
+      "ms": 1627,
+      "type": "touchcancel",
+      "trusted": true,
+      "action": "guard",
+      "touches": 0
+    },
+    {
+      "ms": 1627,
+      "type": "touchcancel",
+      "trusted": true,
+      "action": "down",
+      "touches": 0
+    },
+    {
+      "ms": 1660,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "pause",
+      "source": "touch",
+      "id": 6
+    },
+    {
+      "ms": 1660,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "pause",
+      "touches": 1
+    },
+    {
+      "ms": 1660,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "pause",
+      "source": "touch",
+      "id": 6
+    },
+    {
+      "ms": 1660,
+      "type": "touchend",
+      "trusted": true,
+      "action": "pause",
+      "touches": 0
+    },
+    {
+      "ms": 1676,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "retry",
+      "source": "touch",
+      "id": 7
+    },
+    {
+      "ms": 1676,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "retry",
+      "touches": 1
+    },
+    {
+      "ms": 1676,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "retry",
+      "source": "touch",
+      "id": 7
+    },
+    {
+      "ms": 1676,
+      "type": "touchend",
+      "trusted": true,
+      "action": "retry",
+      "touches": 0
+    },
+    {
+      "ms": 2825,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "right",
+      "source": "touch",
+      "id": 8
+    },
+    {
+      "ms": 2826,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "right",
+      "touches": 1
+    },
+    {
+      "ms": 3309,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "heavy",
+      "source": "touch",
+      "id": 9
+    },
+    {
+      "ms": 3309,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "heavy",
+      "touches": 2
+    },
+    {
+      "ms": 3327,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "heavy",
+      "source": "touch",
+      "id": 9
+    },
+    {
+      "ms": 3327,
+      "type": "touchend",
+      "trusted": true,
+      "action": "heavy",
+      "touches": 1
+    },
+    {
+      "ms": 3593,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "right",
+      "source": "touch",
+      "id": 8
+    },
+    {
+      "ms": 3593,
+      "type": "touchend",
+      "trusted": true,
+      "action": "right",
+      "touches": 0
+    },
+    {
+      "ms": 3893,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "pause",
+      "source": "touch",
+      "id": 10
+    },
+    {
+      "ms": 3893,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "pause",
+      "touches": 1
+    },
+    {
+      "ms": 3893,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "pause",
+      "source": "touch",
+      "id": 10
+    },
+    {
+      "ms": 3893,
+      "type": "touchend",
+      "trusted": true,
+      "action": "pause",
+      "touches": 0
+    },
+    {
+      "ms": 3909,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "retry",
+      "source": "touch",
+      "id": 11
+    },
+    {
+      "ms": 3909,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "retry",
+      "touches": 1
+    },
+    {
+      "ms": 3909,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "retry",
+      "source": "touch",
+      "id": 11
+    },
+    {
+      "ms": 3909,
+      "type": "touchend",
+      "trusted": true,
+      "action": "retry",
+      "touches": 0
+    },
+    {
+      "ms": 5058,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "right",
+      "source": "touch",
+      "id": 12
+    },
+    {
+      "ms": 5059,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "right",
+      "touches": 1
+    },
+    {
+      "ms": 5660,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "right",
+      "source": "touch",
+      "id": 12
+    },
+    {
+      "ms": 5660,
+      "type": "touchend",
+      "trusted": true,
+      "action": "right",
+      "touches": 0
+    },
+    {
+      "ms": 5677,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 13
+    },
+    {
+      "ms": 5677,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "light",
+      "touches": 1
+    },
+    {
+      "ms": 5694,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 13
+    },
+    {
+      "ms": 5694,
+      "type": "touchend",
+      "trusted": true,
+      "action": "light",
+      "touches": 0
+    },
+    {
+      "ms": 5830,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 14
+    },
+    {
+      "ms": 5831,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "light",
+      "touches": 1
+    },
+    {
+      "ms": 5845,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 14
+    },
+    {
+      "ms": 5845,
+      "type": "touchend",
+      "trusted": true,
+      "action": "light",
+      "touches": 0
+    },
+    {
+      "ms": 6043,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "down",
+      "source": "touch",
+      "id": 15
+    },
+    {
+      "ms": 6043,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "down",
+      "touches": 1
+    },
+    {
+      "ms": 6059,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "heavy",
+      "source": "touch",
+      "id": 16
+    },
+    {
+      "ms": 6059,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "heavy",
+      "touches": 2
+    },
+    {
+      "ms": 6079,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "heavy",
+      "source": "touch",
+      "id": 16
+    },
+    {
+      "ms": 6079,
+      "type": "touchend",
+      "trusted": true,
+      "action": "heavy",
+      "touches": 1
+    },
+    {
+      "ms": 6342,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "down",
+      "source": "touch",
+      "id": 15
+    },
+    {
+      "ms": 6342,
+      "type": "touchend",
+      "trusted": true,
+      "action": "down",
+      "touches": 0
+    },
+    {
+      "ms": 6359,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "up",
+      "source": "touch",
+      "id": 17
+    },
+    {
+      "ms": 6359,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "up",
+      "touches": 1
+    },
+    {
+      "ms": 6376,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 18
+    },
+    {
+      "ms": 6376,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "light",
+      "touches": 2
+    },
+    {
+      "ms": 6392,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 18
+    },
+    {
+      "ms": 6392,
+      "type": "touchend",
+      "trusted": true,
+      "action": "light",
+      "touches": 1
+    },
+    {
+      "ms": 6609,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "up",
+      "source": "touch",
+      "id": 17
+    },
+    {
+      "ms": 6609,
+      "type": "touchend",
+      "trusted": true,
+      "action": "up",
+      "touches": 0
+    }
+  ]
+}

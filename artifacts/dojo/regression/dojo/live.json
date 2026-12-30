@@ -1,0 +1,434 @@
+{
+  "base": "http://127.0.0.1:5193/ink-rivals/",
+  "chrome": "159.0.8154.113",
+  "runs": [
+    {
+      "mode": "dpad",
+      "w": 568,
+      "h": 320,
+      "checks": {
+        "heel": {
+          "hp": [
+            100,
+            53
+          ],
+          "chain": "3 HIT",
+          "notice": "3타 연계 성공",
+          "coach": "3연타 성공! 약 → 약 → 필살도 시도하세요.",
+          "stance": "standing",
+          "at": 3221
+        },
+        "six": {
+          "hp": [
+            100,
+            31
+          ],
+          "chain": "6 HIT",
+          "notice": "6타 연계 성공",
+          "coach": "6연타 성공! 약 → 약 → 필살도 시도하세요.",
+          "stance": "air",
+          "at": 6187
+        },
+        "eight": {
+          "hp": [
+            100,
+            23
+          ],
+          "chain": "8 HIT",
+          "notice": "8타 연계 성공",
+          "coach": "8연타 성공! 약 → 약 → 필살도 시도하세요.",
+          "stance": "standing",
+          "at": 9670
+        },
+        "blocked": {
+          "hp": [
+            100,
+            86
+          ],
+          "chain": "",
+          "notice": "막힘",
+          "coach": "강공격 두 번으로 가드를 깨 보세요.",
+          "stance": "standing",
+          "at": 11429
+        },
+        "throw": {
+          "hp": [
+            100,
+            70
+          ],
+          "chain": "",
+          "notice": "",
+          "coach": "잡기 성공! 일어날 때는 잠시 무적입니다.",
+          "stance": "standing",
+          "at": 12522
+        },
+        "late-tech": {
+          "hp": [
+            90,
+            86
+          ],
+          "chain": "",
+          "notice": "",
+          "coach": "상대가 움직일 때 가드를 길게 누르세요.",
+          "stance": "standing",
+          "at": 15037
+        },
+        "escape": {
+          "hp": [
+            100,
+            86
+          ],
+          "chain": "",
+          "notice": "잡기 풀기 · 반격 기회",
+          "coach": "잡기 풀기 성공! 다시 거리를 재세요.",
+          "stance": "standing",
+          "at": 17124
+        },
+        "miss": {
+          "hp": [
+            100,
+            86
+          ],
+          "chain": "",
+          "notice": "",
+          "coach": "닿지 않았어요. 한 걸음 더 가까이!",
+          "stance": "standing",
+          "at": 18989
+        },
+        "rise": {
+          "hp": [
+            100,
+            61
+          ],
+          "chain": "2 HIT",
+          "notice": "2타 연계 성공",
+          "coach": "공중 연계 성공! 약 → 강으로 찍기",
+          "stance": "air",
+          "at": 20786
+        },
+        "cooldown": {
+          "hp": [
+            100,
+            76
+          ],
+          "chain": "",
+          "notice": "재사용 3초",
+          "coach": "약 → 강은 고유기, ↓ + 기술은 B 슬롯",
+          "stance": "standing",
+          "at": 23282
+        },
+        "meteor": {
+          "hp": [
+            114,
+            65
+          ],
+          "chain": "",
+          "notice": "",
+          "coach": "낙성각 적중! 다른 슬롯도 써 보세요.",
+          "stance": "air",
+          "at": 1863
+        }
+      },
+      "contacts": [
+        {
+          "ms": 2354,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "light",
+          "touches": 2
+        },
+        {
+          "ms": 2670,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "light",
+          "touches": 2
+        },
+        {
+          "ms": 2903,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "light",
+          "touches": 2
+        },
+        {
+          "ms": 5270,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "heavy",
+          "touches": 2
+        },
+        {
+          "ms": 5587,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "light",
+          "touches": 2
+        },
+        {
+          "ms": 7653,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "light",
+          "touches": 2
+        },
+        {
+          "ms": 7936,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "light",
+          "touches": 2
+        },
+        {
+          "ms": 8187,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "heavy",
+          "touches": 2
+        },
+        {
+          "ms": 8520,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "light",
+          "touches": 2
+        },
+        {
+          "ms": 20403,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "tech",
+          "touches": 2
+        },
+        {
+          "ms": 20620,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "light",
+          "touches": 2
+        },
+        {
+          "ms": 23306,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "guard",
+          "touches": 2
+        }
+      ]
+    },
+    {
+      "mode": "joystick",
+      "w": 844,
+      "h": 390,
+      "checks": {
+        "heel": {
+          "hp": [
+            100,
+            53
+          ],
+          "chain": "3 HIT",
+          "notice": "3타 연계 성공",
+          "coach": "3연타 성공! 약 → 약 → 필살도 시도하세요.",
+          "stance": "standing",
+          "at": 2375
+        },
+        "six": {
+          "hp": [
+            100,
+            31
+          ],
+          "chain": "6 HIT",
+          "notice": "6타 연계 성공",
+          "coach": "6연타 성공! 약 → 약 → 필살도 시도하세요.",
+          "stance": "air",
+          "at": 5176
+        },
+        "eight": {
+          "hp": [
+            100,
+            23
+          ],
+          "chain": "8 HIT",
+          "notice": "8타 연계 성공",
+          "coach": "8연타 성공! 약 → 약 → 필살도 시도하세요.",
+          "stance": "standing",
+          "at": 8674
+        },
+        "blocked": {
+          "hp": [
+            100,
+            86
+          ],
+          "chain": "",
+          "notice": "막힘",
+          "coach": "강공격 두 번으로 가드를 깨 보세요.",
+          "stance": "standing",
+          "at": 10440
+        },
+        "throw": {
+          "hp": [
+            100,
+            70
+          ],
+          "chain": "",
+          "notice": "",
+          "coach": "잡기 성공! 일어날 때는 잠시 무적입니다.",
+          "stance": "standing",
+          "at": 11510
+        },
+        "late-tech": {
+          "hp": [
+            90,
+            86
+          ],
+          "chain": "",
+          "notice": "",
+          "coach": "상대가 움직일 때 가드를 길게 누르세요.",
+          "stance": "standing",
+          "at": 14078
+        },
+        "escape": {
+          "hp": [
+            100,
+            86
+          ],
+          "chain": "",
+          "notice": "잡기 풀기 · 반격 기회",
+          "coach": "잡기 풀기 성공! 다시 거리를 재세요.",
+          "stance": "standing",
+          "at": 16164
+        },
+        "miss": {
+          "hp": [
+            100,
+            86
+          ],
+          "chain": "",
+          "notice": "",
+          "coach": "닿지 않았어요. 한 걸음 더 가까이!",
+          "stance": "standing",
+          "at": 18065
+        },
+        "rise": {
+          "hp": [
+            100,
+            61
+          ],
+          "chain": "2 HIT",
+          "notice": "2타 연계 성공",
+          "coach": "공중 연계 성공! 약 → 강으로 찍기",
+          "stance": "air",
+          "at": 19879
+        },
+        "cooldown": {
+          "hp": [
+            100,
+            76
+          ],
+          "chain": "",
+          "notice": "재사용 3초",
+          "coach": "약 → 강은 고유기, ↓ + 기술은 B 슬롯",
+          "stance": "standing",
+          "at": 22418
+        },
+        "meteor": {
+          "hp": [
+            114,
+            65
+          ],
+          "chain": "",
+          "notice": "",
+          "coach": "낙성각 적중! 다른 슬롯도 써 보세요.",
+          "stance": "air",
+          "at": 1868
+        }
+      },
+      "contacts": [
+        {
+          "ms": 1493,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "light",
+          "touches": 2
+        },
+        {
+          "ms": 1826,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "light",
+          "touches": 2
+        },
+        {
+          "ms": 2059,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "light",
+          "touches": 2
+        },
+        {
+          "ms": 4258,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "heavy",
+          "touches": 2
+        },
+        {
+          "ms": 4576,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "light",
+          "touches": 2
+        },
+        {
+          "ms": 6659,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "light",
+          "touches": 2
+        },
+        {
+          "ms": 6956,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "light",
+          "touches": 2
+        },
+        {
+          "ms": 7192,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "heavy",
+          "touches": 2
+        },
+        {
+          "ms": 7528,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "light",
+          "touches": 2
+        },
+        {
+          "ms": 19475,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "tech",
+          "touches": 2
+        },
+        {
+          "ms": 19691,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "light",
+          "touches": 2
+        },
+        {
+          "ms": 22442,
+          "type": "touchstart",
+          "trusted": true,
+          "action": "guard",
+          "touches": 2
+        }
+      ]
+    }
+  ]
+}

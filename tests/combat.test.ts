@@ -100,13 +100,13 @@ test('hitstop freezes both poses and positions while accepting a buffered three-
   assert.ok(m.enemy.x > x + 30)
 })
 
-test('cancel recovery on contact into heavy or special, never on a miss', () => {
+test('cancel recovery on contact into signature or special, never on a miss', () => {
   for (const action of ['heavy', 'special'] as const) {
     const m = closeJab()
     m.player.meter = 100
     m.step(input([action]))
     run(m, m.freeze + 2)
-    assert.equal(m.player.move, action)
+    assert.equal(m.player.move, action === 'heavy' ? 'signature' : action)
     assert.equal(m.player.meter, action === 'special' ? 0 : 100)
   }
   const m = match()

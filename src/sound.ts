@@ -1,5 +1,11 @@
 import type {HitEvent,Move} from './types'
 
+const pitchWeights:Partial<Record<Move,number>>={
+  uppercut:1.28,rise:1.4,skyPalm:1.17,skyFall:.68,dive:.69,smash:.69,sweep:.83,
+  airKick:1.12,grab:.56,slide:.84,quake:.61,reel:1.28,palm:1.08,counter:1.32,
+  signature:.93,flurry:1.35,heel:.76,wheel:1.13,meteor:.66,pierce:.88
+}
+
 // A short noise transient and a falling sine impulse. No samples or music.
 export class Sound {
   private ctx?:AudioContext
@@ -28,10 +34,12 @@ export class Sound {
       guard:[0.13,460,0.16,3900,0.36],parry:[0.25,1170,0.15,7000,0.43],
       break:[0.24,320,0.26,3900,0.57],special:[0.29,156,0.24,1100,0.32],
       dodge:[0.15,130,0.035,1300,0.28],whiff:[0.115,187,0.028,1300,0.18],
+      tech:[.17,1360,.13,5600,.27],catch:[.09,182,.25,731,.39],
+      cast:[.16,92,.071,1420,.24],
       ko:[0.32,88,0.35,900,0.38]
     }[kind]
     // Give upward, low and diving contacts different weight and transients.
-    const weight=kind==='hit'?(move==='uppercut'?1.28:move==='dive'||move==='smash'?.69:move==='sweep'?.83:move==='airKick'?1.12:1):1
+    const weight=move&&(kind==='hit'||kind==='cast')?pitchWeights[move]??1:1
     const env=(amount:number, length:number)=>{
       const g=c.createGain()
       g.gain.setValueAtTime(0,t)
@@ -42,7 +50,7 @@ export class Sound {
     }
     const osc=c.createOscillator()
     osc.frequency.setValueAtTime(pitch*weight,t)
-    osc.frequency.exponentialRampToValueAtTime(kind==='parry'?820:kind==='jump'?205:45,t+duration*0.7)
+    osc.frequency.exponentialRampToValueAtTime(kind==='parry'?820:kind==='jump'?205:kind==='tech'?510:kind==='cast'?280*weight:45,t+duration*0.7)
     osc.connect(env(volume,duration))
     osc.start(t)
     osc.stop(t+duration)

@@ -1,0 +1,38 @@
+// Combat and collection share the same identities and costs. Speed scales
+// horizontal movement, reach is a signed adjustment in arena units.
+export type Hero='ink'|'swift'|'titan'|'reed'|'kite'
+export type ArtId='rush'|'rise'|'quake'|'reel'|'wheel'|'palm'|'counter'|'vault'|'pierce'|'slide'|'flurry'|'meteor'
+type Style={
+  name:string,role:string,speed:number,reach:number,hp:number,cost:number,color:string,
+  unique:string,ultimate:string,throwName:string
+}
+export const heroes:Record<Hero,Style>={
+  ink:{name:'묵영',role:'균형',speed:1,reach:0,hp:100,cost:0,color:'#47ffda',
+    unique:'어깨 밀기 · 약으로 잇기',ultimate:'흑류 돌진',throwName:'업어치기'},
+  swift:{name:'비연',role:'속공',speed:1.2,reach:-6,hp:91,cost:0,color:'#ff8ec9',
+    unique:'쌍연각 · 연속 두 타',ultimate:'섬광 삼연권',throwName:'회전 던지기'},
+  titan:{name:'석갑',role:'잡기',speed:.84,reach:2,hp:114,cost:120,color:'#ffad55',
+    unique:'망치권 · 경직 저항',ultimate:'철벽 분쇄',throwName:'바닥 메치기'},
+  reed:{name:'장우',role:'견제',speed:.95,reach:14,hp:94,cost:150,color:'#97d6ff',
+    unique:'긴 앞차기 · 거리 벌리기',ultimate:'관통 일섬',throwName:'발걸이'},
+  kite:{name:'하늘',role:'공중',speed:1.05,reach:-2,hp:96,cost:170,color:'#c4a2ff',
+    unique:'무릎 띄우기 · 공중 추격',ultimate:'낙하 비상격',throwName:'공중 뒤집기'}
+}
+
+type Technique={name:string,cost:number,gems?:boolean,cooldown:number,color:string,hint:string}
+export const arts:Record<ArtId,Technique>={
+  rush:{name:'질풍권',cost:0,cooldown:180,color:'#6deade',hint:'빠르게 파고들며 주먹을 뻗습니다. 적중하면 약으로 이어 보세요.'},
+  rise:{name:'승천권',cost:0,cooldown:240,color:'#caa0ff',hint:'가까운 상대를 띄웁니다. ↑와 약으로 따라가 공중전을 여세요.'},
+  quake:{name:'지맥파',cost:80,cooldown:270,color:'#ffbb52',hint:'바닥을 내리쳐 중거리 하단을 노립니다. 점프하는 상대에게 주의하세요.'},
+  reel:{name:'당김손',cost:100,cooldown:270,color:'#79deff',hint:'상대를 끌어당겨 간격을 줄입니다. 약이나 강으로 이어 가세요.'},
+  wheel:{name:'회전각',cost:90,cooldown:210,color:'#cdf074',hint:'회전하며 전진해 앉은 상대를 위에서 후려칩니다.'},
+  palm:{name:'파동장',cost:120,cooldown:300,color:'#83bfff',hint:'손바닥에서 장거리 파동을 내보내 상대를 밀어냅니다.'},
+  counter:{name:'반월반격',cost:90,cooldown:240,color:'#ff9dd9',hint:'상대의 타격 직전에 자세를 잡아 받아칩니다. 잡기는 막지 못합니다.'},
+  vault:{name:'도약각',cost:110,cooldown:210,color:'#8affcf',hint:'낮은 공격 위로 몸을 띄워 발을 뻗습니다. 하단을 읽고 쓰세요.'},
+  pierce:{name:'철산격',cost:120,cooldown:300,color:'#ff8554',hint:'방어를 무너뜨리는 직선 강타입니다. 가드를 굳힌 상대에게 쓰세요.'},
+  slide:{name:'미끄럼차기',cost:75,cooldown:180,color:'#ffce79',hint:'몸을 낮춰 상단을 흘리면서 발목을 노립니다.'},
+  flurry:{name:'연타권',cost:15,gems:true,cooldown:300,color:'#ff8cb6',hint:'빠른 세 타로 몰아칩니다. 가까이 붙어 콤보에 섞으세요.'},
+  meteor:{name:'낙성각',cost:20,gems:true,cooldown:330,color:'#bc9aff',hint:'지상에서 도약한 뒤 급강하합니다. 앉은 방어를 위에서 노리세요.'}
+}
+export const heroIds=Object.keys(heroes) as Hero[]
+export const artIds=Object.keys(arts) as ArtId[]

@@ -1,5 +1,9 @@
 // Drawn on a common 24-unit grid so touch targets keep the same visual weight.
 const shapes:Record<string,string>={
+  tech:'<path d="m14 2-11 12h8l-2 8 12-13h-9z" fill="currentColor"/><path d="M3 9l5-6m9 17 4-5"/>',
+  grab:'<path d="m3 14 4-3 2 2V6a1.5 1.5 0 1 1 3 0v4-6a1.5 1.5 0 1 1 3 0v6-4a1.5 1.5 0 1 1 3 0v5-3a1.5 1.5 0 1 1 3 0v6l-4 7H9z" fill="currentColor"/><path d="M2 9V5h3M4 18v3h2"/>',
+  missions:'<path d="M4 3h13v13l-6 5-7-5zM8 10l3 3L22 2" stroke-width="2.7"/>',
+  roster:'<circle cx="12" cy="8" r="5"/><path d="M4 21c0-10 16-10 16 0ZM7 7l10 2M8 9l-6 3"/>',
   fight:'<path d="M4 20 20 4m0 0-1 5-8 8-4-4 8-8zM4 14l6 6M9 10l-5-5 5 1 3 3m3 6 5 5m-6 0 6-6"/>',
   arrow:'<path d="m9 5 7 7-7 7"/>',
   back:'<path d="m13 5-7 7 7 7m-6-7h14"/>',

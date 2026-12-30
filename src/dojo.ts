@@ -1,0 +1,116 @@
+import {btn,head} from './ui'
+import {icon} from './icons'
+import {heroes,heroIds,arts,artIds,type Hero,type ArtId} from './roster'
+import {missions,type Mission,type MissionRun} from './missions'
+import {rivals,type Profile} from './progress'
+import type {MatchOptions} from './types'
+
+export const drills={free:'자유 대련',idle:'정지',guard:'가드',grab:'잡기',strike:'타격',jump:'점프'}
+export type Pattern=NonNullable<MatchOptions['drill']>|'free'
+export function opponents(pattern:Pattern){
+  return `<h2><small>SPARRING</small>연습 상대</h2>
+    <div class="opponents">${Object.entries(drills).map(([key,name])=>
+      btn('drill-'+key,(pattern===key?icon('check'):'')+name,pattern===key?'active':'')).join('')}</div>
+    <p>자유 대련은 단풍의 기본 패턴, 나머지는 근거리 반복 연습입니다.</p>`
+}
+
+const price=(cost:number,gems=false)=>icon(gems?'gem':'coin')+cost
+const num=(n:number)=>String(n).padStart(2,'0')
+const medal=(id:Hero)=>heroes[id].name
+const artName=(id:ArtId|null)=>id?arts[id].name:'비움'
+const paid=(p:Profile,m:Mission)=>p.completed.includes(m.id)
+function bounty(m:Mission){
+  return `<div class="bounty">${m.coins?price(m.coins):''}${m.crystals?price(m.crystals,true):''}${m.unlock?icon('roster')+medal(m.unlock):''}</div>`
+}
+export function roster(p:Profile,focus:Hero){
+  const h=heroes[focus], owns=p.ownedHeroes.includes(focus), current=p.hero===focus
+  const earn=missions.find(m=>m.unlock===focus)
+  return head(p,'격투가')+`<article class="lineup lab" style="--hue:${h.color}">
+    <nav class="portraits">${heroIds.map(id=>btn('see-'+id,(id===p.hero?icon('check'):p.ownedHeroes.includes(id)?'':icon('lock'))+heroes[id].name,focus===id?'active':'')).join('')}</nav>
+    <div class="hero-info">
+      <div class="hero-name"><h2>${h.name}</h2><strong>${h.role}</strong></div>
+      <div class="attributes"><span>체력 <b>${h.hp}</b></span><span>속도 <b>${Math.round(h.speed*100)}%</b></span><span>사거리 <b>${h.reach>0?'+':''}${h.reach||'기본'}</b></span></div>
+      <p><b>약 → 강</b>${h.unique}</p><p><b>잡기</b>${h.throwName}<b>필살</b>${h.ultimate}</p>
+    </div>
+    <div class="choices">${!owns&&earn?btn('find-'+earn.id,'미션으로 해금'+icon('arrow')):''}
+    ${current?btn('practice','연습하기'+icon('arrow'),'primary'):btn('select-hero',owns?'선택하기':price(h.cost)+' 구매 후 선택','primary')}
+    ${current?btn('arts','특수기 장착'):''}</div>
+    </article>`
+}
+
+// Small ink marks share a frame, with distinct silhouettes for each move.
+const marks:Record<ArtId,string>={
+  rush:'M2 9h15M6 14h12M12 4l9 7-10 8',
+  rise:'M5 21 15 4l4 9M15 4 4 9M13 20l4-6',
+  quake:'M1 17h5l2-7 4 11 4-10 2 6h5M12 2v7',
+  reel:'M20 6H9a6 6 0 0 0 0 12h11m-5-5-5 5 5 4',
+  wheel:'M20 12a8 8 0 1 1-5-8L11 10 4 13m14-6 3 5-6 1',
+  palm:'M4 7q8 5 0 10m5-13q13 8 0 16m6-18q14 10 0 20',
+  counter:'M18 3Q-4 15 19 21L12 12l8-5',
+  vault:'M2 19Q8-9 20 13M13 11l7 3 2-7M10 18l8 3',
+  pierce:'M3 20 19 4l-4 10M19 4 8 8M3 13l5-1m4 9 1-5',
+  slide:'M2 20h20M3 14h16l-5-6M4 8l5-4',
+  flurry:'M3 18 9 4M9 20l6-16m0 16 6-14',
+  meteor:'M17 3 4 16l3-9m-3 9 9-3m-4 7h10l-1-4 4-3'
+}
+function mark(id:ArtId){
+  return `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="${arts[id].color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${marks[id]}"/></svg>`
+}
+export function arsenal(p:Profile,focus:ArtId){
+  const skill=arts[focus], owns=p.ownedArts.includes(focus)
+  return head(p,'특수기')+`<article class="library lab">
+    <nav class="moves-list">${artIds.map(id=>{
+      const a=arts[id],slot=p.arts.indexOf(id)
+      return btn('art-'+id,mark(id)+'<span>'+a.name+'<small>'+(slot!==-1?(slot?'B':'A')+' 장착':p.ownedArts.includes(id)?'보유':price(a.cost,a.gems))+'</small></span>',focus===id?'active':'')
+    }).join('')}</nav>
+    <div class="page" style="--hue:${skill.color}">
+      <div class="art-title">${mark(focus)}<h2>${skill.name}</h2><small>재사용 ${skill.cooldown/60}초</small></div>
+      <p>${skill.hint}</p>
+      <div class="slots">${p.arts.map((id,i)=>btn('slot-'+i,
+       '<b>'+(i?'↓ + 기술 B':'기술 A')+'</b><span>'+artName(id)+'</span>'+(owns?(id===focus?'해제':'장착'):''),
+       id===focus?'in-use':'')).join('')}</div>
+      ${owns?btn('practice','연습하기'+icon('arrow'),'primary'):btn('buy-art',price(skill.cost,skill.gems)+' 확정 구매','primary')}
+    </div></article>`
+}
+
+export const groups=[...new Set(missions.map(m=>m.group))]
+export function prerequisite(p:Profile,m:Mission){
+  if(!m.drill&&p.cleared<m.rival)return '챕터 '+m.rival+' 클리어 필요'
+  if(m.hero&&m.hero!==p.hero)return heroes[m.hero].name+' 선택 필요'
+  if(m.art&&!p.arts.includes(m.art))return arts[m.art].name+' 장착 필요'
+  if(m.noGear&&p.gear!=='none')return '맨손 장착 필요'
+  return ''
+}
+export function stepLabel(m:Mission,index:number,slots:Profile['arts']){
+  if(m.art&&index===0&&slots.includes(m.art))return slots[1]===m.art?'↓기술 B':'기술 A'
+  return m.steps[index]
+}
+export function board(p:Profile,focus:Mission){
+  const section=missions.filter(m=>m.group===focus.group)
+  const locked=prerequisite(p,focus)
+  return head(p,'미션 도장')+`<article class="lesson lab">
+    <nav class="chapters">${groups.map((g,i)=>btn('group-'+i,g,focus.group===g?'active':'')).join('')}</nav>
+    <div class="course">
+      <nav>${section.map(m=>btn('mission-'+m.id,
+        '<small>'+num(missions.indexOf(m)+1)+'</small>'+m.name+
+        (paid(p,m)?icon('check'):prerequisite(p,m)?icon('lock'):''),
+        (m===focus?'active ':'')+(paid(p,m)?'complete':''))).join('')}</nav>
+      <div class="page brief">
+        <div class="lesson-head"><b>${focus.drill?'연습 · '+drills[focus.drill]:'실전 · '+rivals[focus.rival].name}</b><span>${p.completed.length} / ${missions.length} 완료</span></div>
+        <h2>${focus.name}</h2>
+        <div class="recipe">${focus.steps.map((_,i)=>stepLabel(focus,i,p.arts)).join(' → ')}</div>
+        <p>${focus.hint}</p>
+        <div class="prizes">${paid(p,focus)?'보상 수령 완료':'첫 성공'}${bounty(focus)}</div>
+        ${btn('attempt',locked||(paid(p,focus)?'다시 연습':'미션 시작')+icon('arrow'),locked?'require':'primary')}
+      </div>
+    </div></article>`
+}
+export function verdict(run:MissionRun,m:Mission,granted:boolean,best:number){
+  return `<div class="result">
+    <small>MISSION ${num(missions.indexOf(m)+1)} · ${m.name}</small>
+    <strong class="${run.done?'win':''}">${run.done?'SUCCESS':'RETRY'}</strong>
+    <h3>${run.done?'미션 성공':'미션 실패'} · ${run.count} / ${m.steps.length} 단계 · 최고 ${best}연타</h3>
+    ${granted?bounty(m):`<p>${run.done?'이미 첫 성공 보상을 받았습니다.':(run.feedback+' · '+m.hint)}</p>`}
+    <div class="buttons">${btn('home','홈')}${btn('missions','미션 목록')}${btn('retry','재도전',run.done?'':'primary')}
+    ${run.done?btn('advance-lesson','다음 미션'+icon('arrow'),'primary'):''}</div></div>`
+}

@@ -50,3 +50,17 @@ test('practice teaches how to defend each height and when to jump after a launch
   }
   assert.fail('expected a connected uppercut')
 })
+
+test('drill hints distinguish an attack with a follow-up from a finishing skill',()=>{
+  for(const [id,expected] of [['rush',/약이나 강/],['meteor',/낙성각 적중/]] as const){
+    const m=new Match({rival:0,gear:'none',practice:true,drill:'idle',arts:[id,null]})
+    const coach=new Coach()
+    let tip=''
+    for(let i=0;i<40;i++){
+      const events=m.step({held:new Set(),pressed:i?new Set():new Set(['tech'])})
+      tip=coach.hint(m,events)
+      if(events.some(e=>e.kind==='hit'))break
+    }
+    assert.match(tip,expected)
+  }
+})

@@ -1,0 +1,728 @@
+[
+  {
+    "name": "568-home",
+    "errors": [],
+    "controls": 9,
+    "canvas": [
+      1136,
+      640
+    ],
+    "dpr": 3,
+    "minTarget": 42
+  },
+  {
+    "name": "568-roster",
+    "errors": [],
+    "controls": 8,
+    "canvas": [
+      1136,
+      640
+    ],
+    "dpr": 3,
+    "minTarget": 42
+  },
+  {
+    "name": "568-swift",
+    "errors": [],
+    "controls": 7,
+    "canvas": [
+      1136,
+      640
+    ],
+    "dpr": 3,
+    "minTarget": 42
+  },
+  {
+    "name": "568-arts",
+    "errors": [],
+    "controls": 16,
+    "canvas": [
+      1136,
+      640
+    ],
+    "dpr": 3,
+    "minTarget": 42
+  },
+  {
+    "name": "568-equip",
+    "errors": [],
+    "controls": 16,
+    "canvas": [
+      1136,
+      640
+    ],
+    "dpr": 3,
+    "minTarget": 42
+  },
+  {
+    "name": "568-missions",
+    "errors": [],
+    "controls": 14,
+    "canvas": [
+      1136,
+      640
+    ],
+    "dpr": 3,
+    "minTarget": 42
+  },
+  {
+    "name": "568-group0",
+    "errors": [],
+    "controls": 14,
+    "canvas": [
+      1136,
+      640
+    ],
+    "dpr": 3,
+    "minTarget": 42
+  },
+  {
+    "name": "568-group2",
+    "errors": [],
+    "controls": 14,
+    "canvas": [
+      1136,
+      640
+    ],
+    "dpr": 3,
+    "minTarget": 42
+  },
+  {
+    "name": "568-group3",
+    "errors": [],
+    "controls": 14,
+    "canvas": [
+      1136,
+      640
+    ],
+    "dpr": 3,
+    "minTarget": 42
+  },
+  {
+    "name": "568-group4",
+    "errors": [],
+    "controls": 14,
+    "canvas": [
+      1136,
+      640
+    ],
+    "dpr": 3,
+    "minTarget": 42
+  },
+  {
+    "name": "568-group5",
+    "errors": [],
+    "controls": 14,
+    "canvas": [
+      1136,
+      640
+    ],
+    "dpr": 3,
+    "minTarget": 42
+  },
+  {
+    "name": "568-guide",
+    "errors": [],
+    "controls": 4,
+    "canvas": [
+      1136,
+      640
+    ],
+    "dpr": 3,
+    "minTarget": 42
+  },
+  {
+    "name": "568-drills",
+    "errors": [],
+    "controls": 7,
+    "canvas": [
+      1136,
+      640
+    ],
+    "dpr": 3,
+    "minTarget": 42
+  },
+  {
+    "name": "568-practice",
+    "errors": [],
+    "controls": 11,
+    "canvas": [
+      1136,
+      640
+    ],
+    "dpr": 3,
+    "minTarget": 42
+  },
+  {
+    "name": "568-safe-home",
+    "errors": [],
+    "controls": 9,
+    "canvas": [
+      1136,
+      640
+    ],
+    "dpr": 3,
+    "minTarget": 42
+  },
+  {
+    "name": "568-safe-hero",
+    "errors": [],
+    "controls": 8,
+    "canvas": [
+      1136,
+      640
+    ],
+    "dpr": 3,
+    "minTarget": 42
+  },
+  {
+    "name": "568-safe-skill",
+    "errors": [],
+    "controls": 16,
+    "canvas": [
+      1136,
+      640
+    ],
+    "dpr": 3,
+    "minTarget": 42
+  },
+  {
+    "name": "568-safe-mission",
+    "errors": [],
+    "controls": 14,
+    "canvas": [
+      1136,
+      640
+    ],
+    "dpr": 3,
+    "minTarget": 42
+  },
+  {
+    "name": "568-safe-fight",
+    "errors": [],
+    "controls": 11,
+    "canvas": [
+      1136,
+      640
+    ],
+    "dpr": 3,
+    "minTarget": 42
+  },
+  {
+    "name": "844-home",
+    "errors": [],
+    "controls": 9,
+    "canvas": [
+      1688,
+      780
+    ],
+    "dpr": 3,
+    "minTarget": 43
+  },
+  {
+    "name": "844-roster",
+    "errors": [],
+    "controls": 8,
+    "canvas": [
+      1688,
+      780
+    ],
+    "dpr": 3,
+    "minTarget": 43
+  },
+  {
+    "name": "844-swift",
+    "errors": [],
+    "controls": 7,
+    "canvas": [
+      1688,
+      780
+    ],
+    "dpr": 3,
+    "minTarget": 43
+  },
+  {
+    "name": "844-arts",
+    "errors": [],
+    "controls": 16,
+    "canvas": [
+      1688,
+      780
+    ],
+    "dpr": 3,
+    "minTarget": 43
+  },
+  {
+    "name": "844-equip",
+    "errors": [],
+    "controls": 16,
+    "canvas": [
+      1688,
+      780
+    ],
+    "dpr": 3,
+    "minTarget": 43
+  },
+  {
+    "name": "844-missions",
+    "errors": [],
+    "controls": 14,
+    "canvas": [
+      1688,
+      780
+    ],
+    "dpr": 3,
+    "minTarget": 43
+  },
+  {
+    "name": "844-group0",
+    "errors": [],
+    "controls": 14,
+    "canvas": [
+      1688,
+      780
+    ],
+    "dpr": 3,
+    "minTarget": 43
+  },
+  {
+    "name": "844-group2",
+    "errors": [],
+    "controls": 14,
+    "canvas": [
+      1688,
+      780
+    ],
+    "dpr": 3,
+    "minTarget": 43
+  },
+  {
+    "name": "844-group3",
+    "errors": [],
+    "controls": 14,
+    "canvas": [
+      1688,
+      780
+    ],
+    "dpr": 3,
+    "minTarget": 43
+  },
+  {
+    "name": "844-group4",
+    "errors": [],
+    "controls": 14,
+    "canvas": [
+      1688,
+      780
+    ],
+    "dpr": 3,
+    "minTarget": 43
+  },
+  {
+    "name": "844-group5",
+    "errors": [],
+    "controls": 14,
+    "canvas": [
+      1688,
+      780
+    ],
+    "dpr": 3,
+    "minTarget": 43
+  },
+  {
+    "name": "844-guide",
+    "errors": [],
+    "controls": 4,
+    "canvas": [
+      1688,
+      780
+    ],
+    "dpr": 3,
+    "minTarget": 43
+  },
+  {
+    "name": "844-drills",
+    "errors": [],
+    "controls": 7,
+    "canvas": [
+      1688,
+      780
+    ],
+    "dpr": 3,
+    "minTarget": 43
+  },
+  {
+    "name": "844-practice",
+    "errors": [],
+    "controls": 11,
+    "canvas": [
+      1688,
+      780
+    ],
+    "dpr": 3,
+    "minTarget": 43
+  },
+  {
+    "name": "844-safe-home",
+    "errors": [],
+    "controls": 9,
+    "canvas": [
+      1688,
+      780
+    ],
+    "dpr": 3,
+    "minTarget": 43
+  },
+  {
+    "name": "844-safe-hero",
+    "errors": [],
+    "controls": 8,
+    "canvas": [
+      1688,
+      780
+    ],
+    "dpr": 3,
+    "minTarget": 43
+  },
+  {
+    "name": "844-safe-skill",
+    "errors": [],
+    "controls": 16,
+    "canvas": [
+      1688,
+      780
+    ],
+    "dpr": 3,
+    "minTarget": 43
+  },
+  {
+    "name": "844-safe-mission",
+    "errors": [],
+    "controls": 14,
+    "canvas": [
+      1688,
+      780
+    ],
+    "dpr": 3,
+    "minTarget": 43
+  },
+  {
+    "name": "844-safe-fight",
+    "errors": [],
+    "controls": 11,
+    "canvas": [
+      1688,
+      780
+    ],
+    "dpr": 3,
+    "minTarget": 43
+  },
+  {
+    "name": "667-home",
+    "errors": [],
+    "controls": 9,
+    "canvas": [
+      1334,
+      750
+    ],
+    "dpr": 3,
+    "minTarget": 42
+  },
+  {
+    "name": "667-roster",
+    "errors": [],
+    "controls": 8,
+    "canvas": [
+      1334,
+      750
+    ],
+    "dpr": 3,
+    "minTarget": 42
+  },
+  {
+    "name": "667-swift",
+    "errors": [],
+    "controls": 7,
+    "canvas": [
+      1334,
+      750
+    ],
+    "dpr": 3,
+    "minTarget": 42
+  },
+  {
+    "name": "667-arts",
+    "errors": [],
+    "controls": 16,
+    "canvas": [
+      1334,
+      750
+    ],
+    "dpr": 3,
+    "minTarget": 42
+  },
+  {
+    "name": "667-equip",
+    "errors": [],
+    "controls": 16,
+    "canvas": [
+      1334,
+      750
+    ],
+    "dpr": 3,
+    "minTarget": 42
+  },
+  {
+    "name": "667-missions",
+    "errors": [],
+    "controls": 14,
+    "canvas": [
+      1334,
+      750
+    ],
+    "dpr": 3,
+    "minTarget": 42
+  },
+  {
+    "name": "667-group0",
+    "errors": [],
+    "controls": 14,
+    "canvas": [
+      1334,
+      750
+    ],
+    "dpr": 3,
+    "minTarget": 42
+  },
+  {
+    "name": "667-group2",
+    "errors": [],
+    "controls": 14,
+    "canvas": [
+      1334,
+      750
+    ],
+    "dpr": 3,
+    "minTarget": 42
+  },
+  {
+    "name": "667-group3",
+    "errors": [],
+    "controls": 14,
+    "canvas": [
+      1334,
+      750
+    ],
+    "dpr": 3,
+    "minTarget": 42
+  },
+  {
+    "name": "667-group4",
+    "errors": [],
+    "controls": 14,
+    "canvas": [
+      1334,
+      750
+    ],
+    "dpr": 3,
+    "minTarget": 42
+  },
+  {
+    "name": "667-group5",
+    "errors": [],
+    "controls": 14,
+    "canvas": [
+      1334,
+      750
+    ],
+    "dpr": 3,
+    "minTarget": 42
+  },
+  {
+    "name": "667-guide",
+    "errors": [],
+    "controls": 4,
+    "canvas": [
+      1334,
+      750
+    ],
+    "dpr": 3,
+    "minTarget": 42
+  },
+  {
+    "name": "667-drills",
+    "errors": [],
+    "controls": 7,
+    "canvas": [
+      1334,
+      750
+    ],
+    "dpr": 3,
+    "minTarget": 42
+  },
+  {
+    "name": "667-practice",
+    "errors": [],
+    "controls": 11,
+    "canvas": [
+      1334,
+      750
+    ],
+    "dpr": 3,
+    "minTarget": 42
+  },
+  {
+    "name": "932-home",
+    "errors": [],
+    "controls": 9,
+    "canvas": [
+      1864,
+      860
+    ],
+    "dpr": 3,
+    "minTarget": 47
+  },
+  {
+    "name": "932-roster",
+    "errors": [],
+    "controls": 8,
+    "canvas": [
+      1864,
+      860
+    ],
+    "dpr": 3,
+    "minTarget": 47
+  },
+  {
+    "name": "932-swift",
+    "errors": [],
+    "controls": 7,
+    "canvas": [
+      1864,
+      860
+    ],
+    "dpr": 3,
+    "minTarget": 47
+  },
+  {
+    "name": "932-arts",
+    "errors": [],
+    "controls": 16,
+    "canvas": [
+      1864,
+      860
+    ],
+    "dpr": 3,
+    "minTarget": 47
+  },
+  {
+    "name": "932-equip",
+    "errors": [],
+    "controls": 16,
+    "canvas": [
+      1864,
+      860
+    ],
+    "dpr": 3,
+    "minTarget": 47
+  },
+  {
+    "name": "932-missions",
+    "errors": [],
+    "controls": 14,
+    "canvas": [
+      1864,
+      860
+    ],
+    "dpr": 3,
+    "minTarget": 47
+  },
+  {
+    "name": "932-group0",
+    "errors": [],
+    "controls": 14,
+    "canvas": [
+      1864,
+      860
+    ],
+    "dpr": 3,
+    "minTarget": 47
+  },
+  {
+    "name": "932-group2",
+    "errors": [],
+    "controls": 14,
+    "canvas": [
+      1864,
+      860
+    ],
+    "dpr": 3,
+    "minTarget": 47
+  },
+  {
+    "name": "932-group3",
+    "errors": [],
+    "controls": 14,
+    "canvas": [
+      1864,
+      860
+    ],
+    "dpr": 3,
+    "minTarget": 47
+  },
+  {
+    "name": "932-group4",
+    "errors": [],
+    "controls": 14,
+    "canvas": [
+      1864,
+      860
+    ],
+    "dpr": 3,
+    "minTarget": 47
+  },
+  {
+    "name": "932-group5",
+    "errors": [],
+    "controls": 14,
+    "canvas": [
+      1864,
+      860
+    ],
+    "dpr": 3,
+    "minTarget": 47
+  },
+  {
+    "name": "932-guide",
+    "errors": [],
+    "controls": 4,
+    "canvas": [
+      1864,
+      860
+    ],
+    "dpr": 3,
+    "minTarget": 47
+  },
+  {
+    "name": "932-drills",
+    "errors": [],
+    "controls": 7,
+    "canvas": [
+      1864,
+      860
+    ],
+    "dpr": 3,
+    "minTarget": 47
+  },
+  {
+    "name": "932-practice",
+    "errors": [],
+    "controls": 11,
+    "canvas": [
+      1864,
+      860
+    ],
+    "dpr": 3,
+    "minTarget": 47
+  }
+]

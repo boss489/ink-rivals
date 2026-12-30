@@ -34,7 +34,7 @@ async function layout(page,name,playing=false){
     }
     return {boxes,errors}
   },playing)
-  if(playing)assert.deepEqual(Object.keys(state.boxes).sort(),['coach','guard','heavy','hud','light','special','stick'])
+  if(playing)assert.deepEqual(Object.keys(state.boxes).sort(),['coach','grab','guard','heavy','hud','light','special','stick','tech'])
   assert.deepEqual(state.errors,[],name)
   return {name,...state}
 }

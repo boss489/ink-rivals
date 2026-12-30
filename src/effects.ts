@@ -1,4 +1,5 @@
 import {MOVES} from './combat'
+import {arts,type Hero} from './roster'
 import type {Fighter,HitEvent,Move} from './types'
 
 type Pen=CanvasRenderingContext2D
@@ -6,6 +7,24 @@ const {PI,sin,cos,max,min}=Math
 const TAU=2*PI, ink='#130e26', ivory='#fffbd6'
 const mix=(x:number)=>max(0,min(1,x))
 const moves:Record<Move,{angle:number,tint:string,size:number}>={
+  grab:{angle:1.39,tint:'#ffac55',size:1.17},
+  signature:{angle:-.38,tint:'#ffe786',size:1.12},
+  lowHook:{angle:-.57,tint:'#8afbc1',size:.85},
+  heel:{angle:1.15,tint:'#ff9743',size:1.21},
+  skyPalm:{angle:.75,tint:'#a4eaff',size:.92},
+  skyFall:{angle:1.3,tint:'#ffc476',size:1.18},
+  rush:{angle:-.09,tint:arts.rush.color,size:1},
+  rise:{angle:-1.46,tint:arts.rise.color,size:1.11},
+  quake:{angle:-1.12,tint:arts.quake.color,size:1.16},
+  reel:{angle:PI,tint:arts.reel.color,size:.87},
+  wheel:{angle:.33,tint:arts.wheel.color,size:1.05},
+  palm:{angle:.05,tint:arts.palm.color,size:1.03},
+  counter:{angle:-.63,tint:arts.counter.color,size:1.24},
+  vault:{angle:.54,tint:arts.vault.color,size:1},
+  pierce:{angle:.01,tint:arts.pierce.color,size:1.2},
+  slide:{angle:-.13,tint:arts.slide.color,size:.88},
+  flurry:{angle:-.14,tint:arts.flurry.color,size:.79},
+  meteor:{angle:1.04,tint:arts.meteor.color,size:1.29},
   jab:{angle:-.13,tint:'#7dfff0',size:.79},
   cross:{angle:.12,tint:'#6fceff',size:.93},
   kick:{angle:-.32,tint:'#d0ff68',size:1.13},
@@ -67,11 +86,27 @@ function dust(c:Pen,e:Burst,accent:string,reduced:boolean){
   c.restore()
 }
 
-function impact(c:Pen,e:Burst,accent:string,reduced:boolean,behind=false){
+const signatureAngle:Record<Hero,number>={ink:-.17,swift:-.23,titan:1.1,reed:-.1,kite:-1.17}
+const specialAngle:Record<Hero,number>={ink:-.09,swift:-.19,titan:1.31,reed:-.07,kite:1.06}
+function impact(c:Pen,e:Burst,accent:string,reduced:boolean,hero:Hero,behind=false){
   const t=e.age,move=moves[e.move]
   if(t>=25||e.kind==='dodge')return
-  const block=e.kind==='guard'||e.kind==='parry'
-  const big=e.finish||e.move==='special'||e.move==='smash'
+  const block=e.kind==='guard'||e.kind==='parry'||e.kind==='tech'
+  if(e.kind==='catch'){
+    if(t>15)return
+    c.save()
+    c.translate(e.x,e.y)
+    c.globalAlpha=mix(1-t/16)
+    for(let i=0;i<4;i++){
+      const a=i*PI/2+.13
+      arc(c,ink,43-t,9,a,1.31)
+      arc(c,'#ffd458',41-t,5,a,1.14)
+      ray(c,ivory,cos(a)*(33-t),sin(a)*(33-t),cos(a)*17,sin(a)*17,3)
+    }
+    c.restore()
+    return
+  }
+  const big=e.finish||e.move==='special'||e.move==='smash'||e.move==='grab'||e.move==='meteor'||e.move==='quake'
   // Split the strongest impacts across the fighters. The outer wave and
   // long brush strokes radiate behind the head, the contact spark in front.
   const layered=big&&!block&&!reduced
@@ -82,7 +117,8 @@ function impact(c:Pen,e:Burst,accent:string,reduced:boolean,behind=false){
   c.save()
   c.translate(e.x,e.y)
   c.scale((e.target?1:-1)*factor,factor)
-  c.rotate(block?0:move.angle)
+  const angle=e.move==='signature'?signatureAngle[hero]:e.move==='special'?specialAngle[hero]:move.angle
+  c.rotate(block?0:angle)
   c.globalAlpha=fade
   if(block){
     c.save()
@@ -162,7 +198,8 @@ export class Effects {
     this.shake=this.now=0
   }
   emit(e:HitEvent){
-    if(e.kind==='special'||e.kind==='whiff')return
+    if(e.kind==='special'||e.kind==='whiff'||e.kind==='cast')return
+    if(e.kind==='tech')this.bursts=this.bursts.filter(b=>b.kind!=='catch')
     if(e.kind==='ko'){
       const last=this.bursts.at(-1)
       if(last&&last.target===e.target&&last.age===0)last.finish=true
@@ -215,7 +252,10 @@ export class Effects {
     c.scale(f.face,1)
     c.globalAlpha=power*(reduced?.48:.94)
     if(t < -6){
-      c.translate(f.move==='special'?-16:-54,f.move==='special'?23:-40)
+      if(f.move==='smash'||f.hero==='reed')c.translate(-54,-40)
+      else if(f.hero==='titan')c.translate(-7,-69)
+      else if(f.hero==='kite')c.translate(32,34)
+      else c.translate(-16,23)
       // Ink spirals compress into the rear fist before the forward burst.
       c.globalAlpha=Math.sqrt(power)*(reduced?.45:.95)
       const radius=90-power*40
@@ -236,6 +276,7 @@ export class Effects {
         ray(c,i%2?accent:ivory,cos(a)*d,sin(a)*d*.62,-cos(a)*28,-sin(a)*19,2)
       }
     }else{
+      if(f.move==='special')c.rotate(specialAngle[f.hero])
       for(let i=0;i<(reduced?5:18);i++){
         const y=(i*37)%115-57
         const l=74+(i*67)%164
@@ -247,15 +288,15 @@ export class Effects {
     }
     c.restore()
   }
-  backdrop(c:Pen,playerColor:string){
+  backdrop(c:Pen,playerColor:string,hero:Hero){
     for(const e of this.bursts){
-      if(e.kind==='hit'||e.kind==='break')impact(c,e,e.target?playerColor:'#ff583e',false,true)
+      if(e.kind==='hit'||e.kind==='break')impact(c,e,e.target?playerColor:'#ff583e',false,hero,true)
     }
   }
-  draw(c:Pen,playerColor:string,reduced:boolean){
+  draw(c:Pen,playerColor:string,reduced:boolean,hero:Hero){
     for(const e of this.bursts){
       if(e.kind==='jump'||e.kind==='land')dust(c,e,e.target?'#ff583e':playerColor,reduced)
-      else impact(c,e,e.target?playerColor:'#ff583e',reduced)
+      else impact(c,e,e.target?playerColor:'#ff583e',reduced,hero)
     }
   }
   labels(c:Pen,player:Fighter,enemy:Fighter,top:number){
@@ -265,7 +306,7 @@ export class Effects {
       // Only the newest number for a target is visible during rapid chains.
       if(this.bursts.some((b,j)=>j>i&&e.target===b.target&&b.kind!=='jump'&&b.kind!=='land'))continue
       const label=e.kind==='hit'?(e.counter?'COUNTER  ':'')+e.damage:
-        e.kind==='parry'?'PARRY!':e.kind==='break'?'BREAK!':e.kind==='dodge'?'DODGE':'GUARD'
+        e.kind==='catch'?'GRAB!':e.kind==='tech'?'ESCAPE!':e.kind==='parry'?'PARRY!':e.kind==='break'?'BREAK!':e.kind==='dodge'?'DODGE':'GUARD'
       const f=e.target?enemy:player,dir=e.target?1:-1
       const airborne=f.height>8||e.y< -145
       c.save()
@@ -277,7 +318,7 @@ export class Effects {
       c.lineWidth=5
       c.lineJoin='round'
       c.strokeStyle='#10101b'
-      c.fillStyle=e.kind==='guard'||e.kind==='parry'?'#89efff':e.counter?'#ffd354':'#fff8dc'
+      c.fillStyle=e.kind==='guard'||e.kind==='parry'||e.kind==='tech'?'#89efff':e.kind==='catch'?'#ffd458':e.counter?'#ffd354':'#fff8dc'
       c.strokeText(label,0,0)
       c.fillText(label,0,0)
       c.restore()

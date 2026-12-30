@@ -1,23 +1,26 @@
+import {heroes,arts,type Hero,type ArtId} from './roster'
+import {missions} from './missions'
 import {icon} from './icons'
 import {gears,skills,skins,products,rivals,stages,type Profile} from './progress'
 
 
-export type Screen='home'|'shop'|'gear'|'campaign'|'fight'
-const btn=(id:string,html:string,style='',label='')=>
+export type Screen='roster'|'arts'|'missions'|'home'|'shop'|'gear'|'campaign'|'fight'
+export const btn=(id:string,html:string,style='',label='')=>
   `<button data-go="${id}" class="${style}" ${label?'aria-label="'+label+'"':''}>${html}</button>`
 const square=(id:string,symbol:string,label:string)=>btn(id,icon(symbol),'square',label)
 const title=(en:string,ko:string)=>`<h2><small>${en}</small>${ko}</h2>`
 const balance=(p:Profile)=>`<div class="balance"><span>${icon('coin')}${p.coins}</span><span>${icon('gem')}${p.crystals}</span></div>`
-function head(p:Profile,title:string){
+export function head(p:Profile,title:string){
   return `<header>${square('home','back','홈으로')}<h1>${title}</h1>${balance(p)}</header>`
 }
 export function home(p:Profile){
-  return `<header><div class="profile"><img src="./ink.svg" alt=""><div><b>묵영</b><em>${p.wins}승</em>
+  return `<header><button class="profile" data-go="roster"><img src="./ink.svg" alt=""><div><b>${heroes[p.hero].name}</b><em>${p.wins}승</em>
     <div>${rivals.map((_,i)=>'<i class="'+(i<p.cleared?'done':'')+'"></i>').join('')}</div>
-    </div></div><div class="row">${balance(p)}${square('guide','book','조작법')}${btn('settings',icon('settings')+'설정','square options')}</div></header>
+    </div><span>격투가${icon('arrow')}</span></button><div class="row">${balance(p)}${btn('arts',icon('tech')+'특수기','square options accent')}${square('guide','book','조작법')}${btn('settings',icon('settings')+'설정','square options')}</div></header>
     <h1 class="sr">INK RIVALS</h1>
     <nav class="dock">
       ${btn('campaign',icon('fight')+'캠페인'+icon('arrow'),'primary')}
+      ${btn('missions',icon('missions')+'미션<small>'+p.completed.length+' / '+missions.length+'</small>','dojo-link')}
       ${btn('practice',icon('practice')+'연습')}${btn('gear',icon('gear')+'장비')}${btn('shop',icon('shop')+'상점')}
     </nav>`
 }
@@ -41,7 +44,7 @@ export function loadout(p:Profile,tab:InventoryTab){
     tab==='skills'?[skills,p.ownedSkills,p.skill]:[gears,p.ownedGear,p.gear]
   return head(p,'장비')+`
   <article class="inventory">
-    <div class="tabs">${btn('gear','장비',tab==='gear'?'selected':'')}${btn('skills','기술',tab==='skills'?'selected':'')}${btn('skins','외형',tab==='skins'?'selected':'')}</div>
+    <div class="tabs">${btn('gear','장비',tab==='gear'?'selected':'')}${btn('skills','패시브',tab==='skills'?'selected':'')}${btn('skins','외형',tab==='skins'?'selected':'')}${btn('arts','특수기','accent')}</div>
     <div class="items" style="grid-template-rows:repeat(${Object.keys(items).length},1fr)">${Object.entries(items).map(([key,item])=>{
       const effect='effect' in item?item.effect:'능력치 변화 없음'
       const badge='color' in item?'<i style="background:'+item.color+'"></i>':icon(tab==='gear'?'gear':'special')
@@ -89,30 +92,33 @@ export function settings(p:Profile,temporary:boolean){
     </div>`
 }
 
-export function guide(paused:boolean,controls:Controls){
+export function guide(paused:boolean,controls:Controls,pattern:string){
   const stick=controls==='joystick'
   return title('HOW TO PLAY','조작법')+`
     <div class="manual">
       <section><h3>${modes[controls]} · 홈 설정에서 변경</h3>
         <p><b>← →</b>${stick?'이동 · 같은 쪽 두 번 탭해 회피':'이동 · 두 번 눌러 회피'}</p>
         <p><b>↑ ↓</b>${stick?'점프 · 앉기 · ↗로 전진 점프':'점프 · 앉아 잽 피하기 · 대각선 이동'}</p>
-        <p><b>약 × 3</b>잽 → 몸통 → 돌려차기</p>
+        <p><b>약 × 3</b>기본 연타 · 약 → 강은 고유기</p>
+        <p><b>잡기</b>근접 가드 공략 · 잡혔을 때 풀기</p>
+        <p><b>가드</b>직전에 눌러 반격 · ↓로 하단 방어</p>
         <p><b>강</b>후려차기 · 두 번 맞혀 가드 깨기</p>
-        <p><b>가드</b>유지해 방어 · 직전에 눌러 반격</p>
       </section>
       <section><h3>자세별 기술</h3>
-        <p><b>↓ + 약</b>하단 쓸기 · 상대가 서 있을 때</p>
-        <p><b>↓ + 강</b>어퍼컷 · 적중 후 ↑, 약으로 추격</p>
-        <p><b>공중</b>약은 공중킥 · 강은 급강하</p>
-        <p><b>↓ + 가드</b>하단 방어 · 공중킥은 서서 방어</p>
-        <p><b>필살</b>노란 기가 차면 지상에서 돌진</p>
+        <p><b>↓ + 약</b>쓸기 → 약 → 약 또는 강</p>
+        <p><b>↓ + 강</b>띄운 뒤 ↑ + 약으로 추격</p>
+        <p><b>공중</b>약 → 약 → 강 · 내려찍기</p>
+        <p><b>기술</b>A 슬롯 · ↓ + 기술은 B 슬롯</p>
+        <p><b>연계</b>적중할 때 다음 버튼을 누르세요.</p>
+        <p><b>필살</b>기가 차면 지상에서 발동</p>
       </section>
-    </div><div class="buttons">${paused?btn('pause','돌아가기'):btn('practice-go','연습 시작'+icon('arrow'),'primary')}</div>`
+    </div><div class="buttons">${paused?btn('pause','돌아가기'):btn('drills','상대 · '+pattern)+btn('missions','콤보 미션')+btn('practice-go','연습 시작'+icon('arrow'),'primary')}</div>`
 }
 
-export function pause() {
+export function pause(inMission:boolean,loadout:[ArtId|null,ArtId|null]) {
   return title('PAUSED','일시 정지')+`
-    <div class="buttons">${btn('home',icon('home')+'홈')}${btn('guide','조작법')}${btn('retry','재시작')}${btn('resume','계속','primary')}</div>`
+    <p>기술 A · ${loadout[0]?arts[loadout[0]].name:'비움'}　 ↓ + 기술 B · ${loadout[1]?arts[loadout[1]].name:'비움'}</p>
+    <div class="buttons">${btn(inMission?'missions':'home',inMission?'미션 목록':icon('home')+'홈')}${btn('guide','조작법')}${btn('retry','재시작')}${btn('resume','계속','primary')}</div>`
 }
 
 export function result(id:number,practice:boolean,won:boolean,best:number,loot:{coins:number,crystals:number,first:boolean}){
@@ -128,7 +134,7 @@ export function result(id:number,practice:boolean,won:boolean,best:number,loot:{
   </div>`
 }
 
-export function battle(id:number,practice:boolean,controls:Controls) {
+export function battle(id:number,practice:boolean,controls:Controls,hero:Hero) {
   const bars=(side:string,name:string)=>`
     <div class="stats ${side}">
       <div class="names"><b>${name}</b><em></em></div>
@@ -137,13 +143,13 @@ export function battle(id:number,practice:boolean,controls:Controls) {
     </div>`
   const pad=(id:string,label:string,short='')=>`<button class="pad ${id}" data-action="${id}" aria-label="${label}">${icon(id)}${short?'<span>'+short+'</span>':''}</button>`
   return `
-    <div class="hud">${bars('player','묵영')}${square('pause','pause','일시 정지')}${bars('enemy',rivals[id].name)}</div>
-    <div id="callout"></div><div id="chain"></div>
+    <div class="hud">${bars('player',heroes[hero].name)}${square('pause','pause','일시 정지')}${bars('enemy',rivals[id].name)}</div>
+    <div id="callout"></div><div id="chain"></div><div id="notice"></div><div id="route"></div>
     ${practice?'<div id="coach"></div>':''}
     ${controls==='joystick'?`<div class="move joystick" role="group" aria-label="가상 조이스틱" data-direction="neutral">
       <div class="compass" aria-hidden="true">${['up','right','down','left'].map(dir=>icon(dir)).join('')}</div>
       <div class="knob" aria-hidden="true"></div></div>`:
     `<div class="move" role="group" aria-label="방향패드">${pad('up','점프')}${pad('down','앉기')}${pad('left','왼쪽')}${pad('right','오른쪽')}</div>`}
-    <div class="actions">${pad('light','약공격','약')}${pad('heavy','강공격','강')}${pad('guard','가드','가드')}${pad('special','필살기','필살')}</div>`
+    <div class="actions">${pad('light','약공격','약')}${pad('heavy','강공격','강')}${pad('guard','가드','가드')}${pad('special','필살기','필살')}${pad('grab','잡기와 풀기','잡기')}${pad('tech','장착 기술','기술')}</div>`
 }
 export const closeButton=square('close','close','닫기')

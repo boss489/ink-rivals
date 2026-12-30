@@ -1,41 +1,9 @@
+import {audit} from './audit.mjs'
 import assert from 'node:assert/strict'
 import {launch,phone,save,base,key,wait,pads} from './phone.mjs'
 
 const browser=await launch()
 const report={base,browser:browser.version(),screens:[],features:[],arenas:[]}
-async function audit(page,name){
-  const data=await page.evaluate(()=>{
-    const nodes=[...document.querySelectorAll('#overlay button,#ui:not([inert]) button')]
-    const visible=nodes.filter(n=>n.offsetWidth>0)
-    const rects=visible.map(n=>n.getBoundingClientRect())
-    const errors=[]
-    const id=i=>visible[i].dataset.action||visible[i].dataset.go
-    rects.forEach((a,i)=>{
-      if(a.x<-.1||a.right>innerWidth+.1||a.top<-.1||a.bottom>innerHeight+.1)errors.push(id(i)+' offscreen')
-      if(visible[i].scrollWidth>visible[i].clientWidth+2||visible[i].scrollHeight>visible[i].clientHeight+2)errors.push(id(i)+' clips')
-      if(visible[i].dataset.action){
-        if(Math.min(a.width,a.height)<43.99)errors.push(id(i)+' touch target under 44px')
-        if(!visible[i].getAttribute('aria-label'))errors.push(id(i)+' missing label')
-      }
-      const b=document.elementFromPoint(a.x+a.width/2,a.y+a.height/2)
-      if(!visible[i].contains(b)) errors.push(id(i)+' blocked')
-      for(let j=0;j<i;j++){
-        const b=rects[j]
-        if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1)errors.push(id(i)+' over '+id(j))
-      }
-    })
-    const canvas=document.querySelector('canvas')
-    const landscape=innerWidth>innerHeight
-    if(landscape!==!!canvas.offsetWidth || landscape===!!document.querySelector('#portrait').offsetWidth)errors.push('orientation')
-    if(landscape&&Math.abs(canvas.width/innerWidth-Math.min(2,devicePixelRatio))>.001)errors.push('DPR')
-    if(landscape&&Math.abs(canvas.height/innerHeight-Math.min(2,devicePixelRatio))>.002)errors.push('canvas height')
-    if(!landscape&&document.querySelector('#portrait').scrollWidth>innerWidth)errors.push('portrait clips')
-    return {errors,controls:visible.length,canvas:[canvas.width,canvas.height],dpr:devicePixelRatio,minTarget:rects.length?Math.round(Math.min(...rects.flatMap(r=>[r.width,r.height]))):null}
-  })
-  if(data.errors.length) console.log(name,data)
-  assert.deepEqual(data.errors,[],name)
-  return {name,...data}
-}
 // Hit each rendered center, not prescribed locations. A press followed by OS
 // cancellation must affect the intended pad only and must leave no input held.
 async function centerTouches(page,calibrate,press,cancel){
@@ -255,7 +223,8 @@ async function upgrade(){
   await tap('close')
   await page.reload()
   await page.locator('#ui.home').waitFor()
-  const expected={...previous,controls:'joystick'}
+  const additions={hero:'ink',ownedHeroes:['ink','swift'],arts:['rush','rise'],ownedArts:['rush','rise'],completed:[]}
+  const expected={...previous,...additions,controls:'joystick'}
   assert.deepEqual(await profile(),expected)
   await tap('campaign')
   await tap('start')
@@ -295,7 +264,7 @@ async function upgrade(){
   await tap('skills')
   assert.equal(await page.locator('.items .equipped').getAttribute('data-go'),'equip-standard')
   await tap('equip-reversal')
-  const migrated={...early,controls:'dpad',coins:early.coins-120,skill:'reversal',ownedSkills:['standard','reversal']}
+  const migrated={...early,...additions,controls:'dpad',coins:early.coins-120,skill:'reversal',ownedSkills:['standard','reversal']}
   await page.reload()
   assert.deepEqual(await profile(),migrated)
   report.upgrade={previous,afterReequipAndDuplicateCheck:expected,beforeSkills:early,migrated}

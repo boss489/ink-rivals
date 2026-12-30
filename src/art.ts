@@ -1,4 +1,5 @@
 import {Effects} from './effects'
+import {heroes} from './roster'
 import {drawFighter} from './fighter'
 import {drawArena} from './arena'
 import {Match, MOVES} from './combat'
@@ -103,9 +104,11 @@ export class Art {
     const rect=this.canvas.getBoundingClientRect()
     if(!rect.width)return
     const move=root.querySelector('.move')!.getBoundingClientRect()
-    const special=root.querySelector('.special')!.getBoundingClientRect()
+    const special=root.querySelector('.grab')??root.querySelector('.special')!
     this.leftPad=(move.right-rect.left)*960/rect.width+11
-    this.rightPad=(special.left-rect.left)*960/rect.width-14
+    // Reserve space for the opponent's centre. At long range allow only
+    // the trailing shoe to overlap the transparent edge of the grab button.
+    this.rightPad=(special.getBoundingClientRect().left-rect.left)*960/rect.width+38
   }
   reset(){
     this.fx.reset()
@@ -124,13 +127,26 @@ export class Art {
     wash.addColorStop(1,'#100914d0')
     c.fillStyle=wash
     c.fillRect(0,0,960,h)
-    if(home || versus || screen==='gear'){
+    const roster=screen==='roster'
+    if(home || versus || screen==='gear' || roster){
       const f=versus?this.cast.enemy:this.cast.player
       f.frame=Math.floor(time*60)
-      const scale=Math.min((home?1.24:1.07)*h/155,home?4.38:3.4)
+      // Align headwear to the same safe margin under the top controls.
+      const height=versus?154:{ink:154,swift:144,titan:166,reed:182,kite:179}[profile.hero]
+      const scale=roster?Math.min(h*.67/185,1.59):Math.min((home?1.24:1.07)*h/height,home?4.38:3.4)
       c.save()
-      c.translate(home ? 649 : versus ? 732 : 205,scale*154+(home?.206:.197)*h)
+      if(roster){
+        c.translate(165,h*.89)
+        c.fillStyle='#0c102566'
+        c.beginPath()
+        c.ellipse(0,1,64*scale,7*scale,0,0,TAU)
+        c.fill()
+      }else{
+        const center=home?(profile.hero==='reed'?705:profile.hero==='swift'?603:649):versus?732:205
+        c.translate(center,scale*height+(home?.206:.197)*h)
+      }
       c.scale(scale,scale)
+      if(!versus)f.hero=profile.hero
       drawFighter(c,f,id,profile.skin,time,profile.gear)
       c.restore()
     }
@@ -145,7 +161,7 @@ export class Art {
         shade.addColorStop(0,'#110e1bf5')
         shade.addColorStop(.43,'#110e1bd5')
         shade.addColorStop(.7,'#110e1b15')
-      } else if(screen==='gear'){
+      } else if(screen==='gear'||roster){
         shade.addColorStop(.22,'#110e1b0d')
         shade.addColorStop(.48,'#110e1be8')
         shade.addColorStop(1,'#110e1bfd')
@@ -168,17 +184,28 @@ export class Art {
     const altitude=Math.max(player.height,enemy.height)
     // Anticipate the apex on take-off. The second clamp is a hard safe
     // area for the tallest silhouette, independent of render cadence.
-    const limit=h*.548/(168+altitude)
-    const fit=(this.rightPad-this.leftPad)/(gap+160)
+    const captured=actors.find(f=>f.mode==='caught')
+    const overhead=captured?Math.min(1,captured.frame/11)*55:0
+    const limit=h*.548/((player.hero==='reed'||player.hero==='kite'?182:168)+Math.max(altitude,overhead))
+    // A prone fighter extends a full head past the standing rear foot.
+    // Lead the throw by a few frames so the head clears the grab control
+    // without abruptly reframing the hit or shrinking the normal guard.
+    const prone=(f:Fighter)=>f.mode==='caught'?Math.min(1,Math.max(0,(f.frame-15)/8))
+      :f.mode==='down'?Math.min(1,f.slamming?1:f.frame/8,(30-f.frame)/10):0
+    const rightFall=prone(enemy)
+    const right=this.rightPad-rightFall*40
+    const leftMargin=84+27*prone(player)
+    const rightMargin=76+35*rightFall
+    const fit=(right-this.leftPad)/(gap+leftMargin+rightMargin)
     const desired=Math.min(1.4,h/375,fit,reduced||altitude>0?h/486:Infinity)
     this.zoom+=(desired-this.zoom)*(desired<this.zoom ? .14 : .075)
     const scale=Math.min(this.zoom,limit,fit)
     const bias=Math.min(1,Math.max(0,(gap-110)/170))*(this.leftPad+this.rightPad-960)/2
     this.camera+=((player.x+enemy.x)/2-bias/scale-this.camera)*.10
-    const leftLimit=player.x-84+(480-this.leftPad)/scale
-    const rightLimit=enemy.x+76-(this.rightPad-480)/scale
+    const leftLimit=player.x-leftMargin+(480-this.leftPad)/scale
+    const rightLimit=enemy.x+rightMargin-(right-480)/scale
     const aim=Math.max(rightLimit,Math.min(leftLimit,this.camera))
-    const accent=skins[p.skin].color
+    const accent=p.skin==='jade'?heroes[player.hero].color:skins[p.skin].color
     drawArena(c,rivals[match.options.rival].stage,h,g,reduced?0:t,reduced?0:(aim-480)/192)
     c.save()
     c.beginPath()
@@ -191,7 +218,7 @@ export class Art {
     c.translate(480,g)
     c.scale(scale,scale)
     c.translate(-aim,0)
-    if(!reduced)this.fx.backdrop(c,accent)
+    if(!reduced)this.fx.backdrop(c,accent,player.hero)
     const render=(f:Fighter)=>{
       c.save()
       c.translate(f.x,-f.height)
@@ -208,7 +235,8 @@ export class Art {
       c.fill()
       c.restore()
       this.fx.charge(c,f,f.id?'#ff513e':accent,reduced)
-      const rush=f.mode==='attack' && (f.move==='special'||f.move==='smash')
+      const rush=f.mode==='attack' && (f.move==='special'||f.move==='smash'||f.move==='rush'||f.move==='wheel'
+        ||f.move==='slide'||f.move==='meteor'||f.move==='signature'&&f.hero==='swift')
         && Math.abs(f.frame-MOVES[f.move].startup)<6
       if(!reduced&&(f.mode==='dodge'||rush||f.mode==='attack'&&f.move==='dive'&&f.vy<0)){
         c.save()
@@ -218,9 +246,9 @@ export class Art {
         c.restore()
       }
     }
-    if(player.mode==='attack'){render(enemy);render(player)}
+    if(player.mode==='attack'||player.mode==='throw'){render(enemy);render(player)}
     else {render(player);render(enemy)}
-    this.fx.draw(c,accent,reduced)
+    this.fx.draw(c,accent,reduced,player.hero)
     this.fx.labels(c,player,enemy,(h*.194+24-g)/scale)
     c.restore()
     if(enemy.mode==='attack' && enemy.move==='smash' && enemy.frame<MOVES.smash.startup){

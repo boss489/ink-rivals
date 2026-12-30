@@ -1,0 +1,85 @@
+.profile span,.hero-name,.attributes,.art-title,.prizes,.bounty,.lesson-head{display:flex;align-items:center;gap:.5em}
+.profile span,.accent,.bounty,.slots b{color:var(--gold)}
+.profile span{margin-left:.4em;gap:.1em}
+.dock{grid-template-columns:1.57fr 1.32fr repeat(3,1fr)}
+.dock button,.dock button.primary{padding-inline:.57em;gap:.33em}
+.dock .dojo-link{background:linear-gradient(120deg,#165058,#172532);box-shadow:inset 0 0 0 1px #77f9de69}
+.dojo-link small{font-size:.73em;color:var(--mint)}
+.tabs button{min-width:0;padding:0 .35em}
+.manual p{height:6.7cqh}
+.lab{position:absolute;left:var(--left);right:var(--right);top:20.5cqh;bottom:var(--bottom);display:grid;gap:1.45cqh}
+.lab nav,.choices,.opponents,.slots,.course{display:grid;gap:1.35cqh}
+.lab button,.opponents button{clip-path:var(--cut);gap:.4em;font-size:1.06em}
+.lab button:not(.primary),.opponents button{background:linear-gradient(130deg,#302d3e,#171622);box-shadow:inset 0 0 0 1px #ffffff36}
+.lab button.active,.opponents button.active{background:var(--hue,var(--mint));color:var(--ink)}
+.lab button.primary svg:last-child{margin-left:.3em}
+.lab button svg{width:1.1em;height:1.1em}
+.lab button small{font:800 1em var(--number);color:#c8c5d3}
+.lab button.active small{color:inherit}
+.lab button,.result button{min-width:42px}
+.opponents{grid-template-columns:repeat(3,1fr);margin-bottom:3cqh}
+.opponents button{height:var(--step)}
+.page,.hero-info{background:linear-gradient(115deg,#262536fa,#100e1bf7);clip-path:var(--cut);border-top:3px solid var(--hue,var(--mint));display:flex;flex-direction:column;justify-content:space-between;padding:2.5cqh 2cqw;word-break:keep-all}
+.page h2,.hero-name h2{font-size:1.75em;letter-spacing:-.05em}
+.lineup{left:35%;grid-template-rows:var(--step) 1fr max(13cqh,42px)}
+.portraits{grid-template-columns:repeat(5,1fr)}
+.choices{grid-auto-columns:1fr;grid-auto-flow:column}
+.choices button{height:100%;padding:0}
+.hero-name h2{font-size:2.1em}
+.hero-name strong,.hero-info p b{color:var(--hue);margin-right:.65em}
+.attributes{gap:1.5em;color:#c6c2d3}
+.attributes b{color:#fff}
+.hero-info p{display:flex}
+.hero-info p b:not(:first-child){margin-left:1.25em}
+.library{grid-template-columns:1.14fr 1fr;--hue:var(--mint)}
+.moves-list{grid-template:repeat(4,1fr)/repeat(3,1fr)}
+.moves-list button{justify-content:flex-start;padding:0 0 0 .75em;text-align:left}
+.moves-list button>svg,.art-title svg{width:1.85em;height:1.85em}
+.moves-list button.active{background:linear-gradient(130deg,#254b50,#132433);box-shadow:inset 0 0 0 2px var(--mint);color:white}
+.moves-list button small{display:flex;align-items:center;font:750 .85em Pretendard,sans-serif;color:var(--gold);gap:.2em;margin-top:.16em}
+.moves-list button.active small,.art-title h2{color:var(--hue)}
+.art-title small{margin-left:auto;font-size:.95em}
+.slots{grid-template-rows:repeat(2,max(12cqh,42px))}
+.slots button{justify-content:space-between;padding-inline:1em}
+.slots span{margin-right:auto;color:#dfd9eb}
+.slots button.in-use{box-shadow:inset 3px 0 var(--hue);background:#383449}
+.lesson{grid-template-rows:var(--step) 1fr}
+.chapters{grid-template-columns:repeat(6,1fr)}
+.course{grid-template-columns:1.06fr 1fr;min-height:0}
+.course nav{grid-template:repeat(3,1fr)/repeat(2,1fr)}
+.course nav button{justify-content:start;padding:0 .75em;gap:.55em}
+.course nav svg{margin-left:auto}
+.course nav .complete:not(.active){color:var(--mint)}
+.lesson-head,.prizes{justify-content:space-between}
+.lesson-head{color:#cbc5d8;font-size:.95em}
+.lesson-head b,.brief button.require{color:var(--gold)}
+.brief p{line-height:1.32;color:#eeeaf6}
+.brief button{height:var(--step)}
+.bounty{justify-content:center}
+.result .bounty{font-size:1.4em;margin:2cqh auto}
+#ui:is(.roster,.arts,.missions)~#toast{bottom:83%}
+.actions .grab,.actions .tech,.actions .special{position:absolute;bottom:calc(var(--pad)*1.4)}
+.actions .grab{left:calc(var(--pad)*.06);border-color:#ffa994}
+.actions .tech{left:calc(var(--pad)*1.3);border-color:currentColor;background:#15122dd4}
+.actions .tech.held,.actions .grab.escape{background:var(--gold);color:var(--ink)!important}
+.actions .tech.cooling,[data-stance=air] .tech,[data-stance=air] .grab{opacity:.64}
+#route,#notice{position:absolute;pointer-events:none;top:20.5%;right:var(--right);text-shadow:0 2px 3px #000}
+#route:not(:empty),#notice:not(:empty){background:#110e1cdf;padding:.27em .67em;clip-path:var(--cut);color:var(--mint)}
+#chain{top:20.5%}
+#notice{right:auto;top:31.8%;left:var(--left)}
+@container (max-width:700px){
+  .dock button{font-size:1.18em;padding-inline:.25em}
+  .dock button.primary{font-size:1.38em}
+  .profile{gap:.2em;padding-right:.5em}
+  .profile em{margin-left:.45em}
+  .square.options{padding-inline:.6em}
+  .lab button{font-size:1em}
+  .moves-list button,.course nav button{gap:.33em;padding-inline:.42em}
+  .moves-list button>svg{width:1.55em}
+  .page,.hero-info{padding:1.8cqh 1.5cqw}
+  .brief h2,.art-title h2{font-size:1.5em}
+  .result .buttons button{padding:0 .75em;gap:.5em}
+}
+.recipe{color:var(--mint);font-size:1.03em}
+.brief{border-top-color:#47ffda}
+.result p{max-width:82cqw;margin-inline:auto;word-break:keep-all}

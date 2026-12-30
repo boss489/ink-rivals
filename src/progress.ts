@@ -1,4 +1,6 @@
 import type { Gear, Skin, Skill } from './types'
+import { heroes, arts, type Hero, type ArtId } from './roster'
+import { missions } from './missions'
 
 export const rivals = [
   { name:'단풍', style:'돌려차기', stage:0, reward:90, hint:'발차기를 막고 가까이 붙어 약공격을 이어 가세요.' },
@@ -47,13 +49,25 @@ export class MockBilling implements BillingProvider {
 }
 
 export const SAVE_KEY = 'ink-rivals:profile:v1'
-export type Profile = {
+type Dojo = {
+  hero: Hero
+  ownedHeroes: Hero[]
+  arts: [ArtId|null, ArtId|null]
+  ownedArts: ArtId[]
+  completed: string[]
+}
+
+function starterKit():Dojo {
+  return {hero:'ink',ownedHeroes:['ink','swift'],arts:['rush','rise'],ownedArts:['rush','rise'],completed:[]}
+}
+
+export type Profile = Dojo & {
   version:1, cleared:number, coins:number, crystals:number, wins:number,
   gear:Gear, skill:Skill, ownedSkills:Skill[], skin:Skin, ownedGear:Gear[], ownedSkins:Skin[],
   receipts:Receipt[], sound:boolean, reduced:boolean, controls:'dpad'|'joystick'
 }
 export function fresh():Profile {
-  return { version:1, cleared:0, coins:0, crystals:0, wins:0, gear:'none', skin:'jade',
+  return { ...starterKit(), version:1, cleared:0, coins:0, crystals:0, wins:0, gear:'none', skin:'jade',
     skill:'standard', ownedSkills:['standard'], ownedGear:['none'], ownedSkins:['jade'], receipts:[], sound:true, reduced:false, controls:'dpad' }
 }
 
@@ -64,6 +78,20 @@ function validReceipt(r:Receipt) {
   return r && products.some(p=>p.sku===r.sku) && typeof r.transactionId==='string' && /^[a-zA-Z0-9._-]{1,128}$/.test(r.transactionId)
 }
 
+const missionIds=new Set(missions.map(m=>m.id))
+
+function validDojo(p:Profile) {
+  return Array.isArray(p.ownedHeroes) && p.ownedHeroes.includes('ink') && p.ownedHeroes.includes('swift')
+    && p.ownedHeroes.includes(p.hero) && p.ownedHeroes.every(h=>isKnown(heroes,h))
+    && new Set(p.ownedHeroes).size===p.ownedHeroes.length
+    && Array.isArray(p.ownedArts) && p.ownedArts.includes('rush') && p.ownedArts.includes('rise')
+    && p.ownedArts.every(a=>isKnown(arts,a)) && new Set(p.ownedArts).size===p.ownedArts.length
+    && Array.isArray(p.arts) && p.arts.length===2 && p.arts.every(a=>a===null||p.ownedArts.includes(a))
+    && (p.arts[0]===null || p.arts[0]!==p.arts[1])
+    && Array.isArray(p.completed) && p.completed.every(id=>missionIds.has(id))
+    && new Set(p.completed).size===p.completed.length
+}
+
 export function decode(raw:string):Profile {
   const p:Profile=JSON.parse(raw)
   // Early v1 saves predate the technique slot.
@@ -71,7 +99,10 @@ export function decode(raw:string):Profile {
     p.skill='standard'
     p.ownedSkills=['standard']
   }
-  if (p?.version!==1 || ![p.cleared,p.wins,p.coins,p.crystals].every(n=>Number.isSafeInteger(n) && n>=0)
+  // Only a completely absent kit means a legacy v1. Never silently replace
+  // a partially written inventory or a damaged one-time reward ledger.
+  if(p?.version===1 && !Object.keys(starterKit()).some(k=>Object.hasOwn(p,k)))Object.assign(p,starterKit())
+  if (p?.version!==1 || !validDojo(p) || ![p.cleared,p.wins,p.coins,p.crystals].every(n=>Number.isSafeInteger(n) && n>=0)
     || p.cleared>rivals.length || p.cleared>p.wins || typeof p.sound!=='boolean' || typeof p.reduced!=='boolean'
     || !Array.isArray(p.ownedSkills) || !p.ownedSkills.includes('standard') || !p.ownedSkills.includes(p.skill)
     || new Set(p.ownedSkills).size!==p.ownedSkills.length || !p.ownedSkills.every(k=>isKnown(skills,k))
@@ -98,6 +129,38 @@ export function settle(p:Profile, rival:number, won:boolean, practice:boolean) {
   p.wins++
   if(first) p.cleared++
   return {coins, crystals, first}
+}
+
+export function selectHero(p:Profile,id:Hero):string {
+  if(!isKnown(heroes,id))return '알 수 없는 격투가입니다'
+  const hero=heroes[id]
+  if(!p.ownedHeroes.includes(id)){
+    if(p.coins<hero.cost)return '코인이 부족합니다'
+    p.coins-=hero.cost
+    p.ownedHeroes.push(id)
+  }
+  p.hero=id
+  return hero.name+' 선택 완료'
+}
+
+export function buyArt(p:Profile,id:ArtId):string {
+  if(!isKnown(arts,id))return '알 수 없는 기술입니다'
+  if(p.ownedArts.includes(id))return '이미 배운 기술입니다'
+  const art=arts[id]
+  const key=art.gems?'crystals':'coins'
+  if(p[key]<art.cost)return (art.gems?'결정이':'코인이')+' 부족합니다'
+  p[key]-=art.cost
+  p.ownedArts.push(id)
+  return art.name+' 습득 완료'
+}
+
+export function slotArt(p:Profile,index:0|1,id:ArtId|null):string {
+  if(index!==0 && index!==1)return '알 수 없는 기술 칸입니다'
+  if(id!==null && !p.ownedArts.includes(id))return '먼저 기술을 배워 주세요'
+  const other=index===0?1:0
+  if(id!==null && p.arts[other]===id)p.arts[other]=p.arts[index]
+  p.arts[index]=id
+  return id===null?'장착 해제':arts[id].name+' 장착 완료'
 }
 
 export function equip(p:Profile, item:string):string {

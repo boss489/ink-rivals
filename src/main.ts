@@ -2,8 +2,13 @@ import '@fontsource/anton/latin-400.css'
 import '@fontsource/barlow-condensed/latin-800.css'
 import {Coach} from './coach'
 import './style.css'
+import './dojo.css'
+import {arts,heroIds,artIds,type Hero,type ArtId} from './roster'
+import {MissionRun,missions,claim,type Mission} from './missions'
+import {selectHero,buyArt,slotArt} from './progress'
+import {drills,opponents,board,roster,arsenal,verdict,groups,stepLabel,prerequisite,type Pattern} from './dojo'
 import {Art} from './art'
-import {Match} from './combat'
+import {Match,THROW_ESCAPE_TICKS} from './combat'
 import {TouchState,attachControls} from './input'
 import {MockBilling,Profiles,SAVE_KEY,equip,fulfill,products,settle,type BillingProvider} from './progress'
 import {Sound} from './sound'
@@ -18,11 +23,14 @@ const profiles=new Profiles({
   getItem:key=>localStorage.getItem(key),
   setItem:(key,value)=>localStorage.setItem(key,value)
 },matchMedia('(prefers-reduced-motion: reduce)').matches)
-type Panel='settings'|'guide'|'pause'|'buy'|'result'|'practice'
+type Panel='drills'|'settings'|'guide'|'pause'|'buy'|'result'|'practice'
 let screen:views.Screen='home', panel:Panel|null=null
 let id=0, sku=0, busy=false, warning=false
 let tab:views.InventoryTab='gear'
 let matchControls=profiles.current.controls
+let preview:Hero=profiles.current.hero, focusArt:ArtId=profiles.current.arts[0]??'rush'
+let lesson=missions[0], run:MissionRun|null=null, granted=false, finishDelay=0
+let pattern:Pattern='free'
 let coach=new Coach()
 let match:Match|null=null, practice=false, best=0, intro=0, outro=0, chainTime=0
 let last=0, elapsed=0, menuTime=0, toastTimer=0
@@ -61,31 +69,48 @@ function popup(next:Panel|null,html=''){
     return
   }
   const close=next==='pause'||next==='result'?'':views.closeButton
-  overlay.innerHTML='<div role="dialog" aria-modal="true" aria-label="'+({pause:'일시 정지',guide:'조작법',practice:'연습',settings:'설정',buy:'모의 구매',result:'경기 결과'}[next])+'" class="panel '+next+'">'+close+html+'</div>'
+  overlay.innerHTML='<div role="dialog" aria-modal="true" aria-label="'+({drills:'연습 상대',pause:'일시 정지',guide:'조작법',practice:'연습',settings:'설정',buy:'모의 구매',result:'경기 결과'}[next])+'" class="panel '+next+'">'+close+html+'</div>'
   overlay.querySelector('button')?.focus({preventScroll:true})
 }
 function menu(where:Exclude<views.Screen,'fight'>){
   el('#toast').classList.remove('visible')
   popup(null)
   match=null
+  run=null
   screen=where
+  ui.removeAttribute('data-stance')
+  ui.removeAttribute('data-state')
   const p=profiles.current
   ui.className=where
   switch(where){
     case 'home':ui.innerHTML=views.home(p);break
+    case 'arts':ui.innerHTML=arsenal(p,focusArt);break
+    case 'roster':ui.innerHTML=roster(p,preview);break
+    case 'missions':ui.innerHTML=board(p,lesson);break
     case 'campaign':ui.innerHTML=views.campaign(p,id);break
     case 'gear':ui.innerHTML=views.loadout(p,tab);break
     case 'shop':ui.innerHTML=views.shop(p);break
   }
   paint()
 }
-function start(training:boolean){
+function start(training:boolean,mission?:Mission){
   el('#toast').classList.remove('visible')
   popup(null)
   coach=new Coach()
   practice=training
-  if(training) id=0
-  match=new Match({rival:id,gear:profiles.current.gear,skill:profiles.current.skill,practice,seed:Math.floor(Math.random()*0xffffffff)})
+  const p=profiles.current
+  if(mission&&prerequisite(p,mission)){
+    menu('missions')
+    toast(prerequisite(p,mission))
+    return
+  }
+  if(training)id=0
+  if(mission)id=mission.rival
+  run=mission?new MissionRun(mission):null
+  finishDelay=0
+  granted=false
+  const drill=mission?mission.drill:training&&pattern!=='free'?pattern:undefined
+  match=new Match({rival:id,gear:p.gear,skill:p.skill,hero:p.hero,arts:[...p.arts],practice,drill,seed:Math.floor(Math.random()*0xffffffff)})
   screen='fight'
   best=outro=chainTime=0
   intro=66
@@ -93,20 +118,22 @@ function start(training:boolean){
   ui.className='fight'
   // Each match keeps its own layout, even if another tab changes settings.
   matchControls=profiles.current.controls
-  ui.innerHTML=views.battle(id,practice,matchControls)
+  ui.innerHTML=views.battle(id,practice||!!run,matchControls,p.hero)
   art.frameControls(ui)
   ui.removeAttribute('data-state')
   ui.removeAttribute('data-stance')
-  el('#callout').textContent=practice?'PRACTICE':'READY'
-  if(practice) el('#coach').textContent=coach.hint(match,[])
+  el('#callout').textContent=run?'MISSION':practice?'PRACTICE':'READY'
+  if(run)missionHud(match,run)
+  else if(practice)el('#coach').textContent=coach.hint(match,[])
   hud(match)
   paint()
 }
 
 function pause(){
-  if(match && match.winner===null) popup('pause',views.pause())
+  if(match&&!finishDelay&&match.winner===null)popup('pause',views.pause(!!run,match.options.arts!))
 }
 function close(){
+  if(panel==='drills'){popup('practice',views.guide(false,profiles.current.controls,drills[pattern]));return}
   if(panel==='buy'){ void purchase('cancel');return }
   if(panel==='guide'&&match){pause();return}
   if(panel!=='result') popup(null)
@@ -129,6 +156,33 @@ async function purchase(status:'success'|'failure'|'cancel'){
 async function navigate(go:string){
   if(busy) return
   const p=profiles.current
+  if(go.startsWith('see-')){
+    preview=heroIds.find(h=>go==='see-'+h)??p.hero
+    menu('roster')
+  }
+  if(go.startsWith('art-')){
+    focusArt=artIds.find(a=>go==='art-'+a)??'rush'
+    menu('arts')
+  }
+  if(go==='slot-0'||go==='slot-1'){
+    if(!p.ownedArts.includes(focusArt)){toast('먼저 이 기술을 구매하세요.');return}
+    const slot=go==='slot-0'?0:1
+    const msg=profiles.update(save=>slotArt(save,slot,p.arts[slot]===focusArt?null:focusArt))
+    menu('arts')
+    toast(msg)
+  }
+  if(go.startsWith('drill-')){
+    pattern=go.slice(6) as Pattern
+    popup('practice',views.guide(false,p.controls,drills[pattern]))
+  }
+  if(go.startsWith('group-')){
+    lesson=missions.find(m=>m.group===groups[Number(go.slice(6))])??lesson
+    menu('missions')
+  }
+  if(go.startsWith('mission-')||go.startsWith('find-')){
+    lesson=missions.find(m=>go==='mission-'+m.id||go==='find-'+m.id)??lesson
+    menu('missions')
+  }
   if(go.startsWith('chapter-')){
     const n=Number(go.split('-')[1])
     if(n>p.cleared){toast('이전 챕터에서 승리하면 열립니다.');return}
@@ -139,16 +193,45 @@ async function navigate(go:string){
     menu('gear')
     toast(message)
   }
-  if(go.startsWith('buy-')){
+  if(/^buy-\d+$/.test(go)){
     sku=Number(go.split('-')[1])
     if(p.receipts.some(r=>r.sku===products[sku].sku)){toast('이미 지급된 상품입니다');return}
     popup('buy',views.purchase(sku))
   }
   switch(go){
     case 'home':menu('home');break
+    case 'roster':preview=p.hero;menu('roster');break
+    case 'arts':menu('arts');break
+    case 'missions':menu('missions');break
+    case 'drills':popup('drills',opponents(pattern));break
+    case 'select-hero':{
+      const msg=profiles.update(save=>selectHero(save,preview))
+      menu('roster')
+      toast(msg)
+      break
+    }
+    case 'buy-art':{
+      const msg=profiles.update(save=>buyArt(save,focusArt))
+      menu('arts')
+      toast(msg)
+      break
+    }
+    case 'attempt':{
+      if(!prerequisite(p,lesson)){start(!!lesson.drill,lesson);break}
+      if(!lesson.drill&&p.cleared<lesson.rival){id=p.cleared;menu('campaign')}
+      else if(lesson.hero&&lesson.hero!==p.hero){preview=lesson.hero;menu('roster')}
+      else if(lesson.art&&!p.arts.includes(lesson.art)){focusArt=lesson.art;menu('arts')}
+      else{tab='gear';menu('gear')}
+      toast(prerequisite(p,lesson))
+      break
+    }
+    case 'advance-lesson':
+      lesson=missions[(missions.indexOf(lesson)+1)%missions.length]
+      menu('missions')
+      break
     case 'campaign':id=Math.min(3,p.cleared);menu('campaign');break
     case 'next':id++;menu('campaign');break
-    case 'guide':popup('guide',views.guide(!!match,match?matchControls:p.controls));break
+    case 'guide':popup('guide',views.guide(!!match,match?matchControls:p.controls,drills[pattern]));break
     case 'settings':
       if(screen==='home')popup('settings',views.settings(p,profiles.temporary))
       break
@@ -172,10 +255,10 @@ async function navigate(go:string){
     case 'cancel':
     case 'failure':
     case 'success':await purchase(go);break
-    case 'practice':popup('practice',views.guide(false,p.controls));break
+    case 'practice':popup('practice',views.guide(false,p.controls,drills[pattern]));break
     case 'practice-go':start(true);break
     case 'start':start(false);break
-    case 'retry':start(practice);break
+    case 'retry':start(practice,run?lesson:undefined);break
     case 'pause':pause();break
     case 'resume':
     case 'close':close();break
@@ -197,7 +280,7 @@ document.addEventListener('keydown',e=>{
     else menu('home')
   }
 })
-const releaseControls=attachControls(ui,input,()=>!!match&&!panel&&match.winner===null,()=>match?.clearInput())
+const releaseControls=attachControls(ui,input,()=>!!match&&!panel&&!finishDelay&&match.winner===null,()=>match?.clearInput())
 
 function suspend(){
   resetInput()
@@ -229,6 +312,16 @@ window.addEventListener('storage',e=>{
   }
 })
 
+function write(selector:string,message:string){
+  const node=el(selector)
+  if(node.textContent!==message)node.textContent=message
+}
+function missionHud(m:Match,active:MissionRun){
+  const time=lesson.timeLimit===undefined?'':' · '+Math.max(0,lesson.timeLimit-Math.floor(m.tick/60))+'초'
+  const step=stepLabel(lesson,active.count,m.options.arts!)
+  write('#route',lesson.name+'  '+active.count+' / '+lesson.steps.length+time)
+  write('#coach',active.done?'미션 성공!':active.failed?active.feedback:(step?'다음 · '+step:'')+(active.feedback?'  '+active.feedback:''))
+}
 function hud(m:Match){
   for(const side of ['player','enemy'] as const){
     const f=m[side], group=el('.stats.'+side)
@@ -243,15 +336,36 @@ function hud(m:Match){
     group.style.setProperty('--pressure',String(f.pressure*.01))
   }
   const stance=m.player.height>0?'air':m.player.low?'low':'standing'
-  if(ui.dataset.stance!==stance){
+  const f=m.player
+  const airLink=stance==='air'&&f.mode==='attack'&&f.clean&&m.enemy.height>0&&
+    (f.move==='airKick'||f.move==='skyPalm')?f.move:''
+  if(ui.dataset.stance!==stance||ui.dataset.link!==airLink){
+    ui.dataset.link=airLink
     ui.dataset.stance=stance
-    const [light,heavy]=stance==='air'?['공중킥','급강하']:stance==='low'?['쓸기','어퍼']:['약','강']
+    const [light,heavy]=airLink?[airLink==='airKick'?'장타':'착지','찍기']:stance==='air'?['공중킥','급강하']:stance==='low'?['쓸기','어퍼']:['약','강']
     for(const [button,text] of [['light',light],['heavy',heavy]]){
       const pad=el('.pad.'+button)
       pad.querySelector('span')!.textContent=text
       pad.setAttribute('aria-label',stance==='standing'?text+'공격':text==='어퍼'?'어퍼컷':text)
     }
   }
+  const slot=input.held.has('down')?1:0
+  const key=m.options.arts?.[slot]
+  const cd=Math.ceil(m.player.cooldowns[slot]/6)/10
+  const label=key?arts[key].name:'미장착'
+  write('.tech span',cd?cd+'초':key?'기술 '+(slot?'B':'A'):'빈 슬롯')
+  const tech=el('.pad.tech')
+  if(tech.dataset.slot!==String(slot)){
+    tech.dataset.slot=String(slot)
+    tech.setAttribute('aria-label',(slot?'아래 기술 B ':'기술 A ')+label)
+    tech.style.color=key?arts[key].color:'#cdcad5'
+  }
+  tech.classList.toggle('cooling',!!cd||!key)
+  const caught=m.player.mode==='caught'
+  const escape=caught&&m.player.frame<THROW_ESCAPE_TICKS
+  write('.grab span',escape?'풀기':caught?'늦음':'잡기')
+  el('.grab').classList.toggle('escape',escape)
+  write('#notice',caught&&!escape?'풀기 늦음':m.notice)
   el('.special').classList.toggle('ready',m.player.meter>=100)
   if(id===3)el('.enemy').classList.toggle('enraged',m.enemy.hp<=m.enemy.maxHp/2)
 }
@@ -266,6 +380,10 @@ function frame(m:Match){
     return
   }
   art.advance()
+  if(run&&finishDelay){
+    if(!--finishDelay)popup('result',verdict(run,lesson,granted,best))
+    return
+  }
   const commands=input.read()
   if(m.winner===null&&!m.player.height&&commands.pressed.has('special')&&m.player.meter<100){
     el('#chain').textContent='기 '+m.player.meter+' / 100'
@@ -283,12 +401,26 @@ function frame(m:Match){
         chainTime=45
       }
     }
-    if(e.kind==='ko'){
+    if(e.kind==='ko'&&!run){
       ui.dataset.state='ko'
       loot=profiles.update(p=>settle(p,id,m.winner===0,practice))
       checkStorage()
       resetInput()
     }
+  }
+  if(run){
+    run.update(m,events)
+    missionHud(m,run)
+    if(run.done||run.failed||m.winner!==null){
+      if(run.done){
+        const success=run
+        granted=profiles.update(p=>claim(p,success))
+        checkStorage()
+      }
+      finishDelay=36
+      resetInput()
+    }
+    return
   }
   if(practice&&m.winner===null){
     const label=coach.hint(m,events)
@@ -310,7 +442,7 @@ function paint(){
   if(match){
     art.fight(match,profiles.current)
     hud(match)
-  } else art.menu(screen,id,profiles.current,menuTime)
+  } else art.menu(screen,id,screen==='roster'?{...profiles.current,hero:preview}:profiles.current,menuTime)
 }
 
 function animate(now:number){

@@ -1,5 +1,38 @@
 # INK RIVALS 검증 및 개선 기록
 
+## 2026년 12월 30일 · c1f05eb 기반 격투가와 미션 도장
+
+[조작법](README.md) · [참고한 공식 자료와 설계 판단](GAME-DESIGN.md) · [검사 스크립트](scripts/dojo.mjs)
+
+### 플레이하면서 바꾼 부분
+
+1. 수정 전 568×320 Chrome에서 상대 체력이 86에서 급강하 한 번에 64, [기본 공중 4타](artifacts/dojo/before/live-combo.png)에 41이 됐다. [이전 입력 기록](artifacts/dojo/before/live-air.json)과 전투 코드를 함께 확인했다. 낮은 자세에서는 쓸기 뒤 선택지가 적었고, 점프 뒤 첫 타격으로 공중 공격이 끝났다. 가드를 굳힌 상대에게 잡기를 쓸 수도 없었다.
+2. 잽과 하단을 출발점으로 삼고, 어퍼컷을 맞힌 뒤 공중에서 약을 더 누르면 착지하며 잽을 내도록 했다. 강을 누르면 바로 내리찍는다. 연계 허용 구간 끝에 누른 짧은 후속기가 맞아도 타수가 새로 세어지는 경우가 있어 경직 시간을 보완했다. 여러 타가 있는 동작은 첫 타격의 전진량을 다시 더하지 않는다. 상대가 깨어난 직후에는 잡기와 추가 타격을 제한한다.
+3. 첫 화면 검토에서 [도장 설명](artifacts/dojo/pass1/568-missions.png)에 입력 순서가 빠져 [버튼 순서와 다음 동작](artifacts/dojo/regression/dojo/568-missions.png)을 따로 표시했다. 작은 화면에서 던져진 상대의 머리가 잡기 버튼 뒤로 들어가 카메라 여백과 다운 동작을 고쳤다. [잡기 도중](artifacts/dojo/regression/dojo/shoulder.png)과 [바닥에 닿은 순간](artifacts/dojo/regression/dojo/throw.png)을 다시 확인했다.
+4. 풀 수 있는 15틱과 버튼 강조 시간을 맞추고 늦은 입력을 구별했다. 낙성각이 끝나도 약으로 이어 가라고 하던 안내는 [특수기별 피드백](artifacts/dojo/regression/dojo/joystick-meteor.png)으로 바꿨다. 코인·결정 구매와 모의 상품 구매의 버튼 식별자가 겹치던 문제도 수정했다.
+5. 재생 검증 중 빌드와 전투 코드가 달라 체력이 일치하지 않아 다시 빌드했다. 이후에도 철벽전과 묵영 미션이 기록보다 먼저 끝났다. 16ms씩 누적한 시간과 한꺼번에 뺀 시간의 소수점 오차 때문에 일부 입력이 한 틱 빨랐다. [재생기](scripts/chapters.mjs)도 브라우저처럼 매 프레임 시간을 누적하도록 바꾸고, 결과가 뜨면 남은 입력을 메뉴로 보내지 않게 했다. 최종 재생에서 36개 미션 모두 기록 길이와 양쪽 체력이 일치했다.
+
+### 확인한 결과
+
+로컬 프로덕션 빌드를 Chrome 159 모바일 에뮬레이션에서 열었다. 미리보기는 127.0.0.1의 5193 포트와 /ink-rivals/ 경로를 사용했다. 모든 브라우저 검사는 독립 임시 프로필로 실행했다.
+
+| 검사 | 관찰한 결과 |
+|---|---|
+| npm test / npm run typecheck / npm run build | [117개 통과](artifacts/dojo/tests.txt), 실패·건너뜀 0개. 타입 검사와 프로덕션 빌드 통과 |
+| [실시간 도장](artifacts/dojo/regression/dojo/live.json) | 568×320 방향 패드와 844×390 조이스틱에서 하단 3타 후 상대 체력 53, 공중 6타 후 31, 착지 8타 후 23. 각각 체력 86에서 시작했다. 가드에는 잽 피해 0, 잡기 성공 시 16. 멀리서 잡기 실패, 잡혔을 때 가드만 하면 체력 90, 잡기 풀기 성공 시 100 |
+| [캠페인](artifacts/dojo/regression/campaign-replay.json) | 새 프로필·맨손·기본 패시브로 구매 없이 4승. 최종 체력은 차례로 51, 45, 80, 7. 첫 보상 510코인·50결정 확인. [보스 반격](artifacts/dojo/regression/boss-parry.png)과 [최종 승리](artifacts/dojo/regression/clear-4.png) |
+| [실시간 첫 경기](artifacts/dojo/regression/touch-events.json) | 방향 패드와 [조이스틱](artifacts/dojo/regression/live.json) 모두 승리. 장비 구매와 새로고침 복원, 무입력 패배·재경기 확인 |
+| [도장 전수 재생](artifacts/dojo/regression/dojo/completion.json) | 고정 시계와 시드 1로 실제 터치 대상에 입력. 브라우저가 기록한 포인터·터치 이벤트 4,760건의 isTrusted를 확인했다. 캠페인 4승 뒤 36개 미션 달성. [첫 보상](artifacts/dojo/regression/dojo/reward.png)과 같은 미션 재도전 시 중복 지급 없음, [실패 결과](artifacts/dojo/regression/dojo/failed.png) 확인. 5명의 고유기·잡기·필살기, 장착기 12종 적중. 모의 영수증 0개, 전 기술 구매 후 1,655코인·80결정. 해제 및 B 배치 후 재시작해 [36개 완료](artifacts/dojo/regression/dojo/all.png)와 저장값 확인 |
+| [화면 검사](artifacts/dojo/regression/dojo/layout.json) | 새 메뉴·조작부 66개 화면 상태. 가로 568×320, 667×375, 844×390, 932×430. 가상 안전 영역 좌우 34 또는 59px, 하단 21px. [최소 폭에서의 연계 안내](artifacts/dojo/regression/dojo/568-safe-mission.png)와 [조작부](artifacts/dojo/regression/dojo/568-safe-fight.png) 확인 |
+| [저장과 모바일 회귀](artifacts/dojo/regression/mobile-report.json) | 세로 320×568, 390×844 회전 안내와 복귀, DPR 상한 2, 멀티터치·취소·앱 전환, 기존 v1 보유품·패시브·재화·챕터·영수증·조작 설정, 모의 구매 취소·실패·성공·중복 확인 |
+| [실행 중 측정](artifacts/dojo/regression/runtime.json) | 844×390에서 화면 갱신 간격 213회 표본, 중앙값 16.7ms와 95백분위 16.8ms. 합성 효과음 출력 신호 확인, 음소거 후 새 오디오 연결 0개 |
+
+### 전투 밸런스와 범위
+
+같은 입력 간격과 반응 지연을 조합한 시드 시뮬레이션에서 각 전술을 챕터당 140번 실행했다. 접근 후 공격만 했을 때는 140·135·40·0승, 가드도 사용했을 때는 140·140·93·100승이었다. 다섯 격투가의 장비와 특수기 슬롯을 비운 120전에서도 격투가와 챕터의 조합 20개마다 적어도 한 번 이겼다. 이 수치는 자동화한 전술에 한정된다. 실제 초보자의 승률은 측정하지 않았다.
+
+실제 휴대폰의 터치 지연·발열·지속 프레임·스피커 음질은 확인하지 않았다. 실제 결제와 서버 검증은 구현 범위에서 제외했다. 이번 변경은 로컬에서만 검증했다.
+
 ## 2026년 12월 29일 · 482b28e 기반 가상 조이스틱
 
 홈의 **설정 → 왼손 조작**에서 방향 패드와 조이스틱을 선택한다. 선택한 버튼과 사용법이 즉시 바뀌고, 경기 시작 시 배치가 고정된다. 이전 v1과 새 프로필의 기본은 방향 패드다. 저장 키, 보상, 장착 효과, 전투 수치와 오른손 버튼은 유지했다.

@@ -242,7 +242,7 @@ article.shop{left:var(--left);right:var(--right);align-items:center;justify-cont
 #coach{bottom:calc(var(--bottom) + 1cqh);left:46.8%;max-width:33.5%;transform:translateX(-50%);font-size:.97em;text-align:center;word-break:keep-all;background:#13111edb;padding:.65em 1em;clip-path:var(--cut)}
 /* Leave six pixels on each side even when the device has a notch.
    The bottom row spans two large attacks, guard and two gaps. */
-#coach:has(+ .joystick){
+#coach:has(+ .move){
   --start:calc(var(--left) + var(--base-size));
   --end:calc(var(--right) + 3.48 * var(--pad));
   left:calc((100% + var(--start) - var(--end)) / 2);

@@ -1,0 +1,146 @@
+// Wall-clock runs. Advance from the HUD a player sees, never from a Match hook.
+import assert from 'node:assert/strict'
+import {launch,phone,save,wait,base} from './phone.mjs'
+const browser=await launch()
+const results={base,chrome:browser.version(),runs:[]}
+try{
+  for(const [w,h,mode] of [[568,320,'dpad'],[844,390,'joystick']]){
+    const {open,page,tap,calibrate,press,pressAt,lift,cancel,shot,profile,end}=await phone(browser,w,h,2)
+    const r={mode,w,h,checks:{}}
+    results.runs.push(r)
+    const mark=async(...keys)=>{for(const k of keys)await tap(k)}
+    const read=()=>page.evaluate(()=>({
+      hp:[...document.querySelectorAll('.names em')].map(n=>parseInt(n.textContent)),
+      chain:document.querySelector('#chain').textContent,
+      notice:document.querySelector('#notice').textContent,
+      coach:document.querySelector('#coach').textContent,stance:document.querySelector('#ui').dataset.stance,
+      at:Math.round(performance.now())
+    }))
+    const capture=async(name,photo=true)=>{
+      r.checks[name]=await read()
+      if(photo)await shot('dojo/'+mode+'-'+name)
+      console.log(mode,name,r.checks[name].hp,r.checks[name].chain,r.checks[name].notice)
+      return r.checks[name]
+    }
+    let stick
+    const practice=async drill=>{
+      await mark('practice','drills','drill-'+drill,'practice-go')
+      await calibrate()
+      stick=mode==='joystick'?await page.locator('.joystick').boundingBox():null
+      await page.locator('[data-state=live]').waitFor({timeout:4000})
+    }
+    const leave=()=>mark('pause','home')
+    const aim=k=>stick?pressAt({x:stick.x+stick.width*.5,y:stick.y+stick.height*(k==='up'?.18:.82)}):press(k)
+    const button=async k=>{await press(k,2);await lift(2)}
+    const hit=async k=>{
+      const hp=(await read()).hp[1]
+      await button(k)
+      await page.waitForFunction(v=>parseInt(document.querySelector('.enemy em').textContent)<v,hp,{timeout:1400})
+    }
+    await open()
+    if(mode==='joystick')await mark('settings','joystick','close')
+    await practice('idle')
+    await aim('down')
+    await hit('light');await hit('light');await hit('light')
+    assert.equal((await capture('heel')).chain,'3 HIT')
+    await lift()
+    await leave()
+    await practice('idle')
+    await hit('light');await hit('light')
+    await aim('down')
+    await hit('heavy')
+    await lift()
+    await aim('up')
+    await hit('light')
+    await lift()
+    await hit('light')
+    await hit('heavy')
+    assert.equal((await capture('six')).chain,'6 HIT')
+    await leave()
+    await practice('idle')
+    await aim('down')
+    await hit('light');await hit('light');await hit('heavy')
+    await lift()
+    await aim('up')
+    await hit('light')
+    await lift()
+    await hit('light')
+    await hit('light') // land into a jab
+    await hit('light')
+    await hit('light')
+    const ender=await capture('eight')
+    assert.deepEqual([ender.chain,ender.hp[1],ender.stance],['8 HIT',23,'standing'])
+    await leave()
+    await practice('guard')
+    await button('light')
+    await wait(275)
+    const blocked=await capture('blocked',false)
+    assert.equal(blocked.hp[1],86)
+    assert.equal(blocked.notice,'막힘')
+    await wait(420)
+    await hit('grab')
+    assert((await capture('throw')).hp[1]<86)
+    await leave()
+    await practice('grab')
+    await press('guard',2)
+    await page.waitForFunction(()=>parseInt(document.querySelector('.player em').textContent)<100,null,{timeout:2300})
+    await lift(2)
+    assert((await capture('late-tech',false)).hp[0]<100)
+    await leave()
+    await practice('grab')
+    await page.waitForFunction(()=>document.querySelector('.grab span').textContent==='풀기',null,{timeout:1800})
+    await button('grab')
+    await page.waitForFunction(()=>document.querySelector('#notice').textContent.includes('풀기 ·'),null,{timeout:800})
+    assert.equal((await capture('escape')).hp[0],100)
+    await leave()
+    await practice('free')
+    await button('grab')
+    await wait(400)
+    const miss=await capture('miss',false)
+    assert.equal(miss.hp[1],86)
+    assert.match(miss.coach,/가까이/)
+    await leave()
+    await practice('idle')
+    await aim('down')
+    await hit('tech')
+    assert.match(await page.locator('.tech').getAttribute('aria-label'),/승천권/)
+    await lift()
+    await aim('up')
+    await hit('light')
+    await lift()
+    assert.equal((await capture('rise')).chain,'2 HIT')
+    await leave()
+    await practice('idle')
+    await hit('tech')
+    assert.match(await page.locator('.tech').getAttribute('aria-label'),/질풍권/)
+    assert.match(await page.locator('.tech span').textContent(),/초/)
+    await wait(720)
+    await button('tech')
+    await wait(90)
+    assert.match((await capture('cooldown',false)).notice,/재사용/)
+    await aim('down');await press('guard',2);await cancel()
+    assert.equal(await page.locator('.held').count(),0)
+    await leave()
+    // Explicitly labelled simulation, in an isolated browser context.
+    await mark('shop','buy-0','success')
+    await page.waitForFunction(()=>document.querySelector('.panel')===null)
+    await mark('home','roster','see-titan','select-hero','home','arts','art-meteor','buy-art','slot-1','home')
+    const saved=await profile()
+    assert.deepEqual([saved.hero,saved.arts[1],saved.controls,saved.coins,saved.crystals],['titan','meteor',mode,30,0])
+    const events=await page.evaluate(()=>window.events)
+    assert(events.every(e=>e.trusted))
+    r.contacts=events.filter(e=>e.type==='touchstart'&&e.touches===2)
+    assert(r.contacts.some(e=>e.action==='tech'))
+    await page.reload()
+    await page.evaluate(()=>document.fonts.ready)
+    assert.deepEqual(await profile(),saved)
+    await practice('idle')
+    await aim('down')
+    await hit('tech')
+    assert.match(await page.locator('.tech').getAttribute('aria-label'),/낙성각/)
+    await capture('meteor')
+    await lift()
+    await end()
+  }
+  save('dojo/live',results)
+}finally{await browser.close()}

@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
-  decode, equip, fresh, fulfill, MockBilling, products, Profiles, SAVE_KEY, settle,
+  decode, equip, fresh, fulfill, MockBilling, products, Profiles, SAVE_KEY, settle, buyArt, slotArt, selectHero,
   type Sku
 } from '../src/progress'
+import { heroes, arts, type ArtId } from '../src/roster'
 
 function memoryStorage() {
   const values = new Map<string, string>()
@@ -46,6 +47,11 @@ test('invalid versions, progress, balances, settings, inventories and receipts a
     { version: 2 }, { cleared: 1, wins: 0 }, { cleared: 5, wins: 5 }, { wins: -1 },
     { coins: 1.25 }, { coins: Number.MAX_SAFE_INTEGER + 1 }, { crystals: '10' },
     { crystals: -1 }, { sound: null }, { reduced: 0 },
+    { hero:'titan' }, { ownedHeroes:['ink'] }, { ownedHeroes:['ink','swift','swift'] },
+    { ownedHeroes:['ink','swift','toString'] }, { ownedArts:['rise'] }, { ownedArts:['rush','rise','rush'] },
+    { ownedArts:['rush','rise','__proto__'] }, { arts:['wheel',null] }, { arts:['rise','rise'] },
+    { arts:['rise'] }, { completed:null }, { completed:['jab','jab'] }, { completed:['unknown'] },
+    { hero:undefined }, { completed:undefined },
     { gear: 'wraps' }, { ownedGear: ['none', 'constructor'] },
     { ownedGear: ['none', 'none'] }, { ownedSkins: ['jade', 'jade'] },
     { gear: 'boots', ownedGear: ['boots'] }, { skin: 'gold' },
@@ -264,4 +270,76 @@ test('both control choices survive reloads, rewards and duplicate receipt checks
     fulfill(p, purchase)
   })
   assert.deepEqual(new Profiles(store).current, { ...loaded.current, controls: 'dpad' })
+})
+
+test('existing deployed v1 gains the starter kit in memory without changing any stored field on load',()=>{
+  const store=memoryStorage()
+  const saved=fresh()
+  saved.controls='joystick'
+  saved.reduced=true
+  for(let n=0;n<4;n++)settle(saved,n,true,false)
+  fulfill(saved,receipt(starter.sku,'old-starter'))
+  fulfill(saved,receipt(crystals.sku,'old-crystals'))
+  for(const item of ['wraps','boots','reversal','finisher','frost'])equip(saved,item)
+  const {hero,ownedHeroes,arts:slots,ownedArts,completed,...old}=saved
+  const raw=JSON.stringify(old)
+  store.setItem(SAVE_KEY,raw)
+  const profiles=new Profiles(store)
+  assert.equal(profiles.temporary,false)
+  assert.equal(store.getItem(SAVE_KEY),raw)
+  assert.deepEqual(profiles.current,{...old,hero:'ink',ownedHeroes:['ink','swift'],arts:['rush','rise'],ownedArts:['rush','rise'],completed:[]})
+  profiles.update(p=>selectHero(p,'swift'))
+  const reload=new Profiles(store)
+  assert.deepEqual(reload.current,{...old,hero:'swift',ownedHeroes,arts:slots,ownedArts,completed})
+  assert.equal(hero,'ink')
+})
+
+test('heroes unlock for exact cost, persist selection and never spend twice',()=>{
+  const store=memoryStorage()
+  const saved=new Profiles(store)
+  saved.update(p=>selectHero(p,'titan'))
+  assert.deepEqual(saved.current,fresh())
+  saved.update(p=>{
+    p.coins=heroes.titan.cost
+    selectHero(p,'titan')
+    selectHero(p,'swift')
+    selectHero(p,'titan')
+  })
+  const reloaded=new Profiles(store)
+  assert.equal(reloaded.current.coins,0)
+  assert.equal(reloaded.current.hero,'titan')
+  assert.deepEqual(reloaded.current.ownedHeroes,['ink','swift','titan'])
+})
+
+test('each art is a deterministic single purchase, switching and removing slots is free',()=>{
+  for(const id of Object.keys(arts) as ArtId[]){
+    const p=fresh()
+    if(p.ownedArts.includes(id))continue
+    const art=arts[id]
+    const currency=art.gems?'crystals':'coins'
+    const other=art.gems?'coins':'crystals'
+    p[other]=1000
+    p[currency]=art.cost-1
+    assert.match(buyArt(p,id),/부족/)
+    slotArt(p,0,id)
+    assert.deepEqual(p.arts,['rush','rise'])
+    p[currency]=art.cost
+    buyArt(p,id)
+    assert.equal(p[currency],0)
+    assert.equal(p[other],1000)
+    assert.deepEqual(p.arts,['rush','rise'])
+    p[currency]=art.cost
+    buyArt(p,id)
+    slotArt(p,0,id)
+    slotArt(p,1,id)
+    assert.deepEqual(p.arts,['rise',id])
+    slotArt(p,0,null)
+    assert.deepEqual(decode(JSON.stringify(p)).arts,[null,id])
+    slotArt(p,0,id)
+    assert.deepEqual(p.arts,[id,null])
+    slotArt(p,0,null)
+    assert.deepEqual(p.arts,[null,null])
+    assert.equal(p[currency],art.cost)
+    assert.deepEqual(p.ownedArts,['rush','rise',id])
+  }
 })
