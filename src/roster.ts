@@ -49,3 +49,23 @@ const airByArt:Partial<Record<ArtId,RouteMove>>={wheel:'airTrio',vault:'airVault
 export function airRoute(id:ArtId|null|undefined){return id?airByArt[id]:undefined}
 export function routeInfo(move:string):typeof routes[RouteMove]|undefined{return routes[move as RouteMove]}
 export function artRoute(id:ArtId){return Object.values(routes).find(r=>r.art===id)}
+
+// Ordinary attack style is independent of purchased arts. Identical action
+// names let old missions, touch input, buffers and saves remain compatible.
+export type NormalMove='jab'|'cross'|'kick'|'heavy'
+type NormalStats={damage?:number,pressure?:number,push?:number,reach?:number,hits?:number,launch?:boolean,armor?:boolean,hand?:string}
+export const normalStyles:Record<Hero,Partial<Record<NormalMove,NormalStats>>>={
+ ink:{},
+ swift:{jab:{damage:7},cross:{damage:8},kick:{damage:11,push:23},heavy:{damage:8,pressure:29,push:27,reach:124,hits:2}},
+ titan:{jab:{damage:9},cross:{damage:11,push:14},kick:{damage:15,push:55,reach:127},heavy:{damage:21,pressure:62,push:66,reach:132,armor:true}},
+ reed:{jab:{damage:7,reach:124},cross:{damage:8,push:17,reach:140},kick:{damage:11,push:55,reach:153},heavy:{damage:15,pressure:55,push:70,reach:168}},
+ kite:{jab:{damage:7},cross:{damage:9},kick:{damage:10,push:10,launch:true,reach:122},heavy:{damage:16,pressure:57,push:45,reach:138}}
+}
+export function normalStyle(hero:Hero,move:string){return normalStyles[hero][move as NormalMove]}
+export const styleGuide:Record<Hero,{combo:string,heavy:string,tradeoff:string}>={
+ ink:{combo:'정통 연환권 · 짧은 거리 균형형',heavy:'돌려차기 · 중단 1타',tradeoff:'기본 방어·연계에 균형적'},
+ swift:{combo:'속권 → 발차기 · 빠른 근접 연계',heavy:'쌍월각 · 중단 2타',tradeoff:'낮은 체력과 짧은 사거리'},
+ titan:{combo:'망치 주먹 → 밀치기 · 큰 피해',heavy:'낙철권 · 초반 경직 저항',tradeoff:'느린 이동과 짧은 사거리'},
+ reed:{combo:'손날 → 장거리 앞차기',heavy:'창풍각 · 긴 사거리와 밀치기',tradeoff:'한 타 피해가 비교적 낮음'},
+ kite:{combo:'약·약·약 · 무릎 띄우기 → ↑약',heavy:'학익각 · 중단 내려차기',tradeoff:'지상 막타 피해가 낮은 대신 공중 추격'}
+}

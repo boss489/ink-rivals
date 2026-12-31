@@ -345,3 +345,55 @@ article.shop{left:var(--left);right:var(--right);align-items:center;justify-cont
 .sky-gauge i{display:block;height:100%;width:100%;transform:scaleX(var(--alt));transform-origin:left;background:linear-gradient(90deg,#71e9ff,#ffe38b)}
 #sky-next{display:block;font-weight:800;font-size:.9em;color:#e0f9ff;white-space:nowrap}
 [data-stance=air][data-link=soar] .actions .light{border-color:#7df8ff;box-shadow:0 0 10px #66e4ff77}
+
+/* Three-act story keeps touch targets comfortably large rather than squeezing
+   twelve chapter buttons onto a phone's landscape screen. */
+.profile i{width:.68em;margin-right:.09em}
+.story-chapter{width:54%;top:18cqh;gap:.65cqh}
+.story-acts{display:flex;gap:.5em}
+.story-acts button{flex:1;min-height:36px;background:#181823;border:1px solid #555164;font-size:.97em;font-weight:850;gap:.25em}
+.story-acts button.selected{color:#a4ffeb;border-color:var(--mint);background:#1a383d}
+.story-acts button svg{width:.85em}
+.story-chapter .stops{gap:.35em}
+.story-chapter .stops button{flex:1;min-width:0;min-height:36px;height:10cqh;padding:0 .28em}
+.story-chapter .intro{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:.4cqh;overflow:auto}
+.story-chapter .intro h2{font-size:clamp(29px,9cqh,61px);margin:.35cqh 0;line-height:1.03}
+.story-chapter .intro p{font-size:clamp(10px,2.9cqh,15px);line-height:1.32;margin:0}
+.story-chapter .intro .story-line{color:#f6eae1;font-weight:650}
+.story-chapter .intro .story-tip{color:#9fead9}
+.story-chapter .round-rule{font-size:.77em!important;color:#c4b7bb!important}
+.hero-win-row{display:flex;gap:.25em;margin:.3cqh 0;flex-wrap:wrap}
+.hero-win-row span{font-size:.76em;background:#181823;padding:.25em .35em;color:#aaa5b5;border-bottom:1px solid #555164}
+.hero-win-row span.earned{color:var(--mint);border-color:var(--mint)}
+.story-chapter .primary{height:12cqh;min-height:36px}
+.story-chapter .primary:disabled{opacity:.55}
+.mastery.panel{overflow:auto}
+.story-medals{max-height:50cqh;overflow-y:auto;overscroll-behavior:contain;padding-right:.35em}
+.hero-win-caption{font-size:.84em;color:var(--mint)!important;margin-bottom:.45em}
+.story-ending{max-width:min(80cqw,780px);margin:.5em auto;color:#ffdea2!important;font-weight:750;line-height:1.2!important}
+@media(max-aspect-ratio:17/9){.story-chapter{width:59%}}
+.gauntlet-entry{position:absolute;right:var(--right);bottom:calc(var(--bottom) + max(53px,16.8cqh) + 2.6cqh);min-height:42px;height:12cqh;gap:.4em;padding:0 .8em;background:#173d46ed;border:1px solid #74ffd680;font-weight:850;color:var(--mint);clip-path:var(--cut)}
+.gauntlet-entry svg{width:1.2em;height:1.2em}
+.gauntlet.panel{width:min(93cqw,180cqh);max-height:95cqh;overflow:auto;padding:2.5cqh 2.75cqw}
+.gauntlet.panel h2{margin:0 0 1cqh}
+.gauntlet.panel p{font-size:.94em}
+.gauntlet-options{display:grid;grid-template-columns:1fr 1fr;gap:1em;margin:1.5cqh 0}
+.gauntlet-options section{display:grid;gap:.4em;background:#191823;padding:.65em .85em;border:1px solid #ffffff2e}
+.gauntlet-options section b{color:var(--gold);font-size:1.15em}
+.gauntlet-options small{font-size:.9em;color:#b8dfdc}
+.gauntlet-options button{min-height:40px;padding:.45em .7em}
+.gauntlet-options button:disabled{background:#302d38;color:#aaa}
+.gauntlet-note{color:#b5ddd3!important}
+#ui[data-gauntlet] .fight-center:after{content:'연승 ' attr(data-gauntlet);display:block;color:var(--gold);font-weight:800;background:#13111de8;padding:.13em .4em;font-size:.72em}
+.gauntlet-verdict strong{font-size:15cqh}
+/* Twelve progress ticks must fit the existing header, including safe area. */
+.profile i{width:.35em;margin-right:.07em}
+.home header .profile{flex-shrink:1;min-width:0}
+@media(max-width:680px){
+ .home header .profile>span{display:none}
+ .home header .profile{padding-right:.5em}
+ .home header .balance{padding-inline:.5em;gap:.45em}
+ .home header .balance span{min-width:2.1em}
+ .home header .balance span+span{padding-left:.45em}
+}
+.story-chapter .intro p{font-size:clamp(11px,3.1cqh,15px)}

@@ -41,6 +41,7 @@ export type HitEvent = {
   damage: number
   move: Move
   counter?:boolean
+  armor?:boolean // impact absorbed by active armor; audio/visual feedback only
   phase?:number
   dir?:1|-1 // horizontal impact direction, independent of player identity
 }

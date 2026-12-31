@@ -192,18 +192,26 @@ async function upgrade(){
       {sku:'inkrivals.crystals.v1',transactionId:'local-inkrivals.crystals.v1'}
     ]
   }
+  const normalized=data=>({...data,version:2,skill:data.skill??'standard',ownedSkills:data.ownedSkills??['standard'],
+    hero:'ink',ownedHeroes:['ink','swift'],arts:['rush','rise'],ownedArts:['rush','rise'],completed:[],controls:'dpad',
+    music:data.sound,musicLevel:60,soundLevel:100,training:{infiniteHealth:false,stationary:false},
+    mastery:Array.from({length:12},()=>({ticks:null,hp:0,combo:0,claimed:0})),heroWins:Array(12).fill(0),
+    gauntlet:{trial:{ink:0,swift:0,titan:0,reed:0,kite:0},marathon:{ink:0,swift:0,titan:0,reed:0,kite:0}}})
   const load=async data=>{
-    await page.evaluate(([k,p])=>localStorage.setItem(k,JSON.stringify(p)),[key,data])
+    await page.evaluate(([k,p])=>{localStorage.removeItem(k);localStorage.setItem('ink-rivals:profile:v1',JSON.stringify(p))},[key,data])
     await page.reload()
     await page.locator('#ui.home').waitFor()
     await page.evaluate(()=>document.fonts.ready)
-    assert.deepEqual(await profile(),data)
+    assert.deepEqual(await profile(),normalized(data))
+    assert.equal(await page.evaluate(()=>localStorage.getItem('ink-rivals:profile:v1')),JSON.stringify(data))
   }
   await open()
   await load(previous)
   assert.equal(await page.locator('.profile em').textContent(),'10승')
   assert.deepEqual(await page.locator('.balance span').allTextContents(),['50','70'])
   await tap('campaign')
+  assert.equal(await page.locator('.stops .selected').getAttribute('data-go'),'chapter-4')
+  await tap('act-0')
   assert.equal(await page.locator('.stops .locked').count(),0)
   assert.equal(await page.locator('.stops .selected').getAttribute('data-go'),'chapter-3')
   await tap('start')
@@ -213,7 +221,7 @@ async function upgrade(){
   await shot('v1-boss')
   await tap('pause')
   await tap('home')
-  assert.deepEqual(await profile(),previous)
+  assert.deepEqual(await profile(),normalized(previous))
 
   // The first write to a deployed v1 profile can be the user's choice
   // of a joystick. Changing it must preserve every other stored field.
@@ -223,10 +231,10 @@ async function upgrade(){
   await tap('close')
   await page.reload()
   await page.locator('#ui.home').waitFor()
-  const additions={hero:'ink',ownedHeroes:['ink','swift'],arts:['rush','rise'],ownedArts:['rush','rise'],completed:[]}
-  const expected={...previous,...additions,controls:'joystick'}
+  const expected={...normalized(previous),controls:'joystick'}
   assert.deepEqual(await profile(),expected)
   await tap('campaign')
+  await tap('act-0')
   await tap('start')
   await page.locator('[data-state=live]').waitFor()
   assert.equal(await page.locator('.move.joystick[data-direction=neutral]').count(),1)
@@ -264,7 +272,7 @@ async function upgrade(){
   await tap('skills')
   assert.equal(await page.locator('.items .equipped').getAttribute('data-go'),'equip-standard')
   await tap('equip-reversal')
-  const migrated={...early,...additions,controls:'dpad',coins:early.coins-120,skill:'reversal',ownedSkills:['standard','reversal']}
+  const migrated={...normalized(early),coins:early.coins-120,skill:'reversal',ownedSkills:['standard','reversal']}
   await page.reload()
   assert.deepEqual(await profile(),migrated)
   report.upgrade={previous,afterReequipAndDuplicateCheck:expected,beforeSkills:early,migrated}
@@ -279,7 +287,7 @@ async function arenas(){
   await page.clock.pauseAt(new Date(time.getTime()+1000))
   await open()
   // Select arenas via a profile fixture. No combat state edits.
-  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({version:1,cleared:3,coins:330,crystals:30,wins:3,gear:'none',skin:'jade',ownedGear:['none'],ownedSkins:['jade'],receipts:[],sound:true,reduced:false})),key)
+  await page.evaluate(key=>{localStorage.removeItem(key);localStorage.setItem('ink-rivals:profile:v1',JSON.stringify({version:1,cleared:3,coins:330,crystals:30,wins:3,gear:'none',skin:'jade',ownedGear:['none'],ownedSkins:['jade'],receipts:[],sound:true,reduced:false}))},key)
   await page.reload()
   await page.evaluate(()=>document.fonts.ready)
   const run=ms=>page.clock.runFor(ms)

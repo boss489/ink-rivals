@@ -7,7 +7,7 @@ import {missions} from '../src/missions'
 test('legacy v1 unlocks mastery without retroactive claims or losing purchases, missions or currency',()=>{
   const p=fresh();settle(p,0,true,false);p.completed=['jab'];p.coins+=37
   const {mastery,...old}=p
-  const next=decode(JSON.stringify(old))
+  const next=decode(JSON.stringify({...old,version:1}))
   assert.equal(next.coins,127)
   assert.deepEqual(next.completed,['jab'])
   assert.deepEqual(next.ownedArts,p.ownedArts)
@@ -23,7 +23,7 @@ test('first three recommendations are optional progressive existing missions, no
   assert.equal(recommendedMission(p)?.id,'triple')
   p.completed.push('triple')
   assert.equal(recommendedMission(p),undefined)
-  assert.equal(missions.length,36)
+  assert.equal(missions.length,48)
   const veteran=fresh();settle(veteran,0,true,false)
   assert.equal(recommendedMission(veteran),undefined)
 })

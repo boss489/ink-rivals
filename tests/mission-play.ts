@@ -66,11 +66,47 @@ export const drills:Record<string,()=>Play>={
   swift:()=>sequence(light,heavy),
   reed:()=>t=>t<74?['left']:t===74?heavy:[],
   kite:()=>sequence(light,heavy,chase,light),
-  intercept:()=>t=>t===40?lift:[]
+  intercept:()=>t=>t===40?lift:[],
+  overhead:()=>tap(['right','heavy']),
+  reverse:()=> (t,r,m)=>{
+    if(!r.count)return t===0?['left','grab']:[]
+    if(!m.player.free||!m.enemy.free)return []
+    const gap=Math.abs(m.enemy.x-m.player.x)
+    if(gap>96)return [m.player.face===1?'right':'left']
+    return t%3===0?[m.player.face===1?'left':'right','light']:[]
+  },
+  skyfour:()=>sequence(lift,['up','tech'],light,heavy),
+  skywall:()=>sequence(lift,['up','tech'],light,tech)
+
 }
 
 export const challenge:Play=(frame,run,m)=>{
   const {player:p,enemy:e}=m, gap=e.x-p.x
+  if(run.mission.rival>=4){
+    const face=p.face===1?'right':'left',back=face==='right'?'left':'right',dist=Math.abs(gap)
+    const objective=run.mission.goals[run.count]
+    if(objective==='block')return ['guard']
+    // The new action-specific challenges are driven by real input edges.
+    if(p.mode==='attack'&&p.clean&&frame%2===0){
+      if(objective==='fourHits'){
+        if(p.move==='jab')return ['light']
+        if(p.move==='cross')return ['down','heavy']
+        if(p.move==='uppercut'&&p.launched)return ['up','light']
+        if(p.move==='airKick')return ['light']
+      }
+      if(p.move==='jab'||p.move==='cross')return ['light']
+    }
+    if(p.mode==='caught')return frame%2===0?['grab']:[]
+    if(e.mode==='attack'&&e.frame>=9&&e.frame<MOVES[e.move].startup)
+      return e.move==='grab'?['up']:e.move==='sweep'||e.move==='slide'?['down','guard']:['guard']
+    if(!p.free)return []
+    if(objective==='advancePalm')return dist>145?[face]:frame%4===0?[face,'light']:[]
+    if(objective==='grab')return dist>84?[face]:frame%4===0?['grab']:[]
+    if(objective==='retreatHook')return dist>112?[face]:frame%4===0?[back,'light']:[]
+    if(objective==='sweep')return dist>118?[face]:frame%4===0?['down','light']:[]
+    if(objective==='fourHits')return dist>110?[face]:frame%4===0?['light']:[]
+    return dist>110?[face]:frame%14===0?[p.meter>=100?'special':dist>108?'heavy':'light']:[]
+  }
   if(run.mission.id==='titan'&&!run.count)return gap>94?['right']:frame%5===0?['grab']:[]
   if(run.mission.id==='eclipse'&&!run.count&&e.move==='smash'&&e.mode==='attack'){
     return e.frame>=49?['guard']:[]

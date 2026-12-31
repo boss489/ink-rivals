@@ -9,13 +9,13 @@ import {transformWithEsbuild} from 'vite'
 
 const stage=process.argv[2]??'after'
 assert(['before','after'].includes(stage))
-const file='src/sound.ts', before=stage==='before'
-const code=before?execFileSync('git',['show','1253436:'+file],{encoding:'utf8'}):readFileSync(file,'utf8')
+const file='src/sound.ts', before=stage==='before', baseline=process.env.INK_IMPACT_BASE||'62c92efdcd32f003005c36aa189c317beaf9b85a'
+const code=before?execFileSync('git',['show',baseline+':'+file],{encoding:'utf8'}):readFileSync(file,'utf8')
 const {code:js}=await transformWithEsbuild(code,file,{format:'iife',globalName:'InkAudio'})
-const dir='artifacts/impact/audio'
+const dir=process.env.INK_IMPACT_EVIDENCE||'artifacts/impact/audio'
 process.env.TMPDIR=resolve('.cache/impact-audio-browser')
 for(const path of [dir,process.env.TMPDIR])mkdirSync(path,{recursive:true})
-const browser=await chromium.launch({channel:'chrome',args:['--disable-background-networking']})
+const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{channel:'chrome'}),args:['--no-sandbox','--disable-background-networking']})
 try{
   const page=await browser.newPage()
   const errors=[]
@@ -23,11 +23,15 @@ try{
   await page.addScriptTag({content:js})
   const {pcm,...report}=await page.evaluate(async before=>{
     const rate=48000, seed=1253436
-    const hit=(move,big=false,hero='ink',counter=false)=>['hit',big,move,hero,counter]
+    const hit=(move,big=false,hero='ink',counter=false,meta={})=>['hit',big,move,hero,counter,meta]
     const cases={
       jab:hit('jab'),cross:hit('cross'),heavy:hit('heavy',true),counter:hit('heavy',true,'ink',true),
       guard:['guard',false,'heavy'],parry:['parry',false,'heavy'],whiff:['whiff',false,'heavy'],
-      grab:hit('grab',true),upper:hit('uppercut'),soar:hit('soar'),palm:hit('skyPalm'),airSlam:hit('skyFall',true),
+      kick:hit('kick'),armor:hit('jab',false,'ink',false,{armor:true}),
+      air1:hit('airTrio',false,'swift',false,{air:true,phase:0,combo:1}),
+      air2:hit('airTrio',false,'swift',false,{air:true,phase:1,combo:2}),
+      air3:hit('airTrio',false,'swift',false,{air:true,phase:2,combo:3}),
+      break:['break',false,'pierce'],grab:hit('grab',true),upper:hit('uppercut'),soar:hit('soar'),palm:hit('skyPalm'),airSlam:hit('skyFall',true),
       crash:['crash',false,'skyFall'],wall:['wall',false,'eject'],breach:['breach',false,'eject'],
       land:['land',false,'skyFall'],nova:hit('nova',true),ko:['ko',false,'nova']
     }
@@ -140,9 +144,15 @@ try{
   pcm.forEach((v,i)=>wav.writeInt16LE(Math.round(Math.max(-1,Math.min(1,v))*32767),44+i*2))
   const path=dir+'/'+stage
   writeFileSync(path+'.wav',wav)
-  writeFileSync(path+'.json',JSON.stringify({chrome:browser.version(),source:before?'1253436:'+file:file,
+  writeFileSync(path+'.json',JSON.stringify({chrome:browser.version(),source:before?baseline+':'+file:file,
     method:'Chrome OfflineAudioContext, mono float before PCM conversion. Exclude a 400 ms lead containing one menu cue to warm the graph for every render. Snap and body RMS at 0-12 and 12-90 ms after onset >0.002. Low, mid and high RMS at 0-150 ms through second-order 150 Hz LP, 220-4000 Hz BP, 4000 Hz HP. Tail RMS in last 100 ms. Crest in dB over each full render including 600 ms from last event. Over counts samples at or above full scale. Stress deliberately stacks 36 requests in 44 ms. AfterCancel measures RMS from 28 ms after cancelling a sustained charge and special together. Voices is the peak tracked one-shot count. Mono PCM16 WAV uses equal 420 ms slots without normalization.',...report},null,2)+'\n')
-  if(!before)compareWav()
+  if(!before){
+    const base=JSON.parse(readFileSync(dir+'/before.json','utf8')).metrics
+    for(const name of ['jab','heavy','crash','wall','nova','ko'])assert(report.metrics[name].mid/base[name].mid>=1.5,name+' mobile-mid energy improvement')
+    assert(report.metrics.air3.body>report.metrics.air1.body*1.5,'air route final hit must sound distinct')
+    assert(report.metrics.jab.peak>report.metrics.whiff.peak*1.8,'whiff distinct from landed hit')
+    compareWav()
+  }
   console.table(report.metrics)
 }finally{await browser.close()}
 

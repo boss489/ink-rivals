@@ -1,6 +1,7 @@
+import {rivals as OPPONENTS,isBoss,type Intent} from './story'
 import {directionInfo,isThrow,directionThrow,horizontal,type DirectionMove} from './direction'
 import {Boundary, LEFT, RIGHT, MIN_DISTANCE} from './boundary'
-import { arts, heroes, routeInfo, airRoute, type ArtId, type Hero } from './roster'
+import { arts, heroes, normalStyle, routeInfo, airRoute, type ArtId, type Hero } from './roster'
 import type { Fighter, HitEvent, Input, MatchOptions, Mode, Move } from './types'
 
 // All timings count simulation frames at 60 Hz, excluding impact freezes.
@@ -120,13 +121,6 @@ export const GRAVITY = 0.44
 export const JUMP_VELOCITY = 9.46 // 44 ticks, 106.5 units at the apex
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n))
 const DODGE_FRAMES = 20
-const OPPONENTS = [
-  { hp: 86,  speed: 2.2,  power: 0.65, charge: 32 },
-  { hp: 96,  speed: 3.35, power: 0.85, charge: 14 },
-  { hp: 112, speed: 2.65, power: 1,    charge: 22 },
-  { hp: 136, speed: 3,    power: 1,    charge: 0 },
-] as const
-
 class Actor implements Fighter {
   face: 1 | -1
   readonly id: 0 | 1
@@ -200,7 +194,7 @@ class Actor implements Fighter {
     if(isThrow(this.move))return MOVES[this.move].reach+(this.hero==='titan'?(this.move==='grab'?18:13):0)
     if(this.move==='special')return FINISHERS[this.hero].reach
     if(this.move==='signature')return SIGNATURES[this.hero].reach
-    return MOVES[this.move].reach+(this.id?0:heroes[this.hero].reach)
+    return normalStyle(this.hero,this.move)?.reach??(MOVES[this.move].reach+(this.id?0:heroes[this.hero].reach))
   }
 
   get active() {
@@ -236,15 +230,6 @@ class Actor implements Fighter {
 
 // A script specifies decisions, not forced animations. Range, knockdowns and
 // changing guard pressure still determine when a decision can be executed.
-type Intent = 'jab' | 'pair' | 'flurry' | 'heavy' | 'wait' | 'cover' | 'back' | 'rush' | 'smash' | 'sweep' | 'airKick' | 'dive'
-const PLANS: Intent[][] = [
-  ['heavy', 'wait', 'pair', 'wait', 'cover', 'heavy', 'wait', 'jab', 'back'],
-  ['rush', 'flurry', 'back', 'pair', 'cover', 'airKick', 'wait', 'rush', 'sweep', 'wait'],
-  ['cover', 'heavy', 'back', 'heavy', 'cover', 'sweep', 'back', 'cover', 'pair'],
-  ['smash', 'pair', 'cover', 'sweep', 'back', 'smash', 'flurry', 'wait'],
-  ['smash', 'rush', 'flurry', 'heavy', 'cover', 'smash', 'dive', 'sweep'],
-]
-
 // Practice keeps the novice opening, then demonstrates both guard heights.
 const PRACTICE: Intent[] = ['heavy', 'wait', 'sweep', 'back', 'airKick', 'wait', 'pair', 'wait']
 
@@ -309,7 +294,7 @@ export class Match {
     this.options = { ...options, training:options.practice && options.training ? {...options.training} : undefined }
     const hero = options.hero ?? 'ink'
     this.player = new Actor(0, heroes[hero].hp + (options.gear === 'charm' ? 15 : 0), hero)
-    this.enemy = new Actor(1, OPPONENTS[options.rival].hp)
+    this.enemy = new Actor(1, OPPONENTS[options.rival].hp, OPPONENTS[options.rival].hero)
     if(options.practice && (options.drill || this.options.training?.stationary)){
       this.player.x=options.drill==='wall'?690:440
       this.enemy.x=this.player.x+80
@@ -324,11 +309,11 @@ export class Match {
     return this.seed / 4294967296
   }
 
-  private emit(kind: HitEvent['kind'], target: Actor, move: Move, damage = 0, counter = false, impact?: number, phase?:number) {
+  private emit(kind: HitEvent['kind'], target: Actor, move: Move, damage = 0, counter = false, impact?: number, phase?:number, armor=false) {
     const feet = kind === 'jump' || kind === 'land' || kind === 'crash'
     const x = feet ? target.x : target.x + 18 * target.face
     const y = feet ? 0 : -(impact ?? target.height + (target.low ? 55 : 99))
-    this.events.push({ kind, target: target.id, x, y, move, damage, counter, dir:-target.face as 1|-1, ...(phase===undefined?{}:{phase}) })
+    this.events.push({ kind, target: target.id, x, y, move, damage, counter, dir:-target.face as 1|-1, ...(phase===undefined?{}:{phase}), ...(armor?{armor:true}:{}) })
   }
 
   private tip(text:string, duration=36) {
@@ -724,7 +709,7 @@ export class Match {
       return
     }
     if (!e.free) return
-    if (id === 3 && !this.enraged && e.hp <= e.maxHp / 2) {
+    if (isBoss(id) && !this.enraged && e.hp <= e.maxHp / 2) {
       this.enraged = true
       this.planIndex = this.intentTime = 0
     }
@@ -783,16 +768,16 @@ export class Match {
         e.defend(false, lowGuard)
       } else {
         this.charging = 0
-        this.attack(e, id === 3 ? 'smash' : 'special')
+        this.attack(e, id === 3||id===11 ? 'smash' : 'special')
       }
       return
     }
-    const plan = this.options.practice && !id ? PRACTICE : PLANS[this.enraged ? 4 : id]
+    const plan = this.options.practice && !id ? PRACTICE : (this.enraged?OPPONENTS[id].phase!:OPPONENTS[id].plan)
     const intent = plan[this.planIndex]
     const speed = OPPONENTS[id].speed + (this.enraged ? 0.45 : 0)
     const leap = intent === 'airKick' || intent === 'dive'
     const range = intent === 'smash' ? 224 : intent === 'heavy' ? 136
-      : intent === 'rush' || leap ? 190 : intent === 'sweep' ? 121 : 104
+      : intent === 'rush' || leap ? 190 : intent === 'sweep' ? 121 : intent==='palm'?205:intent==='grab'?84:intent==='signature'&&e.hero==='reed'?158:intent==='retreatHook'?114:intent==='advanceKick'?145:intent==='slide'?170:104
     if (intent === 'cover' || intent === 'back' || intent === 'wait') {
       if (id === 2 && intent === 'cover' && !this.intentTime && diff > 132) {
         e.walk(e.face*speed)
@@ -816,7 +801,7 @@ export class Match {
     } else {
       this.chain = intent === 'flurry' ? 2 : intent === 'pair' ? 1 : 0
       if (p.low && (intent === 'jab' || intent === 'pair' || intent === 'flurry')) this.attack(e, 'heavy')
-      else this.attack(e, intent === 'heavy' || intent === 'smash' || intent === 'sweep' ? intent : 'jab')
+      else this.attack(e, intent==='pair'||intent==='flurry'?'jab':intent)
     }
     this.planIndex = (this.planIndex + 1) % plan.length
   }
@@ -1098,25 +1083,28 @@ export class Match {
     }
 
     const special = move === 'special' ? FINISHERS[a.hero] : null
-    const strength = special?.damage ?? (move === 'signature' ? SIGNATURES[a.hero].damage : m.damage + (move==='airTrio'&&a.hitIndex===2?3:move==='airMeteor'&&a.hitIndex===1?4:move==='airVault'&&a.hitIndex===1?2:0))
-    const pressure = special?.pressure ?? m.pressure
+    // Keep advanced floor-return damage/launch scaling stable at 5+ hits.
+    const normal=a.combo>=4?undefined:normalStyle(a.hero,move)
+    const strength = special?.damage ?? (move === 'signature' ? SIGNATURES[a.hero].damage : (normal?.damage??m.damage) + (move==='airTrio'&&a.hitIndex===2?3:move==='airMeteor'&&a.hitIndex===1?4:move==='airVault'&&a.hitIndex===1?2:0))
+    const pressure = special?.pressure ?? normal?.pressure ?? m.pressure
     const big = strength >= 17
     const counter = !guarding && (d.mode === 'stunned' || d.mode === 'attack' || d.mode === 'charge')
     const armored = d.mode === 'attack' && (
       d.move === 'smash' && d.frame >= 12 && d.frame < MOVES.smash.startup ||
-      d.hero === 'titan' && d.move === 'signature' && d.frame >= 3 && d.frame < MOVES.signature.startup)
+      d.hero === 'titan' && d.move === 'signature' && d.frame >= 3 && d.frame < MOVES.signature.startup ||
+      normalStyle(d.hero,d.move)?.armor && d.frame>=5 && d.frame<MOVES[d.move].startup-3)
     const power = a.id === 0 ? (this.options.gear === 'wraps' ? 1.1 : 1) : OPPONENTS[this.options.rival].power
     const finisher = a.id === 0 && this.options.skill === 'finisher' && move === 'kick' && a.combo >= 2
     const route=routeInfo(move)
     const routeLast=!!route&&a.hitIndex===route.hits-1
-    const launch = move === 'uppercut' || move === 'rise' || move==='slideEnd' || move==='airVault'&&routeLast || move === 'signature' && a.hero === 'kite'
+    const launch = !!normal?.launch || move === 'uppercut' || move === 'rise' || move==='slideEnd' || move==='airVault'&&routeLast || move === 'signature' && a.hero === 'kite'
     const relaunch = launch && d.juggled
     const count = d.mode === 'hurt' ? a.combo + 1 : 1
     const scale = clamp(1 - (count - 3) * 0.14, 0.45, 1)
     const base = Math.round((strength + (finisher ? 6 : 0)) * power * scale * (relaunch ? 0.5 : 1))
     const damage = guarding ? (d.pressure + pressure >= 100 ? Math.ceil(base / 2) : 0)
       : armored ? Math.ceil(base / 4) : Math.round(base * (counter ? 1.2 : 1))
-    const strikes = route?.hits??(move === 'flurry' || special && a.hero === 'swift' ? 3 :
+    const strikes = route?.hits??normal?.hits??(move === 'flurry' || special && a.hero === 'swift' ? 3 :
       move === 'wheel' || move === 'signature' && a.hero === 'swift' ? 2 : 1)
     a.nextHit = !armored && a.hitIndex + 1 < strikes && (!route||count<8)
     d.combo = 0
@@ -1156,7 +1144,7 @@ export class Match {
         const knockdown = move === 'heel' || move === 'quake' || move === 'meteor' || move === 'skyFall' ||
           move==='flurryEnd'||routeLast&&(move==='airTrio'||move==='airMeteor')||
           (move === 'signature' || special) && a.hero === 'titan' || count >= 8
-        const push = move === 'signature' && a.hero === 'reed' ? 74 : m.push
+        const push = move === 'signature' && a.hero === 'reed' ? 74 : normal?.push??m.push
         d.enter('hurt', stun)
         d.velocity = a.face * (a.nextHit ? 0.2 : relaunch ? 9 : push * 0.23)
         if (d.height > 0) {
@@ -1187,7 +1175,7 @@ export class Match {
         }
       }
       if (!armored && !a.nextHit) this.boundary.hit(d, move, damage)
-      this.emit('hit', d, move, damage, counter && !armored, impact, route?a.hitIndex:undefined)
+      this.emit('hit', d, move, damage, counter && !armored, impact, route?a.hitIndex:undefined, armored)
       this.freeze = big ? 7 : routeLast&&route?.air ? 6 : move === 'kick' ? 5 : 4
     }
 

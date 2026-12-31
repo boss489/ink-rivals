@@ -15,7 +15,7 @@ try{
     const tap=async go=>page.locator('[data-go="'+go+'"]').last().tap({timeout:4000})
     const action=async key=>page.locator('[data-action="'+key+'"]').tap({timeout:4000})
     const shot=name=>page.screenshot({path:output+'/'+width+'-'+name+'.png',scale:'css'})
-    const profile=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ink-rivals:profile:v1')))
+    const profile=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ink-rivals:profile:v2')))
     const ready=()=>page.locator('[data-state=live]').waitFor({timeout:6000})
     const bounds=async()=>{
       const bad=await page.locator('.panel button').evaluateAll(btns=>btns.flatMap(b=>{

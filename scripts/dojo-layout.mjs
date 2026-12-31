@@ -17,7 +17,7 @@ try{
     await check('arts','home','arts','art-slide')
     await check('equip','art-rush')
     await check('missions','home','missions','group-1','mission-six')
-    for(const n of [0,2,3,4,5])await check('group'+n,'group-'+n)
+    for(const n of [0,2,3,4,5,6,7,8])await check('group'+n,'group-'+n)
     await check('guide','home','practice')
     await check('drills','drills')
     await check('practice','drill-grab','practice-go')

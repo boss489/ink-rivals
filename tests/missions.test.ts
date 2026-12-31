@@ -21,7 +21,7 @@ for(const q of missions){
 
 test('all mission and campaign rewards are reachable without billing and pay once across reloads',()=>{
   let p=fresh()
-  for(let i=0;i<4;i++)settle(p,i,true,false)
+  for(let i=0;i<12;i++)settle(p,i,true,false)
   const initial={wins:p.wins,cleared:p.cleared}
   for(const q of missions){
     assert.ok(!p.completed.includes(q.id))

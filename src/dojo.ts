@@ -1,6 +1,6 @@
 import {btn,head} from './ui'
 import {icon} from './icons'
-import {heroes,heroIds,arts,artIds,artRoute,type Hero,type ArtId} from './roster'
+import {heroes,heroIds,styleGuide,arts,artIds,artRoute,type Hero,type ArtId} from './roster'
 import {missions,type Mission,type MissionRun} from './missions'
 import {rivals,type Profile} from './progress'
 import type {MatchOptions} from './types'
@@ -33,7 +33,7 @@ export function roster(p:Profile,focus:Hero){
     <div class="hero-info">
       <div class="hero-name"><h2>${h.name}</h2><strong>${h.role}</strong></div>
       <div class="attributes"><span>체력 <b>${h.hp}</b></span><span>속도 <b>${Math.round(h.speed*100)}%</b></span><span>사거리 <b>${h.reach>0?'+':''}${h.reach||'기본'}</b></span></div>
-      <p><b>약 → 강</b>${h.unique}</p><p><b>잡기</b>${h.throwName}<b>필살</b>${h.ultimate}</p>
+      <p class="style-note"><b>약 3타</b>${styleGuide[focus].combo}</p><p class="style-note"><b>강</b>${styleGuide[focus].heavy} · ${styleGuide[focus].tradeoff}</p><p><b>약 → 강</b>${h.unique}</p><p><b>잡기</b>${h.throwName}<b>필살</b>${h.ultimate}</p>
     </div>
     <div class="choices">${!owns&&earn?btn('find-'+earn.id,'미션으로 해금'+icon('arrow')):''}
     ${current?btn('practice','연습하기'+icon('arrow'),'primary'):btn('select-hero',owns?'선택하기':price(h.cost)+' 구매 후 선택','primary')}

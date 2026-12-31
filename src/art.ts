@@ -174,7 +174,7 @@ export class Art {
         c.translate(center,scale*height+(home?.206:.197)*h)
       }
       c.scale(scale,scale)
-      if(!versus)f.hero=profile.hero
+      f.hero=versus?rivals[id].hero:profile.hero
       drawFighter(c,f,id,profile.skin,time,profile.gear)
       c.restore()
     }

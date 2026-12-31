@@ -188,6 +188,7 @@ test('boss windup is readable, armored after 12 ticks, dodgeable and vulnerable 
       m.step(input(['special']))
       const armor = run(m, MOVES.special.startup)[0]
       assert.equal(armor.damage, Math.ceil(MOVES.special.damage / 4))
+      assert.equal(armor.armor,true,'armored impact is tagged separately for the audio engine')
       assert.equal(m.enemy.move, 'smash')
       assert.equal(m.enemy.mode, 'attack')
       assert.equal(run(m, 40)[0].move, 'smash')
@@ -230,7 +231,7 @@ test('gear bonuses and full-meter threshold affect gameplay, an early special co
 })
 
 test('four enemy opening sequences have distinct timing and moves', () => {
-  for (const id of [-1, 2.5, 4]) assert.throws(() => match(id), RangeError)
+  for (const id of [-1, 2.5, 12]) assert.throws(() => match(id), RangeError)
   const signature = [0, 1, 2, 3].map(id => run(match(id), 235).filter(e => e.kind === 'hit').map(e => e.move))
   assert.deepEqual(signature, [
     ['heavy', 'jab', 'cross'], ['jab', 'cross', 'kick', 'jab', 'cross'], ['heavy'], ['smash', 'jab', 'cross']

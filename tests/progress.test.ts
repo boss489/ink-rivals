@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
-  decode, equip, fresh, fulfill, MockBilling, products, Profiles, SAVE_KEY, settle, buyArt, slotArt, selectHero,
+  decode, equip, fresh, fulfill, MockBilling, products, Profiles, SAVE_KEY, LEGACY_SAVE_KEY, settle, buyArt, slotArt, selectHero,
   type Sku
 } from '../src/progress'
 import { heroes, arts, type ArtId } from '../src/roster'
@@ -44,7 +44,7 @@ test('fresh profiles have independent inventories and initialize only the game n
 test('invalid versions, progress, balances, settings, inventories and receipts are rejected', () => {
   const a = receipt(starter.sku, 'tx-1').receipt
   const patches = [
-    { version: 2 }, { cleared: 1, wins: 0 }, { cleared: 5, wins: 5 }, { wins: -1 },
+    { version: 3 }, { cleared: 1, wins: 0 }, { cleared: 13, wins: 13 }, { wins: -1 },
     { coins: 1.25 }, { coins: Number.MAX_SAFE_INTEGER + 1 }, { crystals: '10' },
     { crystals: -1 }, { sound: null }, { reduced: 0 },
     { hero:'titan' }, { ownedHeroes:['ink'] }, { ownedHeroes:['ink','swift','swift'] },
@@ -215,7 +215,7 @@ test('mock purchases survive reload and reject duplicate SKUs or transaction IDs
 test('older v1 saves retain progression and new technique selections cost coins once',()=>{
   const store=memoryStorage()
   const {skill,ownedSkills,controls,...early}=fresh()
-  store.setItem(SAVE_KEY,JSON.stringify({...early,coins:150,cleared:1,wins:1}))
+  store.setItem(LEGACY_SAVE_KEY,JSON.stringify({...early,version:1,coins:150,cleared:1,wins:1}))
   const profiles=new Profiles(store)
   assert.equal(profiles.current.controls,controls)
   assert.equal(profiles.current.skill,skill)
@@ -228,7 +228,7 @@ test('older v1 saves retain progression and new technique selections cost coins 
   assert.equal(restored.current.coins,10)
   assert.equal(restored.current.skill,'finisher')
   assert.equal(restored.current.cleared,1)
-  assert.throws(()=>decode(JSON.stringify({...early,skill:'finisher'})))
+  assert.throws(()=>decode(JSON.stringify({...early,version:1,skill:'finisher'})))
 })
 
 test('missing or unsupported controls keep v1 progress intact and migrate only on write', () => {
@@ -282,11 +282,11 @@ test('existing deployed v1 gains the starter kit in memory without changing any 
   fulfill(saved,receipt(crystals.sku,'old-crystals'))
   for(const item of ['wraps','boots','reversal','finisher','frost'])equip(saved,item)
   const {hero,ownedHeroes,arts:slots,ownedArts,completed,...old}=saved
-  const raw=JSON.stringify(old)
-  store.setItem(SAVE_KEY,raw)
+  const raw=JSON.stringify({...old,version:1})
+  store.setItem(LEGACY_SAVE_KEY,raw)
   const profiles=new Profiles(store)
   assert.equal(profiles.temporary,false)
-  assert.equal(store.getItem(SAVE_KEY),raw)
+  assert.equal(store.getItem(LEGACY_SAVE_KEY),raw)
   assert.deepEqual(profiles.current,{...old,hero:'ink',ownedHeroes:['ink','swift'],arts:['rush','rise'],ownedArts:['rush','rise'],completed:[]})
   profiles.update(p=>selectHero(p,'swift'))
   const reload=new Profiles(store)

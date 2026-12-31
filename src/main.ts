@@ -1,3 +1,5 @@
+import {GauntletRun,grantGauntletRecord,type GauntletMode} from './gauntlet'
+import {acts,actIndex,isBoss,storyLength} from './story'
 import {horizontal} from './direction'
 import {destinations} from './boundary'
 import '@fontsource/anton/latin-400.css'
@@ -5,14 +7,14 @@ import '@fontsource/barlow-condensed/latin-800.css'
 import {Coach} from './coach'
 import './style.css'
 import './dojo.css'
-import {arts,heroIds,artIds,routeInfo,airRoute,type Hero,type ArtId} from './roster'
+import {arts,heroIds,artIds,styleGuide,routeInfo,airRoute,type Hero,type ArtId} from './roster'
 import {MissionRun,missions,claim,type Mission} from './missions'
 import {selectHero,buyArt,slotArt} from './progress'
 import {drills,opponents,board,roster,arsenal,verdict,groups,stepLabel,prerequisite,type Pattern} from './dojo'
 import {Art} from './art'
 import {Match,THROW_ESCAPE_TICKS,ROUND_TICKS} from './combat'
 import {TouchState,attachControls} from './input'
-import {rivals,MockBilling,Profiles,SAVE_KEY,equip,fulfill,products,settle,recordMastery,claimMastery,masteryBonus,type BillingProvider} from './progress'
+import {rivals,MockBilling,Profiles,SAVE_KEY,equip,fulfill,products,settle,recordMastery,recordHeroWin,claimMastery,masteryBonus,type BillingProvider} from './progress'
 import {Sound} from './sound'
 import {Music,arenaMusic} from './music'
 import * as views from './ui'
@@ -27,7 +29,7 @@ const profiles=new Profiles({
   getItem:key=>localStorage.getItem(key),
   setItem:(key,value)=>localStorage.setItem(key,value)
 },matchMedia('(prefers-reduced-motion: reduce)').matches)
-type Panel='drills'|'settings'|'guide'|'pause'|'buy'|'result'|'practice'|'mastery'
+type Panel='drills'|'settings'|'guide'|'pause'|'buy'|'result'|'practice'|'mastery'|'gauntlet'
 let screen:views.Screen='home', panel:Panel|null=null
 let id=0, sku=0, busy=false, warning=false
 let tab:views.InventoryTab='gear'
@@ -42,6 +44,8 @@ let match:Match|null=null, practice=false, best=0, intro=0, outro=0, chainTime=0
 let climax=false
 let last=0, elapsed=0, menuTime=0, toastTimer=0
 let loot:ReturnType<typeof settle>
+let heroBonus=0
+let gauntlet:GauntletRun|null=null
 let prevFocus:HTMLElement|null
 const portrait=matchMedia('(orientation: portrait)')
 const stepTime=1000/60
@@ -98,7 +102,7 @@ function popup(next:Panel|null,html=''){
     return
   }
   const close=next==='pause'||next==='result'?'':views.closeButton
-  overlay.innerHTML='<div role="dialog" aria-modal="true" aria-label="'+({drills:'연습 상대',pause:'일시 정지',guide:'조작법',practice:'연습',mastery:'도전 기록',settings:'설정',buy:'모의 구매',result:'경기 결과'}[next])+'" class="panel '+next+'">'+close+html+'</div>'
+  overlay.innerHTML='<div role="dialog" aria-modal="true" aria-label="'+({drills:'연습 상대',pause:'일시 정지',guide:'조작법',practice:'연습',mastery:'도전 기록',gauntlet:'연승전',settings:'설정',buy:'모의 구매',result:'경기 결과'}[next])+'" class="panel '+next+'">'+close+html+'</div>'
   overlay.querySelector('button')?.focus({preventScroll:true})
 }
 function menu(where:Exclude<views.Screen,'fight'>){
@@ -106,11 +110,13 @@ function menu(where:Exclude<views.Screen,'fight'>){
   popup(null)
   match=null
   run=null
+  gauntlet=null
   screen=where
   music.scene('menu')
   syncMusicPause()
   ui.removeAttribute('data-stance')
   ui.removeAttribute('data-state')
+  delete ui.dataset.gauntlet
   const p=profiles.current
   ui.className=where
   switch(where){
@@ -127,7 +133,8 @@ function menu(where:Exclude<views.Screen,'fight'>){
 function practiceSetup(){
   popup('practice',views.practiceSetup(profiles.current,drills[pattern],['도장','도시','성채'][practiceStage],!!match))
 }
-function start(training:boolean,mission?:Mission){
+function start(training:boolean,mission?:Mission,carry=false){
+  if(!carry)gauntlet=null
   el('#toast').classList.remove('visible')
   popup(null)
   coach=new Coach()
@@ -138,6 +145,7 @@ function start(training:boolean,mission?:Mission){
     toast(prerequisite(p,mission))
     return
   }
+  if(gauntlet)id=gauntlet.rival
   if(training)id=0
   if(mission)id=mission.rival
   stage=training&&!mission?practiceStage:rivals[id].stage
@@ -145,7 +153,9 @@ function start(training:boolean,mission?:Mission){
   finishDelay=0
   granted=false
   const drill=mission?mission.drill:training&&pattern!=='free'?pattern:undefined
-  match=new Match({rival:id,gear:p.gear,skill:p.skill,hero:p.hero,arts:[...p.arts],practice,drill,training:training&&!mission?p.training:undefined,seed:Math.floor(Math.random()*0xffffffff)})
+  const kit=gauntlet?.kit??p
+  match=new Match({rival:id,gear:kit.gear,skill:kit.skill,hero:kit.hero,arts:[...kit.arts],practice,drill,training:training&&!mission?p.training:undefined,seed:gauntlet?.fightSeed??Math.floor(Math.random()*0xffffffff)})
+  if(gauntlet){if(gauntlet.hp!==null)match.player.hp=gauntlet.hp;match.player.meter=gauntlet.meter}
   screen='fight'
   climax=false
   music.scene(arenaMusic(stage,practice))
@@ -156,11 +166,11 @@ function start(training:boolean,mission?:Mission){
   ui.className='fight'
   // Each match keeps its own layout, even if another tab changes settings.
   matchControls=profiles.current.controls
-  ui.innerHTML=views.battle(id,practice||!!run,matchControls,p.hero,!practice&&!run)
+  ui.innerHTML=views.battle(id,practice||!!run,matchControls,kit.hero,!practice&&!run)
   art.frameControls(ui)
   ui.removeAttribute('data-state')
   ui.removeAttribute('data-stance')
-  el('#callout').textContent=run?'MISSION':practice?'PRACTICE':'READY'
+  el('#callout').textContent=run?'MISSION':practice?'PRACTICE':gauntlet?'ROUND '+(gauntlet.wins+1)+' / '+gauntlet.rounds:'READY'
   if(run)missionHud(match,run)
   else if(practice)el('#coach').textContent=coach.hint(match,[])
   hud(match)
@@ -170,7 +180,7 @@ function start(training:boolean,mission?:Mission){
 function pause(){
   if(match&&!finishDelay&&match.winner===null){
     sound.stop()
-    popup('pause',views.pause(!!run,match.options.arts!,practice&&!run))
+    popup('pause',views.pause(!!run,match.options.arts!,practice&&!run,!!gauntlet))
   }
 }
 function close(){
@@ -230,14 +240,19 @@ async function navigate(go:string){
     lesson=missions.find(m=>go==='mission-'+m.id||go==='find-'+m.id)??lesson
     menu('missions')
   }
-  if(/^mastery-[0-3]$/.test(go)){
+  if(/^mastery-\d+$/.test(go)){
     const n=Number(go.slice(8))
-    if(n>p.cleared){toast('이전 챕터에서 승리하면 열립니다.');return}
+    if(!rivals[n]||n>p.cleared){toast('이전 챕터에서 승리하면 열립니다.');return}
     id=n;menu('campaign');return
+  }
+  if(go.startsWith('act-')){
+    const n=Number(go.slice(4))*4
+    if(rivals[n]){id=Math.min(n+3,Math.max(n,Math.min(p.cleared,n+3)));menu('campaign')}
+    return
   }
   if(go.startsWith('chapter-')){
     const n=Number(go.split('-')[1])
-    if(n>p.cleared){toast('이전 챕터에서 승리하면 열립니다.');return}
+    if(!rivals[n]||n>p.cleared){toast('이전 챕터에서 승리하면 열립니다.');return}
     id=n;menu('campaign')
   }
   if(go.startsWith('equip-')){
@@ -258,6 +273,16 @@ async function navigate(go:string){
       break
     }
     case 'mastery':popup('mastery',views.mastery(p));break
+    case 'gauntlet':popup('gauntlet',views.gauntletMenu(p));break
+    case 'gauntlet-trial':case 'gauntlet-marathon':{
+      if(panel!=='gauntlet')break
+      const mode=go.slice(9) as GauntletMode
+      if(mode==='marathon'&&p.cleared<4){toast('1막을 먼저 클리어하세요.');break}
+      gauntlet=new GauntletRun(mode,p.cleared,Math.floor(Math.random()*0xffffffff),p)
+      start(false,undefined,true);break
+    }
+    case 'gauntlet-next':if(gauntlet&&!gauntlet.finished&&panel==='result')start(false,undefined,true);break
+    case 'gauntlet-exit':menu('home');break
     case 'claim-mastery':{
       if(panel!=='mastery')break
       busy=true
@@ -300,8 +325,8 @@ async function navigate(go:string){
       lesson=missions[(missions.indexOf(lesson)+1)%missions.length]
       menu('missions')
       break
-    case 'campaign':id=Math.min(3,p.cleared);menu('campaign');break
-    case 'next':id++;menu('campaign');break
+    case 'campaign':id=Math.min(storyLength-1,p.cleared);menu('campaign');break
+    case 'next':id=Math.min(storyLength-1,id+1);menu('campaign');break
     case 'guide':
       guideFromPractice=panel==='practice'
       popup('guide',views.guide(!!match,match?matchControls:p.controls,drills[pattern],guideFromPractice));break
@@ -345,8 +370,8 @@ async function navigate(go:string){
       break
     }
     case 'practice-go':start(true);break
-    case 'start':start(false);break
-    case 'retry':start(practice,run?lesson:undefined);break
+    case 'start':if(id<=p.cleared)start(false);else toast('이전 챕터를 먼저 클리어하세요.');break
+    case 'retry':if(!gauntlet)start(practice,run?lesson:undefined);break
     case 'pause':pause();break
     case 'resume':
     case 'close':close();break
@@ -460,6 +485,7 @@ function hud(m:Match){
     group.style.setProperty('--pressure',String(f.pressure*.01))
   }
   if(!practice&&!run){
+    if(gauntlet)ui.dataset.gauntlet=(Math.min(gauntlet.wins+1,gauntlet.rounds))+'/'+gauntlet.rounds
     const seconds=Math.max(0,Math.ceil((ROUND_TICKS-(m.roundEndTick??m.tick))/60))
     write('#round-time',String(seconds).padStart(2,'0'))
     el('#round-time').classList.toggle('urgent',seconds<=10)
@@ -532,7 +558,7 @@ function hud(m:Match){
   }
   const zone=m.boundary.travel===1?'annex':m.boundary.fracture?'crossing':'start'
   if(ui.dataset.zone!==zone)ui.dataset.zone=zone
-  if(!run)write('#route',zone==='annex'?destinations[stage]:zone==='crossing'?(m.boundary.side===1?'→ ':'← ')+destinations[stage]:f.high?'고공 연계':f.mode==='attack'&&routeInfo(f.move)?routeInfo(f.move)!.name+' · '+(f.hitIndex+1)+' / '+routeInfo(f.move)!.hits:'')
+  if(!run)write('#route',zone==='annex'?destinations[stage]:zone==='crossing'?(m.boundary.side===1?'→ ':'← ')+destinations[stage]:f.high?'고공 연계':f.mode==='attack'&&routeInfo(f.move)?routeInfo(f.move)!.name+' · '+(f.hitIndex+1)+' / '+routeInfo(f.move)!.hits:f.mode==='attack'&&f.move==='heavy'?styleGuide[f.hero].heavy.split(' · ')[0]:'')
   const caught=m.player.mode==='caught'
   const escape=caught&&m.player.frame<THROW_ESCAPE_TICKS
   const grabLabel=escape?'풀기':caught?'늦음':stance==='air'?'착지 후':stance==='low'&&f.free?'걸기':dir==='forward'?'밀치기':dir==='back'?'뒤집기':'잡기'
@@ -540,7 +566,7 @@ function hud(m:Match){
   el('.grab').setAttribute('aria-label',grabLabel==='잡기'?'잡기와 풀기':grabLabel==='착지 후'?'공중에서는 잡기 불가':grabLabel)
   el('.grab').classList.toggle('escape',escape)
   write('#notice',caught&&!escape?'풀기 늦음':m.notice)
-  if(id===3)el('.enemy').classList.toggle('enraged',m.enemy.hp<=m.enemy.maxHp/2)
+  if(isBoss(id))el('.enemy').classList.toggle('enraged',m.enemy.hp<=m.enemy.maxHp/2)
 }
 function frame(m:Match){
   if(intro>0){
@@ -565,7 +591,7 @@ function frame(m:Match){
   const previousWinner=m.winner
   const events=m.step(commands)
   if(!practice&&!run)m.judgeRound()
-  if(!climax&&!practice&&!run&&m.winner===null&&((id===3&&m.enemy.hp<=m.enemy.maxHp*.50)||m.player.hp<=m.player.maxHp*.25||m.enemy.hp<=m.enemy.maxHp*.25)){
+  if(!climax&&!practice&&!run&&m.winner===null&&((isBoss(id)&&m.enemy.hp<=m.enemy.maxHp*.50)||m.player.hp<=m.player.maxHp*.25||m.enemy.hp<=m.enemy.maxHp*.25)){
     climax=true
     music.scene('climax')
   }
@@ -575,7 +601,12 @@ function frame(m:Match){
   }
   if(chainTime && --chainTime===0)el('#chain').textContent=''
   for(const e of events){
-    sound.play(e.kind,e.damage>=14,e.move,e.target===1?m.player.hero:undefined,e.counter)
+    const target=e.target===0?m.player:m.enemy
+    const source=e.kind==='hit'||e.kind==='guard'||e.kind==='break'||e.kind==='ko'||e.kind==='catch'
+      ?(e.target===0?m.enemy:m.player):target
+    sound.play(e.kind,e.damage>=14,e.move,source.hero,e.counter,{
+      damage:e.damage,phase:e.phase,combo:source.combo,air:target.height>0||source.height>0,armor:e.armor
+    })
     music.duck(e)
     art.onEvent(e,m)
     if(e.kind==='hit' && e.target===1){
@@ -588,9 +619,14 @@ function frame(m:Match){
   }
   if(!run&&previousWinner===null&&m.winner!==null){
     ui.dataset.state=m.decision?'decision':'ko'
-    loot=profiles.update(p=>{
+    if(gauntlet){
+      const g=gauntlet;g.resolve(m.winner===0,m.player.hp,m.player.maxHp,m.player.meter)
+      g.lastBonus=profiles.update(p=>{const n=grantGauntletRecord(p.gauntlet,g.mode,g.kit.hero,g.wins);p.coins+=n;return n})
+      g.reward+=g.lastBonus
+    }else loot=profiles.update(p=>{
       const reward=settle(p,id,m.winner===0,practice)
       recordMastery(p,id,m.winner===0,practice,m.tick,m.player.hp/m.player.maxHp*100,best,m.decision)
+      heroBonus=recordHeroWin(p,id,m.player.hero,m.winner===0,practice)
       return reward
     })
     checkStorage()
@@ -621,7 +657,7 @@ function frame(m:Match){
       el('#callout').textContent=''
       paint()
       music.finish(m.winner===0)
-      popup('result',views.result(id,practice,m.winner===0,best,loot,m.decision,masteryBonus(profiles.current)))
+      popup('result',gauntlet?views.gauntletResult(gauntlet,m.winner===0,m.player.maxHp):views.result(id,practice,m.winner===0,best,loot,m.decision,masteryBonus(profiles.current),heroBonus))
     }
   }
 }

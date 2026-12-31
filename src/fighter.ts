@@ -398,8 +398,46 @@ const techniques:Record<Exclude<Move,Base|'signature'>,Form>={
     close:{...inside.dive,hand:[-12,-135],elbow:[-4,-100]},far:plunge,joint:'ankle',brush:[1.04,176,-19,23]
   }
 }
+// Swift's second heavy kick crosses the shoulder line while the planted
+// rear foot anchors the pivot on the ground.
+const swiftMoonReverse:Form={
+ load:pose([5,-66],[-15,-101],[-23,-127],[19,-36],[43,-7],[-8,-106],[-29,-80],[-31,-91],[-52,-112],[9,-87],[27,-120],.3),
+ close:pose([17,-69],[-13,-100],[-28,-127],[22,-36],[26,-7],[61,-101],[101,-105],[-44,-90],[-67,-115],[22,-78],[40,-103],-.29),
+ far:pose([27,-68],[-7,-104],[-20,-132],[25,-36],[27,-7],[83,-102],[135,-106],[-52,-92],[-76,-111],[23,-79],[41,-108],-.37),
+ joint:'ankle',brush:[-.56,184,-16,23]
+}
+// Distinct normal-chain silhouettes, not recolored stock attacks.
+const normalForms:Partial<Record<Hero,Partial<Record<Base,Form>>>>={
+ swift:{
+  jab:{...jabBurst,load:{...chamber.jab,rearHand:[-7,-126]},far:{...impact.jab,hip:[25,-68],hand:[112,-111]},joint:'hand',brush:[-.28,136,9,12]},
+  cross:{...bodyBurst,load:{...roll,rearHand:[-30,-75]},far:{...impact.cross,hip:[28,-59],rearHand:[104,-84],head:[33,-112]},joint:'rearHand',brush:[.28,154,14,15]},
+  kick:{load:chamber.kick,close:inside.kick,far:{...impact.kick,ankle:[108,-79],head:[-15,-125]},joint:'ankle',brush:[-.48,151,-76,14]},
+  heavy:{...signatures.swift,load:{...chamber.kick,knee:[28,-120],ankle:[-2,-93]},far:{...impact.kick,knee:[61,-91],ankle:[105,-83]},brush:[-.56,168,-54,20]}
+ },
+ titan:{
+  jab:{load:{...chamber.cross,rearElbow:[-42,-94]},close:{...inside.jab,hand:[72,-111]},far:{...impact.jab,hand:[85,-113],chest:[24,-98]},joint:'hand',brush:[-.1,116,0,24]},
+  cross:{load:chamber.smash,close:{...inside.cross,rearElbow:[51,-75],rearHand:[14,-51]},far:{...impact.cross,rearElbow:[83,-81],rearHand:[32,-65]},joint:'rearElbow',brush:[.16,145,15,27]},
+  kick:{load:{...roll,chest:[-25,-98]},close:{...inside.cross,hand:[60,-86],rearHand:[60,-105]},far:{...lunge,hand:[95,-86],rearHand:[91,-110],elbow:[59,-68],rearElbow:[65,-96]},joint:'hand',brush:[-.16,157,-19,31]},
+  heavy:{load:{...lift,hand:[-29,-166],rearHand:[-39,-148]},close:{...inside.smash,hand:[58,-102],rearHand:[32,-108]},far:{...ground,hip:[22,-62],chest:[51,-96],head:[60,-123],hand:[103,-88],rearHand:[85,-97],elbow:[71,-121]},joint:'hand',brush:[1.08,184,-29,34]}
+ },
+ reed:{
+  jab:{load:{...chamber.jab,hand:[-18,-106]},close:inside.jab,far:{...lunge,hand:[116,-111],elbow:[71,-100]},joint:'hand',brush:[-.03,180,8,11]},
+  cross:{load:{...leap,rearHand:[-54,-87]},close:inside.cross,far:{...lunge,rearHand:[130,-89],rearElbow:[75,-100]},joint:'rearHand',brush:[-.04,193,0,13]},
+  kick:signatures.reed,
+  heavy:{load:{...leap,knee:[14,-126],ankle:[-12,-83]},close:{...inside.heavy,ankle:[103,-107]},far:{...signatures.reed.far,knee:[91,-107],ankle:[148,-113],head:[-6,-128]},joint:'ankle',brush:[.42,205,-29,20]}
+ },
+ kite:{
+  jab:{load:{...chamber.jab,hip:[14,-68]},close:inside.jab,far:{...impact.jab,hand:[96,-118],head:[27,-140]},joint:'hand',brush:[-.33,126,0,13]},
+  cross:{load:{...roll,rearElbow:[-38,-77],rearHand:[-9,-103]},close:{...inside.cross,rearElbow:[56,-87],rearHand:[23,-78]},far:{...lunge,rearElbow:[79,-82],rearHand:[36,-63]},joint:'rearElbow',brush:[.25,156,11,16]},
+  kick:{...signatures.kite,load:{...crouch,knee:[43,-61]},far:{...signatures.kite.far,knee:[87,-118],ankle:[54,-75]},brush:[-1.16,162,-43,22]},
+  heavy:{load:{...leap,knee:[44,-126],ankle:[20,-162]},close:{...inside.heavy,ankle:[77,-124]},far:{...impact.heavy,knee:[62,-99],ankle:[108,-98],head:[-14,-118]},joint:'ankle',brush:[1.12,183,-21,24]}
+ }
+}
 function form(f:Fighter,hit=f.hitIndex):Form|undefined {
   const m=f.move
+  if(m==='heavy'&&f.hero==='swift'&&hit)return swiftMoonReverse
+  const normal=normalForms[f.hero]?.[m as Base]
+  if(normal)return normal
   if(m==='signature')return f.hero==='swift'&&hit?secondKick:signatures[f.hero]
   if(m==='special'){
     if(f.hero==='ink')return
@@ -433,7 +471,7 @@ function extendedAttack(f:Fighter,action:Form,idle:Pose,distance:number,targetLo
   const waiting=m==='counter'&&!f.armed
   const air=routeInfo(m)?.air||m==='skyFall'||m==='skyPalm'||m==='eject'||m==='nova'||m==='soar'
   const jump=m==='vault'||m==='meteor'||(m==='special'&&f.hero==='kite')
-  const turnKick=m==='wheel'||action===secondKick||m==='airTrio'&&f.hitIndex===1||m==='airVault'&&f.hitIndex===1||m==='airMeteor'
+  const turnKick=m==='wheel'||action===secondKick||action===swiftMoonReverse||m==='airTrio'&&f.hitIndex===1||m==='airVault'&&f.hitIndex===1||m==='airMeteor'
   const delta=tick-startup
   const swing=waiting?0:drive(delta,before?3:jump?7:m==='heel'||m==='quake'?6:4)
   const release=ease((tick-end)/(recovery*(air ? .88 : .72)))
@@ -1561,7 +1599,7 @@ function grapple(c:Ctx,f:Fighter,a:Palette,reduced:boolean){
 export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
                             time: number, gear: Gear = 'none', distance = Infinity,
                             reduced = false, targetLow = false, reaction?:Reaction): void {
-  const style = f.id===0 ? -1 : rival
+  const style = f.id===0 ? -1 : rival<4?rival:rival===7||rival===11?3:f.hero==='titan'||f.hero==='reed'?2:f.hero==='swift'||f.hero==='kite'?1:0
   const boss = style===3, hero = style<0
   const paint = hero && skin==='jade' ? heroPaint[f.hero] : palettes[hero ? skin : boss ? 'boss' : 'rival']
   const { p, speed, streak, windup, turn } = animation(f,rival,time,distance,targetLow,reaction,reduced)

@@ -5,9 +5,9 @@ import type { HitEvent, MatchOptions, Move } from './types'
 
 type Drill = NonNullable<MatchOptions['drill']>
 type Goal = Move | 'jump' | 'block' | 'parry' | 'dodge' | 'guardBreak' | 'tech' | 'win'
-  | 'antiAir' | 'threeHits' | 'longKick' | 'blockedHeavy' | 'guardPunish' | 'land'
+  | 'antiAir' | 'fourHits' | 'threeHits' | 'longKick' | 'blockedHeavy' | 'guardPunish' | 'land'
 type Step = [label:string, goal:Goal]
-type Group = '기초'|'연계'|'대응'|'기술'|'도전'|'격투가'
+type Group = '기초'|'연계'|'대응'|'기술'|'도전'|'격투가'|'심화'|'추적'|'성채'
 
 export type Mission = {
   id:string
@@ -96,7 +96,20 @@ export const missions:Mission[]=[
     [['먼 거리 강','longKick']],55,{hero:'reed'}),
   task('격투가','kite','하늘의 추격','idle','무릎으로 띄운 뒤 점프해 공중에서 약을 두 번 이으세요.',
     [jab,unique,chase,palm],65,{hero:'kite',chain:true}),
-  task('격투가','intercept','공중 봉쇄','jump','상대가 지면에서 뜨면 어퍼컷으로 요격하세요.',[['대공 ↓강','antiAir']],60,{crystals:5})
+  task('격투가','intercept','공중 봉쇄','jump','상대가 지면에서 뜨면 어퍼컷으로 요격하세요.',[['대공 ↓강','antiAir']],60,{crystals:5}),
+  task('심화','overhead','앉은 방어 공략','lowGuard','앞 방향과 강을 동시에 눌러 중단 내려차기를 맞혀 보세요.',[['앞+강','advanceKick']],45),
+  task('심화','reverse','반신 전환','idle','뒤+잡기로 위치를 바꾼 뒤 새로운 뒤쪽 방향과 약으로 회전 타격하세요.',[['뒤+잡기','reverseThrow'],['뒤+약','retreatHook']],60),
+  task('심화','skyfour','하늘의 네 타','sky','어퍼컷이 맞으면 ↓를 떼고 ↑기술, 약, 강을 차례로 누르세요.',[lift,['↑기술','soar'],palm,smash],75,{chain:true,crystals:5}),
+  task('심화','skywall','공중 벽돌파','sky','고공 추격 이후 약, 기술을 누르면 벽차기가 나갑니다.',[lift,['↑기술','soar'],palm,['기술','eject']],75,{chain:true}),
+  task('추적','glass','속공 차단',undefined,'유리와의 싸움에서 한 번 이상 가드하고 이기세요.',[['가드','block']],90,{rival:4}),
+  task('추적','mist','안갯길 돌파',undefined,'해무에게 돌진장을 맞히고 승리하세요.',[['앞+약','advancePalm']],95,{rival:5}),
+  task('추적','iron','사슬 돌파',undefined,'무쇠를 상대로 잡기를 한 번 성공시키고 승리하세요.',[grab],100,{rival:6}),
+  task('추적','white-night','백야의 역풍',undefined,'백야에게 4연타 이상 맞히고 승리하세요.',[['4연타','fourHits']],120,{rival:7,crystals:10}),
+  task('성채','moon','달빛의 기술',undefined,'월영을 상대로 백스핀 블로를 맞히고 승리하세요.',[['뒤+약','retreatHook']],100,{rival:8}),
+  task('성채','cloud','운각의 빈틈',undefined,'운각에게 하단 쓸기를 맞히고 승리하세요.',[sweep],110,{rival:9}),
+  task('성채','mountain','맨손의 신념',undefined,'맨손으로 태산을 이기세요. 구매 장비가 필요하지 않습니다.',[],120,{rival:10,noGear:true}),
+  task('성채','seal','마지막 인장',undefined,'흑연을 이길 때 체력 35% 이상을 지키세요.',[],180,{rival:11,minHp:.35,crystals:15})
+
 ]
 
 function matches(goal:Goal,m:Match,e:HitEvent) {
@@ -112,6 +125,7 @@ function matches(goal:Goal,m:Match,e:HitEvent) {
     case 'guardBreak':return e.kind==='break'&&e.target===1
     case 'antiAir':return hit&&e.move==='uppercut'&&m.enemy.height>0
     case 'threeHits':return hit&&m.player.combo>=3
+    case 'fourHits':return hit&&m.player.combo>=4
     case 'longKick':return hit&&e.move==='heavy'&&Math.abs(m.enemy.x-m.player.x)>=126
     case 'win':return false
     default:return hit&&e.move===goal
