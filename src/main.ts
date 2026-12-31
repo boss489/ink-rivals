@@ -31,6 +31,7 @@ let tab:views.InventoryTab='gear'
 let matchControls=profiles.current.controls
 let preview:Hero=profiles.current.hero, focusArt:ArtId=profiles.current.arts[0]??'rush'
 let lesson=missions[0], run:MissionRun|null=null, granted=false, finishDelay=0
+let guideFromPractice=false
 let pattern:Pattern='free'
 let practiceStage=0, stage=0
 let coach=new Coach()
@@ -96,6 +97,9 @@ function menu(where:Exclude<views.Screen,'fight'>){
   }
   paint()
 }
+function practiceSetup(){
+  popup('practice',views.practiceSetup(profiles.current,drills[pattern],['도장','도시','성채'][practiceStage],!!match))
+}
 function start(training:boolean,mission?:Mission){
   el('#toast').classList.remove('visible')
   popup(null)
@@ -114,7 +118,7 @@ function start(training:boolean,mission?:Mission){
   finishDelay=0
   granted=false
   const drill=mission?mission.drill:training&&pattern!=='free'?pattern:undefined
-  match=new Match({rival:id,gear:p.gear,skill:p.skill,hero:p.hero,arts:[...p.arts],practice,drill,seed:Math.floor(Math.random()*0xffffffff)})
+  match=new Match({rival:id,gear:p.gear,skill:p.skill,hero:p.hero,arts:[...p.arts],practice,drill,training:training&&!mission?p.training:undefined,seed:Math.floor(Math.random()*0xffffffff)})
   screen='fight'
   best=outro=chainTime=0
   intro=66
@@ -134,11 +138,13 @@ function start(training:boolean,mission?:Mission){
 }
 
 function pause(){
-  if(match&&!finishDelay&&match.winner===null)popup('pause',views.pause(!!run,match.options.arts!))
+  if(match&&!finishDelay&&match.winner===null)popup('pause',views.pause(!!run,match.options.arts!,practice&&!run))
 }
 function close(){
-  if(panel==='drills'){popup('practice',views.guide(false,profiles.current.controls,drills[pattern]));return}
+  if(panel==='drills'){practiceSetup();return}
+  if(panel==='practice'&&match){pause();return}
   if(panel==='buy'){ void purchase('cancel');return }
+  if(panel==='guide'&&guideFromPractice){practiceSetup();return}
   if(panel==='guide'&&match){pause();return}
   if(panel!=='result') popup(null)
 }
@@ -181,7 +187,7 @@ async function navigate(go:string){
   }
   if(go.startsWith('drill-')){
     pattern=go.slice(6) as Pattern
-    popup('practice',views.guide(false,p.controls,drills[pattern]))
+    practiceSetup()
   }
   if(go.startsWith('group-')){
     lesson=missions.find(m=>m.group===groups[Number(go.slice(6))])??lesson
@@ -239,7 +245,9 @@ async function navigate(go:string){
       break
     case 'campaign':id=Math.min(3,p.cleared);menu('campaign');break
     case 'next':id++;menu('campaign');break
-    case 'guide':popup('guide',views.guide(!!match,match?matchControls:p.controls,drills[pattern]));break
+    case 'guide':
+      guideFromPractice=panel==='practice'
+      popup('guide',views.guide(!!match,match?matchControls:p.controls,drills[pattern],guideFromPractice));break
     case 'settings':
       if(screen==='home')popup('settings',views.settings(p,profiles.temporary))
       break
@@ -263,7 +271,17 @@ async function navigate(go:string){
     case 'cancel':
     case 'failure':
     case 'success':await purchase(go);break
-    case 'practice':popup('practice',views.guide(false,p.controls,drills[pattern]));break
+    case 'practice':
+    case 'practice-config':practiceSetup();break
+    case 'training-infiniteHealth':
+    case 'training-stationary': {
+      if(panel!=='practice')break
+      const key=go==='training-infiniteHealth'?'infiniteHealth':'stationary'
+      profiles.update(save=>{save.training[key]=!save.training[key]})
+      practiceSetup()
+      overlay.querySelector<HTMLElement>('[data-go="'+go+'"]')?.focus({preventScroll:true})
+      break
+    }
     case 'practice-go':start(true);break
     case 'start':start(false);break
     case 'retry':start(practice,run?lesson:undefined);break
@@ -337,7 +355,8 @@ function hud(m:Match){
     const percent=Math.round(f.hp/f.maxHp*100)
     if(bar.getAttribute('aria-valuenow')!==String(percent)){
       bar.setAttribute('aria-valuenow',String(percent))
-      group.querySelector('em')!.textContent=f.hp+' / '+f.maxHp
+      group.querySelector('em')!.textContent=side==='enemy'&&m.options.training?.infiniteHealth?'∞ / ∞':f.hp+' / '+f.maxHp
+      if(side==='enemy'&&m.options.training?.infiniteHealth)bar.setAttribute('aria-valuetext','체력 무한')
       group.style.setProperty('--hp',String(f.hp/f.maxHp))
     }
     const meter=group.querySelector('.power')!

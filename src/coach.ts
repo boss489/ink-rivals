@@ -88,6 +88,7 @@ export class Coach {
     if(m.options.drill==='power')return p.meter<100?'멈춰서 기 충전 버튼을 길게 누르세요.':'필살을 탭하거나 ↓강 → ↑기술 → 필살'
     if(m.options.drill==='wall'&&!m.boundary.fracture)return '벽에 몰아 필살 또는 ↓강 → ↑기술 → 기술'
     if(tick>=260&&tick<355&&!this.linked)return '↓ + 강으로 띄우고 ↑ + 약으로 추격!'
+    if(m.options.training?.stationary)return distance>MOVES.heavy.reach?'정지 상대에게 가까이 이동하세요.':'정지 상대 · 기술 A / ↓ + 기술 B로 연습하세요.'
     if(e.meter>=100)return '상대 필살기가 옵니다. 가드하세요!'
     if(m.options.drill==='guard')return '가까이에서 잡기로 가드를 뚫으세요.'
     if(m.options.drill==='idle')return '↓강 → ↑기술 → 약 → 강으로 지면 강타'

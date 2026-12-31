@@ -1,4 +1,4 @@
-import type { Gear, Skin, Skill } from './types'
+import type { Gear, Skin, Skill, TrainingSettings } from './types'
 import { heroes, arts, type Hero, type ArtId } from './roster'
 import { missions } from './missions'
 
@@ -64,11 +64,12 @@ function starterKit():Dojo {
 export type Profile = Dojo & {
   version:1, cleared:number, coins:number, crystals:number, wins:number,
   gear:Gear, skill:Skill, ownedSkills:Skill[], skin:Skin, ownedGear:Gear[], ownedSkins:Skin[],
-  receipts:Receipt[], sound:boolean, reduced:boolean, controls:'dpad'|'joystick'
+  receipts:Receipt[], sound:boolean, reduced:boolean, controls:'dpad'|'joystick',
+  training:TrainingSettings
 }
 export function fresh():Profile {
   return { ...starterKit(), version:1, cleared:0, coins:0, crystals:0, wins:0, gear:'none', skin:'jade',
-    skill:'standard', ownedSkills:['standard'], ownedGear:['none'], ownedSkins:['jade'], receipts:[], sound:true, reduced:false, controls:'dpad' }
+    skill:'standard', ownedSkills:['standard'], ownedGear:['none'], ownedSkins:['jade'], receipts:[], sound:true, reduced:false, controls:'dpad', training:{infiniteHealth:false,stationary:false} }
 }
 
 function isKnown<T extends object>(table:T, value:unknown): value is keyof T {
@@ -114,6 +115,8 @@ export function decode(raw:string):Profile {
     || new Set(p.receipts.map(r=>r.transactionId)).size!==p.receipts.length) throw Error('invalid profile')
   // A missing or unsupported input preference must not invalidate a v1 save.
   if (p.controls !== 'joystick') p.controls = 'dpad'
+  // Optional free-practice preferences never invalidate a legacy inventory.
+  p.training = {infiniteHealth:p.training?.infiniteHealth===true,stationary:p.training?.stationary===true}
   return p
 }
 
@@ -151,7 +154,7 @@ export function buyArt(p:Profile,id:ArtId):string {
   if(p[key]<art.cost)return (art.gems?'결정이':'코인이')+' 부족합니다'
   p[key]-=art.cost
   p.ownedArts.push(id)
-  return art.name+' 습득 완료'
+  return art.name+' 습득 완료 · A/B 슬롯에 장착하세요'
 }
 
 export function slotArt(p:Profile,index:0|1,id:ArtId|null):string {

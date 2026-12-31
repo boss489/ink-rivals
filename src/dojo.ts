@@ -72,7 +72,7 @@ export function arsenal(p:Profile,focus:ArtId){
       <div class="slots">${p.arts.map((id,i)=>btn('slot-'+i,
        '<b>'+(i?'↓ + 기술 B':'기술 A')+'</b><span>'+artName(id)+'</span>'+(owns?(id===focus?'해제':'장착'):''),
        id===focus?'in-use':'')).join('')}</div>
-      ${owns?btn('practice','연습하기'+icon('arrow'),'primary'):btn('buy-art',price(skill.cost,skill.gems)+' 확정 구매','primary')}
+      ${owns?(p.arts.includes(focus)?btn('practice','장착 완료 · 연습하기'+icon('arrow'),'primary'):'<p class="art-equip-hint">습득 완료 · 위 A/B 슬롯 중 하나를 눌러 장착하세요.</p>'):btn('buy-art',price(skill.cost,skill.gems)+' 확정 구매','primary')}
     </div></article>`
 }
 

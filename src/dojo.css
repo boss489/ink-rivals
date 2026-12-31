@@ -92,3 +92,20 @@
 .drills-list button:is([data-go="drill-power"],[data-go="drill-wall"]):not(.active){color:var(--gold);border-bottom:2px solid}
 .actions .tech.branch,.actions .special.nova{opacity:1;box-shadow:0 0 10px #8bf7ffab}
 .actions .special.charging{color:var(--gold);border-color:currentColor;background:#3a200cef}
+
+/* Free-practice-only options; keep large touch targets at compact landscape sizes. */
+.training-options{display:grid;grid-template-columns:1fr 1fr;gap:1.3cqw;margin:2.2cqh 0}
+.training-toggle{display:flex;justify-content:space-between;align-items:center;gap:.55em;padding:.5em .85em;min-height:52px;height:auto;text-align:left}
+.training-toggle span{display:grid;gap:.2em;white-space:normal}
+.training-toggle small{font-size:.78em;color:#dddbe4;line-height:1.18;font-weight:500}
+.training-toggle strong{font:800 1.16em var(--number);color:#c9c5d0}
+.training-toggle[aria-pressed=true]{border:1px solid var(--mint);background:#193d42}
+.training-toggle[aria-pressed=true] strong{color:var(--mint)}
+.practice-loadout{color:var(--mint)!important;font-weight:750}
+.training-summary{font-size:.9em}
+.panel.practice .practice-buttons{gap:.65em;flex-wrap:wrap;margin-top:3cqh}
+.practice-buttons button{padding-inline:.8em;min-height:44px}
+.art-equip-hint{font-weight:750;color:var(--mint);font-size:.95em}
+.panel.pause:has([data-go="practice-config"]){width:min(90cqw,150cqh)}
+.panel.pause:has([data-go="practice-config"]) .buttons{flex-wrap:wrap;gap:.55em}
+.panel.pause:has([data-go="practice-config"]) .buttons button{padding-inline:.8em}

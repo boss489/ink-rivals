@@ -92,7 +92,7 @@ export function settings(p:Profile,temporary:boolean){
     </div>`
 }
 
-export function guide(paused:boolean,controls:Controls,pattern:string){
+export function guide(paused:boolean,controls:Controls,pattern:string,fromPractice=false){
   const stick=controls==='joystick'
   return title('HOW TO PLAY','조작법')+`
     <div class="manual">
@@ -114,13 +114,27 @@ export function guide(paused:boolean,controls:Controls,pattern:string){
         <p><b>기 충전</b>멈춰서 기 버튼 길게 누르기</p>
         <p><b>필살</b>완충 뒤 다시 탭 · 고공 초필살</p>
       </section>
-    </div><div class="buttons">${paused?btn('pause','돌아가기'):btn('drills','연습장 · '+pattern)+btn('missions','콤보 미션')+btn('practice-go','연습 시작'+icon('arrow'),'primary')}</div>`
+    </div><div class="buttons">${fromPractice?btn('practice-config','연습 설정으로 돌아가기','primary'):paused?btn('pause','돌아가기'):btn('drills','연습장 · '+pattern)+btn('missions','콤보 미션')+btn('practice-go','연습 시작'+icon('arrow'),'primary')}</div>`
 }
 
-export function pause(inMission:boolean,loadout:[ArtId|null,ArtId|null]) {
+export function practiceSetup(p:Profile,pattern:string,stage:string,fromPause=false) {
+  const toggle=(key:'infiniteHealth'|'stationary',label:string,detail:string)=>
+    `<button data-go="training-${key}" aria-pressed="${p.training[key]}" class="training-toggle">
+      <span><b>${label}</b><small>${detail}</small></span><strong>${p.training[key]?'ON':'OFF'}</strong></button>`
+  return title('TRAINING','자유 연습')+`
+    <p class="practice-loadout">기술 A · ${p.arts[0]?arts[p.arts[0]].name:'미장착'}　↓ + 기술 B · ${p.arts[1]?arts[p.arts[1]].name:'미장착'}</p>
+    <div class="training-options" role="group" aria-label="연습 상대 설정">
+      ${toggle('infiniteHealth','상대 체력 무한','KO 없이 기술을 반복 연습')}
+      ${toggle('stationary','상대 행동 정지','이동·가드·공격 없음, 피격 반응 유지')}
+    </div>
+    <p class="training-summary">${p.training.stationary?'정지 모드에서는 대련 패턴보다 정지가 우선합니다.':'상대 패턴 · '+pattern} · 전장 ${stage} · 미션·실전에는 적용되지 않음</p>
+    <div class="buttons practice-buttons">${btn('drills','전장·상대')}${btn('guide','조작법')}${btn('missions','콤보 미션')}${btn('practice-go',(fromPause?'설정 적용·재시작':'연습 시작')+icon('arrow'),'primary')}</div>`
+}
+
+export function pause(inMission:boolean,loadout:[ArtId|null,ArtId|null],training=false) {
   return title('PAUSED','일시 정지')+`
     <p>기술 A · ${loadout[0]?arts[loadout[0]].name:'비움'}　 ↓ + 기술 B · ${loadout[1]?arts[loadout[1]].name:'비움'}</p>
-    <div class="buttons">${btn(inMission?'missions':'home',inMission?'미션 목록':icon('home')+'홈')}${btn('guide','조작법')}${btn('retry','재시작')}${btn('resume','계속','primary')}</div>`
+    <div class="buttons">${btn(inMission?'missions':'home',inMission?'미션 목록':icon('home')+'홈')}${btn('guide','조작법')}${training?btn('practice-config','연습 설정'):''}${btn('retry','재시작')}${btn('resume','계속','primary')}</div>`
 }
 
 export function result(id:number,practice:boolean,won:boolean,best:number,loot:{coins:number,crystals:number,first:boolean}){

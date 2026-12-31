@@ -266,11 +266,11 @@ export class Match {
 
   constructor(options: MatchOptions) {
     if (!Number.isInteger(options.rival) || !OPPONENTS[options.rival]) throw new RangeError('Invalid rival')
-    this.options = { ...options }
+    this.options = { ...options, training:options.practice && options.training ? {...options.training} : undefined }
     const hero = options.hero ?? 'ink'
     this.player = new Actor(0, heroes[hero].hp + (options.gear === 'charm' ? 15 : 0), hero)
     this.enemy = new Actor(1, OPPONENTS[options.rival].hp)
-    if(options.practice && options.drill){
+    if(options.practice && (options.drill || this.options.training?.stationary)){
       this.player.x=options.drill==='wall'?690:440
       this.enemy.x=this.player.x+80
     }
@@ -619,6 +619,11 @@ export class Match {
   private think() {
     const e = this.enemy, id = this.options.rival
     if(this.grabCooldown)this.grabCooldown--
+    // The dummy still reacts to launches, throws, knockback and wall travel.
+    if(this.options.training?.stationary){
+      if(e.free)e.walk(0)
+      return
+    }
     if(this.options.practice&&this.options.drill){
       if(e.free)this.spar(this.options.drill,e.x-this.player.x)
       return
@@ -851,6 +856,8 @@ export class Match {
   }
 
   private applyDamage(a:Actor, d:Actor, damage:number) {
+    // Retain the hit event and physics; only suppress dummy health loss.
+    if(d.id===1 && this.options.training?.infiniteHealth)return
     d.hp = Math.max(0, d.hp - damage)
     if (!d.hp && this.options.practice && d.id === 0) d.hp = d.maxHp
     if (!d.hp) {
