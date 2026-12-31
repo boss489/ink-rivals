@@ -18,7 +18,7 @@ export const launch=async()=>{
   process.env.TMPDIR=resolve('.cache/browser')
   mkdirSync(process.env.TMPDIR,{recursive:true})
   mkdirSync(output,{recursive:true})
-  return chromium.launch({channel:'chrome',headless:true,args:['--disable-background-networking']})
+  return chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{channel:'chrome'}),headless:true,args:['--disable-background-networking','--disable-dev-shm-usage','--no-sandbox']})
 }
 
 export async function phone(browser,width=844,height=390,deviceScaleFactor=3) {

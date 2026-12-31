@@ -112,7 +112,7 @@ function matches(goal:Goal,m:Match,e:HitEvent) {
     case 'guardBreak':return e.kind==='break'&&e.target===1
     case 'antiAir':return hit&&e.move==='uppercut'&&m.enemy.height>0
     case 'threeHits':return hit&&m.player.combo>=3
-    case 'longKick':return hit&&e.move==='heavy'&&m.enemy.x-m.player.x>=126
+    case 'longKick':return hit&&e.move==='heavy'&&Math.abs(m.enemy.x-m.player.x)>=126
     case 'win':return false
     default:return hit&&e.move===goal
   }
@@ -181,7 +181,7 @@ export class MissionRun {
     this.failed=!this.done&&m.winner!==null
     if(this.done)this.feedback='미션 성공!'
     else if(this.failed)this.feedback='미션 실패 · 재도전'
-    else if(!this.feedback&&q.id==='reed')this.feedback='거리 '+Math.round(m.enemy.x-m.player.x)+' / 180'
+    else if(!this.feedback&&q.id==='reed')this.feedback='거리 '+Math.round(Math.abs(m.enemy.x-m.player.x))+' / 180'
   }
 }
 

@@ -1,3 +1,4 @@
+import {directionInfo,isThrow,directionThrow} from './direction'
 // Feet, fist and torso keyframes are authored in fight-space units. Positive X
 // is always forward. The simulation owns facing, contact and all frame counts.
 import { MOVES } from './combat'
@@ -305,6 +306,13 @@ const airMeteorForms:Form[]=[
 const flurryFinisher:Form={load:{...chamber.cross,rearHand:[-50,-96],rearElbow:[-35,-63]},close:{...lunge,rearElbow:[45,-88],rearHand:[-16,-98]},far:{...lunge,hip:[33,-56],chest:[75,-77],head:[85,-100],rearElbow:[117,-91],rearHand:[65,-104],hand:[37,-71],elbow:[19,-51]},joint:'rearElbow',brush:[-.08,194,17,27]}
 const slideLauncher:Form={load:{...crouch,knee:[56,-24],ankle:[45,-7]},close:{...lift,knee:[52,-109],ankle:[33,-82]},far:{...lift,chest:[12,-105],head:[12,-134],hip:[23,-65],knee:[89,-131],ankle:[62,-93],rearKnee:[-18,-36],rearAnkle:[-46,-7]},joint:'knee',brush:[-1.12,175,-39,24]}
 const techniques:Record<Exclude<Move,Base|'signature'>,Form>={
+  advancePalm:{load:{...chamber.cross,rearHand:[-37,-85],rearElbow:[-23,-58]},close:{...inside.special,hand:[46,-87],rearHand:[65,-82]},far:pose([24,-55],[49,-85],[66,-110],[-19,-30],[-60,-7],[53,-37],[63,-7],[34,-70],[3,-95],[80,-89],[122,-92],.27,-8),joint:'rearHand',brush:[-.07,189,-9,20]},
+  advanceKick:{load:pose([17,-68],[-5,-100],[-16,-128],[-18,-37],[-31,-7],[48,-128],[66,-181],[-42,-76],[-68,-97],[12,-77],[37,-97],-.17),close:{...leap,knee:[56,-117],ankle:[84,-75]},far:pose([30,-69],[-10,-93],[-24,-119],[-13,-35],[-28,-7],[69,-112],[113,-51],[-51,-85],[-77,-107],[12,-65],[42,-91],-.32),joint:'ankle',brush:[1.16,213,38,25]},
+  retreatHook:{load:{...ready,hip:[-18,-61],chest:[-25,-101],head:[-26,-129],rearHand:[-50,-83],rearElbow:[-38,-58]},close:{...inside.cross,hip:[-7,-65],chest:[-8,-101],rearElbow:[40,-80],rearHand:[65,-107]},far:pose([-15,-67],[-23,-101],[-21,-129],[-37,-37],[-64,-7],[31,-45],[48,-7],[-53,-75],[-71,-101],[52,-87],[102,-107],-.2,12),joint:'rearHand',brush:[.43,166,-38,17]},
+  retreatKick:{load:{...ready,hip:[-22,-69],chest:[-36,-104],head:[-40,-130],knee:[24,-104],ankle:[6,-71]},close:{...headKick,knee:[61,-100],ankle:[81,-116]},far:pose([-16,-70],[-42,-102],[-57,-129],[-27,-38],[-61,-7],[69,-105],[133,-118],[-75,-83],[-92,-106],[-10,-67],[19,-98],-.42),joint:'ankle',brush:[-.52,224,-28,25]},
+  pushThrow:{load:{...ready,hand:[44,-76],rearHand:[35,-92]},close:clasp,far:{...clasp,hand:[91,-91],rearHand:[85,-77]},joint:'hand',brush:[.08,87,-9,12]},
+  reverseThrow:{load:{...pivot,hand:[31,-105],rearHand:[53,-81]},close:clasp,far:{...clasp,hand:[93,-87],rearHand:[82,-100]},joint:'rearHand',brush:[-.4,86,12,12]},
+  tripThrow:{load:{...crouch,hand:[31,-49],rearHand:[45,-40]},close:{...crouch,hand:[66,-49],rearHand:[63,-35]},far:{...crouch,hand:[93,-47],rearHand:[77,-27]},joint:'hand',brush:[.4,74,19,11]},
   airTrio:airTrioForms[0],airVault:airVaultForms[0],airMeteor:airMeteorForms[0],flurryEnd:flurryFinisher,slideEnd:slideLauncher,
   grab:{
     load:{...ready,hand:[41,-62],elbow:[37,-96],rearElbow:[-14,-69],rearHand:[-48,-88]},
@@ -463,7 +471,7 @@ function extendedAttack(f:Fighter,action:Form,idle:Pose,distance:number,targetLo
     target.head=offset(target.head,0,21*scoop)
     target.chest=offset(target.chest,0,19*scoop)
     target.hip=offset(target.hip,0,14*scoop)
-  }else if(m==='heel'||m==='wheel'||action===signatures.titan){
+  }else if(m==='heel'||m==='wheel'||m==='advanceKick'||action===signatures.titan){
     const drop=rise*(targetLow?34:16)
     target[action.joint]=offset(target[action.joint],-6*rise,drop)
   }else if(m==='reel'){
@@ -528,8 +536,16 @@ const throws:Record<Hero,{lift:Pose,finish:Pose,angle:number,high:number,reach:n
     angle:3.75,high:152,reach:59
   }
 }
+const groundThrows:Record<"pushThrow"|"reverseThrow"|"tripThrow",{lift:Pose,finish:Pose,angle:number,high:number,reach:number}>={
+ pushThrow:{lift:{...clasp,hip:[14,-54],chest:[43,-89],head:[54,-115],hand:[92,-91],rearHand:[87,-77]},finish:{...lunge,hand:[122,-79],rearHand:[115,-94]},angle:.75,high:77,reach:32},
+ reverseThrow:{lift:{...pivot,hip:[5,-67],chest:[25,-104],head:[45,-126],hand:[-7,-128],rearHand:[-16,-112]},finish:{...landing,chest:[-18,-78],head:[-22,-106],hand:[-54,-54],rearHand:[-36,-25]},angle:3.35,high:128,reach:46},
+ tripThrow:{lift:{...clasp,knee:[31,-47],ankle:[62,-9],hand:[65,-58],rearHand:[67,-38]},finish:{...impact.sweep,chest:[13,-58],head:[35,-87],hand:[72,-35]},angle:-1.12,high:47,reach:72}
+}
+function throwForm(move:Move,hero:Hero){
+  return directionThrow(move)?groundThrows[move as keyof typeof groundThrows]:throws[hero]
+}
 function caught(f:Fighter,distance:number){
-  const t=f.frame,style=throws[f.thrower]
+  const t=f.frame,style=throwForm(f.move,f.thrower)
   const raise=ease((t-3)/12),slam=clamp((t-15)/9)**2
   const pivot=tween(seized,tuck,raise)
   const angle=style.angle*raise
@@ -542,7 +558,14 @@ function caught(f:Fighter,distance:number){
   pivot.tilt+=angle
   // Unwrap the head turn before blending into the grounded pose.
   if(pivot.tilt>PI+down.tilt)pivot.tilt-=2*PI
-  return tween(pivot,down,slam)
+  let result=tween(pivot,down,slam)
+  // The victim passes over the thrower's shoulder before the physics swaps
+  // their positions on the impact frame, rather than moving by teleport.
+  if(f.move==='reverseThrow'){
+    const shift=distance*ease((t-11)/12)
+    for(const j of joints)result[j]=offset(result[j],shift,0)
+  }
+  return result
 }
 type Reaction=Pick<HitEvent,'move'|'counter'|'kind'>&{age:number}
 
@@ -685,18 +708,23 @@ function animation(f: Fighter, rival: number, time: number, distance: number, ta
       p=caught(f,min(distance,108))
       break
     case 'throw': {
-      const action=throws[f.hero]
+      const action=throwForm(f.move,f.hero)
       const lift=ease((tick-3)/12),slam=ease((tick-16)/8)
       p=tween(tween(tween(clasp,action.lift,lift),action.finish,slam),idle,ease((tick-26)/10))
-      if(f.hero==='swift')turn=lift*(1-slam)
+      if(f.hero==='swift'||f.move==='reverseThrow')turn=lift*(1-slam)
+      if(f.move==='reverseThrow'&&tick<24){
+        const shift=min(distance,108)*ease((tick-15)/9)
+        for(const j of joints)p[j]=offset(p[j],shift,0)
+      }
       speed=slam*(1-ease((tick-24)/10))
       break
     }
     case 'down': {
-      const rise=ease((tick-15)/10)
+      const extra=f.move==='tripThrow'?12:0
+      const rise=ease((tick-15-extra)/10)
       const impact=f.slamming?0:9
       const fall=tween(tween(idle,topple,ease((tick+1)/6)),down,ease((tick-5)/4))
-      p=tween(tween(f.slamming?down:fall,landing,rise),idle,ease((tick-25)/5))
+      p=tween(tween(f.slamming?down:fall,landing,rise),idle,ease((tick-25-extra)/5))
       const bounce=sin(clamp((tick-impact)/8)*PI)
       p.head=offset(p.head,0,-bounce*11)
       p.knee=offset(p.knee,0,-bounce*14)
@@ -1190,7 +1218,7 @@ export function strikePoint(attacker:Fighter,target:Fighter,rival:number,time:nu
   if(attacker.mode==='stunned'&&attacker.frame===0)attacker=parried(attacker)
   // Projectiles, ground waves and throws land away from the hand. These
   // keep the simulation's own intersection with the defender.
-  if(attacker.mode!=='attack'||m==='grab'||m==='pierce'||m==='palm'||m==='reel'||m==='quake'||
+  if(attacker.mode!=='attack'||isThrow(m)||m==='pierce'||m==='palm'||m==='reel'||m==='quake'||
      m==='special'&&attacker.hero==='reed')return
   const gap=Math.abs(target.x-attacker.x)
   const {p}=animation(attacker,rival,time,gap,target.low)
@@ -1288,7 +1316,17 @@ function projection(c:Ctx,p:Pose,a:Palette,f:Fighter,alpha:number,reduced:boolea
   c.save()
   c.globalAlpha*=alpha*(reduced ? .65 : .93)
   const route=routeInfo(m)
-  if(route){
+  if(directionInfo(m)&&!isThrow(m)){
+    const origin=form(f)?.joint??'rearHand'
+    c.translate(...p[origin])
+    const angle=m==='advancePalm'?-.07:m==='advanceKick'?1.16:m==='retreatHook'?.43:-.52
+    c.rotate(angle)
+    const length=m==='advanceKick'||m==='retreatKick'?155:115
+    for(let i=0;i<(reduced?1:3);i++){
+      patch(c,i===0?a.glint:i===1?a.bright:a.shade,-length-i*16,-9-i*3,-23,-16-i*3,15,0,-26,12+i*4)
+      crescent(c,a,-13-i*8,0,35+i*9,0,4+i,.44)
+    }
+  }else if(route){
     const phase=f.hitIndex
     const origin=form(f)?.joint??'ankle'
     c.translate(...p[origin])
@@ -1476,11 +1514,11 @@ function projection(c:Ctx,p:Pose,a:Palette,f:Fighter,alpha:number,reduced:boolea
 }
 
 function grapple(c:Ctx,f:Fighter,a:Palette,reduced:boolean){
-  const t=f.frame,key=throws[f.hero]
+  const t=f.frame,key=throwForm(f.move,f.hero)
   const sweep=ease((t-6)/15)
   c.save()
   c.globalAlpha*=sweep*(1-ease((t-23)/9))*(reduced ? .51 : 1)
-  const start=f.hero==='reed'?1.39:f.hero==='swift' ? .4 : -1.62
+  const start=f.move==='pushThrow'?.25:f.move==='reverseThrow'?-2.34:f.move==='tripThrow'?1.4:f.hero==='reed'?1.39:f.hero==='swift' ? .4 : -1.62
   const span=f.hero==='swift' ? .38 : .9
   const y=f.hero==='reed'?-36:-key.high*.67
   c.beginPath()

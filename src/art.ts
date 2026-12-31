@@ -193,7 +193,8 @@ export class Art {
   fight(match:Match,p:Profile,stage=rivals[match.options.rival].stage){
     const {player,enemy}=match, c=this.c,h=this.height,floor=h*.74
     const t=match.tick/60, reduced=p.reduced
-    const gap=enemy.x-player.x
+    const gap=Math.abs(enemy.x-player.x)
+    const leftActor=player.x<=enemy.x?player:enemy,rightActor=leftActor===player?enemy:player
     const actors=[player,enemy]
     const altitude=Math.max(player.height,enemy.height)
     // Anticipate the apex on take-off. The second clamp is a hard safe
@@ -210,13 +211,14 @@ export class Art {
     // Lead the throw by a few frames so the head clears the grab control
     // without abruptly reframing the hit or shrinking the normal guard.
     const prone=(f:Fighter)=>f.mode==='caught'?Math.min(1,Math.max(0,(f.frame-15)/8))
-      :f.mode==='down'?Math.min(1,f.slamming?1:f.frame/8,(30-f.frame)/10):0
-    const rightFall=prone(enemy)
+      :f.mode==='down'?Math.min(1,f.slamming?1:f.frame/8,((f.move==='tripThrow'?42:30)-f.frame)/10):0
+    const rightFall=prone(rightActor)
     // Reserve room for the horizontal hurt pose *before* the wall hits;
     // the head sweeps past the feet when the kick sends a fighter flying.
-    const flying=enemy.impactMove==='eject'||enemy.high&&enemy.slamming
+    const flying=rightActor.impactMove==='eject'||rightActor.high&&rightActor.slamming
+    const leftFlying=leftActor.impactMove==='eject'||leftActor.high&&leftActor.slamming
     const right=this.rightPad-(flying?60:rightFall*40)
-    const leftMargin=84+27*prone(player)
+    const leftMargin=leftFlying?130:84+27*prone(leftActor)
     const rightMargin=flying?122:76+35*rightFall
     const fit=(right-this.leftPad)/(gap+leftMargin+rightMargin)
     const desired=Math.min(1.4,h/375,fit,reduced||altitude>0?h/486:Infinity)
@@ -224,8 +226,8 @@ export class Art {
     const scale=Math.min(this.zoom,limit,fit)
     const bias=Math.min(1,Math.max(0,(gap-110)/170))*(this.leftPad+this.rightPad-960)/2
     this.camera+=((player.x+enemy.x)/2-bias/scale-this.camera)*.10
-    const leftLimit=player.x-leftMargin+(480-this.leftPad)/scale
-    const rightLimit=enemy.x+rightMargin-(right-480)/scale
+    const leftLimit=leftActor.x-leftMargin+(480-this.leftPad)/scale
+    const rightLimit=rightActor.x+rightMargin-(right-480)/scale
     const aim=Math.max(rightLimit,Math.min(leftLimit,this.camera))
     const accent=p.skin==='jade'?heroes[player.hero].color:skins[p.skin].color
     const lift=this.vertical*scale,g=floor+lift
@@ -266,7 +268,7 @@ export class Art {
       c.fill()
       c.restore()
       this.fx.charge(c,f,f.id?'#ff513e':accent,reduced)
-      const rush=f.mode==='attack' && (f.move==='special'||f.move==='smash'||f.move==='rush'||f.move==='wheel'
+      const rush=f.mode==='attack' && (f.move==='special'||f.move==='smash'||f.move==='rush'||f.move==='advancePalm'||f.move==='advanceKick'||f.move==='wheel'
         ||f.move==='soar'||f.move==='nova'||f.move==='eject'||f.move==='slide'||f.move==='meteor'||f.move==='signature'&&f.hero==='swift')
         && Math.abs(f.frame-MOVES[f.move].startup)<6
       if(!reduced&&(f.mode==='dodge'||rush||f.mode==='attack'&&f.move==='dive'&&f.vy<0)){

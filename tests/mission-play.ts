@@ -77,7 +77,9 @@ export const challenge:Play=(frame,run,m)=>{
   }
   if(e.mode==='attack'&&e.frame>=9&&e.frame<MOVES[e.move].startup)return ['guard']
   const keys:Action[]=gap>110?['right']:[]
-  const cadence=run.mission.id==='healthy'?12:run.mission.id==='ink'?18:14
+  // New forward chords alter approach timing. The same unmodified mission
+  // goals are now verified with a slower, confirmed neutral/forward rhythm.
+  const cadence=run.mission.id==='healthy'||run.mission.id==='ink'?18:14
   if(frame%cadence===0&&(run.mission.id!=='wall'||gap<132)){
     const breakGuard=run.mission.id==='wall'&&!run.count
     keys.push(breakGuard?'heavy':p.meter>=100?'special':gap>108?'heavy':'light')

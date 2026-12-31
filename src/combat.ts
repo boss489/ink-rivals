@@ -1,3 +1,4 @@
+import {directionInfo,isThrow,directionThrow,horizontal,type DirectionMove} from './direction'
 import {Boundary, LEFT, RIGHT, MIN_DISTANCE} from './boundary'
 import { arts, heroes, routeInfo, airRoute, type ArtId, type Hero } from './roster'
 import type { Fighter, HitEvent, Input, MatchOptions, Mode, Move } from './types'
@@ -5,8 +6,16 @@ import type { Fighter, HitEvent, Input, MatchOptions, Mode, Move } from './types
 // All timings count simulation frames at 60 Hz, excluding impact freezes.
 // Reach is centre to centre (hand/foot extension plus the opposing hurtbox).
 export const THROW_ESCAPE_TICKS = 15
+export const ROUND_TICKS=99*60
 export const MOVES = {
   grab:      { startup: 13, active: 3, recovery: 28, reach: 90,  damage: 16, push: 52, stun: 30, pressure: 0,   step: 6 },
+  advancePalm:{ startup: 9, active: 4, recovery: 17, reach: 112, damage: 9, push: 10, stun: 18, pressure: 22, step: 42 },
+  advanceKick:{ startup: 20, active: 5, recovery: 27, reach: 143, damage: 17, push: 46, stun: 23, pressure: 55, step: 32 },
+  retreatHook:{ startup: 10, active: 4, recovery: 18, reach: 126, damage: 9, push: 12, stun: 19, pressure: 24, step: -12 },
+  retreatKick:{ startup: 18, active: 5, recovery: 29, reach: 155, damage: 17, push: 43, stun: 23, pressure: 53, step: -25 },
+  pushThrow:  { startup: 15, active: 3, recovery: 29, reach: 93, damage: 14, push: 72, stun: 30, pressure: 0, step: 14 },
+  reverseThrow:{ startup: 14, active: 3, recovery: 30, reach: 92, damage: 16, push: 50, stun: 30, pressure: 0, step: 5 },
+  tripThrow:  { startup: 12, active: 3, recovery: 32, reach: 88, damage: 12, push: 22, stun: 42, pressure: 0, step: 3 },
   signature: { startup: 11, active: 4, recovery: 21, reach: 125, damage: 12, push: 14, stun: 19, pressure: 33,  step: 16 },
   lowHook:   { startup: 8,  active: 4, recovery: 17, reach: 122, damage: 7,  push: 8,  stun: 19, pressure: 20,  step: 28 },
   heel:      { startup: 14, active: 4, recovery: 25, reach: 132, damage: 14, push: 39, stun: 24, pressure: 53,  step: 16 },
@@ -49,6 +58,13 @@ export const MOVES = {
 type Level = 'high' | 'mid' | 'low' | 'overhead'
 const STRIKES: Record<Move, {level: Level, bottom: number, top: number}> = {
   grab:      { level: 'mid',      bottom: 52,  top: 109 },
+  advancePalm:{ level: 'mid', bottom: 64, top: 111 },
+  advanceKick:{ level: 'overhead', bottom: 48, top: 135 },
+  retreatHook:{ level: 'mid', bottom: 64, top: 117 },
+  retreatKick:{ level: 'mid', bottom: 65, top: 110 },
+  pushThrow:  { level: 'mid', bottom: 52, top: 109 },
+  reverseThrow:{ level: 'mid', bottom: 52, top: 109 },
+  tripThrow:  { level: 'low', bottom: 13, top: 70 },
   signature: { level: 'mid',      bottom: 70,  top: 102 },
   lowHook:   { level: 'mid',      bottom: 52,  top: 82 },
   heel:      { level: 'overhead', bottom: 45,  top: 130 },
@@ -112,7 +128,7 @@ const OPPONENTS = [
 ] as const
 
 class Actor implements Fighter {
-  readonly face: 1 | -1
+  face: 1 | -1
   readonly id: 0 | 1
   readonly maxHp: number
   x: number
@@ -181,7 +197,7 @@ class Actor implements Fighter {
   }
 
   get reach(){
-    if(this.move==='grab')return this.hero==='titan'?108:90
+    if(isThrow(this.move))return MOVES[this.move].reach+(this.hero==='titan'?(this.move==='grab'?18:13):0)
     if(this.move==='special')return FINISHERS[this.hero].reach
     if(this.move==='signature')return SIGNATURES[this.hero].reach
     return MOVES[this.move].reach+(this.id?0:heroes[this.hero].reach)
@@ -232,7 +248,7 @@ const PLANS: Intent[][] = [
 // Practice keeps the novice opening, then demonstrates both guard heights.
 const PRACTICE: Intent[] = ['heavy', 'wait', 'sweep', 'back', 'airKick', 'wait', 'pair', 'wait']
 
-type Command = 'grab' | 'slot0' | 'slot1' | 'light' | 'heavy' | 'special' | 'left' | 'right' | 'sweep' | 'uppercut'
+type Command = DirectionMove | 'grab' | 'slot0' | 'slot1' | 'light' | 'heavy' | 'special' | 'left' | 'right' | 'sweep' | 'uppercut'
 
 export class Match {
   readonly boundary = new Boundary()
@@ -242,6 +258,20 @@ export class Match {
   tick = 0
   freeze = 0
   winner: 0 | 1 | null = null
+  decision=false
+  roundEndTick:number|null=null
+
+  // Only the regular campaign requests this after a simulation step. Drills
+  // and mission deadlines keep their existing rules. Equal vitality goes to
+  // the defending rival, as advertised before the round.
+  judgeRound(){
+    if(this.winner!==null||this.options.practice||this.tick<ROUND_TICKS)return false
+    this.winner=this.player.hp*this.enemy.maxHp>this.enemy.hp*this.player.maxHp?0:1
+    this.decision=true
+    this.roundEndTick=this.tick
+    this.clearInput()
+    return true
+  }
 
   notice = ''
   private noticeEnd = 0
@@ -298,7 +328,7 @@ export class Match {
     const feet = kind === 'jump' || kind === 'land' || kind === 'crash'
     const x = feet ? target.x : target.x + 18 * target.face
     const y = feet ? 0 : -(impact ?? target.height + (target.low ? 55 : 99))
-    this.events.push({ kind, target: target.id, x, y, move, damage, counter, ...(phase===undefined?{}:{phase}) })
+    this.events.push({ kind, target: target.id, x, y, move, damage, counter, dir:-target.face as 1|-1, ...(phase===undefined?{}:{phase}) })
   }
 
   private tip(text:string, duration=36) {
@@ -398,10 +428,16 @@ export class Match {
       command = null
     }
     const low = !this.jumpBuffer && (input.held.has('down') || this.lowTap)
-    if (pressed.has('light')) command = low ? 'sweep' : 'light'
-    if (pressed.has('heavy')) command = low ? 'uppercut' : 'heavy'
+    const dir=horizontal(p.face,input.held.has('left')||pressed.has('left'),input.held.has('right')||pressed.has('right'))
+    // Horizontal variants are openers, not a replacement for existing
+    // hitstop/cancel inputs. Up/down continue to win on diagonal chords.
+    const directional=p.free&&!this.jumpBuffer&&!low&&!input.held.has('up')
+    if (pressed.has('light')) command = low ? 'sweep' : directional&&dir==='forward'?'advancePalm':directional&&dir==='back'?'retreatHook':'light'
+    if (pressed.has('heavy')) command = low ? 'uppercut' : directional&&dir==='forward'?'advanceKick':directional&&dir==='back'?'retreatKick':'heavy'
     if (pressed.has('tech')) command = low ? 'slot1' : 'slot0'
-    if (pressed.has('grab')) command = 'grab'
+    if (pressed.has('grab')) {
+      command = low&&p.free?'tripThrow':directional&&dir==='forward'?'pushThrow':directional&&dir==='back'?'reverseThrow':'grab'
+    }
     if (pressed.has('special') && this.player.meter >= 100) command = 'special'
     if (command) {
       this.buffered = command
@@ -430,7 +466,7 @@ export class Match {
     f.avoided = false
     f.move = move
     f.launched = false
-    f.low = move === 'sweep' || move === 'uppercut' || move === 'slide' || move === 'lowHook'
+    f.low = move==='tripThrow' || move === 'sweep' || move === 'uppercut' || move === 'slide' || move === 'lowHook'
     // Aim once at windup. Both bodies continue to move under gravity and
     // the normal horizontal and vertical hit tests decide the result.
     if (move === 'soar' || f.high) {
@@ -451,7 +487,8 @@ export class Match {
       const target = f.id ? this.player : this.enemy
       if (target.height && target.mode === 'hurt') target.vy = Math.min(4, (100-target.height)*.1)
     } else if (move === 'skyFall') f.vy = 1
-    if (move === 'grab') this.tip(f.id ? '잡기!  점프 또는 잡기' : '잡기 시도', 17)
+    if (isThrow(move)) this.tip(f.id ? '잡기!  점프 또는 잡기' : directionInfo(move)?.name??'잡기 시도', 17)
+    else if(directionInfo(move))this.tip(directionInfo(move)!.name,22)
     if (move === 'airKick' || move === 'dive' || move === 'soar' || routeInfo(move)?.air) f.airStrike = move
     if (move === 'smash' || move === 'special' || move === 'nova') {
       f.meter = 0
@@ -498,10 +535,10 @@ export class Match {
   private follow(command:Command) {
     const p=this.player, move=p.move
     const since=p.frame-p.impactFrame
-    if (command==='left'||command==='right'||command==='grab'||!p.connected||p.nextHit||since<2) return
+    if (command==='left'||command==='right'||isThrow(command)||!p.connected||p.nextHit||since<2) return
     const canChain = move==='jab' || move==='cross' || move==='lowHook' || move==='sweep' ||
       move==='soar' || move==='airKick' || move==='skyPalm' || move==='signature' && p.hero==='ink' ||
-      move==='rush' || move==='reel' || move==='slide' || move==='flurry' || move==='airVault'
+      move==='rush' || move==='reel' || move==='slide' || move==='flurry' || move==='airVault'||move==='advancePalm'||move==='retreatHook'
     if (!canChain) return
     if (since>(p.high?20:10)) {
       this.tip('연계 늦음')
@@ -569,6 +606,10 @@ export class Match {
         if (heavy) next=command==='uppercut'?'uppercut':move==='slide'?'slideEnd':'heavy'
       }
       if (move==='flurry' && p.hitIndex===2 && heavy) next='flurryEnd'
+      if(move==='advancePalm'||move==='retreatHook'){
+        if(light)next=move==='advancePalm'?'cross':'jab'
+        if(heavy)next=command==='uppercut'?'uppercut':'signature'
+      }
     }
     if (next) {
       this.attack(p,next)
@@ -598,7 +639,7 @@ export class Match {
     const command = this.buffered
     const chase = p.mode === 'attack' && p.launched && this.enemy.height > 0
     if (this.jumpBuffer && (p.free || chase)) {
-      this.jump(p, this.jumpDir || (chase ? 1 : 0))
+      this.jump(p, this.jumpDir || (chase ? p.face : 0))
       p.launched = chase
       this.jumpBuffer = 0
       this.tapTime = 0
@@ -636,12 +677,12 @@ export class Match {
   // Drills always pass through the normal attack, movement and defence code.
   private spar(drill:NonNullable<MatchOptions['drill']>,gap:number) {
     const e=this.enemy
-    if (drill==='guard') {
-      if (gap>123) e.walk(-2)
-      else e.defend(false)
+    if (drill==='guard'||drill==='lowGuard') {
+      if (gap>123) e.walk(e.face*2)
+      else e.defend(false,drill==='lowGuard')
     } else if (drill==='idle' || drill==='power' || drill==='wall') {
       e.walk(gap>84?-2:0)
-    } else if (gap>84) e.walk(-2.6)
+    } else if (gap>84) e.walk(e.face*2.6)
     else if (--this.drillReady>0) e.walk(0)
     else {
       this.drillReady=72
@@ -659,7 +700,7 @@ export class Match {
       return
     }
     if(this.options.practice&&this.options.drill){
-      if(e.free)this.spar(this.options.drill,e.x-this.player.x)
+      if(e.free)this.spar(this.options.drill,Math.abs(e.x-this.player.x))
       return
     }
     if (this.antiAirCooldown) this.antiAirCooldown--
@@ -677,12 +718,12 @@ export class Match {
       this.enraged = true
       this.planIndex = this.intentTime = 0
     }
-    const diff = e.x - this.player.x
+    const diff = Math.abs(e.x - this.player.x)
     const p = this.player
     // Punish a prolonged passive guard. Walk into throw range first, then
     // commit to the same wind-up and escape window available to the player.
     if (!this.options.practice && id>0 && !this.grabCooldown && p.mode==='guard' && p.frame>=24 && diff<=136) {
-      if (diff>90) e.walk(-OPPONENTS[id].speed)
+      if (diff>90) e.walk(e.face*OPPONENTS[id].speed)
       else {
         this.attack(e,'grab')
         this.grabCooldown=185
@@ -744,7 +785,7 @@ export class Match {
       : intent === 'rush' || leap ? 190 : intent === 'sweep' ? 121 : 104
     if (intent === 'cover' || intent === 'back' || intent === 'wait') {
       if (id === 2 && intent === 'cover' && !this.intentTime && diff > 132) {
-        e.walk(-speed)
+        e.walk(e.face*speed)
         return
       }
       if (this.intentTime === 0) {
@@ -752,16 +793,16 @@ export class Match {
           + Math.floor(this.random() * 9)
       }
       if (intent === 'cover') e.defend(false, lowGuard)
-      else e.walk(intent === 'back' ? speed : 0)
+      else e.walk(intent === 'back' ? -e.face*speed : 0)
       if (--this.intentTime) return
     } else if (diff > range) {
-      e.walk(-speed)
+      e.walk(e.face*speed)
       return
     } else if (intent === 'airKick' || intent === 'dive') {
       this.airPlan = intent
-      this.jump(e, -1)
+      this.jump(e, e.face)
     } else if (intent === 'rush') {
-      if (diff > 120 && !e.dodgeCooldown) e.evade(-1)
+      if (diff > 120 && !e.dodgeCooldown) e.evade(e.face)
     } else {
       this.chain = intent === 'flurry' ? 2 : intent === 'pair' ? 1 : 0
       if (p.low && (intent === 'jab' || intent === 'pair' || intent === 'flurry')) this.attack(e, 'heavy')
@@ -884,9 +925,12 @@ export class Match {
         this.tip('벽 충돌', 14)
       } else this.tip('장벽 돌파', 30)
     }
-    if (e.x - p.x < MIN_DISTANCE) {
-      p.x = clamp((p.x + e.x - MIN_DISTANCE) / 2, LEFT, RIGHT - MIN_DISTANCE)
-      e.x = p.x + MIN_DISTANCE
+    // Ordinary movement cannot cross bodies. Only a completed reverse
+    // throw changes side; the same spacing rule applies in either order.
+    const left=p.face===1?p:e,right=left===p?e:p
+    if (right.x-left.x<MIN_DISTANCE) {
+      left.x=clamp((p.x+e.x-MIN_DISTANCE)/2,LEFT,RIGHT-MIN_DISTANCE)
+      right.x=left.x+MIN_DISTANCE
     }
   }
 
@@ -897,6 +941,7 @@ export class Match {
     if (!d.hp && this.options.practice && d.id === 0) d.hp = d.maxHp
     if (!d.hp) {
       this.winner = a.id
+      this.roundEndTick=this.tick
       d.enter('ko')
       d.velocity = 13 * a.face
       this.emit('ko', d, a.move)
@@ -919,7 +964,8 @@ export class Match {
     // Throws ignore both guard heights, but cannot loop through stun or
     // catch the first airborne, attacking or protected wake-up frame.
     if (d.grabLock || d.height || d.vy || !(d.free || d.mode === 'attack' || d.mode === 'charge')) return
-    if (d.mode === 'attack' && d.move === 'grab' && d.frame < MOVES.grab.startup + MOVES.grab.active) {
+    const move=a.move
+    if (d.mode === 'attack' && isThrow(d.move) && d.frame < MOVES[d.move].startup + MOVES[d.move].active) {
       this.escape(a,d)
       return
     }
@@ -929,14 +975,14 @@ export class Match {
     a.enter('throw',36)
     d.enter('caught')
     d.thrower = a.hero
-    d.move = 'grab'
+    d.move = move
     a.velocity = d.velocity = 0
     // A predictable grab opener can be broken, but only after a visible
     // attempt. Training opponents keep their selected behaviour.
     this.aiEscape = !this.options.practice && d.id === 1 && this.repetitions >= 2 &&
       this.random() < 0.32 + this.options.rival * 0.16
-    this.emit('catch',d,'grab')
-    this.tip(d.id ? heroes[a.hero].throwName : '잡기!  잡기 눌러 풀기', THROW_ESCAPE_TICKS)
+    this.emit('catch',d,move)
+    this.tip(d.id ? directionInfo(move)?.name??heroes[a.hero].throwName : '잡기!  잡기 눌러 풀기', THROW_ESCAPE_TICKS)
   }
 
   private resolveThrow(a:Actor,d:Actor) {
@@ -944,15 +990,25 @@ export class Match {
     if (this.techAttempt || this.aiEscape && d.frame === 12) {
       this.escape(a,d)
     } else if (a.frame === 24) {
-      const damage = a.id ? Math.round(16 * OPPONENTS[this.options.rival].power)
-        : Math.round((a.hero === 'titan' ? 23 : 16) * (this.options.gear === 'wraps' ? 1.1 : 1))
+      const move=a.move,variant=directionThrow(move)
+      const base=variant?MOVES[move].damage+(a.hero==='titan'?4:0):a.hero==='titan'?23:16
+      const damage=a.id?Math.round(base*OPPONENTS[this.options.rival].power):
+        Math.round(base*(this.options.gear==='wraps'?1.1:1))
+      if(move==='reverseThrow'){
+        const x=a.x
+        a.x=d.x;d.x=x
+        a.face=a.face===1?-1:1;d.face=d.face===1?-1:1
+        this.tapTime=this.tapSide=0
+      }
       a.combo = 1
       a.charge(18)
       d.charge(9)
       d.slamming = true
-      d.enter('down',30)
-      d.velocity = a.face * (a.hero === 'reed' ? 18 : a.hero === 'titan' ? 3 : 9)
-      this.emit('hit',d,'grab',damage,false,25)
+      d.enter('down',move==='tripThrow'?42:30)
+      d.velocity = a.face * (move==='pushThrow'?24:move==='reverseThrow'?13:move==='tripThrow'?2:a.hero==='reed'?18:a.hero==='titan'?3:9)
+      if(variant)this.boundary.hit(d,move,0)
+      this.emit('hit',d,move,damage,false,25)
+      if(move==='reverseThrow')this.tip('위치 교대 · 앞/뒤 반전',45)
       this.freeze = 8
       this.applyDamage(a,d,damage)
     }
@@ -997,7 +1053,7 @@ export class Match {
       a.avoided = true
       return
     }
-    if (move === 'grab') return this.takeHold(a,d)
+    if (isThrow(move)) return this.takeHold(a,d)
     a.connected = true
     a.impactFrame = a.frame
     if (d.mode === 'attack' && d.move === 'counter' && !d.armed &&

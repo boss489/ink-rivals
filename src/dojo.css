@@ -87,7 +87,7 @@
 .panel.drills{width:min(78cqw,140cqh);padding:3.6cqh 3.5cqw}
 .drills h2{margin-bottom:1.5cqh}
 .drills .arenas{margin-top:1.4cqh}
-.drills-list{grid-template-columns:repeat(4,1fr);margin-bottom:1.7cqh}
+.drills-list{grid-template-columns:repeat(5,1fr);margin-bottom:1.7cqh}
 .drills-list button{padding-inline:.3em}
 .drills-list button:is([data-go="drill-power"],[data-go="drill-wall"]):not(.active){color:var(--gold);border-bottom:2px solid}
 .actions .tech.branch,.actions .special.nova{opacity:1;box-shadow:0 0 10px #8bf7ffab}

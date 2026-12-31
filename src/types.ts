@@ -1,7 +1,8 @@
+import type {DirectionMove} from './direction'
 import type { ArtId, Hero, RouteMove } from './roster'
 export type Action = 'up'|'down'|'left'|'right'|'light'|'heavy'|'guard'|'special'|'tech'|'grab'
 export type Move = 'sweep'|'uppercut'|'airKick'|'dive'|'jab'|'cross'|'kick'|'heavy'|'special'|'smash'
-  |'grab'|'signature'|'lowHook'|'heel'|'skyPalm'|'skyFall'|'soar'|'eject'|'nova'|ArtId|RouteMove
+  |'grab'|'signature'|'lowHook'|'heel'|'skyPalm'|'skyFall'|'soar'|'eject'|'nova'|ArtId|RouteMove|DirectionMove
 export type Mode = 'crouch'|'jump'|'land'|'idle'|'walk'|'attack'|'guard'|'hurt'|'block'|'dodge'|'ko'|'stunned'|'throw'|'caught'|'down'|'charge'
 export type Skin = 'jade'|'gold'|'violet'|'frost'
 export type Gear = 'none'|'wraps'|'charm'|'boots'
@@ -41,9 +42,10 @@ export type HitEvent = {
   move: Move
   counter?:boolean
   phase?:number
+  dir?:1|-1 // horizontal impact direction, independent of player identity
 }
 export type TrainingSettings = { infiniteHealth:boolean, stationary:boolean }
 export type MatchOptions = {
   rival: number, gear: Gear, skill?:Skill, practice?:boolean, seed?:number,
-  hero?:Hero, arts?:[ArtId|null,ArtId|null], training?:TrainingSettings, drill?:'idle'|'guard'|'grab'|'strike'|'jump'|'power'|'wall'
+  hero?:Hero, arts?:[ArtId|null,ArtId|null], training?:TrainingSettings, drill?:'idle'|'guard'|'lowGuard'|'grab'|'strike'|'jump'|'power'|'wall'
 }

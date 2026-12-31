@@ -66,7 +66,7 @@ class Voice {
 // slower low-frequency pressure wave. Flight and floor hits have their own tails.
 function strike(v:Voice,big:boolean,m:Move|undefined,hero:Hero|undefined,counter:boolean){
   const superHit=m==='special'||m==='nova'||m==='smash'
-  const heavy=big||superHit||m==='grab'||m==='eject'||m==='skyFall'||m==='airMeteor'||m==='flurryEnd'
+  const heavy=big||superHit||(m==='grab'||m==='pushThrow'||m==='reverseThrow'||m==='tripThrow')||m==='eject'||m==='skyFall'||m==='airMeteor'||m==='flurryEnd'
   const quick=!heavy&&(m==='jab'||m==='flurry'||m==='rush')
   if(quick){
     v.grit(0,26,5100,1150,.54,.3)
@@ -115,6 +115,15 @@ function strike(v:Voice,big:boolean,m:Move|undefined,hero:Hero|undefined,counter
   }else if(m==='uppercut'||m==='vault'){
     v.grit(5,143,640,4600,.39,12,1.8)
     v.tone(6,82,255,590,.17,2)
+  }else if(m==='advancePalm'||m==='retreatHook'){
+    v.grit(3,85,2870,780,.49,4)
+    v.tone(7,80,390,155,.14,2)
+  }else if(m==='advanceKick'||m==='retreatKick'){
+    v.grit(3,155,2060,410,.54,8)
+    v.tone(15,120,330,92,.19,3)
+  }else if(m==='pushThrow'||m==='reverseThrow'||m==='tripThrow'){
+    v.grit(2,97,1420,295,.56,5)
+    v.tone(22,142,m==='tripThrow'?215:291,66,.26,3,'triangle')
   }else if(m==='grab'){
     v.grit(1,79,1270,380,.57,2)
     v.tone(36,138,231,72,.23,3,'triangle')

@@ -16,6 +16,9 @@ export function force(e:Contact){
     case 'hit':
       if(e.counter||e.move==='counter')return 7
       switch(e.move){
+        case 'advanceKick':case 'retreatKick':case 'pushThrow':case 'reverseThrow':return 6
+        case 'tripThrow':return 5
+        case 'advancePalm':case 'retreatHook':return 3
         case 'airTrio':return e.phase===2?6:4
         case 'airVault':return e.phase===1?6:4
         case 'airMeteor':return e.phase===1?7:4
@@ -40,7 +43,7 @@ export function kick(e:Contact,angle:number,h:number){
   if(phase>=1||!power)return
   const pulse=Math.max(0,1-phase)**2
   const travel=Math.cos(phase*Math.PI*1.7)*pulse*power
-  const dir=(e.target?1:-1)*(e.kind==='parry'?-1:1)
+  const dir=(e.dir??(e.target?1:-1))*(e.kind==='parry'?-1:1)
   const zoom=Math.min(.046,.006*power*pulse)
   const x=dir*Math.cos(angle)*travel*1.18
   const y=Math.sin(angle)*travel

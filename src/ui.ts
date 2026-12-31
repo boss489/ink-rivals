@@ -1,7 +1,8 @@
+import {directionalMoves} from './direction'
 import {heroes,arts,type Hero,type ArtId} from './roster'
 import {missions} from './missions'
 import {icon} from './icons'
-import {gears,skills,skins,products,rivals,stages,type Profile} from './progress'
+import {gears,skills,skins,products,rivals,stages,medals,medalMask,medalNames,masteryBonus,MASTERY_BONUS,type Profile} from './progress'
 
 
 export type Screen='roster'|'arts'|'missions'|'home'|'shop'|'gear'|'campaign'|'fight'
@@ -10,14 +11,21 @@ export const btn=(id:string,html:string,style='',label='')=>
 const square=(id:string,symbol:string,label:string)=>btn(id,icon(symbol),'square',label)
 const title=(en:string,ko:string)=>`<h2><small>${en}</small>${ko}</h2>`
 const balance=(p:Profile)=>`<div class="balance"><span>${icon('coin')}${p.coins}</span><span>${icon('gem')}${p.crystals}</span></div>`
-export function head(p:Profile,title:string){
-  return `<header>${square('home','back','홈으로')}<h1>${title}</h1>${balance(p)}</header>`
+export function head(p:Profile,title:string,extra=''){
+  return `<header>${square('home','back','홈으로')}<h1>${title}</h1>${extra}${balance(p)}</header>`
+}
+export function recommendedMission(p:Profile){
+  return p.wins===0?missions.slice(0,3).find(m=>!p.completed.includes(m.id)):undefined
 }
 export function home(p:Profile){
+  const next=recommendedMission(p)
+  const recommendation=next?btn('recommended',icon('practice')+'<span><small>첫걸음 · '+(missions.indexOf(next)+1)+'/3</small><b>'+next.name+' +'+next.coins+'코인</b></span>'+icon('arrow'),'recommendation'):
+    p.cleared===4||masteryBonus(p)>0?btn('mastery',icon('missions')+'<span><small>도전 기록</small><b>'+medals(p)+'/12 '+(masteryBonus(p)?' · 보상 받기':' · 다시 도전')+'</b></span>'+icon('arrow'),'recommendation'):''
   return `<header><button class="profile" data-go="roster"><img src="./ink.svg" alt=""><div><b>${heroes[p.hero].name}</b><em>${p.wins}승</em>
     <div>${rivals.map((_,i)=>'<i class="'+(i<p.cleared?'done':'')+'"></i>').join('')}</div>
     </div><span>격투가${icon('arrow')}</span></button><div class="row">${balance(p)}${btn('arts',icon('tech')+'특수기','square options accent')}${square('guide','book','조작법')}${btn('settings',icon('settings')+'설정','square options')}</div></header>
     <h1 class="sr">INK RIVALS</h1>
+    ${recommendation}
     <nav class="dock">
       ${btn('campaign',icon('fight')+'캠페인'+icon('arrow'),'primary')}
       ${btn('missions',icon('missions')+'미션<small>'+p.completed.length+' / '+missions.length+'</small>','dojo-link')}
@@ -27,17 +35,31 @@ export function home(p:Profile){
 
 export function campaign(p:Profile,id:number) {
   const r=rivals[id], first=p.cleared===id
-  return head(p,'캠페인')+`
+  return head(p,'캠페인',btn('mastery',icon('missions')+'도전 '+medals(p)+'/12','record-link'))+`
   <article class="chapter">
     <div class="stops">${rivals.map((r,n)=>btn('chapter-'+n,
       (p.cleared<n?icon('lock'):p.cleared>n?icon('check'):'')+(n===3?'BOSS':'0'+(n+1)),(id===n?'selected':'')+(p.cleared<n?' locked':''),'챕터 '+(n+1))).join('')}</div>
     <div class="intro"><small>${id===3?'FINAL BOSS':'CHAPTER 0'+(id+1)} <b>/</b> ${stages[r.stage]}</small>
-    <h2>${r.name} <em>${r.style}</em></h2><p>${r.hint}</p></div>
+    <h2>${r.name} <em>${r.style}</em></h2><p>${r.hint}</p><p class="round-rule">99초 · 판정은 남은 체력 비율 (동률은 도전자 패)</p></div>
     <div class="row">${btn('start','대결 시작'+icon('arrow'),'primary')}
       <div class="prize">${first?'첫 승리':'재승리'} 보상<span>${icon('coin')}${first?r.reward:40}${first?icon('gem')+([10,10,10,20][id]):''}</span></div>
     </div></article>`
 }
 
+export function mastery(p:Profile){
+  const bonus=masteryBonus(p)
+  return title('MASTERY','도전 기록')+`
+  <p class="medal-caption">챕터 재도전 · 각 조건 첫 달성 +${MASTERY_BONUS} 코인 (총 ${medals(p)}/12)</p>
+  <div class="medal-grid">${rivals.map((r,i)=>{
+    const m=p.mastery[i],mask=medalMask(m)
+    const metrics=[m.ticks===null?'—':(m.ticks/60).toFixed(1)+'초',m.hp?m.hp+'%':'—',m.combo?m.combo+'타':'—']
+    return '<section><b>'+r.name+'</b>'+medalNames.map((label,n)=>'<span class="'+(mask&(1<<n)?'earned':'')+'" aria-label="'+label+' '+metrics[n]+' '+(mask&(1<<n)?'달성':'미달성')+'">'+
+      ((mask&(1<<n)?icon('check'):'')+label.split(' ')[0]+' '+metrics[n])+'</span>').join('')+
+      btn('mastery-'+i,p.cleared>=i?'도전':'잠김','medal-replay')+'</section>'
+  }).join('')}</div>
+  <p class="medal-goals">${medalNames.join(' · ')}</p>
+  <div class="buttons">${bonus?btn('claim-mastery','보상 받기 +'+bonus+' 코인','primary'):'<button data-go="claim-mastery" class="primary" disabled>수령할 보상 없음</button>'}</div>`
+}
 export type InventoryTab='gear'|'skills'|'skins'
 export function loadout(p:Profile,tab:InventoryTab){
   const [items,owned,on] = tab==='skins'?[skins,p.ownedSkins,p.skin]:
@@ -102,6 +124,7 @@ export function settings(p:Profile,temporary:boolean){
 export function guide(paused:boolean,controls:Controls,pattern:string,fromPractice=false){
   const stick=controls==='joystick'
   return title('HOW TO PLAY','조작법')+`
+    ${btn('direction-guide','방향 기술표','guide-tab')}
     <div class="manual">
       <section><h3>${modes[controls]} · 홈 설정에서 변경</h3>
         <p><b>← →</b>${stick?'이동 · 같은 쪽 두 번 탭해 회피':'이동 · 두 번 눌러 회피'}</p>
@@ -124,6 +147,22 @@ export function guide(paused:boolean,controls:Controls,pattern:string,fromPracti
     </div><div class="buttons">${fromPractice?btn('practice-config','연습 설정으로 돌아가기','primary'):paused?btn('pause','돌아가기'):btn('drills','연습장 · '+pattern)+btn('missions','콤보 미션')+btn('practice-go','연습 시작'+icon('arrow'),'primary')}</div>`
 }
 
+export function directionGuide(){
+  const cell=(id:keyof typeof directionalMoves,detail:string)=>'<b>'+directionalMoves[id].name+'</b><small>'+detail+'</small>'
+  return title('MOVE LIST','방향 기술표')+`
+    ${btn('guide-basic','기본 조작','guide-tab')}
+    <p class="direction-lead">앞은 상대 쪽, 뒤는 상대 반대쪽. 방향을 누른 채 공격·잡기.</p>
+    <div class="direction-table" role="table" aria-label="방향 기술표">
+      <div role="row" class="head"><span>방향</span><span>약</span><span>강</span><span>잡기</span></div>
+      <div role="row"><b>중립</b><span>기본 연타</span><span>강 공격</span><span>고유 잡기</span></div>
+      <div role="row"><b>앞</b><span>${cell('advancePalm','파고들기')}</span><span>${cell('advanceKick','중단 내려차기')}</span><span>${cell('pushThrow','거리 벌리기')}</span></div>
+      <div role="row"><b>뒤</b><span>${cell('retreatHook','후퇴 훅')}</span><span>${cell('retreatKick','긴 반격 차기')}</span><span>${cell('reverseThrow','위치 교대')}</span></div>
+      <div role="row"><b>↓</b><span>쓸기</span><span>어퍼컷</span><span>${cell('tripThrow','긴 다운')}</span></div>
+      <div role="row"><b>↑</b><span>점프킥</span><span>급강하</span><span>사용 불가</span></div>
+    </div>
+    <p class="direction-foot">중단은 앉은 가드를 뚫고 서서 가드 가능 · 대각선 위/아래 우선 · ↓+기술 B 유지.</p>`
+}
+
 export function practiceSetup(p:Profile,pattern:string,stage:string,fromPause=false) {
   const toggle=(key:'infiniteHealth'|'stationary',label:string,detail:string)=>
     `<button data-go="training-${key}" aria-pressed="${p.training[key]}" class="training-toggle">
@@ -144,20 +183,21 @@ export function pause(inMission:boolean,loadout:[ArtId|null,ArtId|null],training
     <div class="buttons">${btn(inMission?'missions':'home',inMission?'미션 목록':icon('home')+'홈')}${btn('guide','조작법')}${training?btn('practice-config','연습 설정'):''}${btn('retry','재시작')}${btn('resume','계속','primary')}</div>`
 }
 
-export function result(id:number,practice:boolean,won:boolean,best:number,loot:{coins:number,crystals:number,first:boolean}){
+export function result(id:number,practice:boolean,won:boolean,best:number,loot:{coins:number,crystals:number,first:boolean},decision=false,bonus=0){
   const clear=loot.first&&id===3
   const next=won&&id<3&&!practice
   return `<div class="result">
     <small>${practice?'PRACTICE':clear?'ALL CLEAR':'CHAPTER 0'+(id+1)} &nbsp; / &nbsp; VS ${rivals[id].name}</small>
     <strong class="${won?'win':''}">${won?'VICTORY':'DEFEAT'}</strong>
-    <h3>${practice?'연습 완료':clear?'모든 챕터 정복!':won?'승리':'패배'} &nbsp;·&nbsp; 최고 ${best}연타</h3>
+    <h3>${practice?'연습 완료':decision?won?'시간 종료 · 판정승':'시간 종료 · 판정패':clear?'모든 챕터 정복!':won?'승리':'패배'} &nbsp;·&nbsp; 최고 ${best}연타</h3>
     ${loot.coins?`<p class="loot">${loot.first?'첫 승리':'재승리'} 보상 ${icon('coin')} +${loot.coins} ${loot.crystals?icon('gem')+' +'+loot.crystals:''}</p>`:
     '<p>'+(practice?'연습에서는 보상이 지급되지 않습니다.':rivals[id].hint)+'</p>'}
+    ${bonus&&!practice?'<p class="result-medal">홈 또는 캠페인 도전 기록 · 수령 가능 +'+bonus+' 코인</p>':''}
     <div class="buttons">${btn('home',icon('home')+'홈')}${btn('gear','장비')}${btn('retry',icon('retry')+'재경기',next?'':'primary')}${next?btn('next','다음 챕터'+icon('arrow'),'primary'):''}</div>
   </div>`
 }
 
-export function battle(id:number,practice:boolean,controls:Controls,hero:Hero) {
+export function battle(id:number,practice:boolean,controls:Controls,hero:Hero,timed=false) {
   const bars=(side:string,name:string)=>`
     <div class="stats ${side}">
       <div class="names"><b>${name}</b><em></em></div>
@@ -166,7 +206,7 @@ export function battle(id:number,practice:boolean,controls:Controls,hero:Hero) {
     </div>`
   const pad=(id:string,label:string,short='')=>`<button class="pad ${id}" data-action="${id}" aria-label="${label}">${icon(id)}${short?'<span>'+short+'</span>':''}</button>`
   return `
-    <div class="hud">${bars('player',heroes[hero].name)}${square('pause','pause','일시 정지')}${bars('enemy',rivals[id].name)}</div>
+    <div class="hud">${bars('player',heroes[hero].name)}<div class="fight-center">${square('pause','pause','일시 정지')}${timed?'<div id="round-time" role="timer" aria-label="남은 경기 시간">99</div>':''}<div id="facing-hint" aria-label="현재 앞 방향">앞 →</div></div>${bars('enemy',rivals[id].name)}</div>
     <div id="callout"></div><div id="chain"></div><div id="notice"></div><div id="route"></div>
     ${practice?'<div id="coach"></div>':''}
     ${controls==='joystick'?`<div class="move joystick" role="group" aria-label="가상 조이스틱" data-direction="neutral">

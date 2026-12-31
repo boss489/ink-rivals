@@ -1,3 +1,4 @@
+import {isThrow} from './direction'
 import {force,kick,type Contact as Burst} from './impact'
 import {MOVES} from './combat'
 import {arts,type Hero} from './roster'
@@ -8,6 +9,13 @@ const {PI,sin,cos,max,min}=Math
 const TAU=2*PI, ink='#130e26', ivory='#fffbd6'
 const mix=(x:number)=>max(0,min(1,x))
 const moves:Record<Move,{angle:number,tint:string,size:number}>={
+  advancePalm:{angle:-.07,tint:'#8effd6',size:1.08},
+  advanceKick:{angle:1.16,tint:'#ffe48a',size:1.22},
+  retreatHook:{angle:.43,tint:'#93d6ff',size:1.03},
+  retreatKick:{angle:-.52,tint:'#e8adff',size:1.23},
+  pushThrow:{angle:.09,tint:'#ffd473',size:1.28},
+  reverseThrow:{angle:1.12,tint:'#9effde',size:1.35},
+  tripThrow:{angle:1.41,tint:'#ffb174',size:1.19},
   grab:{angle:1.39,tint:'#ffac55',size:1.17},
   signature:{angle:-.38,tint:'#ffe786',size:1.12},
   lowHook:{angle:-.57,tint:'#8afbc1',size:.85},
@@ -306,7 +314,7 @@ function impact(c:Pen,e:Burst,accent:string,reduced:boolean,hero:Hero,behind=fal
   if(!fade)return
   c.save()
   c.translate(e.x,e.y)
-  c.scale((e.target?1:-1)*factor,factor)
+  c.scale((e.dir??(e.target?1:-1))*factor,factor)
   if(e.kind==='catch'){
     c.globalAlpha=fade
     for(let i=0;i<4;i++){
@@ -428,10 +436,10 @@ export class Effects {
   emit(e:HitEvent){
     if(e.kind==='charge')return
     if(e.kind==='full'){
-      this.ready={...e,x:e.x+(e.target?18:-18),age:0,finish:false}
+      this.ready={...e,x:e.x+18*(e.dir??(e.target?1:-1)),age:0,finish:false}
       return
     }
-    if(e.kind==='crash'||e.kind==='hit'&&e.move==='grab'){
+    if(e.kind==='crash'||e.kind==='hit'&&isThrow(e.move)){
       this.crater={...e,age:0,finish:false}
       if(e.kind==='crash'){
         this.impulse=this.crater
@@ -440,7 +448,7 @@ export class Effects {
     }
     if(e.kind==='wall'){
       // Match the outside face projected by Art.fight.
-      this.add({...e,x:e.x+(e.target?42:-42),age:0,finish:false})
+      this.add({...e,x:e.x+42*(e.dir??(e.target?1:-1)),age:0,finish:false})
       return
     }
     if(e.kind==='breach'||e.kind==='special'||e.kind==='whiff'||e.kind==='cast')return
@@ -584,7 +592,7 @@ export class Effects {
       if(this.bursts.some((b,j)=>j>i&&e.target===b.target&&b.kind!=='jump'&&b.kind!=='land'))continue
       const label=e.kind==='hit'?(e.counter?'COUNTER  ':'')+e.damage:
         e.kind==='catch'?'GRAB!':e.kind==='tech'?'ESCAPE!':e.kind==='parry'?'PARRY!':e.kind==='break'?'BREAK!':e.kind==='dodge'?'DODGE':'GUARD'
-      const f=e.target?enemy:player,dir=e.target?1:-1
+      const f=e.target?enemy:player,dir=e.dir??(e.target?1:-1)
       const airborne=f.height>8||e.y< -145
       c.save()
       c.translate(f.x+dir*(airborne?91:51),max(top,-f.height-(f.low?106:170)-min(14,e.age)))

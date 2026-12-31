@@ -1,3 +1,4 @@
+import {directionInfo,isThrow} from './direction'
 import type {Match} from './combat'
 import {MOVES,THROW_ESCAPE_TICKS} from './combat'
 import type {HitEvent} from './types'
@@ -14,7 +15,7 @@ export class Coach {
 
   hint(m:Match,events:HitEvent[]){
     const {player:p,enemy:e,tick}=m
-    const distance=e.x-p.x
+    const distance=Math.abs(e.x-p.x)
     const tell=(text:string,frames=78)=>{
       this.feedback=text
       this.until=tick+frames
@@ -50,6 +51,8 @@ export class Coach {
         if(route){
           const phase=(event.phase??0)+1
           tell(route.name+' '+phase+'/'+route.hits+(event.move==='airVault'&&phase===2?' · 띄웠다면 강으로 찍기':event.move==='slideEnd'?' · ↑약 추격':' 적중'))
+        }else if(directionInfo(event.move)){
+          tell(directionInfo(event.move)!.name+' 적중! '+(event.move==='reverseThrow'?'위치 교대 · 앞/뒤 반전':event.move==='pushThrow'?'거리를 벌렸어요':event.move==='tripThrow'?'상대 착지 후 접근':event.move==='advanceKick'?'중단 내려차기 · 서서 막을 수 있어요':event.move==='retreatKick'?'거리 유지 후 가드':'약으로 연계하거나 가드하세요'))
         }else if(event.move==='flurry'&&p.hitIndex===2)tell('연타권 3타 적중 · 강으로 쇄연장')
         else if(event.move==='grab')tell('잡기 성공! 일어날 때는 잠시 무적입니다.')
         else if(event.move==='eject')tell(m.boundary.fracture?'벽차기! 다시 거리를 좁히세요.':'벽까지 날려 보내면 새 전장이 열립니다.')
@@ -83,7 +86,7 @@ export class Coach {
       if(p.move==='skyPalm')return '강은 강타 · 기술은 벽차기'+(p.meter===100?' · 필살은 폭발':'')
     }
     if(p.mode==='caught')return p.frame<THROW_ESCAPE_TICKS?'지금 잡기를 눌러 풀기!':'잡기 풀기가 늦었어요.'
-    if(e.mode==='attack'&&e.move==='grab')return '잡기! 점프로 피하거나 잡기로 풀기'
+    if(e.mode==='attack'&&isThrow(e.move))return '잡기! 점프로 피하거나 잡기로 풀기'
     if(e.mode==='attack'&&e.move==='sweep'&&e.frame<MOVES.sweep.startup)return '하단 공격! ↑로 뛰거나 ↓ + 가드'
     if(e.height>15&&e.mode!=='hurt')return '서서 막거나 ↓ + 강으로 받아치세요.'
     if(p.mode==='guard'&&p.low)return '하단 방어 중 · 공중킥은 서서 방어'
@@ -94,14 +97,15 @@ export class Coach {
     if(m.options.drill==='power')return p.meter<100?'멈춰서 기 충전 버튼을 길게 누르세요.':'필살을 탭하거나 ↓강 → ↑기술 → 필살'
     if(m.options.drill==='wall'&&!m.boundary.fracture)return '벽에 몰아 필살 또는 ↓강 → ↑기술 → 기술'
     if(tick>=260&&tick<355&&!this.linked)return '↓ + 강으로 띄우고 ↑ + 약으로 추격!'
-    if(m.options.training?.stationary)return distance>MOVES.heavy.reach?'정지 상대에게 가까이 이동하세요.':'정지 상대 · 기술 A / ↓ + 기술 B로 연습하세요.'
+    if(m.options.training?.stationary)return distance>MOVES.heavy.reach?'정지 상대에게 가까이 이동하세요.':'정지 상대 · 앞/뒤 + 공격·잡기도 연습하세요.'
     if(e.meter>=100)return '상대 필살기가 옵니다. 가드하세요!'
+    if(m.options.drill==='lowGuard')return '앉아 가드 · 앞+강(쇄풍각) 중단으로 공략하세요.'
     if(m.options.drill==='guard')return '가까이에서 잡기로 가드를 뚫으세요.'
     if(m.options.drill==='idle')return '↓강 → ↑기술 → 약 → 강으로 지면 강타'
     if(m.options.drill==='jump')return '점프하면 ↓ + 강으로 띄우세요.'
     if(m.options.drill==='grab')return '잡히는 순간 잡기를 누르세요.'
     if(!this.defended&&tick<260)return '첫 발차기를 가드로 막아 보세요.'
-    if(distance>MOVES.heavy.reach)return '오른쪽을 두 번 눌러 거리를 좁히세요.'
+    if(distance>MOVES.heavy.reach)return '상대 방향을 두 번 눌러 거리를 좁히세요.'
     if(!this.linked&&tick<520)return distance>MOVES.jab.reach?'약공격은 더 가까이에서 쓰세요.':'가까이에서 약 → 약 → 약'
     if(p.meter>=100&&!this.launched)return '노란 게이지가 찼어요. 필살기를 누르세요.'
     return p.pressure>=55?'빨간 게이지가 차면 가드가 깨집니다.':'맞기 직전에 가드로 튕겨 내세요.'

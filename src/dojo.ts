@@ -5,7 +5,7 @@ import {missions,type Mission,type MissionRun} from './missions'
 import {rivals,type Profile} from './progress'
 import type {MatchOptions} from './types'
 
-export const drills={free:'자유 대련',idle:'정지',guard:'가드',grab:'잡기',strike:'타격',jump:'점프',power:'기 충전',wall:'벽 돌파'}
+export const drills={free:'자유 대련',idle:'정지',guard:'서서 가드',lowGuard:'앉아 가드',grab:'잡기',strike:'타격',jump:'점프',power:'기 충전',wall:'벽 돌파'}
 export type Pattern=NonNullable<MatchOptions['drill']>|'free'
 export function opponents(pattern:Pattern,stage:number){
   return `<h2><small>SPARRING</small>연습장</h2>

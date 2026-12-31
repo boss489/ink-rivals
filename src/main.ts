@@ -1,3 +1,4 @@
+import {horizontal} from './direction'
 import {destinations} from './boundary'
 import '@fontsource/anton/latin-400.css'
 import '@fontsource/barlow-condensed/latin-800.css'
@@ -9,9 +10,9 @@ import {MissionRun,missions,claim,type Mission} from './missions'
 import {selectHero,buyArt,slotArt} from './progress'
 import {drills,opponents,board,roster,arsenal,verdict,groups,stepLabel,prerequisite,type Pattern} from './dojo'
 import {Art} from './art'
-import {Match,THROW_ESCAPE_TICKS} from './combat'
+import {Match,THROW_ESCAPE_TICKS,ROUND_TICKS} from './combat'
 import {TouchState,attachControls} from './input'
-import {rivals,MockBilling,Profiles,SAVE_KEY,equip,fulfill,products,settle,type BillingProvider} from './progress'
+import {rivals,MockBilling,Profiles,SAVE_KEY,equip,fulfill,products,settle,recordMastery,claimMastery,masteryBonus,type BillingProvider} from './progress'
 import {Sound} from './sound'
 import {Music,arenaMusic} from './music'
 import * as views from './ui'
@@ -26,7 +27,7 @@ const profiles=new Profiles({
   getItem:key=>localStorage.getItem(key),
   setItem:(key,value)=>localStorage.setItem(key,value)
 },matchMedia('(prefers-reduced-motion: reduce)').matches)
-type Panel='drills'|'settings'|'guide'|'pause'|'buy'|'result'|'practice'
+type Panel='drills'|'settings'|'guide'|'pause'|'buy'|'result'|'practice'|'mastery'
 let screen:views.Screen='home', panel:Panel|null=null
 let id=0, sku=0, busy=false, warning=false
 let tab:views.InventoryTab='gear'
@@ -97,7 +98,7 @@ function popup(next:Panel|null,html=''){
     return
   }
   const close=next==='pause'||next==='result'?'':views.closeButton
-  overlay.innerHTML='<div role="dialog" aria-modal="true" aria-label="'+({drills:'연습 상대',pause:'일시 정지',guide:'조작법',practice:'연습',settings:'설정',buy:'모의 구매',result:'경기 결과'}[next])+'" class="panel '+next+'">'+close+html+'</div>'
+  overlay.innerHTML='<div role="dialog" aria-modal="true" aria-label="'+({drills:'연습 상대',pause:'일시 정지',guide:'조작법',practice:'연습',mastery:'도전 기록',settings:'설정',buy:'모의 구매',result:'경기 결과'}[next])+'" class="panel '+next+'">'+close+html+'</div>'
   overlay.querySelector('button')?.focus({preventScroll:true})
 }
 function menu(where:Exclude<views.Screen,'fight'>){
@@ -155,7 +156,7 @@ function start(training:boolean,mission?:Mission){
   ui.className='fight'
   // Each match keeps its own layout, even if another tab changes settings.
   matchControls=profiles.current.controls
-  ui.innerHTML=views.battle(id,practice||!!run,matchControls,p.hero)
+  ui.innerHTML=views.battle(id,practice||!!run,matchControls,p.hero,!practice&&!run)
   art.frameControls(ui)
   ui.removeAttribute('data-state')
   ui.removeAttribute('data-stance')
@@ -229,6 +230,11 @@ async function navigate(go:string){
     lesson=missions.find(m=>go==='mission-'+m.id||go==='find-'+m.id)??lesson
     menu('missions')
   }
+  if(/^mastery-[0-3]$/.test(go)){
+    const n=Number(go.slice(8))
+    if(n>p.cleared){toast('이전 챕터에서 승리하면 열립니다.');return}
+    id=n;menu('campaign');return
+  }
   if(go.startsWith('chapter-')){
     const n=Number(go.split('-')[1])
     if(n>p.cleared){toast('이전 챕터에서 승리하면 열립니다.');return}
@@ -246,6 +252,25 @@ async function navigate(go:string){
   }
   switch(go){
     case 'home':menu('home');break
+    case 'recommended':{
+      const next=views.recommendedMission(p)
+      if(next){lesson=next;start(true,next)}
+      break
+    }
+    case 'mastery':popup('mastery',views.mastery(p));break
+    case 'claim-mastery':{
+      if(panel!=='mastery')break
+      busy=true
+      try{
+        const action=()=>profiles.update(claimMastery)
+        const bonus=navigator.locks?await navigator.locks.request(SAVE_KEY,action):action()
+        // Refresh the balance behind the panel without leaving the records.
+        const where=screen==='campaign'?'campaign':'home'
+        menu(where);popup('mastery',views.mastery(profiles.current))
+        toast(bonus?'도전 보상 +'+bonus+' 코인':'수령할 보상이 없습니다.')
+      }finally{busy=false}
+      break
+    }
     case 'roster':preview=p.hero;menu('roster');break
     case 'arts':menu('arts');break
     case 'missions':menu('missions');break
@@ -280,6 +305,10 @@ async function navigate(go:string){
     case 'guide':
       guideFromPractice=panel==='practice'
       popup('guide',views.guide(!!match,match?matchControls:p.controls,drills[pattern],guideFromPractice));break
+    case 'direction-guide':
+      if(panel==='guide')popup('guide',views.directionGuide());break
+    case 'guide-basic':
+      if(panel==='guide')popup('guide',views.guide(!!match,match?matchControls:p.controls,drills[pattern],guideFromPractice));break
     case 'settings':
       if(screen==='home')popup('settings',views.settings(p,profiles.temporary))
       break
@@ -430,18 +459,28 @@ function hud(m:Match){
     }
     group.style.setProperty('--pressure',String(f.pressure*.01))
   }
+  if(!practice&&!run){
+    const seconds=Math.max(0,Math.ceil((ROUND_TICKS-(m.roundEndTick??m.tick))/60))
+    write('#round-time',String(seconds).padStart(2,'0'))
+    el('#round-time').classList.toggle('urgent',seconds<=10)
+  }
   const stance=m.player.height>0?'air':m.player.low?'low':'standing'
   const f=m.player
   const airLink=stance==='air'&&f.mode==='attack'&&f.clean&&m.enemy.height>0&&
     (f.move==='airKick'||f.move==='skyPalm'||f.move==='airVault'&&!f.nextHit)?f.move:''
-  if(ui.dataset.stance!==stance||ui.dataset.link!==airLink){
+  const dir=stance==='standing'&&f.free&&!input.held.has('up')&&!input.held.has('down')?
+    horizontal(f.face,input.held.has('left'),input.held.has('right')):'neutral'
+  ui.dataset.facing=f.face===1?'right':'left'
+  write('#facing-hint',f.face===1?'앞 →':'← 앞')
+  if(ui.dataset.stance!==stance||ui.dataset.link!==airLink||ui.dataset.direction!==dir){
+    ui.dataset.direction=dir
     ui.dataset.link=airLink
     ui.dataset.stance=stance
-    const [light,heavy]=airLink?[airLink==='airKick'?'장타':'착지','찍기']:stance==='air'?['공중킥','급강하']:stance==='low'?['쓸기','어퍼']:['약','강']
+    const [light,heavy]=airLink?[airLink==='airKick'?'장타':'착지','찍기']:stance==='air'?['공중킥','급강하']:stance==='low'?['쓸기','어퍼']:dir==='forward'?['돌진장','쇄풍각']:dir==='back'?['반보권','회신각']:['약','강']
     for(const [button,text] of [['light',light],['heavy',heavy]]){
       const pad=el('.pad.'+button)
       pad.querySelector('span')!.textContent=text
-      pad.setAttribute('aria-label',stance==='standing'?text+'공격':text==='어퍼'?'어퍼컷':text)
+      pad.setAttribute('aria-label',stance==='standing'&&dir==='neutral'?text+'공격':text==='어퍼'?'어퍼컷':text==='쇄풍각'?'쇄풍각 · 중단 내려차기':text)
     }
   }
   const slot=input.held.has('down')?1:0
@@ -478,7 +517,9 @@ function hud(m:Match){
   if(!run)write('#route',zone==='annex'?destinations[stage]:zone==='crossing'?(m.boundary.side===1?'→ ':'← ')+destinations[stage]:f.high?'고공 연계':f.mode==='attack'&&routeInfo(f.move)?routeInfo(f.move)!.name+' · '+(f.hitIndex+1)+' / '+routeInfo(f.move)!.hits:'')
   const caught=m.player.mode==='caught'
   const escape=caught&&m.player.frame<THROW_ESCAPE_TICKS
-  write('.grab span',escape?'풀기':caught?'늦음':'잡기')
+  const grabLabel=escape?'풀기':caught?'늦음':stance==='air'?'착지 후':stance==='low'&&f.free?'걸기':dir==='forward'?'밀치기':dir==='back'?'뒤집기':'잡기'
+  write('.grab span',grabLabel)
+  el('.grab').setAttribute('aria-label',grabLabel==='잡기'?'잡기와 풀기':grabLabel==='착지 후'?'공중에서는 잡기 불가':grabLabel)
   el('.grab').classList.toggle('escape',escape)
   write('#notice',caught&&!escape?'풀기 늦음':m.notice)
   if(id===3)el('.enemy').classList.toggle('enraged',m.enemy.hp<=m.enemy.maxHp/2)
@@ -503,7 +544,9 @@ function frame(m:Match){
     el('#chain').textContent='기 '+m.player.meter+' / 100'
     chainTime=48
   }
+  const previousWinner=m.winner
   const events=m.step(commands)
+  if(!practice&&!run)m.judgeRound()
   if(!climax&&!practice&&!run&&m.winner===null&&((id===3&&m.enemy.hp<=m.enemy.maxHp*.50)||m.player.hp<=m.player.maxHp*.25||m.enemy.hp<=m.enemy.maxHp*.25)){
     climax=true
     music.scene('climax')
@@ -524,12 +567,16 @@ function frame(m:Match){
         chainTime=45
       }
     }
-    if(e.kind==='ko'&&!run){
-      ui.dataset.state='ko'
-      loot=profiles.update(p=>settle(p,id,m.winner===0,practice))
-      checkStorage()
-      resetInput()
-    }
+  }
+  if(!run&&previousWinner===null&&m.winner!==null){
+    ui.dataset.state=m.decision?'decision':'ko'
+    loot=profiles.update(p=>{
+      const reward=settle(p,id,m.winner===0,practice)
+      recordMastery(p,id,m.winner===0,practice,m.tick,m.player.hp/m.player.maxHp*100,best,m.decision)
+      return reward
+    })
+    checkStorage()
+    resetInput()
   }
   if(run){
     run.update(m,events)
@@ -551,12 +598,12 @@ function frame(m:Match){
   }
   if(m.winner!==null){
     outro++
-    if(outro===20)el('#callout').textContent='K.O.'
+    if(outro===20)el('#callout').textContent=m.decision?'TIME':'K.O.'
     if(outro===84){
       el('#callout').textContent=''
       paint()
       music.finish(m.winner===0)
-      popup('result',views.result(id,practice,m.winner===0,best,loot))
+      popup('result',views.result(id,practice,m.winner===0,best,loot,m.decision,masteryBonus(profiles.current)))
     }
   }
 }

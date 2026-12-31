@@ -61,15 +61,48 @@ function starterKit():Dojo {
   return {hero:'ink',ownedHeroes:['ink','swift'],arts:['rush','rise'],ownedArts:['rush','rise'],completed:[]}
 }
 
+export const MASTERY_BONUS=25
+export const medalNames=['속전 (20초 이내)','여유 (체력 60% 이상)','연격 (4타 이상)'] as const
+export type Mastery={ticks:number|null,hp:number,combo:number,claimed:number}
+const blankMastery=():Mastery[]=>rivals.map(()=>({ticks:null,hp:0,combo:0,claimed:0}))
+export function medalMask(m:Mastery){
+  return (m.ticks!==null&&m.ticks<=1200?1:0)|(m.hp>=60?2:0)|(m.combo>=4?4:0)
+}
+const countBits=(n:number)=>Number(!!(n&1))+Number(!!(n&2))+Number(!!(n&4))
+export const medals=(p:Profile)=>p.mastery.reduce((n,m)=>n+countBits(medalMask(m)),0)
+export const masteryBonus=(p:Profile)=>MASTERY_BONUS*p.mastery.reduce((n,m)=>n+countBits(medalMask(m)&~m.claimed),0)
+function validMastery(p:Profile){
+  return Array.isArray(p.mastery)&&p.mastery.length===rivals.length&&p.mastery.every((m,i)=>m&&
+    (m.ticks===null||Number.isSafeInteger(m.ticks)&&m.ticks>0&&m.ticks<=99*60)&&
+    Number.isInteger(m.hp)&&m.hp>=0&&m.hp<=100&&Number.isInteger(m.combo)&&m.combo>=0&&m.combo<=8&&
+    Number.isInteger(m.claimed)&&m.claimed>=0&&m.claimed<=7&&(m.claimed&~medalMask(m))===0&&
+    (i<p.cleared||(m.ticks===null&&m.hp===0&&m.combo===0&&m.claimed===0)))
+}
+export function recordMastery(p:Profile,rival:number,won:boolean,practice:boolean,ticks:number,hp:number,combo:number,decision=false){
+  if(!won||practice||!Number.isInteger(rival)||!p.mastery[rival]||rival>=p.cleared||
+    !Number.isInteger(ticks)||ticks<1||ticks>99*60||!Number.isFinite(hp)||!Number.isInteger(combo)||combo<0)return
+  const m=p.mastery[rival]
+  if(!decision)m.ticks=Math.min(m.ticks??Infinity,ticks)
+  m.hp=Math.max(m.hp,Math.min(100,Math.max(0,Math.floor(hp))))
+  m.combo=Math.max(m.combo,Math.min(8,combo))
+}
+export function claimMastery(p:Profile){
+  const bonus=masteryBonus(p)
+  if(!bonus)return 0
+  for(const m of p.mastery)m.claimed=medalMask(m)
+  p.coins+=bonus
+  return bonus
+}
 export type Profile = Dojo & {
   version:1, cleared:number, coins:number, crystals:number, wins:number,
   gear:Gear, skill:Skill, ownedSkills:Skill[], skin:Skin, ownedGear:Gear[], ownedSkins:Skin[],
   receipts:Receipt[], sound:boolean, music:boolean, soundLevel:number, musicLevel:number, reduced:boolean, controls:'dpad'|'joystick',
   training:TrainingSettings
+  mastery:Mastery[]
 }
 export function fresh():Profile {
   return { ...starterKit(), version:1, cleared:0, coins:0, crystals:0, wins:0, gear:'none', skin:'jade',
-    skill:'standard', ownedSkills:['standard'], ownedGear:['none'], ownedSkins:['jade'], receipts:[], sound:true, music:true, soundLevel:100, musicLevel:60, reduced:false, controls:'dpad', training:{infiniteHealth:false,stationary:false} }
+    skill:'standard', ownedSkills:['standard'], ownedGear:['none'], ownedSkins:['jade'], receipts:[], sound:true, music:true, soundLevel:100, musicLevel:60, reduced:false, controls:'dpad', training:{infiniteHealth:false,stationary:false}, mastery:blankMastery() }
 }
 
 function isKnown<T extends object>(table:T, value:unknown): value is keyof T {
@@ -113,6 +146,10 @@ export function decode(raw:string):Profile {
     || !Array.isArray(p.receipts) || !p.receipts.every(validReceipt)
     || new Set(p.receipts.map(r=>r.sku)).size!==p.receipts.length
     || new Set(p.receipts.map(r=>r.transactionId)).size!==p.receipts.length) throw Error('invalid profile')
+  // Missing records are a legacy v1 save; keep all existing inventory and
+  // currency. A damaged reward ledger is not silently reset to grant twice.
+  if(!Object.hasOwn(p,'mastery'))p.mastery=blankMastery()
+  if(!validMastery(p))throw Error('invalid mastery')
   // A missing or unsupported input preference must not invalidate a v1 save.
   if (p.controls !== 'joystick') p.controls = 'dpad'
   // Legacy mute must remain quiet after the soundtrack is introduced.
