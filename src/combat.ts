@@ -11,7 +11,7 @@ export const MOVES = {
   grab:      { startup: 13, active: 3, recovery: 28, reach: 90,  damage: 16, push: 52, stun: 30, pressure: 0,   step: 6 },
   advancePalm:{ startup: 9, active: 4, recovery: 17, reach: 112, damage: 9, push: 10, stun: 18, pressure: 22, step: 42 },
   advanceKick:{ startup: 20, active: 5, recovery: 27, reach: 143, damage: 17, push: 46, stun: 23, pressure: 55, step: 32 },
-  retreatHook:{ startup: 10, active: 4, recovery: 18, reach: 126, damage: 9, push: 12, stun: 19, pressure: 24, step: -12 },
+  retreatHook:{ startup: 14, active: 4, recovery: 20, reach: 126, damage: 11, push: 15, stun: 19, pressure: 29, step: -12 },
   retreatKick:{ startup: 18, active: 5, recovery: 29, reach: 155, damage: 17, push: 43, stun: 23, pressure: 53, step: -25 },
   pushThrow:  { startup: 15, active: 3, recovery: 29, reach: 93, damage: 14, push: 72, stun: 30, pressure: 0, step: 14 },
   reverseThrow:{ startup: 14, active: 3, recovery: 30, reach: 92, damage: 16, push: 50, stun: 30, pressure: 0, step: 5 },
@@ -116,8 +116,8 @@ const FINISHERS:Record<Hero,{damage:number,reach:number,step:number,pressure:num
   reed:{damage:28,reach:211,step:24,pressure:74},
   kite:{damage:31,reach:120,step:110,pressure:75}
 }
-const GRAVITY = 0.44
-const JUMP_VELOCITY = 9.46 // 44 ticks, 106.5 units at the apex
+export const GRAVITY = 0.44
+export const JUMP_VELOCITY = 9.46 // 44 ticks, 106.5 units at the apex
 const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n))
 const DODGE_FRAMES = 20
 const OPPONENTS = [
@@ -352,6 +352,16 @@ export class Match {
 
   // Capture edges even while the animation is frozen. Buffer lifetimes,
   // cooldowns and double-tap windows all use the same non-frozen clock.
+  // The interface may offer a high route during the early input buffer,
+  // but never on a whiff, block, expired cancel or committed landing.
+  get highLink(): 'soar'|'skyPalm'|null {
+    const p=this.player,e=this.enemy
+    const since=p.frame-p.impactFrame
+    if(!p.high||p.mode!=='attack'||!p.height||!e.height||e.mode!=='hurt'||
+      e.slamming||this.landingLink||!p.connected||!p.clean||p.nextHit||since<0||since>20)return null
+    return p.move==='soar'||p.move==='skyPalm'?p.move:null
+  }
+
   private read(input: Input) {
     const { pressed } = input
     const p = this.player
@@ -680,8 +690,8 @@ export class Match {
     if (drill==='guard'||drill==='lowGuard') {
       if (gap>123) e.walk(e.face*2)
       else e.defend(false,drill==='lowGuard')
-    } else if (drill==='idle' || drill==='power' || drill==='wall') {
-      e.walk(gap>84?-2:0)
+    } else if (drill==='idle' || drill==='sky' || drill==='power' || drill==='wall') {
+      e.walk(gap>84?e.face*2:0)
     } else if (gap>84) e.walk(e.face*2.6)
     else if (--this.drillReady>0) e.walk(0)
     else {

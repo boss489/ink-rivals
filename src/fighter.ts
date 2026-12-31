@@ -308,7 +308,7 @@ const slideLauncher:Form={load:{...crouch,knee:[56,-24],ankle:[45,-7]},close:{..
 const techniques:Record<Exclude<Move,Base|'signature'>,Form>={
   advancePalm:{load:{...chamber.cross,rearHand:[-37,-85],rearElbow:[-23,-58]},close:{...inside.special,hand:[46,-87],rearHand:[65,-82]},far:pose([24,-55],[49,-85],[66,-110],[-19,-30],[-60,-7],[53,-37],[63,-7],[34,-70],[3,-95],[80,-89],[122,-92],.27,-8),joint:'rearHand',brush:[-.07,189,-9,20]},
   advanceKick:{load:pose([17,-68],[-5,-100],[-16,-128],[-18,-37],[-31,-7],[48,-128],[66,-181],[-42,-76],[-68,-97],[12,-77],[37,-97],-.17),close:{...leap,knee:[56,-117],ankle:[84,-75]},far:pose([30,-69],[-10,-93],[-24,-119],[-13,-35],[-28,-7],[69,-112],[113,-51],[-51,-85],[-77,-107],[12,-65],[42,-91],-.32),joint:'ankle',brush:[1.16,213,38,25]},
-  retreatHook:{load:{...ready,hip:[-18,-61],chest:[-25,-101],head:[-26,-129],rearHand:[-50,-83],rearElbow:[-38,-58]},close:{...inside.cross,hip:[-7,-65],chest:[-8,-101],rearElbow:[40,-80],rearHand:[65,-107]},far:pose([-15,-67],[-23,-101],[-21,-129],[-37,-37],[-64,-7],[31,-45],[48,-7],[-53,-75],[-71,-101],[52,-87],[102,-107],-.2,12),joint:'rearHand',brush:[.43,166,-38,17]},
+  retreatHook:{load:pose([-16,-65],[-32,-99],[-38,-125],[-29,-35],[-59,-7],[15,-37],[28,-7],[-55,-87],[-10,-103],[-15,-74],[-31,-57],-.24,-14),close:pose([-13,-65],[-6,-96],[-14,-124],[-44,-33],[-63,-7],[27,-41],[45,-7],[42,-105],[78,-100],[-30,-70],[-46,-89],-.08,16),far:pose([-9,-66],[18,-96],[8,-124],[-44,-36],[-70,-7],[31,-43],[48,-7],[69,-110],[123,-102],[-25,-80],[-56,-99],.13,18),joint:'rearHand',brush:[.08,205,49,23]},
   retreatKick:{load:{...ready,hip:[-22,-69],chest:[-36,-104],head:[-40,-130],knee:[24,-104],ankle:[6,-71]},close:{...headKick,knee:[61,-100],ankle:[81,-116]},far:pose([-16,-70],[-42,-102],[-57,-129],[-27,-38],[-61,-7],[69,-105],[133,-118],[-75,-83],[-92,-106],[-10,-67],[19,-98],-.42),joint:'ankle',brush:[-.52,224,-28,25]},
   pushThrow:{load:{...ready,hand:[44,-76],rearHand:[35,-92]},close:clasp,far:{...clasp,hand:[91,-91],rearHand:[85,-77]},joint:'hand',brush:[.08,87,-9,12]},
   reverseThrow:{load:{...pivot,hand:[31,-105],rearHand:[53,-81]},close:clasp,far:{...clasp,hand:[93,-87],rearHand:[82,-100]},joint:'rearHand',brush:[-.4,86,12,12]},
@@ -443,8 +443,14 @@ function extendedAttack(f:Fighter,action:Form,idle:Pose,distance:number,targetLo
   const low=m==='lowHook'||m==='heel'
   const origin=before?contact(before):low?crouch:rest
   const coil=before?ease((delta+6)/3):ease((tick+1)/(startup*.57))
-  const turn=turnKick?sin(PI*coil):0
-  const load=tween(tween(origin,action.load,coil),pivot,turn)
+  const spin=m==='retreatHook'
+  // Backspin windup turns the head/mask through the reverse side, coils
+  // the striking elbow across the body and then unfurls into a backhand.
+  // Facing is still the simulation facing, including after a reverse throw.
+  const spinTurn=sin(PI*clamp((tick+1)/startup))
+  const turn=spin?spinTurn:turnKick?sin(PI*coil):0
+  const backSpin=pose([-22,-69],[-41,-100],[-45,-130],[-19,-36],[-8,-7],[-55,-38],[-72,-11],[-12,-109],[-66,-93],[-42,-86],[-9,-66],-.27,-15)
+  const load=tween(tween(origin,action.load,coil),spin?backSpin:pivot,turn)
   const target=contact(action)
   const rise=ease((delta+1)/active)
   if(m==='special'&&f.hero==='titan'){
@@ -460,6 +466,16 @@ function extendedAttack(f:Fighter,action:Form,idle:Pose,distance:number,targetLo
     const sweep=1-ease(delta/(active-1))
     target.rearHand=offset(target.rearHand,sweep*5,sweep*69)
     target.rearElbow=offset(target.rearElbow,-sweep*13,sweep*59)
+  }else if(m==='skyPalm'&&f.high){
+    // A distinct rising palm in the high route; ordinary air palms keep
+    // their original contact form and all collision bands stay unchanged.
+    target.chest=offset(target.chest,-8,-15)
+    target.head=offset(target.head,-12,-13)
+    target.elbow=offset(target.elbow,-2,-20)
+    target.hand=offset(target.hand,3,-31)
+    target.rearAnkle=offset(target.rearAnkle,-16,8)
+    target.ankle=offset(target.ankle,-9,-16)
+    target.tilt-=.16
   }else if(m==='nova'){
     const through=ease(delta/3)
     target.rearHand=offset(target.rearHand,0,-25+33*through)
@@ -1319,9 +1335,9 @@ function projection(c:Ctx,p:Pose,a:Palette,f:Fighter,alpha:number,reduced:boolea
   if(directionInfo(m)&&!isThrow(m)){
     const origin=form(f)?.joint??'rearHand'
     c.translate(...p[origin])
-    const angle=m==='advancePalm'?-.07:m==='advanceKick'?1.16:m==='retreatHook'?.43:-.52
+    const angle=m==='advancePalm'?-.07:m==='advanceKick'?1.16:m==='retreatHook'?.08:-.52
     c.rotate(angle)
-    const length=m==='advanceKick'||m==='retreatKick'?155:115
+    const length=m==='retreatHook'?175:m==='advanceKick'||m==='retreatKick'?155:115
     for(let i=0;i<(reduced?1:3);i++){
       patch(c,i===0?a.glint:i===1?a.bright:a.shade,-length-i*16,-9-i*3,-23,-16-i*3,15,0,-26,12+i*4)
       crescent(c,a,-13-i*8,0,35+i*9,0,4+i,.44)
@@ -1339,6 +1355,18 @@ function projection(c:Ctx,p:Pose,a:Palette,f:Fighter,alpha:number,reduced:boolea
       crescent(c,a,-20-i*10,0,34+i*14+t,0,5+i,.42)
     }
     if(!reduced)for(const sign of [-1,1])patch(c,a.bright,-14,sign*26,-105,sign*45,-63,sign*11)
+  }else if(m==='skyPalm'&&f.high){
+    c.translate(...p.hand)
+    c.rotate(-.9)
+    const r=50+max(0,t)*2
+    crescent(c,a,-7,9,r,-.2,11,.76)
+    if(!reduced){
+      crescent(c,a,-42,16,r*1.42,-.12,5,.57)
+      for(const sign of [-1,1]){
+        patch(c,a.shade,5,0,-49,sign*22,-158,sign*47,-99,sign*11)
+        patch(c,a.bright,6,0,-35,sign*14,-143,sign*38,-86,sign*8)
+      }
+    }
   }else if(m==='nova'||m==='soar'||m==='eject'||m==='skyFall'&&f.high){
     const nova=m==='nova',side=m==='eject'
     const origin=side?p.ankle:m==='skyFall'?p.hand:p.rearHand
@@ -1553,6 +1581,28 @@ export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
   if(f.invuln>0)crescent(c,paint,-15,-71,88,0,3,.85)
   if(f.mode==='attack'&&f.move==='counter'&&!f.armed&&f.frame>=2&&f.frame<MOVES.counter.startup)
     crescent(c,trail,16,-87,58,-.12,6)
+  if(f.mode==='attack'&&f.move==='retreatHook'){
+    const n=f.frame/MOVES.retreatHook.startup
+    if(n>.15&&n<1.56){
+      c.save()
+      c.translate(p.hip[0],p.chest[1]+7)
+      const fade=ease((n-.15)/.24)*(1-ease((n-1.12)/.44))
+      c.globalAlpha*=fade*(reduced?.54:.82)
+      c.rotate(-.07)
+      c.scale(1,.44)
+      for(const [color,width,r] of [[paint.shade,17,86],[paint.bright,9,90],[paint.glint,3,92]] as const){
+        c.strokeStyle=color;c.lineWidth=width;c.beginPath()
+        const angle=-2.8+n*4.6
+        c.arc(0,0,r,angle,angle+2.18)
+        c.stroke()
+      }
+      if(!reduced){
+        c.globalAlpha*=.45;c.strokeStyle=paint.bright;c.lineWidth=3;c.beginPath()
+        c.arc(0,0,109,-3.2+n*4.8,-1.35+n*4.8);c.stroke()
+      }
+      c.restore()
+    }
+  }
   if (streak) {
     swipe(c,p,trail,f,streak,reduced)
     projection(c,p,trail,f,streak,reduced)

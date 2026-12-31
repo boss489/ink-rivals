@@ -115,7 +115,11 @@ function strike(v:Voice,big:boolean,m:Move|undefined,hero:Hero|undefined,counter
   }else if(m==='uppercut'||m==='vault'){
     v.grit(5,143,640,4600,.39,12,1.8)
     v.tone(6,82,255,590,.17,2)
-  }else if(m==='advancePalm'||m==='retreatHook'){
+  }else if(m==='retreatHook'){
+    v.grit(1,126,1450,5200,.46,7,1.5)
+    v.grit(16,102,2580,360,.55,4)
+    v.tone(12,112,380,106,.24,3,'triangle')
+  }else if(m==='advancePalm'){
     v.grit(3,85,2870,780,.49,4)
     v.tone(7,80,390,155,.14,2)
   }else if(m==='advanceKick'||m==='retreatKick'){

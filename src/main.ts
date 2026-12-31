@@ -466,7 +466,7 @@ function hud(m:Match){
   }
   const stance=m.player.height>0?'air':m.player.low?'low':'standing'
   const f=m.player
-  const airLink=stance==='air'&&f.mode==='attack'&&f.clean&&m.enemy.height>0&&
+  const airLink=f.high?m.highLink??'':stance==='air'&&f.mode==='attack'&&f.clean&&m.enemy.height>0&&
     (f.move==='airKick'||f.move==='skyPalm'||f.move==='airVault'&&!f.nextHit)?f.move:''
   const dir=stance==='standing'&&f.free&&!input.held.has('up')&&!input.held.has('down')?
     horizontal(f.face,input.held.has('left'),input.held.has('right')):'neutral'
@@ -476,7 +476,7 @@ function hud(m:Match){
     ui.dataset.direction=dir
     ui.dataset.link=airLink
     ui.dataset.stance=stance
-    const [light,heavy]=airLink?[airLink==='airKick'?'장타':'착지','찍기']:stance==='air'?['공중킥','급강하']:stance==='low'?['쓸기','어퍼']:dir==='forward'?['돌진장','쇄풍각']:dir==='back'?['반보권','회신각']:['약','강']
+    const [light,heavy]=airLink?[airLink==='airKick'?'장타':airLink==='soar'?'고공타':'착지','찍기']:stance==='air'?['공중킥','급강하']:stance==='low'?['쓸기','어퍼']:dir==='forward'?['돌진장','쇄풍각']:dir==='back'?['백스핀','회신각']:['약','강']
     for(const [button,text] of [['light',light],['heavy',heavy]]){
       const pad=el('.pad.'+button)
       pad.querySelector('span')!.textContent=text
@@ -487,8 +487,26 @@ function hud(m:Match){
   const key=m.options.arts?.[slot]
   const cd=Math.ceil(m.player.cooldowns[slot]/6)/10
   const label=key?arts[key].name:'미장착'
-  const high=f.high&&f.mode==='attack'&&(f.move==='soar'||f.move==='skyPalm')
+  const high=!!m.highLink
   const chase=f.launched&&m.enemy.height>0&&(f.mode==='attack'||f.mode==='jump'&&f.frame<14)
+  const sky=el('#sky-hud')
+  const altitude=Math.max(f.height,m.enemy.height)
+  const skyActive=f.high||m.enemy.high
+  sky.hidden=!skyActive&&!chase
+  if(!sky.hidden){
+    const phase=!skyActive?'띄우기 성공':m.enemy.slamming?(f.move==='eject'?'벽차기':f.move==='nova'?'초필살':'급강하'):high&&f.move==='skyPalm'?'고공 3타':high&&f.move==='soar'?'고공 2타':f.vy>0?'고공 상승':'착지'
+    const next=!skyActive?'↑ + 기술 추격':m.enemy.slamming?(f.move==='eject'?'벽 충돌 준비':'지면 착지 준비'):high&&f.move==='skyPalm'?'강 찍기 · 기술 벽':high&&f.move==='soar'?'약으로 고공 3타':'다음 연계는 착지 후'
+    const ratio=altitude/106.5
+    sky.dataset.height=String(Math.round(altitude))
+    sky.dataset.phase=phase
+    sky.style.setProperty('--alt',String(Math.min(1,altitude/390)))
+    write('#sky-stage',phase)
+    write('#sky-alt',ratio.toFixed(1)+'×')
+    write('#sky-next',next)
+  }else{
+    delete sky.dataset.height
+    delete sky.dataset.phase
+  }
   const airReady=stance==='air'&&key&&airRoute(key)&&!cd&&(f.mode==='jump'&&!f.airStrike||f.mode==='attack'&&['airKick','skyPalm'].includes(f.move)&&f.clean)
   const branch=high?'벽차기':chase?'↑추격':airReady?routeInfo(airRoute(key)!)!.short:''
   write('.tech span',branch||(cd?cd+'초':key?'기술 '+(slot?'B':'A'):'빈 슬롯'))

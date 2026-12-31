@@ -3,6 +3,8 @@ import { type Pen, TAU, seed, box, glow, line, poly, ramp } from './arena-ink'
 /** Camera and simulation coordinates projected into the 960-wide view. */
 export type ArenaView = {
   lift: number
+  skyHeight?:number
+  skySpeed?:number
   wallX: number
   otherWallX?: number
   wallY?: number
@@ -141,14 +143,17 @@ export function breach(c:Pen,stage:number,h:number,ground:number,v:ArenaView){
 /** The streaks follow altitude, so falling reverses their direction. */
 export function winds(c:Pen,h:number,g:number,time:number,v:ArenaView){
   if(v.reduced)return
-  if(v.lift>0){
+  const air=v.skyHeight??0
+  if(v.lift>0||air>35){
     c.save()
-    c.globalAlpha*=Math.min(1,v.lift/153)
+    c.globalAlpha*=Math.min(1,Math.max(v.lift/153,air/240))
+    const dir=(v.skySpeed??0)<0?-1:1
+    const speed=Math.min(28,Math.abs(v.skySpeed??0))
     for(let i=0;i<35;i++){
-      const x=i*197%960, y=(i*277+v.lift*(.64+.17*(i%6)))%(h+171)-48
+      const x=i*197%960, y=((i*277+air*(.64+.17*(i%6))+v.lift*.42)%(h+171))-48
       if(Math.abs(x-480)<156)continue
-      const len=28+13*(i%6)
-      poly(c,'#fff6d041',x,y,x+1.6,y-8,x+1,y-len)
+      const len=28+13*(i%6)+speed*2
+      poly(c,'#fff6d063',x,y,x+2.4,y-8*dir,x+1,y-len*dir)
       if(i%3===0){
         const s=x>480?1:-1
         poly(c,'#f3fff831',x,y,x+85*s,y-14,x+157*s,y-11,x+122*s,y-6,x+258*s,y-4)

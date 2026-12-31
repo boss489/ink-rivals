@@ -1,3 +1,4 @@
+import {skyFrame} from './sky-camera'
 import {LEFT, RIGHT} from './boundary'
 import {Effects} from './effects'
 import {heroes} from './roster'
@@ -15,6 +16,30 @@ function poly(c:Ctx,color:string, ...points:number[]){
   for(let i=0;i<points.length;i+=2) c.lineTo(points[i],points[i+1])
   c.closePath()
   c.fill()
+}
+// Separate vertical momentum silhouettes for the two fighters. The
+// strokes are behind the bodies and point opposite the real velocity.
+function aerialWake(c:Ctx,f:Fighter,accent:string,reduced:boolean){
+  if(!f.high||f.height<18||reduced)return
+  const direction=f.vy>=0?1:-1, speed=Math.min(32,Math.abs(f.vy))
+  const reach=43+speed*4.6, y=direction===1?0:-117
+  c.save()
+  c.translate(f.x,-f.height)
+  const opacity=.26+.44*Math.min(1,speed/19)
+  for(const side of [-1,1]){
+    c.save();c.scale(side,direction)
+    c.globalAlpha=opacity
+    poly(c,'#14253c',27,y*direction+7,47,y*direction+16,22,y*direction+reach,14,y*direction+reach*.57)
+    poly(c,accent,28,y*direction+11,40,y*direction+19,21,y*direction+reach*.92,17,y*direction+reach*.47)
+    poly(c,'#f5ffff',31,y*direction+15,35,y*direction+18,23,y*direction+reach*.7,20,y*direction+reach*.35)
+    c.globalAlpha*=.56
+    for(let i=0;i<2;i++){
+      const x=46+i*11,dy=12+i*13
+      poly(c,accent,x,y*direction+dy,x+3,y*direction+dy+7,x-11,y*direction+reach*.78)
+    }
+    c.restore()
+  }
+  c.restore()
 }
 function logo(){
   const sheet=document.createElement('canvas')
@@ -204,9 +229,10 @@ export class Art {
     // Track the lower feet. Only zoom out for the altitude difference so
     // the upper body stays below the HUD even after a missed follow-up.
     const low=Math.min(player.height,enemy.height)
-    const target=player.high||enemy.high?Math.max(0,low-38):0
-    this.vertical=Math.min(low+6,this.vertical+(target-this.vertical)*.32)
-    const limit=h*.548/((player.hero==='reed'||player.hero==='kite'?182:168)+Math.max(altitude-this.vertical,overhead))
+    const high=player.high||enemy.high
+    const cameraSky=skyFrame(h,low,altitude,this.vertical,high,overhead,player.hero==='reed'||player.hero==='kite'?182:168)
+    this.vertical=cameraSky.vertical
+    const limit=cameraSky.limit
     // A prone fighter extends a full head past the standing rear foot.
     // Lead the throw by a few frames so the head clears the grab control
     // without abruptly reframing the hit or shrinking the normal guard.
@@ -221,7 +247,7 @@ export class Art {
     const leftMargin=leftFlying?130:84+27*prone(leftActor)
     const rightMargin=flying?122:76+35*rightFall
     const fit=(right-this.leftPad)/(gap+leftMargin+rightMargin)
-    const desired=Math.min(1.4,h/375,fit,reduced||altitude>0?h/486:Infinity)
+    const desired=Math.min(1.4,h/375,fit,high?h/452:reduced||altitude>0?h/486:Infinity)
     this.zoom+=(desired-this.zoom)*(desired<this.zoom ? .14 : .075)
     const scale=Math.min(this.zoom,limit,fit)
     const bias=Math.min(1,Math.max(0,(gap-110)/170))*(this.leftPad+this.rightPad-960)/2
@@ -232,7 +258,8 @@ export class Art {
     const accent=p.skin==='jade'?heroes[player.hero].color:skins[p.skin].color
     const lift=this.vertical*scale,g=floor+lift
     const gate=match.boundary
-    const side=gate.fracture?gate.side:player.x+enemy.x>=960?1:-1
+    const flyingActor=leftFlying?leftActor:flying?rightActor:undefined
+    const side=gate.fracture?gate.side:flyingActor?.impactMove==='eject'?-flyingActor.face as -1|1:player.x+enemy.x>=960?1:-1
     const screenX=(x:number)=>480+(x-aim)*scale
     const wallX=screenX((side===1?RIGHT+42:LEFT-42)-gate.origin)
     this.fx.align(gate.origin)
@@ -240,8 +267,8 @@ export class Art {
     const top=h*.174
     const clipTop=reduced?top:this.fx.offset(c,h,player.hero,top)
     drawArena(c,stage,h,floor,reduced?0:t,reduced?0:(aim-480)/192,{
-      lift,wallX,otherWallX:screenX(side===1?LEFT-42:RIGHT+42),
-      wallY:gate.fracture?g-gate.height*scale:flying?g-(enemy.height+80)*scale:undefined,side,fracture:gate.fracture,travel:gate.travel,
+      lift,skyHeight:high?altitude:0,skySpeed:high?(player.height>=enemy.height?player.vy:enemy.vy):0,wallX,otherWallX:screenX(side===1?LEFT-42:RIGHT+42),
+      wallY:gate.fracture?g-gate.height*scale:flyingActor?g-(flyingActor.height+80)*scale:undefined,side,fracture:gate.fracture,travel:gate.travel,
       charge:player.mode==='charge'?Math.min(1,(player.frame+5)/20):0,chargeX:screenX(player.x),reduced
     })
     c.beginPath()
@@ -268,6 +295,7 @@ export class Art {
       c.fill()
       c.restore()
       this.fx.charge(c,f,f.id?'#ff513e':accent,reduced)
+      aerialWake(c,f,f.id?'#ff8469':accent,reduced)
       const rush=f.mode==='attack' && (f.move==='special'||f.move==='smash'||f.move==='rush'||f.move==='advancePalm'||f.move==='advanceKick'||f.move==='wheel'
         ||f.move==='soar'||f.move==='nova'||f.move==='eject'||f.move==='slide'||f.move==='meteor'||f.move==='signature'&&f.hero==='swift')
         && Math.abs(f.frame-MOVES[f.move].startup)<6

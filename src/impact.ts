@@ -18,7 +18,8 @@ export function force(e:Contact){
       switch(e.move){
         case 'advanceKick':case 'retreatKick':case 'pushThrow':case 'reverseThrow':return 6
         case 'tripThrow':return 5
-        case 'advancePalm':case 'retreatHook':return 3
+        case 'advancePalm':return 3
+        case 'retreatHook':return 5
         case 'airTrio':return e.phase===2?6:4
         case 'airVault':return e.phase===1?6:4
         case 'airMeteor':return e.phase===1?7:4

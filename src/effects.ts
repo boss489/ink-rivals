@@ -11,7 +11,7 @@ const mix=(x:number)=>max(0,min(1,x))
 const moves:Record<Move,{angle:number,tint:string,size:number}>={
   advancePalm:{angle:-.07,tint:'#8effd6',size:1.08},
   advanceKick:{angle:1.16,tint:'#ffe48a',size:1.22},
-  retreatHook:{angle:.43,tint:'#93d6ff',size:1.03},
+  retreatHook:{angle:.08,tint:'#a9e8ff',size:1.2},
   retreatKick:{angle:-.52,tint:'#e8adff',size:1.23},
   pushThrow:{angle:.09,tint:'#ffd473',size:1.28},
   reverseThrow:{angle:1.12,tint:'#9effde',size:1.35},
@@ -240,6 +240,7 @@ const specialAngle:Record<Hero,number>={ink:-.09,swift:-.19,titan:1.31,reed:-.07
 function direction(e:Burst,hero:Hero){
   if(e.kind==='wall'||e.kind==='breach')return 0
   if(e.kind==='crash')return PI/2
+  if(e.move==='skyPalm'&&e.y<-220)return -.9
   if(e.move==='signature')return signatureAngle[hero]
   if(e.move==='special')return specialAngle[e.target?hero:'ink']
   if(e.move==='airTrio')return [.36,-.51,1.14][e.phase??0]??1.14

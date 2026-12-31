@@ -5,7 +5,7 @@ import {missions,type Mission,type MissionRun} from './missions'
 import {rivals,type Profile} from './progress'
 import type {MatchOptions} from './types'
 
-export const drills={free:'자유 대련',idle:'정지',guard:'서서 가드',lowGuard:'앉아 가드',grab:'잡기',strike:'타격',jump:'점프',power:'기 충전',wall:'벽 돌파'}
+export const drills={free:'자유 대련',idle:'정지',sky:'고공 연계',guard:'서서 가드',lowGuard:'앉아 가드',grab:'잡기',strike:'타격',jump:'점프',power:'기 충전',wall:'벽 돌파'}
 export type Pattern=NonNullable<MatchOptions['drill']>|'free'
 export function opponents(pattern:Pattern,stage:number){
   return `<h2><small>SPARRING</small>연습장</h2>
@@ -14,7 +14,7 @@ export function opponents(pattern:Pattern,stage:number){
       btn('arena-'+i,(i===stage?icon('check'):'')+name,i===stage?'active':'')).join('')}</div>
     <div class="opponents drills-list">${Object.entries(drills).map(([key,name])=>
       btn('drill-'+key,(pattern===key?icon('check'):'')+name,pattern===key?'active':'')).join('')}</div>
-    <p>기 충전은 기 0으로, 나머지는 기 100으로 시작합니다.</p>`
+    <p>고공 연계: ↓강 → ↑기술 → 약 → 강. 기 충전은 기 0으로 시작합니다.</p>`
 }
 
 const price=(cost:number,gems=false)=>icon(gems?'gem':'coin')+cost

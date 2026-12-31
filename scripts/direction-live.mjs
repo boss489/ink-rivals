@@ -3,7 +3,7 @@ import {launch,phone,save} from './phone.mjs'
 import {audit} from './audit.mjs'
 const browser=await launch(),runs=[]
 const cases=[
- ['forward','light','돌진장'],['forward','heavy','쇄풍각'],['back','light','반보권'],
+ ['forward','light','돌진장'],['forward','heavy','쇄풍각'],['back','light','백스핀 블로'],
  ['back','heavy','회신각'],['forward','grab','전방투척'],['back','grab','반신던지기'],
  ['down','grab','발걸어넘기기']
 ]

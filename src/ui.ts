@@ -137,10 +137,10 @@ export function guide(paused:boolean,controls:Controls,pattern:string,fromPracti
       </section>
       <section><h3>자세별 기술</h3>
         <p><b>↓ + 약</b>쓸기 → 약 → 약 또는 강</p>
-        <p><b>↓ + 강</b>띄우기 · ↑약 추격 / ↑기술 고공</p>
+        <p><b>↓ + 강</b>적중 후 ↑+기술 고공 / ↑+약 일반</p>
         <p><b>공중</b>약 → 약 → 강 · 내려찍기</p>
         <p><b>기술</b>A 슬롯 · ↓ + 기술은 B 슬롯</p>
-        <p><b>고공</b>약 → 강 강타 / 기술 벽차기</p>
+        <p><b>고공</b>↑기술 → 약 → 강(찍기) / 기술(벽)</p>
         <p><b>기 충전</b>멈춰서 기 버튼 길게 누르기</p>
         <p><b>필살</b>완충 뒤 다시 탭 · 고공 초필살</p>
       </section>
@@ -156,7 +156,7 @@ export function directionGuide(){
       <div role="row" class="head"><span>방향</span><span>약</span><span>강</span><span>잡기</span></div>
       <div role="row"><b>중립</b><span>기본 연타</span><span>강 공격</span><span>고유 잡기</span></div>
       <div role="row"><b>앞</b><span>${cell('advancePalm','파고들기')}</span><span>${cell('advanceKick','중단 내려차기')}</span><span>${cell('pushThrow','거리 벌리기')}</span></div>
-      <div role="row"><b>뒤</b><span>${cell('retreatHook','후퇴 훅')}</span><span>${cell('retreatKick','긴 반격 차기')}</span><span>${cell('reverseThrow','위치 교대')}</span></div>
+      <div role="row"><b>뒤</b><span>${cell('retreatHook','회전 백핸드')}</span><span>${cell('retreatKick','긴 반격 차기')}</span><span>${cell('reverseThrow','위치 교대')}</span></div>
       <div role="row"><b>↓</b><span>쓸기</span><span>어퍼컷</span><span>${cell('tripThrow','긴 다운')}</span></div>
       <div role="row"><b>↑</b><span>점프킥</span><span>급강하</span><span>사용 불가</span></div>
     </div>
@@ -208,6 +208,10 @@ export function battle(id:number,practice:boolean,controls:Controls,hero:Hero,ti
   return `
     <div class="hud">${bars('player',heroes[hero].name)}<div class="fight-center">${square('pause','pause','일시 정지')}${timed?'<div id="round-time" role="timer" aria-label="남은 경기 시간">99</div>':''}<div id="facing-hint" aria-label="현재 앞 방향">앞 →</div></div>${bars('enemy',rivals[id].name)}</div>
     <div id="callout"></div><div id="chain"></div><div id="notice"></div><div id="route"></div>
+    <div id="sky-hud" hidden aria-label="고공 연계 안내">
+      <div class="sky-title"><b id="sky-stage"></b><span id="sky-alt" title="일반 점프 정점 대비 높이"></span></div>
+      <div class="sky-gauge" aria-hidden="true"><i></i></div><small id="sky-next"></small>
+    </div>
     ${practice?'<div id="coach"></div>':''}
     ${controls==='joystick'?`<div class="move joystick" role="group" aria-label="가상 조이스틱" data-direction="neutral">
       <div class="compass" aria-hidden="true">${['up','right','down','left'].map(dir=>icon(dir)).join('')}</div>

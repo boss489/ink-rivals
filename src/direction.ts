@@ -4,7 +4,7 @@ export type DirectionMove='advancePalm'|'advanceKick'|'retreatHook'|'retreatKick
 export const directionalMoves:Record<DirectionMove,{name:string,short:string,recipe:string,detail:string}>={
   advancePalm:{name:'돌진장',short:'돌진장',recipe:'앞 + 약',detail:'짧게 파고드는 손바닥. 적중 후 약으로 잇기.'},
   advanceKick:{name:'쇄풍각',short:'쇄풍각',recipe:'앞 + 강',detail:'전진 내려차기(중단). 앉은 가드는 맞고 서서 가드는 막음.'},
-  retreatHook:{name:'반보권',short:'반보권',recipe:'뒤 + 약',detail:'반 걸음 물러나며 훅. 짧은 반격용.'},
+  retreatHook:{name:'백스핀 블로',short:'백스핀',recipe:'뒤 + 약',detail:'반 걸음 물러나 몸을 회전시켜 백핸드 타격. 적중 후 연계.'},
   retreatKick:{name:'회신각',short:'회신각',recipe:'뒤 + 강',detail:'몸을 뒤로 빼고 긴 견제 차기. 앉거나 서서 막을 수 있음.'},
   pushThrow:{name:'전방투척',short:'밀치기',recipe:'앞 + 잡기',detail:'상대를 앞쪽 멀리 던져 거리를 벌리기.'},
   reverseThrow:{name:'반신던지기',short:'뒤집기',recipe:'뒤 + 잡기',detail:'상대를 등 뒤로 넘기고 서로의 위치 교대.'},

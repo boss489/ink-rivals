@@ -52,7 +52,7 @@ export class Coach {
           const phase=(event.phase??0)+1
           tell(route.name+' '+phase+'/'+route.hits+(event.move==='airVault'&&phase===2?' · 띄웠다면 강으로 찍기':event.move==='slideEnd'?' · ↑약 추격':' 적중'))
         }else if(directionInfo(event.move)){
-          tell(directionInfo(event.move)!.name+' 적중! '+(event.move==='reverseThrow'?'위치 교대 · 앞/뒤 반전':event.move==='pushThrow'?'거리를 벌렸어요':event.move==='tripThrow'?'상대 착지 후 접근':event.move==='advanceKick'?'중단 내려차기 · 서서 막을 수 있어요':event.move==='retreatKick'?'거리 유지 후 가드':'약으로 연계하거나 가드하세요'))
+          tell(directionInfo(event.move)!.name+' 적중! '+(event.move==='reverseThrow'?'위치 교대 · 앞/뒤 반전':event.move==='pushThrow'?'거리를 벌렸어요':event.move==='tripThrow'?'상대 착지 후 접근':event.move==='advanceKick'?'중단 내려차기 · 서서 막을 수 있어요':event.move==='retreatKick'?'거리 유지 후 가드':event.move==='retreatHook'?'회전 타격 · 약 또는 강 연결':'약으로 연계하거나 가드하세요'))
         }else if(event.move==='flurry'&&p.hitIndex===2)tell('연타권 3타 적중 · 강으로 쇄연장')
         else if(event.move==='grab')tell('잡기 성공! 일어날 때는 잠시 무적입니다.')
         else if(event.move==='eject')tell(m.boundary.fracture?'벽차기! 다시 거리를 좁히세요.':'벽까지 날려 보내면 새 전장이 열립니다.')
@@ -82,8 +82,11 @@ export class Coach {
     if(p.mode==='charge')return '충전 중 · 맞기 전에 손을 떼고 가드!'
     if(p.high&&p.mode==='attack'){
       if(p.move==='nova')return '초필살 · 하늘 가르기'
-      if(p.move==='soar')return '지금 약으로 한 번 더 띄우세요!'
-      if(p.move==='skyPalm')return '강은 강타 · 기술은 벽차기'+(p.meter===100?' · 필살은 폭발':'')
+      if(m.highLink==='soar')return '고공 추격 2타 · 약으로 3타!'
+      if(m.highLink==='skyPalm')return '고공 3타 · 강으로 지면 찍기 / 기술 벽차기'+(p.meter===100?' · 필살은 폭발':'')
+      if(e.slamming&&p.move==='eject')return '벽차기 · 충돌 후 다시 접근하세요.'
+      if(e.slamming&&p.move==='skyFall')return '급강하 · 착지 준비'
+      if(p.clean&&!e.slamming&&p.connected&&!m.highLink)return '고공 연계 종료 · 착지 후 다시 시도'
     }
     if(p.mode==='caught')return p.frame<THROW_ESCAPE_TICKS?'지금 잡기를 눌러 풀기!':'잡기 풀기가 늦었어요.'
     if(e.mode==='attack'&&isThrow(e.move))return '잡기! 점프로 피하거나 잡기로 풀기'
@@ -97,6 +100,7 @@ export class Coach {
     if(m.options.drill==='power')return p.meter<100?'멈춰서 기 충전 버튼을 길게 누르세요.':'필살을 탭하거나 ↓강 → ↑기술 → 필살'
     if(m.options.drill==='wall'&&!m.boundary.fracture)return '벽에 몰아 필살 또는 ↓강 → ↑기술 → 기술'
     if(tick>=260&&tick<355&&!this.linked)return '↓ + 강으로 띄우고 ↑ + 약으로 추격!'
+    if(m.options.drill==='sky')return '고공 연계: ↓강 → ↑기술 → 약 → 강'
     if(m.options.training?.stationary)return distance>MOVES.heavy.reach?'정지 상대에게 가까이 이동하세요.':'정지 상대 · 앞/뒤 + 공격·잡기도 연습하세요.'
     if(e.meter>=100)return '상대 필살기가 옵니다. 가드하세요!'
     if(m.options.drill==='lowGuard')return '앉아 가드 · 앞+강(쇄풍각) 중단으로 공략하세요.'
