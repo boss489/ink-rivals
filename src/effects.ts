@@ -17,6 +17,11 @@ const moves:Record<Move,{angle:number,tint:string,size:number}>={
   nova:{angle:1.24,tint:'#ffe65b',size:1.47},
   skyPalm:{angle:.75,tint:'#a4eaff',size:.92},
   skyFall:{angle:1.3,tint:'#ffc476',size:1.18},
+  airTrio:{angle:.36,tint:arts.wheel.color,size:1.17},
+  airVault:{angle:-1.21,tint:arts.vault.color,size:1.19},
+  airMeteor:{angle:1.34,tint:arts.meteor.color,size:1.39},
+  flurryEnd:{angle:-.08,tint:arts.flurry.color,size:1.29},
+  slideEnd:{angle:-1.12,tint:arts.slide.color,size:1.19},
   rush:{angle:-.09,tint:arts.rush.color,size:1},
   rise:{angle:-1.46,tint:arts.rise.color,size:1.11},
   quake:{angle:-1.12,tint:arts.quake.color,size:1.16},
@@ -229,6 +234,9 @@ function direction(e:Burst,hero:Hero){
   if(e.kind==='crash')return PI/2
   if(e.move==='signature')return signatureAngle[hero]
   if(e.move==='special')return specialAngle[e.target?hero:'ink']
+  if(e.move==='airTrio')return [.36,-.51,1.14][e.phase??0]??1.14
+  if(e.move==='airVault')return e.phase===1?-.44:-1.21
+  if(e.move==='airMeteor')return e.phase===1?1.34:-.62
   return moves[e.move].angle
 }
 

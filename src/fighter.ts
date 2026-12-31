@@ -1,7 +1,7 @@
 // Feet, fist and torso keyframes are authored in fight-space units. Positive X
 // is always forward. The simulation owns facing, contact and all frame counts.
 import { MOVES } from './combat'
-import { heroes, arts, type Hero, type ArtId } from './roster'
+import { heroes, arts, routeInfo, type Hero, type ArtId } from './roster'
 import type { Fighter, Gear, HitEvent, Move, Skin } from './types'
 
 type Point = [number, number]
@@ -287,7 +287,25 @@ const finishers:Record<Exclude<Hero,'ink'|'swift'>,Form>={
   reed:{load:chamber.smash,close:inside.special,far:{...lunge,rearHand:[126,-91]},joint:'rearHand',brush:[-.09,234,7,21]},
   kite:{load:chamber.dive,close:inside.dive,far:plunge,joint:'ankle',brush:[1.1,192,21,26]}
 }
+// Unique authored contact forms, including crossed rear kick, heel drop,
+// rising knee, spinning aerial knee and double-foot smash.
+const airTrioForms:Form[]=[
+ {load:{...tuck,knee:[44,-101],ankle:[11,-71]},close:pose([7,-70],[-17,-101],[-28,-129],[-31,-38],[-52,-56],[48,-85],[83,-51],[-55,-83],[-77,-108],[12,-89],[33,-115],-.24),far:pose([16,-65],[-15,-96],[-29,-123],[-25,-33],[-58,-55],[63,-77],[113,-58],[-56,-83],[-85,-101],[5,-79],[22,-110],-.3),joint:'ankle',brush:[.36,188,29,19]},
+ {load:{...tuck,hip:[19,-69],rearKnee:[-16,-98],rearAnkle:[-38,-65]},close:pose([8,-70],[-22,-93],[-31,-121],[40,-80],[78,-104],[-32,-35],[-57,-57],[-61,-84],[-77,-116],[0,-67],[19,-102],-.29),far:pose([18,-66],[-13,-99],[-26,-128],[61,-84],[110,-106],[-25,-40],[-59,-57],[-51,-86],[-84,-112],[6,-61],[29,-86],-.27),joint:'rearAnkle',brush:[-.51,199,-17,22]},
+ {load:{...tuck,head:[-24,-137],knee:[38,-123],ankle:[57,-154]},close:pose([-7,-76],[-33,-101],[-44,-129],[-26,-55],[-60,-45],[30,-54],[64,-6],[-62,-113],[-74,-144],[-5,-79],[18,-108],-.31),far:pose([13,-73],[-16,-96],[-29,-124],[-31,-48],[-66,-55],[50,-48],[89,-6],[-56,-101],[-80,-120],[-1,-79],[32,-108],-.18),joint:'ankle',brush:[1.14,212,47,27]}
+]
+const airVaultForms:Form[]=[
+ {load:{...tuck,knee:[39,-82],ankle:[11,-48]},close:{...leap,knee:[56,-114],ankle:[31,-85],rearAnkle:[-53,-54]},far:{...leap,hip:[25,-65],chest:[8,-104],head:[-2,-133],knee:[98,-123],ankle:[67,-88],rearKnee:[-12,-40],rearAnkle:[-52,-26]},joint:'knee',brush:[-1.21,171,-21,24]},
+ {load:{...tuck,rearKnee:[23,-105],rearAnkle:[-5,-72]},close:{...airTrioForms[1].close,rearAnkle:[82,-89]},far:{...airTrioForms[1].far,rearKnee:[69,-93],rearAnkle:[116,-119]},joint:'rearAnkle',brush:[-.7,195,-19,23]}
+]
+const airMeteorForms:Form[]=[
+ {load:{...tuck,hip:[12,-78],rearKnee:[-17,-88]},close:{...airVaultForms[0].close,knee:[62,-85],ankle:[42,-54]},far:{...airVaultForms[0].far,knee:[98,-92],ankle:[70,-54]},joint:'knee',brush:[-.62,165,-25,21]},
+ {load:{...tuck,knee:[55,-99],rearKnee:[22,-93],rearAnkle:[-9,-78]},close:pose([-22,-72],[-43,-106],[-56,-131],[27,-44],[61,-7],[40,-50],[79,-9],[-60,-87],[-81,-111],[-15,-79],[7,-110],-.2),far:pose([0,-73],[-25,-107],[-40,-132],[42,-48],[86,-7],[60,-48],[104,-7],[-59,-90],[-88,-117],[-6,-77],[14,-110],-.28),joint:'ankle',brush:[1.34,221,40,29]}
+]
+const flurryFinisher:Form={load:{...chamber.cross,rearHand:[-50,-96],rearElbow:[-35,-63]},close:{...lunge,rearElbow:[45,-88],rearHand:[-16,-98]},far:{...lunge,hip:[33,-56],chest:[75,-77],head:[85,-100],rearElbow:[117,-91],rearHand:[65,-104],hand:[37,-71],elbow:[19,-51]},joint:'rearElbow',brush:[-.08,194,17,27]}
+const slideLauncher:Form={load:{...crouch,knee:[56,-24],ankle:[45,-7]},close:{...lift,knee:[52,-109],ankle:[33,-82]},far:{...lift,chest:[12,-105],head:[12,-134],hip:[23,-65],knee:[89,-131],ankle:[62,-93],rearKnee:[-18,-36],rearAnkle:[-46,-7]},joint:'knee',brush:[-1.12,175,-39,24]}
 const techniques:Record<Exclude<Move,Base|'signature'>,Form>={
+  airTrio:airTrioForms[0],airVault:airVaultForms[0],airMeteor:airMeteorForms[0],flurryEnd:flurryFinisher,slideEnd:slideLauncher,
   grab:{
     load:{...ready,hand:[41,-62],elbow:[37,-96],rearElbow:[-14,-69],rearHand:[-48,-88]},
     close:clasp,far:{...clasp,chest:[34,-90],head:[49,-110],rearElbow:[62,-68],rearHand:[86,-87],elbow:[72,-92],hand:[91,-113]},
@@ -379,6 +397,9 @@ function form(f:Fighter,hit=f.hitIndex):Form|undefined {
     if(f.hero==='ink')return
     return f.hero==='swift'?flash[hit]:finishers[f.hero]
   }
+  if(m==='airTrio')return airTrioForms[Math.min(hit,2)]
+  if(m==='airVault')return airVaultForms[Math.min(hit,1)]
+  if(m==='airMeteor')return airMeteorForms[Math.min(hit,1)]
   if(m==='flurry')return flurry[hit]
   if(m==='wheel'&&hit)return secondKick
   if(m in techniques)return techniques[m as keyof typeof techniques]
@@ -402,9 +423,9 @@ function extendedAttack(f:Fighter,action:Form,idle:Pose,distance:number,targetLo
   const tick=f.frame,m=f.move,end=startup+active
   const before=f.hitIndex>0?form(f,f.hitIndex-1):undefined
   const waiting=m==='counter'&&!f.armed
-  const air=m==='skyFall'||m==='skyPalm'||m==='eject'||m==='nova'||m==='soar'
+  const air=routeInfo(m)?.air||m==='skyFall'||m==='skyPalm'||m==='eject'||m==='nova'||m==='soar'
   const jump=m==='vault'||m==='meteor'||(m==='special'&&f.hero==='kite')
-  const turnKick=m==='wheel'||action===secondKick
+  const turnKick=m==='wheel'||action===secondKick||m==='airTrio'&&f.hitIndex===1||m==='airVault'&&f.hitIndex===1||m==='airMeteor'
   const delta=tick-startup
   const swing=waiting?0:drive(delta,before?3:jump?7:m==='heel'||m==='quake'?6:4)
   const release=ease((tick-end)/(recovery*(air ? .88 : .72)))
@@ -462,7 +483,7 @@ function extendedAttack(f:Fighter,action:Form,idle:Pose,distance:number,targetLo
   }
   const speed=(.85+(jump||m==='special'||m==='rush'||f.high ? .52 : 0))*swing*(1-release)
   const streak=swing*(1-ease((tick-end+1)/6))
-  const windup=delta<0 && (m==='special'||m==='nova'||m in arts) ? coil*(1-swing)*(m==='special'?1:.67) : 0
+  const windup=delta<0 && (m==='special'||m==='nova'||m in arts||routeInfo(m)) ? coil*(1-swing)*(m==='special'?1:.67) : 0
   return {p,turn,speed,windup,streak}
 }
 
@@ -1266,7 +1287,21 @@ function projection(c:Ctx,p:Pose,a:Palette,f:Fighter,alpha:number,reduced:boolea
   const dive=m==='meteor'||ultimate&&f.hero==='kite'
   c.save()
   c.globalAlpha*=alpha*(reduced ? .65 : .93)
-  if(m==='nova'||m==='soar'||m==='eject'||m==='skyFall'&&f.high){
+  const route=routeInfo(m)
+  if(route){
+    const phase=f.hitIndex
+    const origin=form(f)?.joint??'ankle'
+    c.translate(...p[origin])
+    const angle=m==='airTrio'?[.36,-.51,1.14][phase]:m==='airMeteor'?(phase?1.34:-.62):m==='airVault'?(phase?-.7:-1.21):m==='slideEnd'?-1.12:-.08
+    c.rotate(angle)
+    const span=phase===route.hits-1?142:108
+    for(let i=0;i<(reduced?1:3);i++){
+      const length=span+i*19, w=14+i*5
+      patch(c,i===0?a.glint:i===1?a.bright:a.shade,-length,-w,-31,-w-10,17,0,-34,w)
+      crescent(c,a,-20-i*10,0,34+i*14+t,0,5+i,.42)
+    }
+    if(!reduced)for(const sign of [-1,1])patch(c,a.bright,-14,sign*26,-105,sign*45,-63,sign*11)
+  }else if(m==='nova'||m==='soar'||m==='eject'||m==='skyFall'&&f.high){
     const nova=m==='nova',side=m==='eject'
     const origin=side?p.ankle:m==='skyFall'?p.hand:p.rearHand
     c.translate(...origin)
@@ -1474,7 +1509,8 @@ export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
   const boots = hero && gear==='boots' || style===1
   c.save()
   c.scale(f.face,1)
-  const trail=f.move in arts?{...paint,bright:arts[f.move as ArtId].color}:paint
+  const route=routeInfo(f.move)
+  const trail=route?{...paint,bright:arts[route.art].color}:f.move in arts?{...paint,bright:arts[f.move as ArtId].color}:paint
   if(f.mode==='throw')grapple(c,f,paint,reduced)
   if(f.invuln>0)crescent(c,paint,-15,-71,88,0,3,.85)
   if(f.mode==='attack'&&f.move==='counter'&&!f.armed&&f.frame>=2&&f.frame<MOVES.counter.startup)

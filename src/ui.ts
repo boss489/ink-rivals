@@ -87,7 +87,14 @@ export function settings(p:Profile,temporary:boolean){
     <div class="control-choice" role="group" aria-label="왼손 조작">${option('dpad')}${option('joystick')}</div>
     <p role="status">${modes[p.controls]} 적용 중 · ${hint}</p>
     <div class="preferences">
-      ${btn('sound',icon(p.sound?'sound':'mute')+'타격음 · 효과음 <b>'+(p.sound?'켜짐':'꺼짐')+'</b>')}
+      <div class="audio-setting">
+        ${btn('sound',icon(p.sound?'sound':'mute')+'효과음 <b>'+(p.sound?'ON':'OFF')+'</b>')}
+        <label class="audio-level"><span class="sr">효과음 음량</span><input type="range" min="0" max="100" step="5" value="${p.soundLevel}" data-volume="soundLevel" aria-label="효과음 음량"><output>${p.soundLevel}%</output></label>
+      </div>
+      <div class="audio-setting">
+        ${btn('music',icon(p.music?'sound':'mute')+'BGM <b>'+(p.music?'ON':'OFF')+'</b>')}
+        <label class="audio-level"><span class="sr">배경음악 음량</span><input type="range" min="0" max="100" step="5" value="${p.musicLevel}" data-volume="musicLevel" aria-label="배경음악 음량"><output>${p.musicLevel}%</output></label>
+      </div>
       ${btn('reduced','화면 흔들림 · 배경 움직임 <b>'+(p.reduced?'꺼짐':'켜짐')+'</b>')}
     </div>`
 }

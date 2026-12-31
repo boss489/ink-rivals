@@ -127,6 +127,16 @@ article.shop{left:var(--left);right:var(--right);align-items:center;justify-cont
 .preferences{display:grid;gap:1.65cqh}
 .preferences button{width:100%;font-size:1em;justify-content:flex-start;padding:0 1em}
 .settings button b{margin-left:auto;color:var(--mint)}
+/* Compact independent audio controls; native range drag keeps a 44px target. */
+.panel.settings{width:min(88cqw,150cqh);padding:3cqh 3.6cqw;max-height:96cqh;overflow:auto}
+.settings .preferences{gap:.9cqh}
+.settings [role=status]{margin:1cqh 0 1.5cqh}
+.audio-setting{display:grid;grid-template-columns:minmax(105px,1fr) minmax(130px,1.1fr);gap:1.25cqw;align-items:center}
+.audio-setting button{height:max(44px,11cqh);padding-inline:.65em}
+.audio-level{display:flex;align-items:center;gap:.5em;padding:0 .55em;background:#211e2a;box-shadow:inset 0 0 0 1px #ffffff29;height:max(44px,11cqh)}
+.audio-level input{min-width:0;width:100%;height:38px;accent-color:var(--mint);touch-action:pan-x}
+.audio-level output{min-width:3.3em;color:#ffda6a;font:800 1em var(--number);text-align:right}
+
 .panel.result{border:0;clip-path:none;padding:0;text-align:center;width:100%;background:none;box-shadow:none;text-shadow:0 3px 5px #0009}
 .result strong{display:block;font:400 18cqh/1.25 Anton,sans-serif;color:#ff6840;transform:skew(-10deg);margin:1cqh 0}
 .result .win{color:var(--gold)}

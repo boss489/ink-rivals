@@ -1,5 +1,5 @@
 import {Boundary, LEFT, RIGHT, MIN_DISTANCE} from './boundary'
-import { arts, heroes, type ArtId, type Hero } from './roster'
+import { arts, heroes, routeInfo, airRoute, type ArtId, type Hero } from './roster'
 import type { Fighter, HitEvent, Input, MatchOptions, Mode, Move } from './types'
 
 // All timings count simulation frames at 60 Hz, excluding impact freezes.
@@ -15,6 +15,11 @@ export const MOVES = {
   nova:      { startup: 12, active: 5, recovery: 27, reach: 130, damage: 34, push: 32, stun: 31, pressure: 80,  step: 0 },
   skyPalm:   { startup: 6,  active: 5, recovery: 18, reach: 122, damage: 7,  push: 6,  stun: 21, pressure: 21,  step: 0 },
   skyFall:   { startup: 8,  active: 7, recovery: 18, reach: 125, damage: 16, push: 28, stun: 25, pressure: 39,  step: 0 },
+  airTrio:   { startup: 8, active: 5, recovery: 24, reach: 128, damage: 8, push: 35, stun: 22, pressure: 17, step: 0 },
+  airVault:  { startup: 9, active: 5, recovery: 22, reach: 122, damage: 9, push: 12, stun: 24, pressure: 21, step: 0 },
+  airMeteor: { startup: 11, active: 5, recovery: 29, reach: 138, damage: 10, push: 32, stun: 26, pressure: 25, step: 0 },
+  flurryEnd: { startup: 13, active: 5, recovery: 27, reach: 137, damage: 17, push: 60, stun: 29, pressure: 45, step: 28 },
+  slideEnd:  { startup: 10, active: 5, recovery: 25, reach: 116, damage: 12, push: 12, stun: 24, pressure: 31, step: 16 },
   rush:      { startup: 11, active: 5, recovery: 26, reach: 104, damage: 10, push: 7,  stun: 19, pressure: 26,  step: 110 },
   rise:      { startup: 9,  active: 5, recovery: 30, reach: 117, damage: 11, push: 10, stun: 24, pressure: 18,  step: 27 },
   quake:     { startup: 25, active: 7, recovery: 25, reach: 186, damage: 18, push: 52, stun: 28, pressure: 40,  step: 5 },
@@ -52,6 +57,11 @@ const STRIKES: Record<Move, {level: Level, bottom: number, top: number}> = {
   nova:      { level: 'overhead', bottom: -30, top: 78 },
   skyPalm:   { level: 'overhead', bottom: 18,  top: 95 },
   skyFall:   { level: 'overhead', bottom: -16, top: 37 },
+  airTrio:   { level: 'overhead', bottom: -8, top: 76 },
+  airVault:  { level: 'overhead', bottom: 4, top: 86 },
+  airMeteor: { level: 'overhead', bottom: -19, top: 69 },
+  flurryEnd: { level: 'mid', bottom: 58, top: 113 },
+  slideEnd:  { level: 'mid', bottom: 38, top: 122 },
   rush:      { level: 'mid',      bottom: 65,  top: 96 },
   rise:      { level: 'mid',      bottom: 60,  top: 169 },
   quake:     { level: 'low',      bottom: 0,   top: 22 },
@@ -284,11 +294,11 @@ export class Match {
     return this.seed / 4294967296
   }
 
-  private emit(kind: HitEvent['kind'], target: Actor, move: Move, damage = 0, counter = false, impact?: number) {
+  private emit(kind: HitEvent['kind'], target: Actor, move: Move, damage = 0, counter = false, impact?: number, phase?:number) {
     const feet = kind === 'jump' || kind === 'land' || kind === 'crash'
     const x = feet ? target.x : target.x + 18 * target.face
     const y = feet ? 0 : -(impact ?? target.height + (target.low ? 55 : 99))
-    this.events.push({ kind, target: target.id, x, y, move, damage, counter })
+    this.events.push({ kind, target: target.id, x, y, move, damage, counter, ...(phase===undefined?{}:{phase}) })
   }
 
   private tip(text:string, duration=36) {
@@ -347,8 +357,14 @@ export class Match {
         this.bufferTime = 1
         return
       }
-      if ((p.mode === 'jump' && !p.airStrike) ||
-          (p.mode === 'attack' && (p.move === 'airKick' || p.move === 'skyPalm'))) {
+      const airLink=p.mode==='attack'&&(p.move==='airKick'||p.move==='skyPalm'||p.move==='airVault')
+      if ((p.mode === 'jump' && !p.airStrike) || airLink) {
+        const slot=input.held.has('down')?1:0
+        if(pressed.has('tech')&&p.move!=='airVault'&&airRoute(this.options.arts?.[slot])){
+          this.buffered=slot?'slot1':'slot0'
+          this.bufferTime=12
+          return
+        }
         if (pressed.has('light') || pressed.has('heavy')) {
           this.buffered = pressed.has('heavy') ? 'heavy' : 'light'
           this.bufferTime = 10
@@ -424,6 +440,10 @@ export class Match {
         const offset = move === 'skyFall' || move === 'nova' ? 18 : 0
         f.vy = clamp(target.vy + (target.height + offset - f.height) / m.startup, -12, 16)
       }
+    } else if (routeInfo(move)?.air) {
+      const target=f.id?this.player:this.enemy
+      f.velocity=f.face*clamp(((target.x-f.x)*f.face-84)/m.startup,0,5.5)
+      f.vy=target.height>0?clamp((target.height+10-f.height)/m.startup+target.vy*.4,-4.5,3):clamp(f.vy,-1.4,2)
     } else if (move === 'skyPalm') {
       // The second hit floats both players briefly, but cannot add a second launch.
       f.vy = Math.min(1, (101-f.height)*.1)
@@ -432,7 +452,7 @@ export class Match {
       if (target.height && target.mode === 'hurt') target.vy = Math.min(4, (100-target.height)*.1)
     } else if (move === 'skyFall') f.vy = 1
     if (move === 'grab') this.tip(f.id ? '잡기!  점프 또는 잡기' : '잡기 시도', 17)
-    if (move === 'airKick' || move === 'dive' || move === 'soar') f.airStrike = move
+    if (move === 'airKick' || move === 'dive' || move === 'soar' || routeInfo(move)?.air) f.airStrike = move
     if (move === 'smash' || move === 'special' || move === 'nova') {
       f.meter = 0
       this.emit('special', f, move)
@@ -452,17 +472,20 @@ export class Match {
     this.emit('jump', f, f.move)
   }
 
-  private cast(slot:0|1) {
+  private cast(slot:0|1, airborne=false) {
     const p = this.player
     const id = this.options.arts ? this.options.arts[slot] : slot===0 ? 'rush' : 'rise'
     if (!id) return this.tip('빈 기술 슬롯')
+    const move=airborne?airRoute(id):id
+    if(!move)return this.tip('이 기술은 착지 후 사용')
+    if(airborne&&p.height<18)return this.tip('조금 더 높이 점프하세요')
     if (p.cooldowns[slot]) return this.tip('재사용 '+Math.ceil(p.cooldowns[slot]/60)+'초')
     if (p.artChain.has(id)) return this.tip('같은 기술은 한 연계에 한 번')
     p.artChain.add(id)
     p.cooldowns[slot] = arts[id].cooldown
-    this.attack(p,id)
-    this.emit('cast',p,id)
-    this.tip(arts[id].name,22)
+    this.attack(p,move)
+    this.emit('cast',p,move)
+    this.tip(routeInfo(move)?.name??arts[id].name,22)
   }
 
   private ground(command:Command) {
@@ -478,7 +501,7 @@ export class Match {
     if (command==='left'||command==='right'||command==='grab'||!p.connected||p.nextHit||since<2) return
     const canChain = move==='jab' || move==='cross' || move==='lowHook' || move==='sweep' ||
       move==='soar' || move==='airKick' || move==='skyPalm' || move==='signature' && p.hero==='ink' ||
-      move==='rush' || move==='reel' || move==='slide'
+      move==='rush' || move==='reel' || move==='slide' || move==='flurry' || move==='airVault'
     if (!canChain) return
     if (since>(p.high?20:10)) {
       this.tip('연계 늦음')
@@ -510,8 +533,12 @@ export class Match {
           this.tip('착지 추격')
           return
         }
-      } else if (move==='airKick') next=light?'skyPalm':'skyFall'
-      else if (move==='skyPalm' && heavy) next='skyFall'
+      } else if (tech && (move==='airKick'||move==='skyPalm') && airRoute(this.options.arts?.[command==='slot0'?0:1])) {
+        this.cast(command==='slot0'?0:1,true)
+        this.buffered=null
+        return
+      } else if (move==='airKick') next=light?'skyPalm':heavy?'skyFall':undefined
+      else if ((move==='skyPalm'||move==='airVault') && heavy) next='skyFall'
       else if (move==='skyPalm' && light && !this.landingLink) {
         // Trade a spike for a quick descent and a single grounded follow-up.
         this.landingLink=true
@@ -539,11 +566,17 @@ export class Match {
       if (move==='signature' && p.hero==='ink' && light) next='cross'
       if (move==='rush'||move==='reel'||move==='slide') {
         if (light) next=move==='slide'?'lowHook':'jab'
-        if (heavy) next=command==='uppercut'?'uppercut':'heavy'
+        if (heavy) next=command==='uppercut'?'uppercut':move==='slide'?'slideEnd':'heavy'
       }
+      if (move==='flurry' && p.hitIndex===2 && heavy) next='flurryEnd'
     }
     if (next) {
       this.attack(p,next)
+      if(move==='airVault'&&next==='skyFall'&&!p.high){
+        const target=this.enemy, frames=MOVES.skyFall.startup
+        p.vy=clamp((target.height+target.vy*frames+24-p.height)/frames,1,12)
+      }
+      if(routeInfo(next))this.tip(routeInfo(next)!.name,22)
       this.buffered=null
     }
   }
@@ -573,8 +606,9 @@ export class Match {
     if (p.mode === 'jump' && !p.airStrike && command) {
       if (command === 'light' || command === 'sweep') this.attack(p, 'airKick')
       if (command === 'heavy' || command === 'uppercut') this.attack(p, 'dive')
-      if ((command === 'slot0' || command === 'slot1') && p.launched && this.enemy.height && this.enemy.mode === 'hurt') {
-        this.attack(p, 'soar')
+      if (command==='slot0'||command==='slot1') {
+        if(p.launched&&p.frame<=14&&this.enemy.height&&this.enemy.mode==='hurt')this.attack(p,'soar')
+        else this.cast(command==='slot0'?0:1,true)
       }
       this.buffered = null
     } else if (p.mode==='attack' && command) {
@@ -797,6 +831,7 @@ export class Match {
         f.velocity = f.face * 5.25
       }
       if (!f.high && f.mode === 'attack' && f.move === 'skyFall' && f.frame >= MOVES.skyFall.startup) f.vy = -9
+      if(f.mode==='attack'&&routeInfo(f.move)?.air&&f.frame>MOVES[f.move].startup+MOVES[f.move].active)f.velocity*=.72
       if (f.mode === 'hurt' || f.mode === 'ko' || f.mode === 'stunned') f.velocity *= f.impactMove === 'eject' ? 0.98 : 0.88
       f.height += f.vy
       f.vy -= GRAVITY
@@ -997,7 +1032,7 @@ export class Match {
     }
 
     const special = move === 'special' ? FINISHERS[a.hero] : null
-    const strength = special?.damage ?? (move === 'signature' ? SIGNATURES[a.hero].damage : m.damage)
+    const strength = special?.damage ?? (move === 'signature' ? SIGNATURES[a.hero].damage : m.damage + (move==='airTrio'&&a.hitIndex===2?3:move==='airMeteor'&&a.hitIndex===1?4:move==='airVault'&&a.hitIndex===1?2:0))
     const pressure = special?.pressure ?? m.pressure
     const big = strength >= 17
     const counter = !guarding && (d.mode === 'stunned' || d.mode === 'attack' || d.mode === 'charge')
@@ -1006,16 +1041,18 @@ export class Match {
       d.hero === 'titan' && d.move === 'signature' && d.frame >= 3 && d.frame < MOVES.signature.startup)
     const power = a.id === 0 ? (this.options.gear === 'wraps' ? 1.1 : 1) : OPPONENTS[this.options.rival].power
     const finisher = a.id === 0 && this.options.skill === 'finisher' && move === 'kick' && a.combo >= 2
-    const launch = move === 'uppercut' || move === 'rise' || move === 'signature' && a.hero === 'kite'
+    const route=routeInfo(move)
+    const routeLast=!!route&&a.hitIndex===route.hits-1
+    const launch = move === 'uppercut' || move === 'rise' || move==='slideEnd' || move==='airVault'&&routeLast || move === 'signature' && a.hero === 'kite'
     const relaunch = launch && d.juggled
     const count = d.mode === 'hurt' ? a.combo + 1 : 1
     const scale = clamp(1 - (count - 3) * 0.14, 0.45, 1)
     const base = Math.round((strength + (finisher ? 6 : 0)) * power * scale * (relaunch ? 0.5 : 1))
     const damage = guarding ? (d.pressure + pressure >= 100 ? Math.ceil(base / 2) : 0)
       : armored ? Math.ceil(base / 4) : Math.round(base * (counter ? 1.2 : 1))
-    const strikes = move === 'flurry' || special && a.hero === 'swift' ? 3 :
-      move === 'wheel' || move === 'signature' && a.hero === 'swift' ? 2 : 1
-    a.nextHit = !armored && a.hitIndex + 1 < strikes
+    const strikes = route?.hits??(move === 'flurry' || special && a.hero === 'swift' ? 3 :
+      move === 'wheel' || move === 'signature' && a.hero === 'swift' ? 2 : 1)
+    a.nextHit = !armored && a.hitIndex + 1 < strikes && (!route||count<8)
     d.combo = 0
     if (guarding) {
       if (!a.id) this.tip('막힘')
@@ -1027,14 +1064,14 @@ export class Match {
       if (d.pressure >= 100) {
         d.pressure = 0
         d.enter('stunned', 34)
-        this.emit('break', d, move, damage, false, impact)
+        this.emit('break', d, move, damage, false, impact, route?a.hitIndex:undefined)
         this.freeze = 6
       } else {
         d.enter('block', big ? 13 : 7)
         // The sentinel braces against a second blow, creating an intentional
         // opportunity for the heavy-heavy guard break taught in chapter 3.
         if (d.id === 1 && this.options.rival === 2 && move === 'heavy') this.regroup = 43
-        this.emit('guard', d, move, 0, false, impact)
+        this.emit('guard', d, move, 0, false, impact, route?a.hitIndex:undefined)
         this.freeze = 3
       }
       d.velocity = a.face * (a.nextHit ? 0.3 : big ? 4 : 2)
@@ -1051,15 +1088,17 @@ export class Match {
       if (!armored) {
         const stun = m.stun
         const knockdown = move === 'heel' || move === 'quake' || move === 'meteor' || move === 'skyFall' ||
+          move==='flurryEnd'||routeLast&&(move==='airTrio'||move==='airMeteor')||
           (move === 'signature' || special) && a.hero === 'titan' || count >= 8
         const push = move === 'signature' && a.hero === 'reed' ? 74 : m.push
         d.enter('hurt', stun)
         d.velocity = a.face * (a.nextHit ? 0.2 : relaunch ? 9 : push * 0.23)
         if (d.height > 0) {
           d.airHits++
-          d.slamming = !!knockdown || d.airHits >= 3
-          d.vy = d.slamming ? -13 : move === 'airKick' && d.juggled ? -1
+          d.slamming = !!knockdown || d.airHits >= 3 && !(route?.air&&a.nextHit)
+          d.vy = d.slamming ? -13 : route?.air&&a.nextHit ? .8 : move === 'airKick' && d.juggled ? -1
             : move === 'skyPalm' ? -0.6 : Math.min(-5.5, d.vy)
+          if(route?.air&&d.slamming)d.impactMove=move
           if (d.juggled && (move === 'airKick' || move === 'skyPalm')) d.velocity = a.face * 1.4
           d.juggled = true
           if (move === 'soar' || a.high) this.highHit(a, d)
@@ -1070,6 +1109,11 @@ export class Match {
           d.vy = 9.02
           d.velocity = a.face * 1.7
         }
+        if(route?.air){
+          if(a.nextHit){a.vy=.7;a.velocity=a.face*.7}
+          else if(move==='airMeteor'||move==='airTrio'){a.vy=-8;a.velocity=a.face*1.3}
+          else if(move==='airVault')a.vy=1
+        }
         if (d.id === 1) {
           // Defend on waking after a chain. A novice leaves more openings.
           this.regroup = this.options.rival === 0 ? (a.combo >= 3 ? 22 : 0) : this.options.rival === 2 ? 28 : 16
@@ -1077,8 +1121,8 @@ export class Match {
         }
       }
       if (!armored && !a.nextHit) this.boundary.hit(d, move, damage)
-      this.emit('hit', d, move, damage, counter && !armored, impact)
-      this.freeze = big ? 7 : move === 'kick' ? 5 : 4
+      this.emit('hit', d, move, damage, counter && !armored, impact, route?a.hitIndex:undefined)
+      this.freeze = big ? 7 : routeLast&&route?.air ? 6 : move === 'kick' ? 5 : 4
     }
 
     this.applyDamage(a,d,damage)

@@ -16,6 +16,11 @@ export function force(e:Contact){
     case 'hit':
       if(e.counter||e.move==='counter')return 7
       switch(e.move){
+        case 'airTrio':return e.phase===2?6:4
+        case 'airVault':return e.phase===1?6:4
+        case 'airMeteor':return e.phase===1?7:4
+        case 'flurryEnd':return 7
+        case 'slideEnd':return 5
         case 'special':return e.damage<=12?4:8
         case 'nova':case 'smash':return 9
         case 'grab':case 'eject':case 'skyFall':case 'heavy':case 'meteor':case 'quake':return 6

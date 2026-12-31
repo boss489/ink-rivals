@@ -1,7 +1,7 @@
-import type { ArtId, Hero } from './roster'
+import type { ArtId, Hero, RouteMove } from './roster'
 export type Action = 'up'|'down'|'left'|'right'|'light'|'heavy'|'guard'|'special'|'tech'|'grab'
 export type Move = 'sweep'|'uppercut'|'airKick'|'dive'|'jab'|'cross'|'kick'|'heavy'|'special'|'smash'
-  |'grab'|'signature'|'lowHook'|'heel'|'skyPalm'|'skyFall'|'soar'|'eject'|'nova'|ArtId
+  |'grab'|'signature'|'lowHook'|'heel'|'skyPalm'|'skyFall'|'soar'|'eject'|'nova'|ArtId|RouteMove
 export type Mode = 'crouch'|'jump'|'land'|'idle'|'walk'|'attack'|'guard'|'hurt'|'block'|'dodge'|'ko'|'stunned'|'throw'|'caught'|'down'|'charge'
 export type Skin = 'jade'|'gold'|'violet'|'frost'
 export type Gear = 'none'|'wraps'|'charm'|'boots'
@@ -40,6 +40,7 @@ export type HitEvent = {
   damage: number
   move: Move
   counter?:boolean
+  phase?:number
 }
 export type TrainingSettings = { infiniteHealth:boolean, stationary:boolean }
 export type MatchOptions = {

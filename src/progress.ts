@@ -64,12 +64,12 @@ function starterKit():Dojo {
 export type Profile = Dojo & {
   version:1, cleared:number, coins:number, crystals:number, wins:number,
   gear:Gear, skill:Skill, ownedSkills:Skill[], skin:Skin, ownedGear:Gear[], ownedSkins:Skin[],
-  receipts:Receipt[], sound:boolean, reduced:boolean, controls:'dpad'|'joystick',
+  receipts:Receipt[], sound:boolean, music:boolean, soundLevel:number, musicLevel:number, reduced:boolean, controls:'dpad'|'joystick',
   training:TrainingSettings
 }
 export function fresh():Profile {
   return { ...starterKit(), version:1, cleared:0, coins:0, crystals:0, wins:0, gear:'none', skin:'jade',
-    skill:'standard', ownedSkills:['standard'], ownedGear:['none'], ownedSkins:['jade'], receipts:[], sound:true, reduced:false, controls:'dpad', training:{infiniteHealth:false,stationary:false} }
+    skill:'standard', ownedSkills:['standard'], ownedGear:['none'], ownedSkins:['jade'], receipts:[], sound:true, music:true, soundLevel:100, musicLevel:60, reduced:false, controls:'dpad', training:{infiniteHealth:false,stationary:false} }
 }
 
 function isKnown<T extends object>(table:T, value:unknown): value is keyof T {
@@ -115,6 +115,12 @@ export function decode(raw:string):Profile {
     || new Set(p.receipts.map(r=>r.transactionId)).size!==p.receipts.length) throw Error('invalid profile')
   // A missing or unsupported input preference must not invalidate a v1 save.
   if (p.controls !== 'joystick') p.controls = 'dpad'
+  // Legacy mute must remain quiet after the soundtrack is introduced.
+  // Invalid optional volume data can never invalidate the inventory.
+  if(typeof p.music!=='boolean')p.music=p.sound
+  const audioLevel=(v:unknown,fallback:number)=>typeof v==='number'&&Number.isFinite(v)?Math.min(100,Math.max(0,Math.round(v))):fallback
+  p.soundLevel=audioLevel(p.soundLevel,100)
+  p.musicLevel=audioLevel(p.musicLevel,60)
   // Optional free-practice preferences never invalidate a legacy inventory.
   p.training = {infiniteHealth:p.training?.infiniteHealth===true,stationary:p.training?.stationary===true}
   return p

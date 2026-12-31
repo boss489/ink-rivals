@@ -1,7 +1,7 @@
 import type {Match} from './combat'
 import {MOVES,THROW_ESCAPE_TICKS} from './combat'
 import type {HitEvent} from './types'
-import {heroes,arts,type ArtId} from './roster'
+import {heroes,arts,routeInfo,airRoute,type ArtId} from './roster'
 
 // Short-lived feedback takes precedence over range hints. A stalled drill never
 // prevents the learner from trying another move or winning a practice round.
@@ -31,7 +31,7 @@ export class Coach {
         else tell('닿지 않았어요. 한 걸음 더 가까이!',65)
       }
       if(hero&&event.kind==='tech')tell('잡기 풀기 성공! 다시 거리를 재세요.')
-      if(hero&&event.kind==='jump')tell('공중에서 약은 킥, 강은 급강하!',32)
+      if(hero&&event.kind==='jump')tell(m.options.arts?.some(airRoute)?'공중에서 기술 A / ↓+기술 B로 구매 연계!':'공중에서 약은 킥, 강은 급강하!',32)
       if(!hero&&event.kind==='whiff'&&p.height)tell('점프로 피했어요! 공중에서 약을 누르세요.',40)
       if(!hero&&event.kind==='whiff'&&p.low&&event.move==='jab')tell('잽을 피했어요. ↓ + 강으로 반격하세요.')
       if(hero&&event.kind==='guard'){
@@ -46,7 +46,12 @@ export class Coach {
       if(hero&&event.kind==='break')tell('가드가 깨졌어요. 뒤로 두 번 눌러 회피!')
       if(hero&&event.kind==='hit'&&!this.defended)tell('상대가 움직일 때 가드를 길게 누르세요.')
       if(!hero&&event.kind==='hit'){
-        if(event.move==='grab')tell('잡기 성공! 일어날 때는 잠시 무적입니다.')
+        const route=routeInfo(event.move)
+        if(route){
+          const phase=(event.phase??0)+1
+          tell(route.name+' '+phase+'/'+route.hits+(event.move==='airVault'&&phase===2?' · 띄웠다면 강으로 찍기':event.move==='slideEnd'?' · ↑약 추격':' 적중'))
+        }else if(event.move==='flurry'&&p.hitIndex===2)tell('연타권 3타 적중 · 강으로 쇄연장')
+        else if(event.move==='grab')tell('잡기 성공! 일어날 때는 잠시 무적입니다.')
         else if(event.move==='eject')tell(m.boundary.fracture?'벽차기! 다시 거리를 좁히세요.':'벽까지 날려 보내면 새 전장이 열립니다.')
         else if(event.move==='nova')tell('초필살 적중! 착지 뒤 거리를 좁히세요.')
         else if(event.move==='skyFall'&&p.high)tell('급강하! 착지한 뒤 다시 접근하세요.')
@@ -58,11 +63,12 @@ export class Coach {
         else if(event.move==='special'){
           this.launched=true
           tell('필살 적중! 기 버튼을 길게 눌러 충전하세요.')
-        } else if(p.combo>=3){
+        } else if(event.move==='flurry')tell('연타권 적중!')
+        else if(p.combo>=3){
           this.linked=true
           tell(p.combo+'연타 성공! 약 → 약 → 필살도 시도하세요.')
         } else if(event.move==='rush'||event.move==='reel')tell('약이나 강으로 이어 가세요.',40)
-        else if(event.move==='slide')tell('약으로 몸통을 치거나 ↓강으로 띄우세요.',40)
+        else if(event.move==='slide')tell('강으로 용솟음각 · 약 또는 ↓강도 가능',40)
         else if(event.move in arts)tell(arts[event.move as ArtId].name+' 적중! 다른 슬롯도 써 보세요.')
         else if(event.move==='signature')tell(p.hero==='ink'?'약을 눌러 몸통을 노리세요.':heroes[p.hero].name+' 고유기 적중!')
         else if(event.move==='cross')tell('약으로 마무리하거나 ↓강으로 띄우세요.',34)

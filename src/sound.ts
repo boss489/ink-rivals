@@ -66,7 +66,7 @@ class Voice {
 // slower low-frequency pressure wave. Flight and floor hits have their own tails.
 function strike(v:Voice,big:boolean,m:Move|undefined,hero:Hero|undefined,counter:boolean){
   const superHit=m==='special'||m==='nova'||m==='smash'
-  const heavy=big||superHit||m==='grab'||m==='eject'||m==='skyFall'
+  const heavy=big||superHit||m==='grab'||m==='eject'||m==='skyFall'||m==='airMeteor'||m==='flurryEnd'
   const quick=!heavy&&(m==='jab'||m==='flurry'||m==='rush')
   if(quick){
     v.grit(0,26,5100,1150,.54,.3)
@@ -103,6 +103,12 @@ function strike(v:Voice,big:boolean,m:Move|undefined,hero:Hero|undefined,counter
       v.grit(7,185,1240,3950,.45,8)
       v.tone(24,208,296,56,.27,5,'triangle')
     }
+  }else if(m==='airTrio'||m==='airVault'){
+    v.grit(4,106,3100,570,.51,2)
+    v.tone(9,93,405,144,.19,3)
+  }else if(m==='airMeteor'||m==='flurryEnd'||m==='slideEnd'){
+    v.grit(3,169,1640,215,.57,5)
+    v.tone(16,149,282,73,.27,4,'triangle')
   }else if(m==='soar'||m==='rise'){
     v.grit(6,177,1010,6450,.45,16,1.8)
     v.tone(12,132,312,910,.16,3)
@@ -196,7 +202,17 @@ export class Sound {
   private ctx?:AudioContext
   private bus?:DynamicsCompressorNode
   private noise?:AudioBuffer
-  private voices=new Set<Voice>()
+  private voices=new Map<Voice,number>()
+  private mix?:GainNode
+  private effects?:GainNode
+  private volume=1
+  get context(){return this.ctx}
+  get musicBus(){return this.mix}
+  set gain(value:number){
+    this.volume=Math.max(0,Math.min(1,Number.isFinite(value)?value:1))
+    if(this.effects&&this.ctx)this.effects.gain.setTargetAtTime(this.volume,this.ctx.currentTime,.018)
+    if(!this.volume)this.stop()
+  }
   private variant=0
   private wind?:{source:AudioBufferSourceNode,filter:BiquadFilterNode,gain:GainNode}
   private audible=true
@@ -207,12 +223,12 @@ export class Sound {
   }
   stop(){
     this.setCharging(false,0)
-    for(const voice of this.voices)voice.stop()
+    for(const voice of this.voices.keys())voice.stop()
     if(this.ctx?.state!=='running')this.voices.clear()
   }
   setCharging(active:boolean,meter:number){
     const c=this.ctx
-    if(!active||!this.enabled||!this.noise||!this.bus||!c||c.state!=='running'||meter>=100){
+    if(!active||!this.enabled||!this.volume||!this.noise||!this.bus||!c||c.state!=='running'||meter>=100){
       if(this.wind){
         const {source,gain}=this.wind
         const t=source.context.currentTime
@@ -240,7 +256,7 @@ export class Sound {
     this.wind.gain.gain.setTargetAtTime(.19+k*.12,t,.025)
   }
   unlock(){
-    if(!this.enabled || !window.AudioContext)return
+    if(!window.AudioContext)return
     try{
       const c=this.ctx??=new AudioContext()
       if(c.state!=='running')void c.resume().catch(()=>{})
@@ -255,7 +271,17 @@ export class Sound {
       bus.release.value=.095
       trim.gain.value=.125
       ceiling.curve=Float32Array.from({length:4097},(_,i)=>.87*Math.tanh((i/2048-1)*10))
-      bus.connect(trim).connect(ceiling).connect(c.destination)
+      // Keep the contact bus unchanged below its original ceiling. Music
+      // gets an independent path; only the summed peaks share a safety knee.
+      const effects=c.createGain(),mix=c.createGain(),safety=c.createWaveShaper()
+      effects.gain.value=this.volume
+      safety.curve=Float32Array.from({length:4097},(_,i)=>{
+        const x=i/2048-1,a=Math.abs(x)
+        return a<=.82?x:Math.sign(x)*(.82+.16*Math.tanh((a-.82)/.16))
+      })
+      bus.connect(trim).connect(ceiling).connect(effects).connect(mix)
+      mix.connect(safety).connect(c.destination)
+      this.mix=mix;this.effects=effects
       this.bus=bus
       this.noise=c.createBuffer(1,Math.ceil(c.sampleRate*.58),c.sampleRate)
       const data=this.noise.getChannelData(0)
@@ -264,18 +290,26 @@ export class Sound {
       for(let i=0;i<data.length;i++)data[i]=((seed=Math.imul(seed,1664525)+1013904223>>>0)/2147483648)-1
       c.onstatechange=()=>{
         if(c.state!=='running')this.stop()
-        if(c.state==='closed')this.ctx=this.bus=this.noise=undefined
+        if(c.state==='closed'){this.ctx=this.bus=this.noise=undefined;this.mix=this.effects=undefined}
       }
     }catch{this.enabled=false}
   }
   play(kind:HitEvent['kind']|'ui',big=false,move?:Move,hero?:Hero,counter=false){
     const c=this.ctx
-    if(kind==='charge'||!this.enabled||!c||!this.noise||!this.bus||c.state!=='running')return
-    if(this.voices.size>=maxVoices)return
+    if(kind==='charge'||!this.enabled||!this.volume||!c||!this.noise||!this.bus||c.state!=='running')return
+    const priority=kind==='ko'?4:kind==='breach'||kind==='wall'||kind==='special'||kind==='parry'?3
+      :kind==='hit'&&(big||counter)||kind==='guard'||kind==='break'||kind==='crash'||kind==='full'?2
+      :kind==='hit'||kind==='cast'||kind==='catch'||kind==='tech'?1:0
+    if(this.voices.size>=maxVoices-2&&priority<2)return
+    if(this.voices.size>=maxVoices){
+      const victim=[...this.voices].sort((a,b)=>a[1]-b[1])[0]
+      if(!victim||victim[1]>=priority)return
+      victim[0].stop();this.voices.delete(victim[0])
+    }
     // Rotate through different slices of noise on successive combo hits.
     this.variant=(this.variant+1)%11
     const voice=new Voice(c,this.bus,this.noise,this.variant*.021,()=>this.voices.delete(voice))
-    this.voices.add(voice)
+    this.voices.set(voice,priority)
     cue(voice,kind,big,move,hero,counter)
   }
 }

@@ -1,0 +1,90 @@
+{
+  "menu": {
+    "bpm": 104,
+    "seconds": 55.38462,
+    "samples": 1772308,
+    "bytes": 665756,
+    "sha256": "c7656f8359dce3d0addbaef54e4f15743503f573d9e74fb800fcf0a8ce5ea3a3",
+    "peak": 0.72204,
+    "rmsDb": -17.7,
+    "edgeDelta": 0.008215,
+    "overloads": 0
+  },
+  "dojo": {
+    "bpm": 116,
+    "seconds": 49.65519,
+    "samples": 1588966,
+    "bytes": 597068,
+    "sha256": "cff7dd6348669eebe22378deeb9a45dff72fc646d0cb3f80947d91b76f68934a",
+    "peak": 0.72921,
+    "rmsDb": -17.93,
+    "edgeDelta": 0.013435,
+    "overloads": 0
+  },
+  "sunset": {
+    "bpm": 138,
+    "seconds": 41.73913,
+    "samples": 1335652,
+    "bytes": 502028,
+    "sha256": "25d5dfb1e54652e4cfea9c63ffd59c7a4f2b1fde93ece926f27f649c41e477f5",
+    "peak": 0.73514,
+    "rmsDb": -17.88,
+    "edgeDelta": 0.010778,
+    "overloads": 0
+  },
+  "city": {
+    "bpm": 146,
+    "seconds": 39.45206,
+    "samples": 1262466,
+    "bytes": 474380,
+    "sha256": "36b5dd089a304d91fb47b6b51c92ca5d972b39d49852aeb1317d8986a154aa0a",
+    "peak": 0.69022,
+    "rmsDb": -17.21,
+    "edgeDelta": 0.008003,
+    "overloads": 0
+  },
+  "citadel": {
+    "bpm": 128,
+    "seconds": 45.0,
+    "samples": 1440000,
+    "bytes": 540908,
+    "sha256": "a395287698e739bc84f1a6bb3f66b9d7795e1680e2fdba0bebc3a1431915869e",
+    "peak": 0.71242,
+    "rmsDb": -17.23,
+    "edgeDelta": 0.003959,
+    "overloads": 0
+  },
+  "climax": {
+    "bpm": 156,
+    "seconds": 36.92306,
+    "samples": 1181538,
+    "bytes": 444140,
+    "sha256": "0360eef7334260d36c1e8eb77e0b633a7e69ce9ec1ed0da686fa2dbfa2435cda",
+    "peak": 0.66163,
+    "rmsDb": -17.22,
+    "edgeDelta": 0.003166,
+    "overloads": 0
+  },
+  "win": {
+    "bpm": null,
+    "seconds": 2.6,
+    "samples": 83200,
+    "bytes": 32444,
+    "sha256": "494108254899a9046ac607a2188f6aeeaf1c1f1fee14731c05e72b16960ba703",
+    "peak": 0.72082,
+    "rmsDb": -17.38,
+    "edgeDelta": 0.005331,
+    "overloads": 0
+  },
+  "loss": {
+    "bpm": null,
+    "seconds": 2.6,
+    "samples": 83200,
+    "bytes": 32444,
+    "sha256": "9dd2a67d9f7aeafd46306423e7f27ca9eaf9235cc9ed61ce879543514c861095",
+    "peak": 0.70146,
+    "rmsDb": -17.47,
+    "edgeDelta": 0.0014,
+    "overloads": 0
+  }
+}

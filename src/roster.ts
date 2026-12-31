@@ -36,3 +36,16 @@ export const arts:Record<ArtId,Technique>={
 }
 export const heroIds=Object.keys(heroes) as Hero[]
 export const artIds=Object.keys(arts) as ArtId[]
+
+export type RouteMove='airTrio'|'airVault'|'airMeteor'|'flurryEnd'|'slideEnd'
+export const routes:Record<RouteMove,{art:ArtId,name:string,short:string,air:boolean,hits:number,recipe:string}>={
+  airTrio:{art:'wheel',name:'삼연풍각',short:'삼연각',air:true,hits:3,recipe:'점프 → 기술 · 앞차기 → 뒤차기 → 내려차기'},
+  airVault:{art:'vault',name:'비상쌍각',short:'쌍각',air:true,hits:2,recipe:'점프 → 기술 → 강 · 공중 쌍각 후 찍기'},
+  airMeteor:{art:'meteor',name:'낙성쇄각',short:'쇄각',air:true,hits:2,recipe:'점프 → 기술 · 회전 무릎 → 급강하 양발'},
+  flurryEnd:{art:'flurry',name:'쇄연장',short:'쇄연장',air:false,hits:1,recipe:'연타권 3타 적중 → 강 · 팔꿈치 장타'},
+  slideEnd:{art:'slide',name:'용솟음각',short:'용솟음',air:false,hits:1,recipe:'미끄럼차기 적중 → 강 → ↑약 · 무릎 띄우기'}
+}
+const airByArt:Partial<Record<ArtId,RouteMove>>={wheel:'airTrio',vault:'airVault',meteor:'airMeteor'}
+export function airRoute(id:ArtId|null|undefined){return id?airByArt[id]:undefined}
+export function routeInfo(move:string):typeof routes[RouteMove]|undefined{return routes[move as RouteMove]}
+export function artRoute(id:ArtId){return Object.values(routes).find(r=>r.art===id)}

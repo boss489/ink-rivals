@@ -1,6 +1,6 @@
 import {btn,head} from './ui'
 import {icon} from './icons'
-import {heroes,heroIds,arts,artIds,type Hero,type ArtId} from './roster'
+import {heroes,heroIds,arts,artIds,artRoute,type Hero,type ArtId} from './roster'
 import {missions,type Mission,type MissionRun} from './missions'
 import {rivals,type Profile} from './progress'
 import type {MatchOptions} from './types'
@@ -69,6 +69,7 @@ export function arsenal(p:Profile,focus:ArtId){
     <div class="page" style="--hue:${skill.color}">
       <div class="art-title">${mark(focus)}<h2>${skill.name}</h2><small>재사용 ${skill.cooldown/60}초</small></div>
       <p>${skill.hint}</p>
+      ${artRoute(focus)?'<p class="art-route"><b>'+artRoute(focus)!.name+'</b> · '+artRoute(focus)!.recipe+'</p>':''}
       <div class="slots">${p.arts.map((id,i)=>btn('slot-'+i,
        '<b>'+(i?'↓ + 기술 B':'기술 A')+'</b><span>'+artName(id)+'</span>'+(owns?(id===focus?'해제':'장착'):''),
        id===focus?'in-use':'')).join('')}</div>

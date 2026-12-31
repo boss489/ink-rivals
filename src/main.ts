@@ -4,7 +4,7 @@ import '@fontsource/barlow-condensed/latin-800.css'
 import {Coach} from './coach'
 import './style.css'
 import './dojo.css'
-import {arts,heroIds,artIds,type Hero,type ArtId} from './roster'
+import {arts,heroIds,artIds,routeInfo,airRoute,type Hero,type ArtId} from './roster'
 import {MissionRun,missions,claim,type Mission} from './missions'
 import {selectHero,buyArt,slotArt} from './progress'
 import {drills,opponents,board,roster,arsenal,verdict,groups,stepLabel,prerequisite,type Pattern} from './dojo'
@@ -13,6 +13,7 @@ import {Match,THROW_ESCAPE_TICKS} from './combat'
 import {TouchState,attachControls} from './input'
 import {rivals,MockBilling,Profiles,SAVE_KEY,equip,fulfill,products,settle,type BillingProvider} from './progress'
 import {Sound} from './sound'
+import {Music,arenaMusic} from './music'
 import * as views from './ui'
 
 const el=(s:string)=>document.querySelector<HTMLElement>(s)!
@@ -20,6 +21,7 @@ const game=el('#game'), ui=el('#ui'), overlay=el('#overlay')
 const art=new Art(document.querySelector('canvas')!)
 const input=new TouchState()
 const sound=new Sound()
+const music=new Music()
 const profiles=new Profiles({
   getItem:key=>localStorage.getItem(key),
   setItem:(key,value)=>localStorage.setItem(key,value)
@@ -36,11 +38,32 @@ let pattern:Pattern='free'
 let practiceStage=0, stage=0
 let coach=new Coach()
 let match:Match|null=null, practice=false, best=0, intro=0, outro=0, chainTime=0
+let climax=false
 let last=0, elapsed=0, menuTime=0, toastTimer=0
 let loot:ReturnType<typeof settle>
 let prevFocus:HTMLElement|null
 const portrait=matchMedia('(orientation: portrait)')
 const stepTime=1000/60
+let backgrounded=document.hidden
+function syncMusicPause(){
+  music.pause(backgrounded||portrait.matches||!!(match&&panel&&panel!=='result'))
+}
+function audioMix(){
+  const p=profiles.current
+  sound.enabled=p.sound
+  sound.gain=p.soundLevel*.01
+  music.enabled=p.music
+  music.gain=p.musicLevel*.01
+}
+function unlockAudio(){
+  if(document.hidden||portrait.matches)return
+  backgrounded=false
+  if(profiles.current.sound||profiles.current.music){
+    sound.unlock()
+    music.connect(sound.context,sound.musicBus)
+  }
+  syncMusicPause()
+}
 
 function toast(text:string) {
   const t=el('#toast')
@@ -64,6 +87,7 @@ function resetInput(){
 function popup(next:Panel|null,html=''){
   if(!panel && next) prevFocus=document.activeElement as HTMLElement|null
   panel=next
+  syncMusicPause()
   resetInput()
   ui.inert=!!next
   if(next===null){
@@ -82,6 +106,8 @@ function menu(where:Exclude<views.Screen,'fight'>){
   match=null
   run=null
   screen=where
+  music.scene('menu')
+  syncMusicPause()
   ui.removeAttribute('data-stance')
   ui.removeAttribute('data-state')
   const p=profiles.current
@@ -120,6 +146,9 @@ function start(training:boolean,mission?:Mission){
   const drill=mission?mission.drill:training&&pattern!=='free'?pattern:undefined
   match=new Match({rival:id,gear:p.gear,skill:p.skill,hero:p.hero,arts:[...p.arts],practice,drill,training:training&&!mission?p.training:undefined,seed:Math.floor(Math.random()*0xffffffff)})
   screen='fight'
+  climax=false
+  music.scene(arenaMusic(stage,practice))
+  syncMusicPause()
   best=outro=chainTime=0
   intro=66
   art.reset()
@@ -262,10 +291,11 @@ async function navigate(go:string){
       overlay.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus({preventScroll:true})
       break
     case 'sound':
+    case 'music':
     case 'reduced':
       profiles.update(save=>{save[go]=!save[go]})
-      sound.enabled=profiles.current.sound
-      if(sound.enabled) sound.unlock()
+      audioMix()
+      unlockAudio()
       popup('settings',views.settings(profiles.current,profiles.temporary));break
     case 'gear':
     case 'skills':
@@ -295,7 +325,27 @@ async function navigate(go:string){
   checkStorage()
 }
 
-game.addEventListener('pointerdown',()=>sound.unlock(),{passive:true})
+game.addEventListener('pointerdown',unlockAudio,{passive:true})
+game.addEventListener('input',e=>{
+  const range=e.target as HTMLInputElement
+  if(panel!=='settings'||range.type!=='range')return
+  const key=range.dataset.volume
+  if(key!=='soundLevel'&&key!=='musicLevel')return
+  const value=Number(range.value)
+  const output=range.parentElement?.querySelector('output')
+  if(output)output.textContent=value+'%'
+  if(key==='soundLevel')sound.gain=value*.01
+  else music.gain=value*.01
+})
+game.addEventListener('change',e=>{
+  const range=e.target as HTMLInputElement
+  const key=range.dataset.volume
+  if(panel!=='settings'||range.type!=='range'||(key!=='soundLevel'&&key!=='musicLevel'))return
+  const value=Number(range.value)
+  profiles.update(p=>{p[key]=value})
+  audioMix()
+  checkStorage()
+})
 game.addEventListener('click',e=>{
   const btn=(e.target as Element).closest<HTMLButtonElement>('button[data-go]')
   if(!btn||portrait.matches) return
@@ -303,6 +353,7 @@ game.addEventListener('click',e=>{
   void navigate(btn.dataset.go!)
 })
 document.addEventListener('keydown',e=>{
+  if(e.isTrusted)unlockAudio()
   if(e.key==='Escape'){
     if(panel)close()
     else if(match)pause()
@@ -312,12 +363,19 @@ document.addEventListener('keydown',e=>{
 const releaseControls=attachControls(ui,input,()=>!!match&&!panel&&!finishDelay&&match.winner===null,()=>match?.clearInput())
 
 function suspend(){
+  backgrounded=true
+  syncMusicPause()
   resetInput()
   if(match&&!panel&&!finishDelay&&match.winner===null)pause()
   else sound.stop()
 }
 window.addEventListener('blur',suspend)
-document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend()})
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)suspend()
+  else{backgrounded=false;syncMusicPause()}
+})
+window.addEventListener('focus',()=>{backgrounded=document.hidden;syncMusicPause()})
+window.addEventListener('pageshow',()=>{backgrounded=document.hidden;syncMusicPause()})
 window.addEventListener('pagehide',suspend)
 window.addEventListener('resize',()=>{
   if(portrait.matches) return
@@ -328,6 +386,8 @@ window.addEventListener('resize',()=>{
 portrait.addEventListener('change',()=>{
   suspend()
   if(!portrait.matches){
+    backgrounded=document.hidden
+    syncMusicPause()
     art.resize()
     if(match)art.frameControls(ui)
     paint()
@@ -336,7 +396,7 @@ portrait.addEventListener('change',()=>{
 window.addEventListener('storage',e=>{
   if(e.key===SAVE_KEY){
     profiles.reload()
-    sound.enabled=profiles.current.sound
+    audioMix()
     if(panel==='settings')popup('settings',views.settings(profiles.current,profiles.temporary))
     else if(screen!=='fight'&&!panel) menu(screen)
   }
@@ -373,7 +433,7 @@ function hud(m:Match){
   const stance=m.player.height>0?'air':m.player.low?'low':'standing'
   const f=m.player
   const airLink=stance==='air'&&f.mode==='attack'&&f.clean&&m.enemy.height>0&&
-    (f.move==='airKick'||f.move==='skyPalm')?f.move:''
+    (f.move==='airKick'||f.move==='skyPalm'||f.move==='airVault'&&!f.nextHit)?f.move:''
   if(ui.dataset.stance!==stance||ui.dataset.link!==airLink){
     ui.dataset.link=airLink
     ui.dataset.stance=stance
@@ -390,7 +450,8 @@ function hud(m:Match){
   const label=key?arts[key].name:'미장착'
   const high=f.high&&f.mode==='attack'&&(f.move==='soar'||f.move==='skyPalm')
   const chase=f.launched&&m.enemy.height>0&&(f.mode==='attack'||f.mode==='jump'&&f.frame<14)
-  const branch=high?'벽차기':chase?'↑추격':''
+  const airReady=stance==='air'&&key&&airRoute(key)&&!cd&&(f.mode==='jump'&&!f.airStrike||f.mode==='attack'&&['airKick','skyPalm'].includes(f.move)&&f.clean)
+  const branch=high?'벽차기':chase?'↑추격':airReady?routeInfo(airRoute(key)!)!.short:''
   write('.tech span',branch||(cd?cd+'초':key?'기술 '+(slot?'B':'A'):'빈 슬롯'))
   const tech=el('.pad.tech')
   const mode=branch||String(slot)
@@ -414,7 +475,7 @@ function hud(m:Match){
   }
   const zone=m.boundary.travel===1?'annex':m.boundary.fracture?'crossing':'start'
   if(ui.dataset.zone!==zone)ui.dataset.zone=zone
-  if(!run)write('#route',zone==='annex'?destinations[stage]:zone==='crossing'?(m.boundary.side===1?'→ ':'← ')+destinations[stage]:f.high?'고공 연계':'')
+  if(!run)write('#route',zone==='annex'?destinations[stage]:zone==='crossing'?(m.boundary.side===1?'→ ':'← ')+destinations[stage]:f.high?'고공 연계':f.mode==='attack'&&routeInfo(f.move)?routeInfo(f.move)!.name+' · '+(f.hitIndex+1)+' / '+routeInfo(f.move)!.hits:'')
   const caught=m.player.mode==='caught'
   const escape=caught&&m.player.frame<THROW_ESCAPE_TICKS
   write('.grab span',escape?'풀기':caught?'늦음':'잡기')
@@ -434,7 +495,7 @@ function frame(m:Match){
   }
   art.advance()
   if(run&&finishDelay){
-    if(!--finishDelay)popup('result',verdict(run,lesson,granted,best))
+    if(!--finishDelay){music.finish(run.done);popup('result',verdict(run,lesson,granted,best))}
     return
   }
   const commands=input.read()
@@ -443,6 +504,10 @@ function frame(m:Match){
     chainTime=48
   }
   const events=m.step(commands)
+  if(!climax&&!practice&&!run&&m.winner===null&&((id===3&&m.enemy.hp<=m.enemy.maxHp*.50)||m.player.hp<=m.player.maxHp*.25||m.enemy.hp<=m.enemy.maxHp*.25)){
+    climax=true
+    music.scene('climax')
+  }
   if(m.player.mode==='charge'||events.some(e=>e.kind==='full')){
     write('#chain','기 '+m.player.meter+' / 100')
     chainTime=24
@@ -450,6 +515,7 @@ function frame(m:Match){
   if(chainTime && --chainTime===0)el('#chain').textContent=''
   for(const e of events){
     sound.play(e.kind,e.damage>=14,e.move,e.target===1?m.player.hero:undefined,e.counter)
+    music.duck(e)
     art.onEvent(e,m)
     if(e.kind==='hit' && e.target===1){
       best=Math.max(best,m.player.combo)
@@ -489,6 +555,7 @@ function frame(m:Match){
     if(outro===84){
       el('#callout').textContent=''
       paint()
+      music.finish(m.winner===0)
       popup('result',views.result(id,practice,m.winner===0,best,loot))
     }
   }
@@ -521,7 +588,8 @@ function animate(now:number){
   }
   paint()
 }
-sound.enabled=profiles.current.sound
+audioMix()
+syncMusicPause()
 menu('home')
 if(!navigator.maxTouchPoints&&!matchMedia('(any-pointer:coarse)').matches){
   ui.inert=true
