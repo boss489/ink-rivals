@@ -1,0 +1,2251 @@
+{
+  "base": "http://127.0.0.1:5197/ink-rivals/",
+  "browser": "159.0.8154.113",
+  "shots": [
+    {
+      "name": "crouch",
+      "frame": 12,
+      "stance": "low",
+      "held": [
+        "down"
+      ],
+      "hp": [
+        100,
+        86
+      ],
+      "combo": "",
+      "coach": "↓ + 약은 쓸기, ↓ + 강은 어퍼컷"
+    },
+    {
+      "name": "low-guard",
+      "frame": 23,
+      "stance": "low",
+      "held": [
+        "down",
+        "guard"
+      ],
+      "hp": [
+        100,
+        86
+      ],
+      "combo": "",
+      "coach": "하단 방어 중 · 공중킥은 서서 방어"
+    },
+    {
+      "name": "jump",
+      "frame": 45,
+      "stance": "air",
+      "held": [
+        "up",
+        "right"
+      ],
+      "hp": [
+        100,
+        86
+      ],
+      "combo": "",
+      "coach": "공중에서 약은 킥, 강은 급강하!"
+    },
+    {
+      "name": "apex",
+      "frame": 55,
+      "stance": "air",
+      "held": [
+        "up",
+        "right"
+      ],
+      "hp": [
+        100,
+        86
+      ],
+      "combo": "",
+      "coach": "공중에서 약은 킥, 강은 급강하!"
+    },
+    {
+      "name": "dive",
+      "frame": 69,
+      "stance": "air",
+      "held": [],
+      "hp": [
+        87,
+        86
+      ],
+      "combo": "",
+      "coach": "상대가 움직일 때 가드를 길게 누르세요."
+    },
+    {
+      "name": "dive-hit",
+      "frame": 45,
+      "stance": "air",
+      "held": [
+        "right"
+      ],
+      "hp": [
+        100,
+        64
+      ],
+      "combo": "",
+      "coach": "공중 타격 성공! 착지할 때 가드를 준비하세요."
+    },
+    {
+      "name": "landing",
+      "frame": 63,
+      "stance": "standing",
+      "held": [],
+      "hp": [
+        100,
+        64
+      ],
+      "combo": "",
+      "coach": "공중 타격 성공! 착지할 때 가드를 준비하세요."
+    },
+    {
+      "name": "sweep-miss",
+      "frame": 42,
+      "stance": "low",
+      "held": [
+        "down"
+      ],
+      "hp": [
+        100,
+        86
+      ],
+      "combo": "",
+      "coach": "닿지 않았어요. 한 걸음 더 가까이!"
+    },
+    {
+      "name": "sweep",
+      "frame": 47,
+      "stance": "low",
+      "held": [
+        "down"
+      ],
+      "hp": [
+        100,
+        72
+      ],
+      "combo": "",
+      "coach": "하단 적중! 약 → 약 또는 강을 누르세요."
+    },
+    {
+      "name": "jab",
+      "frame": 45,
+      "stance": "standing",
+      "held": [],
+      "hp": [
+        100,
+        76
+      ],
+      "combo": "",
+      "coach": "약으로 잇거나 강으로 고유기를 쓰세요."
+    },
+    {
+      "name": "spin",
+      "frame": 76,
+      "stance": "standing",
+      "held": [],
+      "hp": [
+        100,
+        54
+      ],
+      "combo": "3 HIT",
+      "coach": "3연타 성공! 약 → 약 → 필살도 시도하세요."
+    },
+    {
+      "name": "body",
+      "frame": 61,
+      "stance": "standing",
+      "held": [
+        "down"
+      ],
+      "hp": [
+        100,
+        67
+      ],
+      "combo": "2 HIT",
+      "coach": "약으로 마무리하거나 ↓강으로 띄우세요."
+    },
+    {
+      "name": "uppercut",
+      "frame": 77,
+      "stance": "standing",
+      "held": [],
+      "hp": [
+        100,
+        55
+      ],
+      "combo": "3 HIT",
+      "coach": "지금 ↑ + 약 추격 / ↑ + 기술 고공"
+    },
+    {
+      "name": "air-combo",
+      "frame": 90,
+      "stance": "air",
+      "held": [],
+      "hp": [
+        100,
+        43
+      ],
+      "combo": "4 HIT",
+      "coach": "공중 연계 성공! 약 → 강으로 찍기"
+    },
+    {
+      "name": "air-fall",
+      "frame": 97,
+      "stance": "air",
+      "held": [],
+      "hp": [
+        100,
+        43
+      ],
+      "combo": "4 HIT",
+      "coach": "공중 연계 성공! 약 → 강으로 찍기"
+    },
+    {
+      "name": "special-charge",
+      "frame": 31,
+      "stance": "standing",
+      "held": [],
+      "hp": [
+        100,
+        86
+      ],
+      "combo": "",
+      "coach": "필살기 · 흑류 돌진"
+    },
+    {
+      "name": "special-rush",
+      "frame": 37,
+      "stance": "standing",
+      "held": [],
+      "hp": [
+        100,
+        86
+      ],
+      "combo": "",
+      "coach": "필살기 · 흑류 돌진"
+    },
+    {
+      "name": "special",
+      "frame": 41,
+      "stance": "standing",
+      "held": [],
+      "hp": [
+        100,
+        49
+      ],
+      "combo": "",
+      "coach": "필살 적중! 기 버튼을 길게 눌러 충전하세요."
+    },
+    {
+      "name": "special-wave",
+      "frame": 47,
+      "stance": "standing",
+      "held": [],
+      "hp": [
+        100,
+        49
+      ],
+      "combo": "",
+      "coach": "필살 적중! 기 버튼을 길게 눌러 충전하세요."
+    },
+    {
+      "name": "cpu-jump",
+      "frame": 238,
+      "stance": "standing",
+      "held": [],
+      "hp": [
+        59,
+        96
+      ],
+      "combo": ""
+    },
+    {
+      "name": "cpu-air-kick",
+      "frame": 255,
+      "stance": "standing",
+      "held": [],
+      "hp": [
+        47,
+        96
+      ],
+      "combo": ""
+    },
+    {
+      "name": "high-guard-loses",
+      "frame": 334,
+      "stance": "standing",
+      "held": [
+        "guard"
+      ],
+      "hp": [
+        37,
+        96
+      ],
+      "combo": ""
+    },
+    {
+      "name": "evade-air",
+      "frame": 255,
+      "stance": "standing",
+      "held": [],
+      "hp": [
+        59,
+        96
+      ],
+      "combo": ""
+    },
+    {
+      "name": "jump-sweep",
+      "frame": 335,
+      "stance": "air",
+      "held": [],
+      "hp": [
+        47,
+        96
+      ],
+      "combo": ""
+    },
+    {
+      "name": "block-sweep",
+      "frame": 334,
+      "stance": "low",
+      "held": [
+        "down",
+        "guard"
+      ],
+      "hp": [
+        47,
+        96
+      ],
+      "combo": ""
+    },
+    {
+      "name": "duck-jab",
+      "frame": 63,
+      "stance": "low",
+      "held": [
+        "down"
+      ],
+      "hp": [
+        100,
+        96
+      ],
+      "combo": ""
+    },
+    {
+      "name": "anti-air",
+      "frame": 249,
+      "stance": "standing",
+      "held": [
+        "down"
+      ],
+      "hp": [
+        59,
+        82
+      ],
+      "combo": ""
+    }
+  ],
+  "cases": [
+    "crouch+guard, cancel, diagonal drag+jump+dive, land",
+    "separate right+up touches, moving dive, out-of-range and connected sweep",
+    "3-hit spin, 4-hit uppercut to air chain, charged special into wave",
+    "CPU air hit vs evade, standing guard loses to sweep vs crouch guard and jump",
+    "duck under jab, intercept jumping CPU with uppercut"
+  ],
+  "practice": [
+    {
+      "ms": 162,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "settings",
+      "source": "touch",
+      "id": 2
+    },
+    {
+      "ms": 162,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "settings",
+      "touches": 1
+    },
+    {
+      "ms": 162,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "settings",
+      "source": "touch",
+      "id": 2
+    },
+    {
+      "ms": 162,
+      "type": "touchend",
+      "trusted": true,
+      "action": "settings",
+      "touches": 0
+    },
+    {
+      "ms": 162,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "sound",
+      "source": "touch",
+      "id": 3
+    },
+    {
+      "ms": 162,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "sound",
+      "touches": 1
+    },
+    {
+      "ms": 162,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "sound",
+      "source": "touch",
+      "id": 3
+    },
+    {
+      "ms": 162,
+      "type": "touchend",
+      "trusted": true,
+      "action": "sound",
+      "touches": 0
+    },
+    {
+      "ms": 162,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "close",
+      "source": "touch",
+      "id": 4
+    },
+    {
+      "ms": 162,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "close",
+      "touches": 1
+    },
+    {
+      "ms": 162,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "close",
+      "source": "touch",
+      "id": 4
+    },
+    {
+      "ms": 162,
+      "type": "touchend",
+      "trusted": true,
+      "action": "close",
+      "touches": 0
+    },
+    {
+      "ms": 162,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "practice",
+      "source": "touch",
+      "id": 5
+    },
+    {
+      "ms": 162,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "practice",
+      "touches": 1
+    },
+    {
+      "ms": 162,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "practice",
+      "source": "touch",
+      "id": 5
+    },
+    {
+      "ms": 162,
+      "type": "touchend",
+      "trusted": true,
+      "action": "practice",
+      "touches": 0
+    },
+    {
+      "ms": 162,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "practice-go",
+      "source": "touch",
+      "id": 6
+    },
+    {
+      "ms": 162,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "practice-go",
+      "touches": 1
+    },
+    {
+      "ms": 162,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "practice-go",
+      "source": "touch",
+      "id": 6
+    },
+    {
+      "ms": 162,
+      "type": "touchend",
+      "trusted": true,
+      "action": "practice-go",
+      "touches": 0
+    },
+    {
+      "ms": 1282,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "down",
+      "source": "touch",
+      "id": 7
+    },
+    {
+      "ms": 1282,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "down",
+      "touches": 1
+    },
+    {
+      "ms": 1490,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "guard",
+      "source": "touch",
+      "id": 8
+    },
+    {
+      "ms": 1490,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "guard",
+      "touches": 2
+    },
+    {
+      "ms": 1666,
+      "type": "pointercancel",
+      "trusted": true,
+      "action": "down",
+      "source": "touch",
+      "id": 7
+    },
+    {
+      "ms": 1666,
+      "type": "pointercancel",
+      "trusted": true,
+      "action": "guard",
+      "source": "touch",
+      "id": 8
+    },
+    {
+      "ms": 1666,
+      "type": "touchcancel",
+      "trusted": true,
+      "action": "down",
+      "touches": 0
+    },
+    {
+      "ms": 1666,
+      "type": "touchcancel",
+      "trusted": true,
+      "action": "guard",
+      "touches": 0
+    },
+    {
+      "ms": 1746,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "right",
+      "source": "touch",
+      "id": 9
+    },
+    {
+      "ms": 1746,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "right",
+      "touches": 1
+    },
+    {
+      "ms": 2210,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "heavy",
+      "source": "touch",
+      "id": 10
+    },
+    {
+      "ms": 2210,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "heavy",
+      "touches": 2
+    },
+    {
+      "ms": 2306,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "heavy",
+      "source": "touch",
+      "id": 10
+    },
+    {
+      "ms": 2306,
+      "type": "touchend",
+      "trusted": true,
+      "action": "heavy",
+      "touches": 1
+    },
+    {
+      "ms": 2306,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "right",
+      "source": "touch",
+      "id": 9
+    },
+    {
+      "ms": 2306,
+      "type": "touchend",
+      "trusted": true,
+      "action": "right",
+      "touches": 0
+    },
+    {
+      "ms": 2770,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "pause",
+      "source": "touch",
+      "id": 11
+    },
+    {
+      "ms": 2770,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "pause",
+      "touches": 1
+    },
+    {
+      "ms": 2770,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "pause",
+      "source": "touch",
+      "id": 11
+    },
+    {
+      "ms": 2770,
+      "type": "touchend",
+      "trusted": true,
+      "action": "pause",
+      "touches": 0
+    },
+    {
+      "ms": 2770,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "retry",
+      "source": "touch",
+      "id": 12
+    },
+    {
+      "ms": 2770,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "retry",
+      "touches": 1
+    },
+    {
+      "ms": 2770,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "retry",
+      "source": "touch",
+      "id": 12
+    },
+    {
+      "ms": 2770,
+      "type": "touchend",
+      "trusted": true,
+      "action": "retry",
+      "touches": 0
+    },
+    {
+      "ms": 3890,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "right",
+      "source": "touch",
+      "id": 13
+    },
+    {
+      "ms": 3890,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "right",
+      "touches": 1
+    },
+    {
+      "ms": 4082,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "up",
+      "source": "touch",
+      "id": 14
+    },
+    {
+      "ms": 4082,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "up",
+      "touches": 2
+    },
+    {
+      "ms": 4082,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "up",
+      "source": "touch",
+      "id": 14
+    },
+    {
+      "ms": 4082,
+      "type": "touchend",
+      "trusted": true,
+      "action": "up",
+      "touches": 1
+    },
+    {
+      "ms": 4386,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "heavy",
+      "source": "touch",
+      "id": 15
+    },
+    {
+      "ms": 4386,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "heavy",
+      "touches": 2
+    },
+    {
+      "ms": 4386,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "heavy",
+      "source": "touch",
+      "id": 15
+    },
+    {
+      "ms": 4386,
+      "type": "touchend",
+      "trusted": true,
+      "action": "heavy",
+      "touches": 1
+    },
+    {
+      "ms": 4642,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "right",
+      "source": "touch",
+      "id": 13
+    },
+    {
+      "ms": 4642,
+      "type": "touchend",
+      "trusted": true,
+      "action": "right",
+      "touches": 0
+    },
+    {
+      "ms": 4946,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "pause",
+      "source": "touch",
+      "id": 16
+    },
+    {
+      "ms": 4946,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "pause",
+      "touches": 1
+    },
+    {
+      "ms": 4946,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "pause",
+      "source": "touch",
+      "id": 16
+    },
+    {
+      "ms": 4946,
+      "type": "touchend",
+      "trusted": true,
+      "action": "pause",
+      "touches": 0
+    },
+    {
+      "ms": 4946,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "retry",
+      "source": "touch",
+      "id": 17
+    },
+    {
+      "ms": 4946,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "retry",
+      "touches": 1
+    },
+    {
+      "ms": 4946,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "retry",
+      "source": "touch",
+      "id": 17
+    },
+    {
+      "ms": 4946,
+      "type": "touchend",
+      "trusted": true,
+      "action": "retry",
+      "touches": 0
+    },
+    {
+      "ms": 6370,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "down",
+      "source": "touch",
+      "id": 18
+    },
+    {
+      "ms": 6370,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "down",
+      "touches": 1
+    },
+    {
+      "ms": 6370,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 19
+    },
+    {
+      "ms": 6370,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "light",
+      "touches": 2
+    },
+    {
+      "ms": 6370,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 19
+    },
+    {
+      "ms": 6370,
+      "type": "touchend",
+      "trusted": true,
+      "action": "light",
+      "touches": 1
+    },
+    {
+      "ms": 6770,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "down",
+      "source": "touch",
+      "id": 18
+    },
+    {
+      "ms": 6770,
+      "type": "touchend",
+      "trusted": true,
+      "action": "down",
+      "touches": 0
+    },
+    {
+      "ms": 6770,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "pause",
+      "source": "touch",
+      "id": 20
+    },
+    {
+      "ms": 6770,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "pause",
+      "touches": 1
+    },
+    {
+      "ms": 6770,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "pause",
+      "source": "touch",
+      "id": 20
+    },
+    {
+      "ms": 6770,
+      "type": "touchend",
+      "trusted": true,
+      "action": "pause",
+      "touches": 0
+    },
+    {
+      "ms": 6770,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "retry",
+      "source": "touch",
+      "id": 21
+    },
+    {
+      "ms": 6770,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "retry",
+      "touches": 1
+    },
+    {
+      "ms": 6770,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "retry",
+      "source": "touch",
+      "id": 21
+    },
+    {
+      "ms": 6770,
+      "type": "touchend",
+      "trusted": true,
+      "action": "retry",
+      "touches": 0
+    },
+    {
+      "ms": 7890,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "right",
+      "source": "touch",
+      "id": 22
+    },
+    {
+      "ms": 7890,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "right",
+      "touches": 1
+    },
+    {
+      "ms": 8370,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "right",
+      "source": "touch",
+      "id": 22
+    },
+    {
+      "ms": 8370,
+      "type": "touchend",
+      "trusted": true,
+      "action": "right",
+      "touches": 0
+    },
+    {
+      "ms": 8370,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "down",
+      "source": "touch",
+      "id": 23
+    },
+    {
+      "ms": 8370,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "down",
+      "touches": 1
+    },
+    {
+      "ms": 8370,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 24
+    },
+    {
+      "ms": 8370,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "light",
+      "touches": 2
+    },
+    {
+      "ms": 8370,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 24
+    },
+    {
+      "ms": 8370,
+      "type": "touchend",
+      "trusted": true,
+      "action": "light",
+      "touches": 1
+    },
+    {
+      "ms": 8674,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "down",
+      "source": "touch",
+      "id": 23
+    },
+    {
+      "ms": 8674,
+      "type": "touchend",
+      "trusted": true,
+      "action": "down",
+      "touches": 0
+    },
+    {
+      "ms": 8674,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "pause",
+      "source": "touch",
+      "id": 25
+    },
+    {
+      "ms": 8674,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "pause",
+      "touches": 1
+    },
+    {
+      "ms": 8674,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "pause",
+      "source": "touch",
+      "id": 25
+    },
+    {
+      "ms": 8674,
+      "type": "touchend",
+      "trusted": true,
+      "action": "pause",
+      "touches": 0
+    },
+    {
+      "ms": 8674,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "retry",
+      "source": "touch",
+      "id": 26
+    },
+    {
+      "ms": 8674,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "retry",
+      "touches": 1
+    },
+    {
+      "ms": 8674,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "retry",
+      "source": "touch",
+      "id": 26
+    },
+    {
+      "ms": 8674,
+      "type": "touchend",
+      "trusted": true,
+      "action": "retry",
+      "touches": 0
+    },
+    {
+      "ms": 9794,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "right",
+      "source": "touch",
+      "id": 27
+    },
+    {
+      "ms": 9794,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "right",
+      "touches": 1
+    },
+    {
+      "ms": 10402,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "right",
+      "source": "touch",
+      "id": 27
+    },
+    {
+      "ms": 10402,
+      "type": "touchend",
+      "trusted": true,
+      "action": "right",
+      "touches": 0
+    },
+    {
+      "ms": 10402,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 28
+    },
+    {
+      "ms": 10402,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "light",
+      "touches": 1
+    },
+    {
+      "ms": 10402,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 28
+    },
+    {
+      "ms": 10402,
+      "type": "touchend",
+      "trusted": true,
+      "action": "light",
+      "touches": 0
+    },
+    {
+      "ms": 10562,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 29
+    },
+    {
+      "ms": 10562,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "light",
+      "touches": 1
+    },
+    {
+      "ms": 10562,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 29
+    },
+    {
+      "ms": 10562,
+      "type": "touchend",
+      "trusted": true,
+      "action": "light",
+      "touches": 0
+    },
+    {
+      "ms": 10754,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 30
+    },
+    {
+      "ms": 10754,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "light",
+      "touches": 1
+    },
+    {
+      "ms": 10754,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 30
+    },
+    {
+      "ms": 10754,
+      "type": "touchend",
+      "trusted": true,
+      "action": "light",
+      "touches": 0
+    },
+    {
+      "ms": 11058,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "pause",
+      "source": "touch",
+      "id": 31
+    },
+    {
+      "ms": 11058,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "pause",
+      "touches": 1
+    },
+    {
+      "ms": 11058,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "pause",
+      "source": "touch",
+      "id": 31
+    },
+    {
+      "ms": 11058,
+      "type": "touchend",
+      "trusted": true,
+      "action": "pause",
+      "touches": 0
+    },
+    {
+      "ms": 11058,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "retry",
+      "source": "touch",
+      "id": 32
+    },
+    {
+      "ms": 11058,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "retry",
+      "touches": 1
+    },
+    {
+      "ms": 11058,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "retry",
+      "source": "touch",
+      "id": 32
+    },
+    {
+      "ms": 11058,
+      "type": "touchend",
+      "trusted": true,
+      "action": "retry",
+      "touches": 0
+    },
+    {
+      "ms": 12178,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "right",
+      "source": "touch",
+      "id": 33
+    },
+    {
+      "ms": 12178,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "right",
+      "touches": 1
+    },
+    {
+      "ms": 12786,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "right",
+      "source": "touch",
+      "id": 33
+    },
+    {
+      "ms": 12786,
+      "type": "touchend",
+      "trusted": true,
+      "action": "right",
+      "touches": 0
+    },
+    {
+      "ms": 12786,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 34
+    },
+    {
+      "ms": 12786,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "light",
+      "touches": 1
+    },
+    {
+      "ms": 12786,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 34
+    },
+    {
+      "ms": 12786,
+      "type": "touchend",
+      "trusted": true,
+      "action": "light",
+      "touches": 0
+    },
+    {
+      "ms": 12946,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 35
+    },
+    {
+      "ms": 12946,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "light",
+      "touches": 1
+    },
+    {
+      "ms": 12946,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 35
+    },
+    {
+      "ms": 12946,
+      "type": "touchend",
+      "trusted": true,
+      "action": "light",
+      "touches": 0
+    },
+    {
+      "ms": 13138,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "down",
+      "source": "touch",
+      "id": 36
+    },
+    {
+      "ms": 13138,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "down",
+      "touches": 1
+    },
+    {
+      "ms": 13138,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "heavy",
+      "source": "touch",
+      "id": 37
+    },
+    {
+      "ms": 13138,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "heavy",
+      "touches": 2
+    },
+    {
+      "ms": 13138,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "heavy",
+      "source": "touch",
+      "id": 37
+    },
+    {
+      "ms": 13138,
+      "type": "touchend",
+      "trusted": true,
+      "action": "heavy",
+      "touches": 1
+    },
+    {
+      "ms": 13202,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "down",
+      "source": "touch",
+      "id": 36
+    },
+    {
+      "ms": 13202,
+      "type": "touchend",
+      "trusted": true,
+      "action": "down",
+      "touches": 0
+    },
+    {
+      "ms": 13458,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "up",
+      "source": "touch",
+      "id": 38
+    },
+    {
+      "ms": 13458,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "up",
+      "touches": 1
+    },
+    {
+      "ms": 13458,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "up",
+      "source": "touch",
+      "id": 38
+    },
+    {
+      "ms": 13458,
+      "type": "touchend",
+      "trusted": true,
+      "action": "up",
+      "touches": 0
+    },
+    {
+      "ms": 13458,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 39
+    },
+    {
+      "ms": 13458,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "light",
+      "touches": 1
+    },
+    {
+      "ms": 13458,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "light",
+      "source": "touch",
+      "id": 39
+    },
+    {
+      "ms": 13458,
+      "type": "touchend",
+      "trusted": true,
+      "action": "light",
+      "touches": 0
+    },
+    {
+      "ms": 13794,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "pause",
+      "source": "touch",
+      "id": 40
+    },
+    {
+      "ms": 13794,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "pause",
+      "touches": 1
+    },
+    {
+      "ms": 13794,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "pause",
+      "source": "touch",
+      "id": 40
+    },
+    {
+      "ms": 13794,
+      "type": "touchend",
+      "trusted": true,
+      "action": "pause",
+      "touches": 0
+    },
+    {
+      "ms": 13794,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "retry",
+      "source": "touch",
+      "id": 41
+    },
+    {
+      "ms": 13794,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "retry",
+      "touches": 1
+    },
+    {
+      "ms": 13794,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "retry",
+      "source": "touch",
+      "id": 41
+    },
+    {
+      "ms": 13794,
+      "type": "touchend",
+      "trusted": true,
+      "action": "retry",
+      "touches": 0
+    },
+    {
+      "ms": 14914,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "right",
+      "source": "touch",
+      "id": 42
+    },
+    {
+      "ms": 14914,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "right",
+      "touches": 1
+    },
+    {
+      "ms": 15298,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "right",
+      "source": "touch",
+      "id": 42
+    },
+    {
+      "ms": 15298,
+      "type": "touchend",
+      "trusted": true,
+      "action": "right",
+      "touches": 0
+    },
+    {
+      "ms": 15298,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "special",
+      "source": "touch",
+      "id": 43
+    },
+    {
+      "ms": 15298,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "special",
+      "touches": 1
+    },
+    {
+      "ms": 15298,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "special",
+      "source": "touch",
+      "id": 43
+    },
+    {
+      "ms": 15298,
+      "type": "touchend",
+      "trusted": true,
+      "action": "special",
+      "touches": 0
+    }
+  ],
+  "cpu": [
+    {
+      "ms": 15842,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "campaign",
+      "source": "touch",
+      "id": 2
+    },
+    {
+      "ms": 15842,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "campaign",
+      "touches": 1
+    },
+    {
+      "ms": 15842,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "campaign",
+      "source": "touch",
+      "id": 2
+    },
+    {
+      "ms": 15842,
+      "type": "touchend",
+      "trusted": true,
+      "action": "campaign",
+      "touches": 0
+    },
+    {
+      "ms": 15842,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "start",
+      "source": "touch",
+      "id": 3
+    },
+    {
+      "ms": 15842,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "start",
+      "touches": 1
+    },
+    {
+      "ms": 15842,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "start",
+      "source": "touch",
+      "id": 3
+    },
+    {
+      "ms": 15842,
+      "type": "touchend",
+      "trusted": true,
+      "action": "start",
+      "touches": 0
+    },
+    {
+      "ms": 22210,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "guard",
+      "source": "touch",
+      "id": 4
+    },
+    {
+      "ms": 22210,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "guard",
+      "touches": 1
+    },
+    {
+      "ms": 22530,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "guard",
+      "source": "touch",
+      "id": 4
+    },
+    {
+      "ms": 22530,
+      "type": "touchend",
+      "trusted": true,
+      "action": "guard",
+      "touches": 0
+    },
+    {
+      "ms": 22530,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "pause",
+      "source": "touch",
+      "id": 5
+    },
+    {
+      "ms": 22530,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "pause",
+      "touches": 1
+    },
+    {
+      "ms": 22530,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "pause",
+      "source": "touch",
+      "id": 5
+    },
+    {
+      "ms": 22530,
+      "type": "touchend",
+      "trusted": true,
+      "action": "pause",
+      "touches": 0
+    },
+    {
+      "ms": 22530,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "retry",
+      "source": "touch",
+      "id": 6
+    },
+    {
+      "ms": 22530,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "retry",
+      "touches": 1
+    },
+    {
+      "ms": 22530,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "retry",
+      "source": "touch",
+      "id": 6
+    },
+    {
+      "ms": 22530,
+      "type": "touchend",
+      "trusted": true,
+      "action": "retry",
+      "touches": 0
+    },
+    {
+      "ms": 27698,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "left",
+      "source": "touch",
+      "id": 7
+    },
+    {
+      "ms": 27698,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "left",
+      "touches": 1
+    },
+    {
+      "ms": 27698,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "left",
+      "source": "touch",
+      "id": 7
+    },
+    {
+      "ms": 27698,
+      "type": "touchend",
+      "trusted": true,
+      "action": "left",
+      "touches": 0
+    },
+    {
+      "ms": 27794,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "left",
+      "source": "touch",
+      "id": 8
+    },
+    {
+      "ms": 27794,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "left",
+      "touches": 1
+    },
+    {
+      "ms": 27794,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "left",
+      "source": "touch",
+      "id": 8
+    },
+    {
+      "ms": 27794,
+      "type": "touchend",
+      "trusted": true,
+      "action": "left",
+      "touches": 0
+    },
+    {
+      "ms": 27906,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "pause",
+      "source": "touch",
+      "id": 9
+    },
+    {
+      "ms": 27906,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "pause",
+      "touches": 1
+    },
+    {
+      "ms": 27906,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "pause",
+      "source": "touch",
+      "id": 9
+    },
+    {
+      "ms": 27906,
+      "type": "touchend",
+      "trusted": true,
+      "action": "pause",
+      "touches": 0
+    },
+    {
+      "ms": 27906,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "retry",
+      "source": "touch",
+      "id": 10
+    },
+    {
+      "ms": 27906,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "retry",
+      "touches": 1
+    },
+    {
+      "ms": 27906,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "retry",
+      "source": "touch",
+      "id": 10
+    },
+    {
+      "ms": 27906,
+      "type": "touchend",
+      "trusted": true,
+      "action": "retry",
+      "touches": 0
+    },
+    {
+      "ms": 34290,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "up",
+      "source": "touch",
+      "id": 11
+    },
+    {
+      "ms": 34290,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "up",
+      "touches": 1
+    },
+    {
+      "ms": 34290,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "up",
+      "source": "touch",
+      "id": 11
+    },
+    {
+      "ms": 34290,
+      "type": "touchend",
+      "trusted": true,
+      "action": "up",
+      "touches": 0
+    },
+    {
+      "ms": 34610,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "pause",
+      "source": "touch",
+      "id": 12
+    },
+    {
+      "ms": 34610,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "pause",
+      "touches": 1
+    },
+    {
+      "ms": 34610,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "pause",
+      "source": "touch",
+      "id": 12
+    },
+    {
+      "ms": 34610,
+      "type": "touchend",
+      "trusted": true,
+      "action": "pause",
+      "touches": 0
+    },
+    {
+      "ms": 34610,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "retry",
+      "source": "touch",
+      "id": 13
+    },
+    {
+      "ms": 34610,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "retry",
+      "touches": 1
+    },
+    {
+      "ms": 34610,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "retry",
+      "source": "touch",
+      "id": 13
+    },
+    {
+      "ms": 34610,
+      "type": "touchend",
+      "trusted": true,
+      "action": "retry",
+      "touches": 0
+    },
+    {
+      "ms": 40914,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "down",
+      "source": "touch",
+      "id": 14
+    },
+    {
+      "ms": 40914,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "down",
+      "touches": 1
+    },
+    {
+      "ms": 40914,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "guard",
+      "source": "touch",
+      "id": 15
+    },
+    {
+      "ms": 40914,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "guard",
+      "touches": 2
+    },
+    {
+      "ms": 41298,
+      "type": "pointercancel",
+      "trusted": true,
+      "action": "down",
+      "source": "touch",
+      "id": 14
+    },
+    {
+      "ms": 41298,
+      "type": "pointercancel",
+      "trusted": true,
+      "action": "guard",
+      "source": "touch",
+      "id": 15
+    },
+    {
+      "ms": 41298,
+      "type": "touchcancel",
+      "trusted": true,
+      "action": "down",
+      "touches": 0
+    },
+    {
+      "ms": 41298,
+      "type": "touchcancel",
+      "trusted": true,
+      "action": "guard",
+      "touches": 0
+    },
+    {
+      "ms": 41298,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "pause",
+      "source": "touch",
+      "id": 16
+    },
+    {
+      "ms": 41298,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "pause",
+      "touches": 1
+    },
+    {
+      "ms": 41298,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "pause",
+      "source": "touch",
+      "id": 16
+    },
+    {
+      "ms": 41298,
+      "type": "touchend",
+      "trusted": true,
+      "action": "pause",
+      "touches": 0
+    },
+    {
+      "ms": 41298,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "retry",
+      "source": "touch",
+      "id": 17
+    },
+    {
+      "ms": 41298,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "retry",
+      "touches": 1
+    },
+    {
+      "ms": 41298,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "retry",
+      "source": "touch",
+      "id": 17
+    },
+    {
+      "ms": 41298,
+      "type": "touchend",
+      "trusted": true,
+      "action": "retry",
+      "touches": 0
+    },
+    {
+      "ms": 43362,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "down",
+      "source": "touch",
+      "id": 18
+    },
+    {
+      "ms": 43362,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "down",
+      "touches": 1
+    },
+    {
+      "ms": 43474,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "down",
+      "source": "touch",
+      "id": 18
+    },
+    {
+      "ms": 43474,
+      "type": "touchend",
+      "trusted": true,
+      "action": "down",
+      "touches": 0
+    },
+    {
+      "ms": 43474,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "pause",
+      "source": "touch",
+      "id": 19
+    },
+    {
+      "ms": 43474,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "pause",
+      "touches": 1
+    },
+    {
+      "ms": 43474,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "pause",
+      "source": "touch",
+      "id": 19
+    },
+    {
+      "ms": 43474,
+      "type": "touchend",
+      "trusted": true,
+      "action": "pause",
+      "touches": 0
+    },
+    {
+      "ms": 43474,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "retry",
+      "source": "touch",
+      "id": 20
+    },
+    {
+      "ms": 43474,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "retry",
+      "touches": 1
+    },
+    {
+      "ms": 43474,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "retry",
+      "source": "touch",
+      "id": 20
+    },
+    {
+      "ms": 43474,
+      "type": "touchend",
+      "trusted": true,
+      "action": "retry",
+      "touches": 0
+    },
+    {
+      "ms": 48498,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "down",
+      "source": "touch",
+      "id": 21
+    },
+    {
+      "ms": 48498,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "down",
+      "touches": 1
+    },
+    {
+      "ms": 48498,
+      "type": "pointerdown",
+      "trusted": true,
+      "action": "heavy",
+      "source": "touch",
+      "id": 22
+    },
+    {
+      "ms": 48498,
+      "type": "touchstart",
+      "trusted": true,
+      "action": "heavy",
+      "touches": 2
+    },
+    {
+      "ms": 48498,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "heavy",
+      "source": "touch",
+      "id": 22
+    },
+    {
+      "ms": 48498,
+      "type": "touchend",
+      "trusted": true,
+      "action": "heavy",
+      "touches": 1
+    },
+    {
+      "ms": 48754,
+      "type": "pointerup",
+      "trusted": true,
+      "action": "down",
+      "source": "touch",
+      "id": 21
+    },
+    {
+      "ms": 48754,
+      "type": "touchend",
+      "trusted": true,
+      "action": "down",
+      "touches": 0
+    }
+  ]
+}

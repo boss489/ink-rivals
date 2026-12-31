@@ -1,0 +1,72 @@
+{
+  "mutedPeak": 0,
+  "chargePeak": 0.06841608136892319,
+  "pausePeak": 0,
+  "chrome": "159.0.8154.113",
+  "viewport": [
+    844,
+    390
+  ],
+  "measurement": "requestAnimationFrame intervals in emulation, not on hardware",
+  "samples": 213,
+  "medianMs": 16.699999999999818,
+  "p95Ms": 16.800000000000182,
+  "maxMs": 16.800000000000182,
+  "peak": 0.6396663188934326,
+  "connections": 1,
+  "sky": {
+    "samples": 149,
+    "medianMs": 16.699999999999818,
+    "p95Ms": 16.700000000000728,
+    "maxMs": 16.800000000000182
+  },
+  "heavyHP": 69,
+  "mutedConnectionsAdded": 0,
+  "simulatedInsets": [
+    59,
+    59,
+    21
+  ],
+  "centers": {
+    "up": {
+      "x": 147,
+      "y": 222
+    },
+    "down": {
+      "x": 147,
+      "y": 340
+    },
+    "left": {
+      "x": 88,
+      "y": 281
+    },
+    "right": {
+      "x": 206,
+      "y": 281
+    },
+    "light": {
+      "x": 595,
+      "y": 333
+    },
+    "heavy": {
+      "x": 676,
+      "y": 321
+    },
+    "guard": {
+      "x": 752,
+      "y": 336
+    },
+    "special": {
+      "x": 752,
+      "y": 245
+    },
+    "grab": {
+      "x": 595,
+      "y": 245
+    },
+    "tech": {
+      "x": 676,
+      "y": 245
+    }
+  }
+}

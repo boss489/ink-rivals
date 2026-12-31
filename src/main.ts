@@ -138,7 +138,10 @@ function start(training:boolean,mission?:Mission){
 }
 
 function pause(){
-  if(match&&!finishDelay&&match.winner===null)popup('pause',views.pause(!!run,match.options.arts!,practice&&!run))
+  if(match&&!finishDelay&&match.winner===null){
+    sound.stop()
+    popup('pause',views.pause(!!run,match.options.arts!,practice&&!run))
+  }
 }
 function close(){
   if(panel==='drills'){practiceSetup();return}
@@ -310,7 +313,8 @@ const releaseControls=attachControls(ui,input,()=>!!match&&!panel&&!finishDelay&
 
 function suspend(){
   resetInput()
-  if(match&&!panel)pause()
+  if(match&&!panel&&!finishDelay&&match.winner===null)pause()
+  else sound.stop()
 }
 window.addEventListener('blur',suspend)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend()})
@@ -445,8 +449,8 @@ function frame(m:Match){
   }
   if(chainTime && --chainTime===0)el('#chain').textContent=''
   for(const e of events){
-    sound.play(e.kind,e.damage>=14,e.move,e.target===1?m.player.hero:undefined)
-    art.onEvent(e)
+    sound.play(e.kind,e.damage>=14,e.move,e.target===1?m.player.hero:undefined,e.counter)
+    art.onEvent(e,m)
     if(e.kind==='hit' && e.target===1){
       best=Math.max(best,m.player.combo)
       if(m.player.combo>1){

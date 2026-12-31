@@ -1,0 +1,645 @@
+{
+  "browser": "159.0.8154.113",
+  "base": "http://127.0.0.1:5197/ink-rivals/",
+  "chapters": [
+    {
+      ".player em": "51 / 100",
+      ".enemy em": "0 / 86",
+      "#chain": "",
+      "#route": "",
+      "#notice": "",
+      ".result strong": "VICTORY"
+    },
+    {
+      ".player em": "45 / 100",
+      ".enemy em": "0 / 96",
+      "#chain": "",
+      "#route": "",
+      "#notice": "",
+      ".result strong": "VICTORY"
+    },
+    {
+      ".player em": "80 / 100",
+      ".enemy em": "0 / 112",
+      "#chain": "",
+      "#route": "",
+      "#notice": "",
+      ".result strong": "VICTORY"
+    },
+    {
+      ".player em": "7 / 100",
+      ".enemy em": "0 / 136",
+      "#chain": "",
+      "#route": "",
+      "#notice": "",
+      ".result strong": "VICTORY"
+    }
+  ],
+  "missions": [
+    {
+      "id": "jab",
+      "frames": 8,
+      "recording": 8,
+      "state": {
+        ".player em": "100 / 100",
+        ".enemy em": "78 / 86",
+        "#chain": "",
+        "#route": "첫 주먹  1 / 1",
+        "#coach": "미션 성공!",
+        "#notice": ""
+      },
+      "steps": 1,
+      "coins": 540,
+      "crystals": 50
+    },
+    {
+      "id": "body",
+      "frames": 21,
+      "recording": 21,
+      "state": {
+        ".player em": "100 / 100",
+        ".enemy em": "69 / 86",
+        "#chain": "2 HIT",
+        "#route": "한 박자 더  2 / 2",
+        "#coach": "미션 성공!",
+        "#notice": "2타 연계 성공"
+      },
+      "steps": 2,
+      "coins": 575,
+      "crystals": 50
+    },
+    {
+      "id": "triple",
+      "frames": 38,
+      "recording": 38,
+      "state": {
+        ".player em": "100 / 100",
+        ".enemy em": "56 / 86",
+        "#chain": "3 HIT",
+        "#route": "돌려차기  3 / 3",
+        "#coach": "미션 성공!",
+        "#notice": "3타 연계 성공"
+      },
+      "steps": 3,
+      "coins": 630,
+      "crystals": 50
+    },
+    {
+      "id": "sweep",
+      "frames": 17,
+      "recording": 17,
+      "state": {
+        ".player em": "100 / 100",
+        ".enemy em": "74 / 86",
+        "#chain": "",
+        "#route": "발목 노리기  1 / 1",
+        "#coach": "미션 성공!",
+        "#notice": ""
+      },
+      "steps": 1,
+      "coins": 660,
+      "crystals": 50
+    },
+    {
+      "id": "jump",
+      "frames": 48,
+      "recording": 48,
+      "state": {
+        ".player em": "100 / 100",
+        ".enemy em": "72 / 86",
+        "#chain": "",
+        "#route": "공중 진입  3 / 3",
+        "#coach": "미션 성공!",
+        "#notice": ""
+      },
+      "steps": 3,
+      "coins": 695,
+      "crystals": 50
+    },
+    {
+      "id": "burst",
+      "frames": 16,
+      "recording": 16,
+      "state": {
+        ".player em": "100 / 100",
+        ".enemy em": "55 / 86",
+        "#chain": "",
+        "#route": "기 해방  1 / 1",
+        "#coach": "미션 성공!",
+        "#notice": ""
+      },
+      "steps": 1,
+      "coins": 730,
+      "crystals": 55
+    },
+    {
+      "id": "unique",
+      "frames": 25,
+      "recording": 25,
+      "state": {
+        ".player em": "100 / 100",
+        ".enemy em": "66 / 86",
+        "#chain": "2 HIT",
+        "#route": "나만의 수  2 / 2",
+        "#coach": "미션 성공!",
+        "#notice": "2타 연계 성공"
+      },
+      "steps": 2,
+      "coins": 770,
+      "crystals": 55
+    },
+    {
+      "id": "low",
+      "frames": 51,
+      "recording": 51,
+      "state": {
+        ".player em": "100 / 100",
+        ".enemy em": "53 / 86",
+        "#chain": "3 HIT",
+        "#route": "발끝에서 위로  3 / 3",
+        "#coach": "미션 성공!",
+        "#notice": "3타 연계 성공"
+      },
+      "steps": 3,
+      "coins": 820,
+      "crystals": 55
+    },
+    {
+      "id": "air",
+      "frames": 26,
+      "recording": 26,
+      "state": {
+        ".player em": "100 / 100",
+        ".enemy em": "60 / 86",
+        "#chain": "2 HIT",
+        "#route": "공중 추격  2 / 2",
+        "#coach": "미션 성공!",
+        "#notice": "2타 연계 성공"
+      },
+      "steps": 2,
+      "coins": 875,
+      "crystals": 55
+    },
+    {
+      "id": "finish",
+      "frames": 42,
+      "recording": 42,
+      "state": {
+        ".player em": "100 / 100",
+        ".enemy em": "38 / 86",
+        "#chain": "3 HIT",
+        "#route": "필살로 마무리  3 / 3",
+        "#coach": "미션 성공!",
+        "#notice": "3타 연계 성공"
+      },
+      "steps": 3,
+      "coins": 920,
+      "crystals": 60
+    },
+    {
+      "id": "low-air",
+      "frames": 91,
+      "recording": 91,
+      "state": {
+        ".player em": "100 / 100",
+        ".enemy em": "33 / 86",
+        "#chain": "6 HIT",
+        "#route": "착지 추격  6 / 6",
+        "#coach": "미션 성공!",
+        "#notice": "6타 연계 성공"
+      },
+      "steps": 6,
+      "coins": 980,
+      "crystals": 60
+    },
+    {
+      "id": "six",
+      "frames": 78,
+      "recording": 78,
+      "state": {
+        ".player em": "100 / 100",
+        ".enemy em": "31 / 86",
+        "#chain": "6 HIT",
+        "#route": "여섯 번의 파동  6 / 6",
+        "#coach": "미션 성공!",
+        "#notice": "6타 연계 성공"
+      },
+      "steps": 6,
+      "coins": 1060,
+      "crystals": 70
+    },
+    {
+      "id": "guard",
+      "frames": 90,
+      "recording": 90,
+      "state": {
+        ".player em": "100 / 100",
+        ".enemy em": "69 / 86",
+        "#chain": "",
+        "#route": "막고 밀기  2 / 2",
+        "#coach": "미션 성공!",
+        "#notice": ""
+      },
+      "steps": 2,
+      "coins": 1100,
+      "crystals": 70
+    },
+    {
+      "id": "parry",
+      "frames": 55,
+      "recording": 55,
+      "state": {
+        ".player em": "100 / 100",
+        ".enemy em": "86 / 86",
+        "#chain": "",
+        "#route": "정확한 순간  1 / 1",
+        "#coach": "미션 성공!",
+        "#notice": ""
+      },
+      "steps": 1,
+      "coins": 1145,
+      "crystals": 75
+    },
+    {
+      "id": "evade",
+      "frames": 55,
+      "recording": 55,
+      "state": {
+        ".player em": "100 / 100",
+        ".enemy em": "86 / 86",
+        "#chain": "",
+        "#route": "빈틈 통과  1 / 1",
+        "#coach": "미션 성공!",
+        "#notice": ""
+      },
+      "steps": 1,
+      "coins": 1185,
+      "crystals": 75
+    },
+    {
+      "id": "throw",
+      "frames": 38,
+      "recording": 38,
+      "state": {
+        ".player em": "100 / 100",
+        ".enemy em": "70 / 86",
+        "#chain": "",
+        "#route": "방어를 넘어  1 / 1",
+        "#coach": "미션 성공!",
+        "#notice": ""
+      },
+      "steps": 1,
+      "coins": 1240,
+      "crystals": 75
+    },
+    {
+      "id": "escape",
+      "frames": 55,
+      "recording": 55,
+      "state": {
+        ".player em": "100 / 100",
+        ".enemy em": "86 / 86",
+        "#chain": "",
+        "#route": "잡기 탈출  1 / 1",
+        "#coach": "미션 성공!",
+        "#notice": "잡기 풀기 · 반격 기회"
+      },
+      "steps": 1,
+      "coins": 1300,
+      "crystals": 80
+    },
+    {
+      "id": "crush",
+      "frames": 73,
+      "recording": 73,
+      "state": {
+        ".player em": "100 / 100",
+        ".enemy em": "77 / 86",
+        "#chain": "",
+        "#route": "철옹성 붕괴  2 / 2",
+        "#coach": "미션 성공!",
+        "#notice": "막힘"
+      },
+      "steps": 2,
+      "coins": 1360,
+      "crystals": 80
+    },
+    {
+      "id": "rush",
+      "frames": 25,
+      "recording": 25,
+      "state": {
+        ".player em": "100 / 100",
+        ".enemy em": "68 / 86",
+        "#chain": "2 HIT",
+        "#route": "기습 연계  2 / 2",
+        "#coach": "미션 성공!",
+        "#notice": "2타 연계 성공"
+      },
+      "steps": 2,
+      "coins": 1400,
+      "crystals": 80
+    },
+    {
+      "id": "rise",
+      "frames": 23,
+      "recording": 23,
+      "state": {
+        ".player em": "100 / 100",
+        ".enemy em": "61 / 86",
+        "#chain": "2 HIT",
+        "#route": "솟구치는 일격  2 / 2",
+        "#coach": "미션 성공!",
+        "#notice": "2타 연계 성공"
+      },
+      "steps": 2,
+      "coins": 1450,
+      "crystals": 85
+    },
+    {
+      "id": "quake",
+      "frames": 26,
+      "recording": 26,
+      "state": {
+        ".player em": "100 / 100",
+        ".enemy em": "68 / 86",
+        "#chain": "",
+        "#route": "발밑의 균열  1 / 1",
+        "#coach": "미션 성공!",
+        "#notice": ""
+      },
+      "steps": 1,
+      "coins": 1420,
+      "crystals": 85
+    },
+    {
+      "id": "counter",
+      "frames": 63,
+      "recording": 63,
+      "state": {
+        ".player em": "100 / 100",
+        ".enemy em": "62 / 86",
+        "#chain": "",
+        "#route": "공수 전환  1 / 1",
+        "#coach": "미션 성공!",
+        "#notice": "반월반격"
+      },
+      "steps": 1,
+      "coins": 1385,
+      "crystals": 85
+    },
+    {
+      "id": "reel",
+      "frames": 30,
+      "recording": 30,
+      "state": {
+        ".player em": "100 / 100",
+        ".enemy em": "70 / 86",
+        "#chain": "2 HIT",
+        "#route": "끌어당기기  2 / 2",
+        "#coach": "미션 성공!",
+        "#notice": "2타 연계 성공"
+      },
+      "steps": 2,
+      "coins": 1335,
+      "crystals": 85
+    },
+    {
+      "id": "flurry",
+      "frames": 30,
+      "recording": 30,
+      "state": {
+        ".player em": "100 / 100",
+        ".enemy em": "68 / 86",
+        "#chain": "3 HIT",
+        "#route": "몰아치는 주먹  3 / 3",
+        "#coach": "미션 성공!",
+        "#notice": "3타 연계 성공"
+      },
+      "steps": 3,
+      "coins": 1395,
+      "crystals": 75
+    },
+    {
+      "id": "bare",
+      "frames": 577,
+      "recording": 577,
+      "state": {
+        ".player em": "51 / 100",
+        ".enemy em": "0 / 86",
+        "#chain": "",
+        "#route": "맨손의 승부  1 / 1",
+        "#coach": "미션 성공!",
+        "#notice": ""
+      },
+      "steps": 1,
+      "coins": 1445,
+      "crystals": 75
+    },
+    {
+      "id": "speed",
+      "frames": 577,
+      "recording": 577,
+      "state": {
+        ".player em": "51 / 100",
+        ".enemy em": "0 / 86",
+        "#chain": "",
+        "#route": "시간과의 싸움  1 / 1 · 12초",
+        "#coach": "미션 성공!",
+        "#notice": ""
+      },
+      "steps": 1,
+      "coins": 1505,
+      "crystals": 80
+    },
+    {
+      "id": "hunt",
+      "frames": 610,
+      "recording": 610,
+      "state": {
+        ".player em": "45 / 100",
+        ".enemy em": "0 / 96",
+        "#chain": "",
+        "#route": "속도를 잡아라  2 / 2",
+        "#coach": "미션 성공!",
+        "#notice": ""
+      },
+      "steps": 2,
+      "coins": 1565,
+      "crystals": 80
+    },
+    {
+      "id": "healthy",
+      "frames": 471,
+      "recording": 471,
+      "state": {
+        ".player em": "72 / 100",
+        ".enemy em": "0 / 96",
+        "#chain": "2 HIT",
+        "#route": "여유 있는 승리  1 / 1",
+        "#coach": "미션 성공!",
+        "#notice": "2타 연계 성공"
+      },
+      "steps": 1,
+      "coins": 1635,
+      "crystals": 80
+    },
+    {
+      "id": "wall",
+      "frames": 1123,
+      "recording": 1123,
+      "state": {
+        ".player em": "70 / 100",
+        ".enemy em": "0 / 112",
+        "#chain": "",
+        "#route": "성벽을 열어라  2 / 2",
+        "#coach": "미션 성공!",
+        "#notice": ""
+      },
+      "steps": 2,
+      "coins": 1715,
+      "crystals": 80
+    },
+    {
+      "id": "eclipse",
+      "frames": 632,
+      "recording": 632,
+      "state": {
+        ".player em": "55 / 100",
+        ".enemy em": "0 / 136",
+        "#chain": "",
+        "#route": "월식 반전  2 / 2",
+        "#coach": "미션 성공!",
+        "#notice": ""
+      },
+      "steps": 2,
+      "coins": 1815,
+      "crystals": 90
+    },
+    {
+      "id": "ink",
+      "frames": 462,
+      "recording": 462,
+      "state": {
+        ".player em": "88 / 100",
+        ".enemy em": "0 / 86",
+        "#chain": "",
+        "#route": "묵영의 돌파  2 / 2",
+        "#coach": "미션 성공!",
+        "#notice": ""
+      },
+      "steps": 2,
+      "coins": 1875,
+      "crystals": 90
+    },
+    {
+      "id": "swift",
+      "frames": 35,
+      "recording": 35,
+      "state": {
+        ".player em": "91 / 91",
+        ".enemy em": "64 / 86",
+        "#chain": "3 HIT",
+        "#route": "비연의 두 발  3 / 3",
+        "#coach": "미션 성공!",
+        "#notice": "3타 연계 성공"
+      },
+      "steps": 3,
+      "coins": 1930,
+      "crystals": 90
+    },
+    {
+      "id": "titan",
+      "frames": 324,
+      "recording": 324,
+      "state": {
+        ".player em": "101 / 114",
+        ".enemy em": "0 / 86",
+        "#chain": "",
+        "#route": "석갑의 완력  2 / 2",
+        "#coach": "미션 성공!",
+        "#notice": ""
+      },
+      "steps": 2,
+      "coins": 1990,
+      "crystals": 95
+    },
+    {
+      "id": "reed",
+      "frames": 94,
+      "recording": 94,
+      "state": {
+        ".player em": "94 / 94",
+        ".enemy em": "69 / 86",
+        "#chain": "",
+        "#route": "장우의 간격  1 / 1",
+        "#coach": "미션 성공!",
+        "#notice": ""
+      },
+      "steps": 1,
+      "coins": 2045,
+      "crystals": 95
+    },
+    {
+      "id": "kite",
+      "frames": 50,
+      "recording": 50,
+      "state": {
+        ".player em": "96 / 96",
+        ".enemy em": "48 / 86",
+        "#chain": "4 HIT",
+        "#route": "하늘의 추격  4 / 4",
+        "#coach": "미션 성공!",
+        "#notice": "4타 연계 성공"
+      },
+      "steps": 4,
+      "coins": 2110,
+      "crystals": 95
+    },
+    {
+      "id": "intercept",
+      "frames": 53,
+      "recording": 53,
+      "state": {
+        ".player em": "100 / 100",
+        ".enemy em": "74 / 86",
+        "#chain": "",
+        "#route": "공중 봉쇄  1 / 1",
+        "#coach": "미션 성공!",
+        "#notice": ""
+      },
+      "steps": 1,
+      "coins": 2170,
+      "crystals": 100
+    }
+  ],
+  "purchases": [
+    {
+      "id": "quake",
+      "key": "coins",
+      "before": 1450,
+      "after": 1370
+    },
+    {
+      "id": "counter",
+      "key": "coins",
+      "before": 1420,
+      "after": 1330
+    },
+    {
+      "id": "reel",
+      "key": "coins",
+      "before": 1385,
+      "after": 1285
+    },
+    {
+      "id": "flurry",
+      "key": "crystals",
+      "before": 85,
+      "after": 70
+    }
+  ],
+  "heroes": {},
+  "casts": {},
+  "repeatPaid": false
+}

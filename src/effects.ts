@@ -1,3 +1,4 @@
+import {force,kick,type Contact as Burst} from './impact'
 import {MOVES} from './combat'
 import {arts,type Hero} from './roster'
 import type {Fighter,HitEvent,Move} from './types'
@@ -61,7 +62,6 @@ function arc(c:Pen,color:string,r:number,thick:number,a:number,span:number){
 
 // A single burst is entirely determined by the contact event and age. No
 // individual particle objects, offscreen blur or full-screen flash is needed.
-type Burst=HitEvent & {age:number,finish:boolean}
 
 function dust(c:Pen,e:Burst,accent:string,reduced:boolean){
   const t=e.age/23
@@ -133,6 +133,25 @@ function rupture(c:Pen,e:Burst,accent:string,reduced:boolean){
     arc(c,accent,r,13,0,TAU)
     arc(c,ivory,r-6,5,0,TAU)
     c.restore()
+    // A low splintered crown grows out from the floor, not the airborne
+    // hit point. Its two halves leave the falling silhouette clear.
+    if(t<17){
+      c.save()
+      c.globalAlpha=mix(1-t/17)
+      for(const side of [-1,1]){
+        c.save()
+        c.scale(side,1)
+        const x=48+t*4
+        const height=(e.move==='nova'?117:83)*extent
+        for(let j=0;j<3;j++){
+          const h=height*(1-.3*j)
+          ray(c,ink,x+22*j,0,32+j*22,-h,19-j*3)
+          ray(c,j===1?ivory:accent,x+22*j,0,28+j*22,-h*.92,9)
+        }
+        c.restore()
+      }
+      c.restore()
+    }
     // Pieces follow ballistic arcs. No allocation or random numbers per grain.
     c.globalAlpha=1-a*a
     for(let i=0;i<24;i++){
@@ -205,120 +224,188 @@ function slipstream(c:Pen,f:Fighter,accent:string){
 
 const signatureAngle:Record<Hero,number>={ink:-.17,swift:-.23,titan:1.1,reed:-.1,kite:-1.17}
 const specialAngle:Record<Hero,number>={ink:-.09,swift:-.19,titan:1.31,reed:-.07,kite:1.06}
+function direction(e:Burst,hero:Hero){
+  if(e.kind==='wall'||e.kind==='breach')return 0
+  if(e.kind==='crash')return PI/2
+  if(e.move==='signature')return signatureAngle[hero]
+  if(e.move==='special')return specialAngle[e.target?hero:'ink']
+  return moves[e.move].angle
+}
+
+// A curved ink stroke with a split tip, drawn in the strike's local axes.
+function slash(c:Pen,color:string,reach:number,width:number,curve:number){
+  c.fillStyle=color
+  c.beginPath()
+  c.moveTo(0,0)
+  c.quadraticCurveTo(reach*.26,-width+curve,reach,curve)
+  c.lineTo(reach*.58,curve*.78)
+  c.lineTo(reach*.76,curve+width*.17)
+  c.quadraticCurveTo(reach*.24,width+curve,0,0)
+  c.fill()
+}
+
+// A guard absorbs the force on a curved plate. A parry opens outward
+// along a sharp diagonal. Both stay readable without trails or camera kick.
+function shield(c:Pen,e:Burst,reduced:boolean){
+  const parry=e.kind!=='guard', age=e.age
+  const progress=Math.sqrt(mix(age/(parry?17:11)))
+  const r=42+progress*(parry?49:19)
+  const tint=parry?'#ffdf52':'#65dfff'
+  c.globalAlpha=mix((parry?20-age:14-age)/8)
+  c.save()
+  c.scale(parry?.83:.6,1)
+  const start=parry?.05:PI*.57, span=parry?PI*.84:PI*.86
+  for(let i=0;i<(parry?2:1);i++){
+    arc(c,ink,r+5,14,start,span)
+    arc(c,tint,r+2,8,start,span)
+    arc(c,ivory,r,3,start,span*.94)
+    if(!reduced)arc(c,tint,r+10,2,start+.28,span*.71)
+    c.rotate(PI)
+  }
+  c.restore()
+  if(parry){
+    c.rotate(-1.03)
+    const length=(reduced?70:130)*(1-mix((age-4)/12))
+    for(let i=0;i<2;i++){
+      ray(c,ink,-7,0,length+14,0,13)
+      ray(c,tint,-7,0,length+10,0,10)
+      ray(c,ivory,-3,0,length,0,5)
+      ray(c,ivory,0,0,0,39,6)
+      c.rotate(PI)
+    }
+  }else{
+    const x=-r*.54
+    for(let i=-1;i<=1;i++)ray(c,ivory,x,i*7,-25,i*16,3)
+    arc(c,ivory,21,5,PI*.57,PI*.86)
+  }
+}
+
 function impact(c:Pen,e:Burst,accent:string,reduced:boolean,hero:Hero,behind=false){
   const t=e.age,move=moves[e.move]
-  if(t>=25||e.kind==='dodge')return
+  if(t>=23||e.kind==='dodge')return
+  const wall=e.kind==='wall'
   const block=e.kind==='guard'||e.kind==='parry'||e.kind==='tech'
+  const power=force(e)
+  const strong=power>=5
+  if(behind&&(block||!strong))return
+  const counter=e.counter||e.kind==='break'||e.move==='counter'
+  const tint=e.finish?'#ff522d':counter?'#ff582b':wall?'#ffdc83':move.tint
+  const color=counter?'#ffed65':accent
+  const factor=(wall?1.04:block?1:strong?min(1.13,move.size):move.size)*(reduced?.77:1)
+  const hold=strong?4:2
+  const age=max(0,t-hold)
+  const fade=mix(1-age/(strong?18:11))
+  if(!fade)return
+  c.save()
+  c.translate(e.x,e.y)
+  c.scale((e.target?1:-1)*factor,factor)
   if(e.kind==='catch'){
-    if(t>15)return
-    c.save()
-    c.translate(e.x,e.y)
-    c.globalAlpha=mix(1-t/16)
+    c.globalAlpha=fade
     for(let i=0;i<4;i++){
       const a=i*PI/2+.13
       arc(c,ink,43-t,9,a,1.31)
       arc(c,'#ffd458',41-t,5,a,1.14)
       ray(c,ivory,cos(a)*(33-t),sin(a)*(33-t),cos(a)*17,sin(a)*17,3)
     }
-    c.restore()
-    return
-  }
-  const big=e.finish||e.move==='nova'||e.move==='eject'||e.move==='soar'||e.move==='special'||e.move==='smash'||e.move==='grab'||e.move==='meteor'||e.move==='quake'
-  // Split the strongest impacts across the fighters. The outer wave and
-  // long brush strokes radiate behind the head, the contact spark in front.
-  const layered=big&&!block&&!reduced
-  if(behind&&!layered)return
-  const color=block?'#78e8ff':move.tint
-  const speedHit=e.move==='special'&&e.target&&hero==='swift'&&!e.finish
-  const factor=(block?.81:speedHit?1:move.size)*(e.finish?1.22:1)*(reduced?.76:1)
-  const fade=mix(1-t/25)
-  c.save()
-  c.translate(e.x,e.y)
-  c.scale((e.target?1:-1)*factor,factor)
-  const angle=e.move==='signature'?signatureAngle[hero]:e.move==='special'?specialAngle[e.target?hero:'ink']:move.angle
-  c.rotate(block?0:angle)
-  c.globalAlpha=fade
-  if(block){
-    c.save()
-    c.scale(.56,1)
-    arc(c,ink,50+t,10,PI*.59,PI*.82)
-    arc(c,color,49+t,6,PI*.6,PI*.8)
-    arc(c,ivory,46+t,2,PI*.69,PI*.62)
-    c.restore()
-  }
-  if(!reduced&&behind===layered){
-    // Split wave expanding perpendicular to the striking limb.
-    c.save()
-    c.globalAlpha=fade**1.4
-    c.translate(t*.85,0)
-    c.scale(.7,1)
-    const r=17+Math.sqrt(t+1)*(big?21:13)
-    for(let i=0;i<3;i++){
-      const a=t*.115+i*TAU/3
-      arc(c,i===1?accent:ink,r,4*fade,a,1.44)
-      arc(c,i===2?color:ivory,r+2,2*fade,a+.17,1.1)
-      if(big)arc(c,accent,r*1.24,2,a-.27,.75)
-    }
-    c.restore()
-  }
-  const count=reduced?9:big?32:21
-  for(let i=0;i<count;i++){
-    const a=i*2.4+.5,front=cos(a)>.1
-    const distance=8+Math.sqrt(t+.15)*(4+(i*13%19))
-    const u=cos(a)*(front?1.2:.76),v=sin(a)*.82
-    const x=u*distance,y=v*distance+t*t*.045
-    const length=(16+(i*31)%30)*fade*(layered&&!behind?.74:1)
+  }else if(block)shield(c,e,reduced)
+  else{
+    const angle=direction(e,hero)
+    const vertical=Math.abs(sin(angle))>.75
+    c.rotate(angle)
+    const swell=1+min(t,hold)*.035
+    c.scale(swell,swell)
     if(behind){
-      if(!front)continue
-      ray(c,ink,x+u*24,y+v*16,u*length*1.74,v*length*1.33,4.5*fade)
-      ray(c,accent,x+u*27,y+v*18,u*length*1.85,v*length*1.38,2.6*fade)
-      continue
-    }
-    if(i%4===0){
-      c.fillStyle=ink
-      c.beginPath()
-      c.arc(x,y,1+i%3,0,TAU)
-      c.fill()
-      ray(c,ink,x,y,-u*length,-v*length,2.5*fade)
+      // Keep the broadest strokes behind silhouettes. Darken a *local*
+      // patch of scenery for decisive blows without flashing the screen.
+      c.globalAlpha=fade**2
+      const radius=87+power*11
+      const shade=c.createRadialGradient(0,0,12,0,0,radius)
+      shade.addColorStop(0,'#140c27b8')
+      shade.addColorStop(.55,power>=7?'#170c2999':'#240e2d66')
+      shade.addColorStop(1,'#140f2400')
+      c.fillStyle=shade
+      c.fillRect(-radius,-radius,radius*2,radius*2)
+      const length=(vertical?66:91)+power*(vertical?6:10)
+      c.globalAlpha*=.88
+      for(const s of [-1,1]){
+        c.save()
+        c.scale(wall?-1:1,s)
+        // Leave a gap around the defender's head. The distant brush
+        // comes apart first, then the short contact mark.
+        c.scale(1+age*.025,.86)
+        slash(c,ink,length,36,length*.26)
+        slash(c,tint,length*.91,19,length*.25)
+        slash(c,ivory,length*.96,7,length*.23)
+        ray(c,color,0,0,length*.73,12,6)
+        ray(c,ink,0,0,length*.86,length*.57,8)
+        if(e.finish||counter)ray(c,'#ff652f',0,0,-length*.85,length*.14,12)
+        c.restore()
+      }
+      c.save()
+      c.scale(.67,1)
+      const r=53+Math.sqrt(t+1)*11+age*2.5
+      for(let i=0;i<3;i++){
+        const start=i*TAU/3+.28+t*.058
+        arc(c,ink,r+6,10,start,1.75)
+        arc(c,tint,r+4,6,start,1.54)
+        arc(c,ivory,r+1,3,start,1.13)
+        if(power>=7)arc(c,color,r*1.26,4,start-.4,1.09)
+      }
+      c.restore()
     }else{
-      ray(c,i%3===1?accent:color,x,y,u*length,v*length,3*fade)
-      ray(c,ivory,x,y,u*length*.8,v*length*.8,1.25*fade)
+      // The short, hard contact remains planted for the first frames
+      // of hitstop. On release only the broken tips carry momentum.
+      c.globalAlpha=fade
+      const n=reduced?3:strong?12:6
+      for(let i=0;i<n;i++){
+        const a=(i%2?1:-1)*(.28+(i*19%35)*.046)
+        const u=cos(a)*(wall?-1:1),v=sin(a)
+        const d=24+Math.sqrt(t+.1)*(i*13%22+5)+age*3
+        const x=d*u,y=d*v+t*t*.04
+        const len=(10+i*7%19)*fade
+        ray(c,ink,x,y,u*len,v*len,4*fade)
+        ray(c,i%3?tint:ivory,x,y,u*len*1.25,v*len*1.25,2*fade)
+      }
+      if(e.move==='cross'||e.move==='lowHook'){
+        // A compressed chest hit sends a short, almost circular ripple.
+        const radius=29+Math.sqrt(t+1)*9
+        arc(c,ink,radius,7,-1.38,2.78)
+        arc(c,tint,radius-1,4,-1.38,2.78)
+      }
+      const compression=1-mix(age/(strong?7:4))
+      if(compression>0){
+        const size=(wall?.65:strong?.76:.84)*compression
+        c.scale(size,size)
+        const span=strong?51:power===3?42:33
+        for(let i=0;i<(strong?7:5);i++){
+          const a=i*TAU/(strong?7:5)+.04
+          const len=i===0?span*1.53:span*(i%2?.67:.97)
+          const x=len*cos(a),y=len*sin(a)
+          ray(c,ink,0,0,x*1.08,y*1.08,16)
+          ray(c,i%2?color:tint,0,0,x,y,12)
+          ray(c,ivory,0,0,x*.86,y*.86,7)
+        }
+        ray(c,'#fff',-span*.75,0,span*1.89,0,8)
+        ray(c,'#fff',-3,span*.52,8,-span,8)
+      }
     }
-  }
-  if(!behind&&t<10){
-    const contraction=(1-t/11)*(big?.63:.88)
-    c.scale(contraction,contraction)
-    for(let i=0;i<9;i++){
-      const a=i*TAU/9+.17
-      const len=i%3===0?57:24
-      ray(c,ink,0,0,len*cos(a)*1.22,len*sin(a),13)
-      ray(c,i%2?accent:color,0,0,len*cos(a)*1.36,len*sin(a)*1.06,9)
-    }
-    ray(c,ivory,-12,0,86,0,9)
-    ray(c,ivory,12,0,-63,0,8)
-    ray(c,ivory,0,9,-16,-56,7)
-    ray(c,ivory,0,-9,16,56,7)
-    c.beginPath()
-    c.arc(0,0,10,0,TAU)
-    c.fillStyle='#fff'
-    c.fill()
   }
   c.restore()
 }
-
 export class Effects {
   private bursts:Burst[]=[]
   private crater?:Burst
   private ready?:Burst
   private origin=0
-  private shake=0
+  private impulse?:Burst
   private now=0
 
   reset(){
     this.bursts=[]
     this.crater=this.ready=undefined
     this.origin=0
-    this.shake=this.now=0
+    this.impulse=undefined
+    this.now=0
   }
   // Existing marks are in local fight-space. Rebase them once when the
   // boundary moves, never when the camera pans or changes zoom.
@@ -336,38 +423,55 @@ export class Effects {
       this.ready={...e,x:e.x+(e.target?18:-18),age:0,finish:false}
       return
     }
-    if(e.kind==='crash'){
+    if(e.kind==='crash'||e.kind==='hit'&&e.move==='grab'){
       this.crater={...e,age:0,finish:false}
-      this.shake=max(this.shake,e.move==='nova'?7:5)
+      if(e.kind==='crash'){
+        this.impulse=this.crater
+        return
+      }
+    }
+    if(e.kind==='wall'){
+      // Match the outside face projected by Art.fight.
+      this.add({...e,x:e.x+(e.target?42:-42),age:0,finish:false})
       return
     }
-    if(e.kind==='wall'||e.kind==='breach'){
-      this.shake=max(this.shake,e.kind==='wall'?3:4)
-      return
-    }
-    if(e.kind==='special'||e.kind==='whiff'||e.kind==='cast')return
+    if(e.kind==='breach'||e.kind==='special'||e.kind==='whiff'||e.kind==='cast')return
     if(e.kind==='tech')this.bursts=this.bursts.filter(b=>b.kind!=='catch')
     if(e.kind==='ko'){
       const last=this.bursts.at(-1)
       if(last&&last.target===e.target&&last.age===0)last.finish=true
-      this.shake=8
       return
     }
+    this.add({...e,age:0,finish:false})
+  }
+  private add(b:Burst){
     if(this.bursts.length>=9)this.bursts.shift()
-    this.bursts.push({...e,age:0,finish:false})
-    if(e.kind!=='jump'&&e.kind!=='land'&&e.kind!=='dodge')
-      this.shake=max(this.shake,e.damage>=14?5.8:e.kind==='parry'?4:2.5)
+    this.bursts.push(b)
+    if(force(b))this.impulse=b
+  }
+  reaction(id:0|1){
+    for(let i=this.bursts.length-1;i>=0;i--){
+      const b=this.bursts[i]
+      if(b.age>14&&!b.finish)continue
+      if(b.kind==='parry'||b.target===id&&(b.kind==='hit'||b.kind==='guard'||b.kind==='break'))return b
+    }
   }
   advance(){
     if(this.crater&&++this.crater.age>=94)this.crater=undefined
     if(this.ready&&++this.ready.age>=22)this.ready=undefined
     for(const b of this.bursts)b.age++
     while(this.bursts.length&&this.bursts[0].age>=32)this.bursts.shift()
-    this.shake*=.75
+    if(this.impulse&&this.impulse.age>=17)this.impulse=undefined
     this.now++
   }
-  offset(c:Pen){
-    c.translate(this.shake*sin(this.now*2),this.shake*cos(this.now*2.3))
+  offset(c:Pen,h:number,hero:Hero,top:number){
+    if(!this.impulse)return top
+    const k=kick(this.impulse,direction(this.impulse,hero),h)
+    if(!k)return top
+    c.translate(480+k.x,h/2+k.y)
+    c.scale(k.scale,k.scale)
+    c.translate(-480,-h/2)
+    return h/2+(top-h/2-k.y)/k.scale
   }
   // A finishing blow or charged technique pulls peripheral streaks towards
   // the action. They stop before the central silhouettes and the HUD.
@@ -454,7 +558,7 @@ export class Effects {
       c.restore()
     }
     for(const e of this.bursts){
-      if(e.kind==='hit'||e.kind==='break')impact(c,e,e.target?playerColor:'#ff583e',false,hero,true)
+      if(e.kind==='hit'||e.kind==='break'||e.kind==='wall')impact(c,e,e.target?playerColor:'#ff583e',false,hero,true)
     }
   }
   draw(c:Pen,playerColor:string,reduced:boolean,hero:Hero){
@@ -467,7 +571,7 @@ export class Effects {
   labels(c:Pen,player:Fighter,enemy:Fighter,top:number){
     for(let i=0;i<this.bursts.length;i++){
       const e=this.bursts[i]
-      if(e.kind==='jump'||e.kind==='land')continue
+      if(e.kind==='jump'||e.kind==='land'||e.kind==='wall')continue
       // Only the newest number for a target is visible during rapid chains.
       if(this.bursts.some((b,j)=>j>i&&e.target===b.target&&b.kind!=='jump'&&b.kind!=='land'))continue
       const label=e.kind==='hit'?(e.counter?'COUNTER  ':'')+e.damage:

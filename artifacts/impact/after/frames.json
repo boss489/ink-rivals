@@ -1,0 +1,258 @@
+{
+  "base": "http://127.0.0.1:5197/ink-rivals/",
+  "chrome": "159.0.8154.113",
+  "frames": [
+    {
+      "tick": 9,
+      "name": "jab",
+      "hp": [
+        100,
+        78
+      ],
+      "chain": "",
+      "coach": "약으로 잇거나 강으로 고유기를 쓰세요.",
+      "link": "",
+      "stance": "standing",
+      "zone": "start",
+      "state": "live"
+    },
+    {
+      "tick": 22,
+      "name": "body",
+      "hp": [
+        100,
+        69
+      ],
+      "chain": "2 HIT",
+      "coach": "약으로 마무리하거나 ↓강으로 띄우세요.",
+      "link": "",
+      "stance": "standing",
+      "zone": "start",
+      "state": "live"
+    },
+    {
+      "tick": 17,
+      "name": "windup",
+      "hp": [
+        100,
+        86
+      ],
+      "chain": "",
+      "coach": "↓강 → ↑기술 → 약 → 강으로 지면 강타",
+      "link": "",
+      "zone": "start",
+      "stance": "standing",
+      "state": "live"
+    },
+    {
+      "tick": 23,
+      "name": "heavy",
+      "hp": [
+        100,
+        69
+      ],
+      "chain": "",
+      "coach": "↓강 → ↑기술 → 약 → 강으로 지면 강타",
+      "link": "",
+      "zone": "start",
+      "stance": "standing",
+      "state": "live"
+    },
+    {
+      "tick": 31,
+      "name": "recoil",
+      "hp": [
+        100,
+        69
+      ],
+      "chain": "",
+      "coach": "↓강 → ↑기술 → 약 → 강으로 지면 강타",
+      "link": "",
+      "zone": "start",
+      "stance": "standing",
+      "state": "live"
+    },
+    {
+      "tick": 56,
+      "name": "guard",
+      "hp": [
+        100,
+        86
+      ],
+      "chain": "",
+      "coach": "방어 성공! 강공격으로 반격하세요.",
+      "link": "",
+      "zone": "start",
+      "stance": "standing",
+      "state": "live"
+    },
+    {
+      "tick": 57,
+      "name": "parry",
+      "hp": [
+        100,
+        86
+      ],
+      "chain": "",
+      "coach": "튕기기 성공! 지금 반격하세요.",
+      "link": "",
+      "zone": "start",
+      "stance": "standing",
+      "state": "live"
+    },
+    {
+      "tick": 46,
+      "name": "counter",
+      "hp": [
+        100,
+        66
+      ],
+      "chain": "",
+      "coach": "첫 발차기를 가드로 막아 보세요.",
+      "link": "",
+      "zone": "start",
+      "stance": "standing",
+      "state": "live"
+    },
+    {
+      "tick": 41,
+      "name": "throw",
+      "hp": [
+        100,
+        70
+      ],
+      "chain": "",
+      "coach": "잡기 성공! 일어날 때는 잠시 무적입니다.",
+      "link": "",
+      "zone": "start",
+      "stance": "standing",
+      "state": "live"
+    },
+    {
+      "tick": 19,
+      "name": "super",
+      "hp": [
+        100,
+        55
+      ],
+      "chain": "",
+      "coach": "필살 적중! 기 버튼을 길게 눌러 충전하세요.",
+      "link": "",
+      "zone": "start",
+      "stance": "standing",
+      "state": "live"
+    },
+    {
+      "tick": 15,
+      "name": "launch",
+      "hp": [
+        100,
+        74
+      ],
+      "chain": "",
+      "coach": "지금 ↑ + 약 추격 / ↑ + 기술 고공",
+      "link": "",
+      "zone": "start",
+      "stance": "standing",
+      "state": "live"
+    },
+    {
+      "tick": 75,
+      "name": "eject",
+      "hp": [
+        100,
+        45
+      ],
+      "chain": "4 HIT",
+      "coach": "벽까지 날려 보내면 새 전장이 열립니다.",
+      "link": "",
+      "zone": "start",
+      "stance": "air",
+      "state": "live"
+    },
+    {
+      "tick": 91,
+      "name": "wall",
+      "hp": [
+        100,
+        45
+      ],
+      "chain": "4 HIT",
+      "coach": "벽 충돌! 상대의 착지를 확인하세요.",
+      "link": "",
+      "zone": "crossing",
+      "stance": "air",
+      "state": "live"
+    },
+    {
+      "tick": 109,
+      "name": "breach",
+      "hp": [
+        100,
+        45
+      ],
+      "chain": "4 HIT",
+      "coach": "벽 돌파! 다시 거리를 좁히세요.",
+      "link": "",
+      "zone": "crossing",
+      "stance": "air",
+      "state": "live"
+    },
+    {
+      "tick": 78,
+      "name": "nova",
+      "hp": [
+        100,
+        29
+      ],
+      "chain": "4 HIT",
+      "coach": "초필살 · 하늘 가르기",
+      "link": "",
+      "zone": "start",
+      "stance": "air",
+      "state": "live"
+    },
+    {
+      "tick": 98,
+      "name": "slam",
+      "hp": [
+        100,
+        29
+      ],
+      "chain": "4 HIT",
+      "coach": "초필살 · 하늘 가르기",
+      "link": "",
+      "zone": "start",
+      "stance": "air",
+      "state": "live"
+    },
+    {
+      "tick": 245,
+      "name": "ko",
+      "hp": [
+        100,
+        0
+      ],
+      "chain": "4 HIT",
+      "coach": "강으로 찍거나 약으로 착지하세요.",
+      "link": "",
+      "zone": "start",
+      "stance": "air",
+      "state": "ko"
+    },
+    {
+      "tick": 23,
+      "name": "reduced",
+      "hp": [
+        100,
+        69
+      ],
+      "chain": "",
+      "coach": "↓강 → ↑기술 → 약 → 강으로 지면 강타",
+      "link": "",
+      "stance": "standing",
+      "zone": "start",
+      "state": "live"
+    }
+  ]
+}
