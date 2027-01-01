@@ -14,7 +14,7 @@ export function opponents(pattern:Pattern,stage:number){
       btn('arena-'+i,(i===stage?icon('check'):'')+name,i===stage?'active':'')).join('')}</div>
     <div class="opponents drills-list">${Object.entries(drills).map(([key,name])=>
       btn('drill-'+key,(pattern===key?icon('check'):'')+name,pattern===key?'active':'')).join('')}</div>
-    <p>고공 연계: ↓강 → ↑기술 → 약 → 강. 기 충전은 기 0으로 시작합니다.</p>`
+    <p>바위 공중잡기 연습은 ‘점프’를 고르세요. 상대와 나란히 뛴 뒤 잡기를 누르세요.</p>`
 }
 
 const price=(cost:number,gems=false)=>icon(gems?'gem':'coin')+cost

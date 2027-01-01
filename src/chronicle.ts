@@ -15,7 +15,7 @@ export const volumes=[
 
 const schools={
  boot:['crane','연환 발차기','두 번째 발까지 막고 붙으세요.',['signature','back','advanceKick','wait','flurry','sweep']],
- clinch:['lock','허리 던지기','잡기 표시가 뜨면 뛰거나 잡기로 푸세요.',['rush','reverseThrow','cover','signature','tripThrow','wait']],
+ clinch:['lock','허리 던지기','지상 잡기는 점프로 피하고 공중에서 잡히면 잡기로 푸세요.',['rush','reverseThrow','cover','signature','tripThrow','wait']],
  pole:['staff','장봉 거리전','봉 끝에서 물러나지 말고 앞+약으로 파고드세요.',['heavy','back','pair','signature','wait','retreatKick']],
  edge:['blade','엇갈린 칼날','교차 베기 두 타를 막고 잡으세요.',['heavy','retreatHook','back','flurry','wait','signature']],
  wing:['kite','상승 기류','도약할 때 ↓강으로 띄우세요.',['dive','back','airKick','signature','wait','rise']],

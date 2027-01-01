@@ -88,7 +88,7 @@ function warmImpactBank(c:AudioContext){
 export type ImpactMeta={damage?:number;phase?:number;combo?:number;air?:boolean;armor?:boolean}
 const foot=(m:Move|undefined,hero:Hero|undefined)=>m==='kick'||m==='airKick'||m==='wheel'||m==='sweep'||m==='slide'||m==='heel'||m==='advanceKick'||m==='retreatKick'||m==='airTrio'||m==='airVault'||m==='dive'||m==='signature'&&(hero==='swift'||hero==='reed'||hero==='kite')
 const bodySlam=(m:Move|undefined)=>m==='skyFall'||m==='airMeteor'||m==='meteor'||m==='quake'||m==='flurryEnd'||m==='eject'||m==='nova'
-const throwing=(m:Move|undefined)=>m==='grab'||m==='pushThrow'||m==='reverseThrow'||m==='tripThrow'
+const throwing=(m:Move|undefined)=>m==='airGrab'||m==='grab'||m==='pushThrow'||m==='reverseThrow'||m==='tripThrow'
 
 // One contact owns all of its layers. Times below are milliseconds relative
 // to a single audio-clock edge, independent of slow frames or hitstop.
@@ -248,7 +248,7 @@ function strike(v:Voice,big:boolean,m:Move|undefined,hero:Hero|undefined,counter
   }else if(m==='pushThrow'||m==='reverseThrow'||m==='tripThrow'){
     v.grit(2,97,1420,295,.56,5)
     v.tone(22,142,m==='tripThrow'?215:291,66,.26,3,'triangle')
-  }else if(m==='grab'){
+  }else if(m==='grab'||m==='airGrab'){
     v.grit(1,79,1270,380,.57,2)
     v.tone(36,138,231,72,.23,3,'triangle')
     v.grit(38,105,2260,315,.54)

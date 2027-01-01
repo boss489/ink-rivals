@@ -637,7 +637,7 @@ function hud(m:Match){
   if(!run)write('#route',zone==='annex'?destinations[stage]:zone==='crossing'?(m.boundary.side===1?'→ ':'← ')+destinations[stage]:f.high?'고공 연계':f.mode==='attack'&&routeInfo(f.move)?routeInfo(f.move)!.name+' · '+(f.hitIndex+1)+' / '+routeInfo(f.move)!.hits:f.mode==='attack'&&f.move==='heavy'?styleGuide[f.hero].heavy.split(' · ')[0]:caption)
   const caught=m.player.mode==='caught'
   const escape=caught&&m.player.frame<THROW_ESCAPE_TICKS
-  const grabLabel=escape?'풀기':caught?'늦음':stance==='air'?'착지 후':stance==='low'&&f.free?'걸기':dir==='forward'?'밀치기':dir==='back'?'뒤집기':'잡기'
+  const grabLabel=escape?'풀기':caught?'늦음':stance==='air'?(f.hero==='lock'&&f.mode==='jump'&&!f.airStrike?'공중잡기':'착지 후'):stance==='low'&&f.free?'걸기':dir==='forward'?'밀치기':dir==='back'?'뒤집기':'잡기'
   write('.grab span',grabLabel)
   el('.grab').setAttribute('aria-label',grabLabel==='잡기'?'잡기와 풀기':grabLabel==='착지 후'?'공중에서는 잡기 불가':grabLabel)
   el('.grab').classList.toggle('escape',escape)

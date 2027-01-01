@@ -11,8 +11,8 @@ export const directionalMoves:Record<DirectionMove,{name:string,short:string,rec
   tripThrow:{name:'발걸어넘기기',short:'걸기',recipe:'↓ + 잡기',detail:'가까운 지상 상대를 걸어 오래 눕히기.'}
 }
 export function directionInfo(move:string):typeof directionalMoves[DirectionMove]|undefined{return directionalMoves[move as DirectionMove]}
-export const isThrow=(move:string)=>move==='grab'||move==='pushThrow'||move==='reverseThrow'||move==='tripThrow'
-export const directionThrow=(move:string)=>isThrow(move)&&move!=='grab'
+export const isThrow=(move:string)=>move==='airGrab'||move==='grab'||move==='pushThrow'||move==='reverseThrow'||move==='tripThrow'
+export const directionThrow=(move:string)=>isThrow(move)&&move!=='grab'&&move!=='airGrab'
 export function horizontal(face:1|-1,left:boolean,right:boolean){
   const dir=Number(right)-Number(left)
   return dir===0?'neutral':dir===face?'forward':'back'

@@ -331,6 +331,11 @@ const airMeteorForms:Form[]=[
 ]
 const flurryFinisher:Form={load:{...chamber.cross,rearHand:[-50,-96],rearElbow:[-35,-63]},close:{...lunge,rearElbow:[45,-88],rearHand:[-16,-98]},far:{...lunge,hip:[33,-56],chest:[75,-77],head:[85,-100],rearElbow:[117,-91],rearHand:[65,-104],hand:[37,-71],elbow:[19,-51]},joint:'rearElbow',brush:[-.08,194,17,27]}
 const slideLauncher:Form={load:{...crouch,knee:[56,-24],ankle:[45,-7]},close:{...lift,knee:[52,-109],ankle:[33,-82]},far:{...lift,chest:[12,-105],head:[12,-134],hip:[23,-65],knee:[89,-131],ankle:[62,-93],rearKnee:[-18,-36],rearAnkle:[-46,-7]},joint:'knee',brush:[-1.12,175,-39,24]}
+const airClasp=pose([1,-68],[23,-98],[28,-127],[-33,-43],[-64,-59],[34,-60],[28,-28],
+  [24,-73],[55,-79],[49,-114],[62,-94],.28)
+const airSqueeze=pose([-6,-65],[0,-104],[5,-134],[-24,-38],[-55,-56],[35,-80],[13,-45],
+  [3,-66],[41,-81],[36,-112],[31,-88],-.18)
+const airDrop:Pose={...ground,elbow:[67,-57],hand:[76,-24],rearElbow:[28,-31],rearHand:[58,-17]}
 const techniques:Record<Exclude<Move,Base|'signature'>,Form>={
   advancePalm:{load:{...chamber.cross,rearHand:[-37,-85],rearElbow:[-23,-58]},close:{...inside.special,hand:[46,-87],rearHand:[65,-82]},far:pose([24,-55],[49,-85],[66,-110],[-19,-30],[-60,-7],[53,-37],[63,-7],[34,-70],[3,-95],[80,-89],[122,-92],.27,-8),joint:'rearHand',brush:[-.07,189,-9,20]},
   advanceKick:{load:pose([17,-68],[-5,-100],[-16,-128],[-18,-37],[-31,-7],[48,-128],[66,-181],[-42,-76],[-68,-97],[12,-77],[37,-97],-.17),close:{...leap,knee:[56,-117],ankle:[84,-75]},far:pose([30,-69],[-10,-93],[-24,-119],[-13,-35],[-28,-7],[69,-112],[113,-51],[-51,-85],[-77,-107],[12,-65],[42,-91],-.32),joint:'ankle',brush:[1.16,213,38,25]},
@@ -340,6 +345,9 @@ const techniques:Record<Exclude<Move,Base|'signature'>,Form>={
   reverseThrow:{load:{...pivot,hand:[31,-105],rearHand:[53,-81]},close:clasp,far:{...clasp,hand:[93,-87],rearHand:[82,-100]},joint:'rearHand',brush:[-.4,86,12,12]},
   tripThrow:{load:{...crouch,hand:[31,-49],rearHand:[45,-40]},close:{...crouch,hand:[66,-49],rearHand:[63,-35]},far:{...crouch,hand:[93,-47],rearHand:[77,-27]},joint:'hand',brush:[.4,74,19,11]},
   airTrio:airTrioForms[0],airVault:airVaultForms[0],airMeteor:airMeteorForms[0],flurryEnd:flurryFinisher,slideEnd:slideLauncher,
+  airGrab:{load:{...tuck,hand:[44,-132],rearHand:[-28,-92]},close:airClasp,
+    far:{...airClasp,chest:[30,-92],hand:[83,-109],rearHand:[76,-71],rearElbow:[45,-61],elbow:[59,-114]},
+    joint:'hand',brush:[.13,72,-24,8]},
   grab:{
     load:{...ready,hand:[41,-62],elbow:[37,-96],rearElbow:[-14,-69],rearHand:[-48,-88]},
     close:clasp,far:{...clasp,chest:[34,-90],head:[49,-110],rearElbow:[62,-68],rearHand:[86,-87],elbow:[72,-92],hand:[91,-113]},
@@ -514,7 +522,7 @@ function extendedAttack(f:Fighter,action:Form,idle:Pose,distance:number,targetLo
   const tick=f.frame,m=f.move,end=startup+active
   const before=f.hitIndex>0?form(f,f.hitIndex-1):undefined
   const waiting=m==='counter'&&!f.armed
-  const air=routeInfo(m)?.air||m==='skyFall'||m==='skyPalm'||m==='eject'||m==='nova'||m==='soar'
+  const air=m==='airGrab'||routeInfo(m)?.air||m==='skyFall'||m==='skyPalm'||m==='eject'||m==='nova'||m==='soar'
   const jump=m==='vault'||m==='meteor'||(m==='special'&&f.hero==='kite')
   const turnKick=m==='wheel'||action===secondKick||action===swiftMoonReverse||m==='airTrio'&&f.hitIndex===1||m==='airVault'&&f.hitIndex===1||m==='airMeteor'
   const delta=tick-startup
@@ -645,12 +653,13 @@ const groundThrows:Record<"pushThrow"|"reverseThrow"|"tripThrow",{lift:Pose,fini
  tripThrow:{lift:{...clasp,knee:[31,-47],ankle:[62,-9],hand:[65,-58],rearHand:[67,-38]},finish:{...impact.sweep,chest:[13,-58],head:[35,-87],hand:[72,-35]},angle:-1.12,high:47,reach:72}
 }
 function throwForm(move:Move,hero:Hero){
+  if(move==='airGrab')return {lift:airSqueeze,finish:airDrop,angle:-1.38,high:93,reach:38}
   return directionThrow(move)?groundThrows[move as keyof typeof groundThrows]:throws[hero]
 }
 function caught(f:Fighter,distance:number){
   const t=f.frame,style=throwForm(f.move,f.thrower)
   const raise=ease((t-3)/12),slam=clamp((t-15)/9)**2
-  const pivot=tween(seized,tuck,raise)
+  const pivot=tween(f.move==='airGrab'?tuck:seized,tuck,raise)
   const angle=style.angle*raise
   const xy=between(seized.hip,[distance-style.reach,-style.high],raise)
   for(const j of joints){
@@ -813,7 +822,7 @@ function animation(f: Fighter, rival: number, time: number, distance: number, ta
     case 'throw': {
       const action=throwForm(f.move,f.hero)
       const lift=ease((tick-3)/12),slam=ease((tick-16)/8)
-      p=tween(tween(tween(clasp,action.lift,lift),action.finish,slam),idle,ease((tick-26)/10))
+      p=tween(tween(tween(f.move==='airGrab'?airClasp:clasp,action.lift,lift),action.finish,slam),idle,ease((tick-26)/10))
       if(f.hero==='swift'||f.move==='reverseThrow')turn=lift*(1-slam)
       if(f.move==='reverseThrow'&&tick<24){
         const shift=min(distance,108)*ease((tick-15)/9)
@@ -1696,7 +1705,7 @@ export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
       c.restore()
     }
   }
-  if (streak) {
+  if (streak && f.move!=='airGrab') {
     swipe(c,p,trail,f,streak,reduced)
     projection(c,p,trail,f,streak,reduced)
   }

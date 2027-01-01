@@ -27,7 +27,7 @@ export function force(e:Contact){
         case 'slideEnd':return 5
         case 'special':return e.damage<=12?4:8
         case 'nova':case 'smash':return 9
-        case 'grab':case 'eject':case 'skyFall':case 'heavy':case 'meteor':case 'quake':return 6
+        case 'airGrab':case 'grab':case 'eject':case 'skyFall':case 'heavy':case 'meteor':case 'quake':return 6
         case 'uppercut':case 'soar':case 'rise':case 'dive':return 5
         case 'jab':case 'flurry':return 2
         default:return e.damage>=14?5:3

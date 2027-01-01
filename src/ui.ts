@@ -191,9 +191,9 @@ export function guide(paused:boolean,controls:Controls,pattern:string,fromPracti
         <p><b>← →</b>${stick?'이동 · 같은 쪽 두 번 탭해 회피':'이동 · 두 번 눌러 회피'}</p>
         <p><b>↑ ↓</b>${stick?'점프 · 앉기 · ↗로 전진 점프':'점프 · 앉아 잽 피하기 · 대각선 이동'}</p>
         <p><b>약 × 3</b>기본 연타 · 약 → 강은 고유기</p>
-        <p><b>잡기</b>근접 가드 공략 · 잡혔을 때 풀기</p>
+        <p><b>잡기</b>잡히면 바로 잡기 · 바위는 공중에서도 잡기</p>
         <p><b>가드</b>직전에 눌러 반격 · ↓로 하단 방어</p>
-        <p><b>강</b>후려차기 · 두 번 맞혀 가드 깨기</p>
+        <p><b>강</b>강공격으로 가드 압박</p>
         <p><b>벽 돌파</b>벽에 몰아 강공격 · 한 판에 한 번</p>
       </section>
       <section><h3>자세별 기술</h3>
@@ -219,9 +219,9 @@ export function directionGuide(){
       <div role="row"><b>앞</b><span>${cell('advancePalm','파고들기')}</span><span>${cell('advanceKick','중단 내려차기')}</span><span>${cell('pushThrow','거리 벌리기')}</span></div>
       <div role="row"><b>뒤</b><span>${cell('retreatHook','회전 백핸드')}</span><span>${cell('retreatKick','긴 반격 차기')}</span><span>${cell('reverseThrow','위치 교대')}</span></div>
       <div role="row"><b>↓</b><span>쓸기</span><span>어퍼컷</span><span>${cell('tripThrow','긴 다운')}</span></div>
-      <div role="row"><b>↑</b><span>점프킥</span><span>급강하</span><span>사용 불가</span></div>
+      <div role="row"><b>↑</b><span>공중 타격</span><span>급강하</span><span>바위만 공중잡기<small>그 외 사용 불가</small></span></div>
     </div>
-    <p class="direction-foot">중단은 앉은 가드를 뚫고 서서 가드 가능 · 대각선 위/아래 우선 · ↓+기술 B 유지.</p>`
+    <p class="direction-foot">바위는 상대와 나란히 뛴 뒤 잡기. 잡히면 즉시 잡기로 풀기 · 중단은 서서 가드 · ↓+기술 B</p>`
 }
 
 export function practiceSetup(p:Profile,pattern:string,stage:string,fromPause=false) {

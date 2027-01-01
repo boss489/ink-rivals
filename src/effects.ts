@@ -16,6 +16,7 @@ const moves:Record<Move,{angle:number,tint:string,size:number}>={
   pushThrow:{angle:.09,tint:'#ffd473',size:1.28},
   reverseThrow:{angle:1.12,tint:'#9effde',size:1.35},
   tripThrow:{angle:1.41,tint:'#ffb174',size:1.19},
+  airGrab:{angle:1.54,tint:'#ffbc59',size:1.38},
   grab:{angle:1.39,tint:'#ffac55',size:1.17},
   signature:{angle:-.38,tint:'#ffe786',size:1.12},
   lowHook:{angle:-.57,tint:'#8afbc1',size:.85},
@@ -592,7 +593,7 @@ export class Effects {
       // Only the newest number for a target is visible during rapid chains.
       if(this.bursts.some((b,j)=>j>i&&e.target===b.target&&b.kind!=='jump'&&b.kind!=='land'))continue
       const label=e.kind==='hit'?(e.counter?'COUNTER  ':'')+e.damage:
-        e.kind==='catch'?'GRAB!':e.kind==='tech'?'ESCAPE!':e.kind==='parry'?'PARRY!':e.kind==='break'?'BREAK!':e.kind==='dodge'?'DODGE':'GUARD'
+        e.kind==='catch'?(e.move==='airGrab'?'AIR GRAB!':'GRAB!'):e.kind==='tech'?'ESCAPE!':e.kind==='parry'?'PARRY!':e.kind==='break'?'BREAK!':e.kind==='dodge'?'DODGE':'GUARD'
       const f=e.target?enemy:player,dir=e.dir??(e.target?1:-1)
       const airborne=f.height>8||e.y< -145
       c.save()

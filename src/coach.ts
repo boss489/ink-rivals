@@ -89,6 +89,10 @@ export class Coach {
       if(p.clean&&!e.slamming&&p.connected&&!m.highLink)return '고공 연계 종료 · 착지 후 다시 시도'
     }
     if(p.mode==='caught')return p.frame<THROW_ESCAPE_TICKS?'지금 잡기를 눌러 풀기!':'잡기 풀기가 늦었어요.'
+    if(e.mode==='attack'&&e.move==='airGrab')return '공중잡기! 먼저 치거나 잡히면 바로 잡기로 풀기'
+    if(p.mode==='throw'&&p.move==='airGrab')return '공중잡기 성공!'
+    if(p.hero==='lock'&&p.mode==='jump'&&e.height>0&&!p.airStrike)return '높이가 비슷할 때 가까이서 잡기!'
+    if(p.hero==='lock'&&m.options.drill==='jump'&&p.free)return '상대와 나란히 점프한 뒤 잡기를 누르세요.'
     if(e.mode==='attack'&&isThrow(e.move))return '잡기! 점프로 피하거나 잡기로 풀기'
     if(e.mode==='attack'&&e.move==='sweep'&&e.frame<MOVES.sweep.startup)return '하단 공격! ↑로 뛰거나 ↓ + 가드'
     if(e.height>15&&e.mode!=='hurt')return '서서 막거나 ↓ + 강으로 받아치세요.'
