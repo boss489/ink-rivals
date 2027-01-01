@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
 import {bossCostumes,bossCostume} from '../src/boss-art'
+import {bossSign,bossCue,type BossCue} from '../src/boss-cues'
 import {rivals,isBoss,roundCount} from '../src/story'
 import {Match} from '../src/combat'
 import {drawFighter,strikePoint} from '../src/fighter'
@@ -23,7 +24,7 @@ test('each of the ten story bosses has four unique geometry regions; normal riva
    }
  }
 })
-function trace(f:Fighter,id:number,reduced:boolean){
+function trace(f:Fighter,id:number,reduced:boolean,cue?:BossCue){
  const log:string[]=[]
  let stack=0
  const canvas=new Proxy({}, {
@@ -37,10 +38,31 @@ function trace(f:Fighter,id:number,reduced:boolean){
    set:(target,k,value)=>{Reflect.set(target,k,value);return true}
  }) as CanvasRenderingContext2D
  canvas.globalAlpha=1
- drawFighter(canvas,f,id,'jade',0,'none',120,reduced)
+ drawFighter(canvas,f,id,'jade',0,'none',120,reduced,false,undefined,cue)
  assert.equal(stack,0)
  return log.join('|')
 }
+test('new entrances pose only the boss before combat and stay still in reduced motion',()=>{
+ for(const id of [11,19,27])for(let round=0;round<roundCount(id);round++){
+   const m=new Match({rival:id,round,gear:'none'}),sign=bossSign(id)!
+   const start=bossCue(m,sign,60),open=bossCue(m,sign,32)
+   const before=JSON.stringify(m.enemy)
+   assert.notEqual(trace(m.enemy,id,false,start),trace(m.enemy,id,false,open))
+   assert.equal(trace(m.enemy,id,true,start),trace(m.enemy,id,true,open))
+   assert.notEqual(trace(m.enemy,id,true,open),trace(m.enemy,id,true))
+   assert.equal(trace(m.player,id,false,open),trace(m.player,id,false))
+   assert.equal(JSON.stringify(m.enemy),before)
+   runToShift(m)
+   const shift=bossCue(m,sign,0,m.tick)
+   assert.ok(shift?.shift)
+   assert.equal(trace(m.enemy,id,false,shift),trace(m.enemy,id,false))
+ }
+ function runToShift(m:Match){
+   m.enemy.hp=m.enemy.maxHp/2
+   m.step({pressed:new Set(),held:new Set()})
+   assert.ok(m.enraged)
+ }
+})
 test('costume render stays finite through every school, facing and combat pose, preserving state and contact',()=>{
  const poses:[Mode,Move,number][]=[
    ['idle','jab',0],['walk','jab',8],['crouch','jab',5],['guard','jab',3],['jump','airKick',10],

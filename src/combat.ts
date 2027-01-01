@@ -140,6 +140,9 @@ export function moveData(f:Fighter,move:Move=f.move){
 function withdrawsEarly(m:ReturnType<typeof moveData>){
   return m.step<0 && 'stepFrames' in m
 }
+export function stepFrames(m:ReturnType<typeof moveData>,step:number){
+  return 'stepFrames' in m ? m.stepFrames : Math.min(m.startup, step > 30 ? 10 : 5)
+}
 function strikeZone(f:Fighter){
   const beat=superBeat(f)
   if(beat){
@@ -1089,7 +1092,7 @@ export class Match {
       const m = moveData(f)
       // Plant the leading foot on the first active frame.
       const step = f.move==='special' ? (superBeat(f)??FINISHERS[f.hero]).step : f.hitIndex ? 0 : m.step
-      const frames = 'stepFrames' in m ? m.stepFrames : Math.min(m.startup, step > 30 ? 10 : 5)
+      const frames = stepFrames(m,step)
       const plant = withdrawsEarly(m) ? frames : m.startup
       f.velocity = f.frame > plant - frames && f.frame <= plant ? f.face * step / frames : 0
     } else if (f.mode === 'dodge') {

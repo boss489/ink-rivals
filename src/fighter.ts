@@ -1,4 +1,5 @@
 import {bossCostume,bossMantle,bossTorso,bossShoulder,bossHead} from './boss-art'
+import type {BossCue,BossSign} from './boss-cues'
 import {superBeat,superHeight,supers} from './supers'
 import {actIndex,isBoss} from './story'
 import {swiftKick,swiftKicks,heelHeight,directionInfo,isThrow,directionThrow} from './direction'
@@ -87,6 +88,20 @@ const stances:Record<Hero,Pose>={
     [-49,-99],[-63,-68], [28,-99],[51,-123], -.06,11)
 }
 const builds:Record<Hero,number>={crane:.9,lock:1.38,staff:1,blade:.94,ink:1,swift:.86,titan:1.32,reed:.96,kite:.9}
+
+// Only the pre-fight portrait uses these poses. Return to the school stance
+// before the first live tick, without changing the rig used by strikePoint.
+const entrances:Partial<Record<BossSign,Pose>>={
+  // Open the seal with both hands raised.
+  void:pose([0,-70],[-2,-112],[1,-140],[-24,-38],[-41,-7],[28,-42],[38,-7],
+    [-45,-108],[-65,-139],[43,-108],[63,-139],-.08),
+  // Settle into a boatman's deep, wide stance under the brim.
+  tide:pose([-16,-40],[10,-75],[29,-100],[-51,-31],[-83,-7],[32,-44],[51,-7],
+    [-18,-49],[23,-36],[47,-59],[69,-88],.23),
+  // Balance on the rear foot with the leading shin folded under the knee.
+  mirror:pose([-5,-74],[-23,-111],[-20,-140],[-10,-40],[-13,-7],[34,-100],[5,-71],
+    [-59,-103],[-90,-86],[12,-86],[48,-84],-.21)
+}
 
 const rush = pose(
   [-8,-58],[14,-94],[31,-120], [-31,-27],[-62,-7],[33,-54],[46,-7],
@@ -1935,12 +1950,15 @@ function grapple(c:Ctx,f:Fighter,a:Palette,reduced:boolean){
 
 export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
                             time: number, gear: Gear = 'none', distance = Infinity,
-                            reduced = false, targetLow = false, reaction?:Reaction): void {
+                            reduced = false, targetLow = false, reaction?:Reaction,
+                            cue?:BossCue,enraged=f.hp<=f.maxHp/2): void {
   const style = f.id===0 ? -1 : rival<4?rival:isBoss(rival)?3:f.hero==='titan'||f.hero==='reed'?2:f.hero==='swift'||f.hero==='kite'?1:0
   const boss = style===3, hero = style<0
   const costume=boss?bossCostume(rival):undefined
   const paint = costume?.palette??(!hero&&rival>=4?liveries[(rival+actIndex(rival))%liveries.length]:hero && skin==='jade' ? heroPaint[f.hero] : palettes[hero ? skin : boss ? 'boss' : 'rival'])
-  const { p, speed, streak, windup, turn } = animation(f,rival,time,distance,targetLow,reaction,reduced)
+  const { p:live, speed, streak, windup, turn } = animation(f,rival,time,distance,targetLow,reaction,reduced)
+  const entrance=boss&&cue&&!cue.shift&&cue.remaining>0?entrances[cue.sign]:undefined
+  const p=entrance&&cue?tween(live,entrance,reduced?1:ease(cue.age/18)*ease(cue.remaining/16)):live
   const titan = f.hero==='lock'||f.hero==='titan'
   const size = hero||rival>=4 ? builds[f.hero]*(boss?1.14:1) : boss ? 1.29 : style===2 ? 1.15 : style===1 ? .91 : 1
   const front = offset(p.chest,p.twist,3), back = offset(p.chest,-p.twist,3)
@@ -2044,7 +2062,7 @@ export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
     patch(c,paint.bright,-11,4, 10,1, 1,6)
     c.restore()
   }
-  if(costume)bossHead(c,costume,p.head,p.tilt,ko,accent||windup>.3||streak>.8,turn,f.hp<=f.maxHp/2)
+  if(costume)bossHead(c,costume,p.head,p.tilt,ko,accent||windup>.3||streak>.8,turn,enraged)
   else {
     mask(c,p,paint,style,skin,ko,accent || windup>.3 || streak>.8,turn,f.hero)
     crest(c,p,f,hero?-1:rival,boss,paint)

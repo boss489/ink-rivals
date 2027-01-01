@@ -1,4 +1,4 @@
-import {bossSign,bossCue,INTRO_TICKS,type BossCue} from './boss-cues'
+import {beyondReach,bossSign,bossCue,INTRO_TICKS,type BossCue} from './boss-cues'
 import {contracts,Rematch,nextRematch,recordRematch} from './rematches'
 import {offlineEntry,offlinePanel,openOffline,renderOffline,prepareOffline,installGame} from './offline'
 import {TrialRun,trials,trialOpen,recordTrial,claimTrials} from './trials'
@@ -821,7 +821,10 @@ function hud(m:Match,cue?:BossCue){
   el('.grab').setAttribute('aria-label',grabLabel==='잡기'?'잡기와 풀기':grabLabel==='착지 후'?'공중에서는 잡기 불가':grabLabel)
   el('.grab').classList.toggle('escape',escape)
   const staleCharge=combo?.recipe.superGoal&&m.player.meter<100&&m.notice.startsWith('기 완충')
-  write('#notice',combo?.failure||combo?.done&&combo.recipe.superGoal||staleCharge?'':caught&&!escape?'풀기 늦음':m.cue||m.notice)
+  // A named wind-up already explains the guard height. Leave the other
+  // side clear for throw escapes, special warnings and combat feedback.
+  const warning=cue?.progress!==undefined||sign&&(m.winner!==null||beyondReach(m))?'':m.cue
+  write('#notice',combo?.failure||combo?.done&&combo.recipe.superGoal||staleCharge?'':caught&&!escape?'풀기 늦음':warning||m.notice)
   if(rematch||isBoss(id))el('.enemy').classList.toggle('enraged',sign?m.enraged:m.enemy.hp<=m.enemy.maxHp/2)
 }
 // Serialize challenge records with claims in other tabs.

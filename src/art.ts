@@ -1,4 +1,4 @@
-import type {BossCue} from './boss-cues'
+import {beyondReach,type BossCue} from './boss-cues'
 import {drawFilm} from './film-art'
 import type {Playback} from './cinematics'
 import {landmark} from './landmarks'
@@ -63,10 +63,11 @@ function crest(c:Ctx,f:Fighter,cue:BossCue,reduced:boolean){
     const spread=Math.min(1,age/38)
     c.save()
     c.globalAlpha*=1-spread*spread
+    const ink={wings:'#efffff',eclipse:'#ffbd55',void:'#e7baff',tide:'#9effed',mirror:'#d5ff95'}
     for(let i=0;i<16;i++){
       const radius=58+spread*((shift?154:94)+(i%3)*24)
       c.rotate(TAU/16)
-      poly(c,sign==='wings'?'#efffff':'#ffbd55',radius,-3,radius+(i%2?18:42),-10,radius-8,3,radius-24,5)
+      poly(c,ink[sign],radius,-3,radius+(i%2?18:42),-10,radius-8,3,radius-24,5)
     }
     c.restore()
   }
@@ -88,7 +89,7 @@ function crest(c:Ctx,f:Fighter,cue:BossCue,reduced:boolean){
       poly(c,i%3?'#ff6444':'#ffd077',r,-4,end,0,r,4)
       c.restore()
     }
-  }else{
+  }else if(sign==='wings'){
     for(const side of [-1,1]){
       c.save()
       c.scale(side,1)
@@ -100,6 +101,61 @@ function crest(c:Ctx,f:Fighter,cue:BossCue,reduced:boolean){
         poly(c,i%2?'#94cdfd':'#e3fbff',16,11,tip*.62,y*.52-8,tip,y,tip*.67,y+14,31,29)
         poly(c,'#4865a9',18,14,tip*.82,y+6,tip*.62,y+16,34,32)
         if(shift)poly(c,'#d9ffff',tip+12,y-3,tip+42,y-13,tip+21,y+3)
+      }
+      c.restore()
+    }
+  }else{
+    // Keep the full frame for the entrance and phase change. During an
+    // ordinary wind-up only the two edges rise behind the silhouette.
+    if(!reveal)c.globalAlpha*=.76
+    for(const side of [-1,1]){
+      c.save()
+      c.scale(side*(reveal?.58+.42*open:.68+.16*open),1)
+      if(sign==='void'){
+        // A split, faceted seal. A second shell unlocks in phase two.
+        for(let i=shift?1:0;i>=0;i--){
+          const r=113+i*31
+          poly(c,'#200f35',0,-103,r+10,-13,0,90,0,65,r-29,-13,0,-81)
+          poly(c,'#9765ef',0,-100,r+4,-13,r-23,-13,0,-84)
+          poly(c,'#572e98',r+4,-13,0,85,0,70,r-23,-13)
+          poly(c,'#f9ddff',r-3,-13,r-16,-27,r-9,-13,r-16,3)
+        }
+        const x=shift?169:138
+        poly(c,'#361557',x,-52,x+14,-16,x,23,x-14,-16)
+        poly(c,'#ebbcff',x,-44,x+8,-16,x,12,x-8,-16)
+        poly(c,'#ae64ff',x,-44,x+8,-16,x,12)
+      }else if(sign==='tide'){
+        // Curl the foam back over the ferryman's shoulders.
+        c.translate(0,26*(1-open))
+        if(shift)c.scale(1.16,1.24)
+        c.beginPath()
+        c.moveTo(0,70);c.bezierCurveTo(90,60,45,-66,127,-61)
+        c.quadraticCurveTo(155,-60,161,-24)
+        c.bezierCurveTo(123,-52,97,13,151,43)
+        c.lineTo(115,38);c.lineTo(139,59);c.lineTo(0,82)
+        c.fillStyle='#103349';c.fill()
+        c.beginPath()
+        c.moveTo(9,68);c.bezierCurveTo(91,46,60,-67,135,-55)
+        c.bezierCurveTo(99,-41,93,30,43,53)
+        c.lineTo(106,41);c.lineTo(72,59);c.fillStyle='#23bbb9';c.fill()
+        poly(c,'#d1fff5',75,-13,95,-52,124,-65,151,-55,160,-31,140,-44,130,-29,125,-44,104,-34,108,-47)
+        poly(c,'#8cf8ee',9,72,100,51,77,64,129,59,95,72)
+        for(const [x,y,r] of [[92,-65,4],[118,-78,6],[153,-70,3],[145,-9,5]]){
+          c.beginPath();c.arc(x,y,r,0,TAU);c.fill()
+        }
+      }else{
+        // Forked antlers with suspended glass leaves.
+        c.rotate((1-open)*.38)
+        poly(c,'#112f38',11,56,86,17,104,-35,97,-88,117,-70,124,-30,164,-62,157,-26,116,7,93,42,12,73)
+        poly(c,'#74b56a',16,61,89,21,111,-31,102,-78,116,-63,119,-19,157,-52,150,-30,114,0,91,34)
+        poly(c,'#eaffbf',20,61,89,21,111,-31,104,-70,116,-28,92,28)
+        poly(c,'#b6fa89',90,27,66,-6,70,-47,81,-15,96,1)
+        for(let i=0;i<(shift?3:1);i++){
+          const x=137+i*21,y=17-i*22
+          poly(c,'#183d45',x,y-27,x+12,y,x,y+26,x-12,y)
+          poly(c,'#dfffad',x,y-21,x+8,y,x,y+19,x-8,y)
+          poly(c,'#6cb995',x,y-21,x+8,y,x,y+19)
+        }
       }
       c.restore()
     }
@@ -355,7 +411,8 @@ export class Art {
     const render=(f:Fighter)=>{
       c.save()
       c.translate(f.x,-f.height)
-      drawFighter(c,f,match.options.rival,p.skin,t,match.options.gear,gap,reduced,f.id?player.low:enemy.low,this.fx.reaction(f.id))
+      drawFighter(c,f,match.options.rival,p.skin,t,match.options.gear,gap,reduced,f.id?player.low:enemy.low,
+        this.fx.reaction(f.id),f.id?cue:undefined,match.enraged)
       c.restore()
     }
     for(const f of actors){
@@ -386,7 +443,8 @@ export class Art {
     this.fx.labels(c,player,enemy,(h*.194+24-g)/scale)
     c.restore()
     this.fx.superTitle(c,h)
-    if(!cue && enemy.mode==='attack' && enemy.move==='smash' && enemy.frame<MOVES.smash.startup){
+    if(!cue && match.winner===null && enemy.mode==='attack' && enemy.move==='smash' &&
+        enemy.frame<MOVES.smash.startup && !beyondReach(match)){
       const k=enemy.frame/MOVES.smash.startup
       c.save()
       c.translate(altitude>40?704:480,h*.226)

@@ -1,7 +1,8 @@
 import type {Fighter,HitEvent,Move} from './types'
 import type {Hero} from './roster'
+import type {BossSign} from './boss-cues'
 
-type Cue = Exclude<HitEvent['kind'],'charge'>|'ui'|'eclipse'|'wings'
+type Cue = Exclude<HitEvent['kind'],'charge'>|'ui'|BossSign
 const maxVoices=8
 
 // Original, sample-shaped impact cores. These deterministic short buffers are
@@ -397,6 +398,24 @@ function cue(v:Voice,kind:Cue,big:boolean,m:Move|undefined,hero:Hero|undefined,c
       v.grit(59,186,1170,4750,.32,24,1.7)
       if(big)v.grit(133,210,6300,390,.58,15,2.1)
       break
+    case 'void':
+      // Two converging resonances as the seal closes.
+      v.grit(0,295,2350,320,.53,64,3)
+      v.tone(0,312,79,164,.19,64,'triangle')
+      if(big)v.grit(148,178,680,107,.64,11)
+      break
+    case 'tide':
+      // Low wash followed by a short spray of foam.
+      v.grit(0,322,310,1850,.61,74,.85)
+      v.grit(86,245,3600,790,.35,54,1.5)
+      if(big)v.grit(174,260,1150,215,.58,32)
+      break
+    case 'mirror':
+      // A glassy edge, doubled on reflection.
+      v.grit(0,165,6150,2940,.39,12,3.4)
+      v.tone(6,276,1920,1740,.085,3)
+      if(big)v.tone(102,240,1710,1930,.08,5)
+      break
     case 'hit':strike(v,big,m,hero,counter,meta);break
     case 'guard':
       v.contact('guard',.77,foot(m,hero)?-.08:0,'guard')
@@ -596,7 +615,8 @@ export class Sound {
     if(kind==='charge'||!this.enabled||!this.volume||!c||!this.noise||!this.bus||c.state!=='running')return
     if(kind==='swing'&&!effectFor(kind,move,hero,meta))return
     if(kind==='whiff'&&(hero==='staff'||hero==='blade')&&!throwing(move))return
-    const priority=kind==='ko'?4:kind==='breach'||kind==='wall'||kind==='special'||kind==='parry'||kind==='eclipse'||kind==='wings'?3
+    const signature=kind==='eclipse'||kind==='wings'||kind==='void'||kind==='tide'||kind==='mirror'
+    const priority=kind==='ko'?4:kind==='breach'||kind==='wall'||kind==='special'||kind==='parry'||signature?3
       :kind==='hit'&&(big||counter)||kind==='guard'||kind==='break'||kind==='crash'||kind==='full'?2
       :kind==='hit'||kind==='cast'||kind==='catch'||kind==='tech'?1:0
     if(this.voices.size>=maxVoices-2&&priority<2)return
