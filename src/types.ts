@@ -31,10 +31,13 @@ export interface Fighter {
   armed: boolean
   high: boolean    // committed high-altitude pursuit, up to landing
   slamming: boolean
+  contact?:{distance:number,height:number,late:number}
   readonly reach: number
 }
 export type HitEvent = {
-  kind: 'jump'|'land'|'hit'|'guard'|'parry'|'dodge'|'whiff'|'special'|'ko'|'break'|'cast'|'tech'|'catch'|'charge'|'full'|'crash'|'wall'|'breach'
+  weapon?:'staff'|'blade'
+  angle?:number
+  kind: 'swing'|'jump'|'land'|'hit'|'guard'|'parry'|'dodge'|'whiff'|'special'|'ko'|'break'|'cast'|'tech'|'catch'|'charge'|'full'|'crash'|'wall'|'breach'
   target: 0|1
   x: number
   y: number // NEGATIVE relative to ground

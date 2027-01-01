@@ -1,6 +1,7 @@
+import {armed,weaponLabel} from './weapons'
 import {btn,head} from './ui'
 import {icon} from './icons'
-import {heroes,heroIds,normalStyle,styleGuide,arts,artIds,artRoute,type Hero,type ArtId} from './roster'
+import {heroes,heroIds,normalStyle,styleGuide,arts,artIds,artRoute,type Hero,type ArtId,type RouteMove} from './roster'
 import {missions,type Mission,type MissionRun} from './missions'
 import {rivals,type Profile} from './progress'
 import type {MatchOptions} from './types'
@@ -59,8 +60,24 @@ const marks:Record<ArtId,string>={
 function mark(id:ArtId){
   return `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="${arts[id].color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${marks[id]}"/></svg>`
 }
+const weaponHints:Partial<Record<ArtId,string>>={
+  rush:'파고들며 무기로 공격합니다. 적중하면 약으로 이어 보세요.',
+  palm:'무기 끝에서 파동을 내보내 상대를 멀리 밀어냅니다.',
+  vault:'하단을 뛰어넘으며 무기로 내려칩니다.'
+}
+const weaponRecipes:Partial<Record<ArtId,[RouteMove,string]>>={
+  wheel:['airTrio','점프 → 기술 · 무기 3연타'],
+  vault:['airVault','점프 → 기술 → 강 · 공중 2연타 후 찍기'],
+  meteor:['airMeteor','점프 → 기술 · 올려치기 후 급강하'],
+  flurry:['flurryEnd','연타권 3타 적중 → 강'],
+  slide:['slideEnd','미끄럼차기 적중 → 강 → ↑약']
+}
 export function arsenal(p:Profile,focus:ArtId){
   const skill=arts[focus], owns=p.ownedArts.includes(focus)
+  const weapon=armed(p.hero)
+  const hint=weapon?weaponHints[focus]??skill.hint:skill.hint
+  const route=artRoute(focus)
+  const adapted=weapon?weaponRecipes[focus]:undefined
   return head(p,'특수기')+`<article class="library lab">
     <nav class="moves-list">${artIds.map(id=>{
       const a=arts[id],slot=p.arts.indexOf(id)
@@ -68,8 +85,8 @@ export function arsenal(p:Profile,focus:ArtId){
     }).join('')}</nav>
     <div class="page" style="--hue:${skill.color}">
       <div class="art-title">${mark(focus)}<h2>${skill.name}</h2><small>재사용 ${skill.cooldown/60}초</small></div>
-      <p>${skill.hint}</p>
-      ${artRoute(focus)?'<p class="art-route"><b>'+artRoute(focus)!.name+'</b> · '+artRoute(focus)!.recipe+'</p>':''}
+      <p>${weapon?heroes[p.hero].role+' · ':''}${hint}</p>
+      ${route?'<p class="art-route"><b>'+(adapted?weaponLabel(p.hero,adapted[0]):route.name)+'</b> · '+(adapted?.[1]??route.recipe)+'</p>':''}
       <div class="slots">${p.arts.map((id,i)=>btn('slot-'+i,
        '<b>'+(i?'↓ + 기술 B':'기술 A')+'</b><span>'+artName(id)+'</span>'+(owns?(id===focus?'해제':'장착'):''),
        id===focus?'in-use':'')).join('')}</div>

@@ -77,7 +77,7 @@ export function normalStyle(hero:Hero,move:string){return normalStyles[hero][mov
 export const styleGuide:Record<Hero,{combo:string,heavy:string,tradeoff:string}>={
  crane:{combo:'앞차기 → 뒤차기 → 옆차기',heavy:'도끼차기 · 중단',tradeoff:'긴 다리와 낮은 체력'},
  lock:{combo:'손바닥 → 팔꿈치 → 끌어오기',heavy:'어깨받기 · 가드 압박',tradeoff:'잡기 거리 +24 · 공중잡기'},
- staff:{combo:'봉 끝 찌르기 → 올려치기 → 밀기',heavy:'장봉 내리치기',tradeoff:'최장 거리 · 낮은 위력'},
+ staff:{combo:'봉 끝 찌르기 → 올려치기 → 휘두르기',heavy:'장봉 내리치기',tradeoff:'최장 거리 · 낮은 위력'},
  blade:{combo:'찌르기 → 사선 베기 → 가로 베기',heavy:'교차 베기 · 2타',tradeoff:'가드에 약함'},
  ink:{combo:'정통 연환권 · 짧은 거리 균형형',heavy:'돌려차기 · 중단 1타',tradeoff:'기본 방어·연계에 균형적'},
  swift:{combo:'속권 → 발차기 · 빠른 근접 연계',heavy:'쌍월각 · 중단 2타',tradeoff:'낮은 체력과 짧은 사거리'},

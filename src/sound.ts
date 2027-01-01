@@ -86,9 +86,40 @@ function warmImpactBank(c:AudioContext){
   schedule()
 }
 export type ImpactMeta={damage?:number;phase?:number;combo?:number;air?:boolean;armor?:boolean}
-const foot=(m:Move|undefined,hero:Hero|undefined)=>m==='kick'||m==='airKick'||m==='wheel'||m==='sweep'||m==='slide'||m==='heel'||m==='advanceKick'||m==='retreatKick'||m==='airTrio'||m==='airVault'||m==='dive'||m==='signature'&&(hero==='swift'||hero==='reed'||hero==='kite')
+const foot=(m:Move|undefined,hero:Hero|undefined)=>hero==='crane'&&(m==='jab'||m==='cross'||m==='heavy'||m==='signature'||m==='special')||m==='kick'||m==='airKick'||m==='wheel'||m==='sweep'||m==='slide'||m==='heel'||m==='advanceKick'||m==='retreatKick'||m==='airTrio'||m==='airVault'||m==='dive'||m==='signature'&&(hero==='swift'||hero==='reed'||hero==='kite')
 const bodySlam=(m:Move|undefined)=>m==='skyFall'||m==='airMeteor'||m==='meteor'||m==='quake'||m==='flurryEnd'||m==='eject'||m==='nova'
 const throwing=(m:Move|undefined)=>m==='airGrab'||m==='grab'||m==='pushThrow'||m==='reverseThrow'||m==='tripThrow'
+
+// Eight isolated Sound one-shots in a single 24 kHz mono PCM sprite.
+// Offset and duration are in source seconds, independent of playback rate.
+const slice=.32
+const sprites=new WeakMap<BaseAudioContext,AudioBuffer>()
+async function loadSprite(c:AudioContext){
+  if(typeof OfflineAudioContext!=='undefined'&&c instanceof OfflineAudioContext)return
+  try{
+    const response=await fetch(new URL('audio/duel.wav',document.baseURI))
+    if(!response.ok)return
+    const buffer=await c.decodeAudioData(await response.arrayBuffer())
+    if(c.state!=='closed'&&buffer.duration>=8*slice-.001)sprites.set(c,buffer)
+  }catch{/* The synchronous material layers still play offline. */}
+}
+
+export function effectFor(kind:Cue,m?:Move,hero?:Hero,meta:ImpactMeta={}){
+  if(throwing(m))return kind==='hit'?{index:7,rate:m==='airGrab'?.88:m==='tripThrow'?1.15:1,level:1.12}:undefined
+  if(hero!=='staff'&&hero!=='blade'){
+    if(kind==='hit'&&!meta.armor&&foot(m,hero))return {index:6,rate:hero==='crane'?1.12:1,level:.79}
+    return
+  }
+  const metal=hero==='blade',base=metal?3:0
+  const shift=(meta.phase??0)*.054
+  const heavy=m==='heavy'||m==='smash'||m==='special'||m==='nova'||m==='skyFall'
+  if(kind==='swing')return {index:base,rate:(heavy?.92:1.09)+shift,level:metal?.30:.5}
+  if(kind==='hit'&&!meta.armor)return {index:base+1,rate:(heavy?.88:1)+shift,level:metal?.78:1.05}
+  if(kind==='guard'||kind==='break'||kind==='parry'||kind==='hit'&&meta.armor){
+    const rate=meta.armor?.78:kind==='parry'?1.19:kind==='break'?1.04:.91
+    return {index:base+2,rate:rate+shift,level:(metal?.78:1.01)*(kind==='guard'?.78:1)}
+  }
+}
 
 // One contact owns all of its layers. Times below are milliseconds relative
 // to a single audio-clock edge, independent of slow frames or hitstop.
@@ -141,9 +172,18 @@ class Voice {
     this.schedule(src,filter,start,length,level,attack)
   }
   impact(kind:Core,level:number,shift=0,start=0){
+    this.sample(coreBuffer(this.c,kind,Math.round(this.offset/.021)),level,1+shift,start)
+  }
+  sprite(index:number,rate:number,level:number){
+    const b=sprites.get(this.c)
+    if(!b)return false
+    this.sample(b,level,rate,0,index*slice,slice)
+    return true
+  }
+  private sample(buffer:AudioBuffer,level:number,rate:number,start:number,offset=0,duration?:number){
     const src=this.c.createBufferSource(),g=this.c.createGain(),variant=Math.round(this.offset/.021)
-    src.buffer=coreBuffer(this.c,kind,variant)
-    src.playbackRate.value=Math.max(.78,Math.min(1.25,1+shift+(variant%5-2)*.018))
+    src.buffer=buffer
+    src.playbackRate.value=Math.max(.73,Math.min(1.42,rate+(variant%5-2)*.018))
     g.gain.value=level
     src.connect(g).connect(this.gate)
     this.sources.add(src)
@@ -152,7 +192,7 @@ class Voice {
       src.disconnect();g.disconnect()
       if(!this.sources.size){this.gate.disconnect();this.done()}
     }
-    src.start(this.at+start/1000)
+    src.start(this.at+start/1000,offset,duration)
   }
   stop(){
     const t=this.c.currentTime
@@ -270,6 +310,38 @@ function strike(v:Voice,big:boolean,m:Move|undefined,hero:Hero|undefined,counter
 }
 
 function cue(v:Voice,kind:Cue,big:boolean,m:Move|undefined,hero:Hero|undefined,counter:boolean,meta:ImpactMeta){
+  const effect=effectFor(kind,m,hero,meta)
+  if(effect){
+    const loaded=v.sprite(effect.index,effect.rate,effect.level)
+    if(effect.index>=6){
+      if(!loaded){strike(v,big,m,hero,counter,meta);return}
+      const slam=effect.index===7
+      v.impact(slam?'throw':'kick',slam?.74:.61,big?-.08:.03)
+      if(slam)v.tone(5,175,164,54,.29,3)
+      return
+    }
+    const metal=hero==='blade'
+    if(kind==='swing'){
+      if(!loaded)v.grit(0,metal?152:123,metal?7200:1280,metal?2400:380,.46,20,1.4)
+      return
+    }
+    const blocked=kind!=='hit'||meta.armor
+    const weight=blocked?.42:big?.86:.64
+    v.impact(meta.armor?'armor':kind==='break'?'break':blocked?'guard':big?'heavy':'cross',weight,metal?.11:-.12)
+    if(!loaded){
+      v.grit(0,metal?149:72,metal?6600:1900,metal?3000:630,.47,1)
+      v.tone(1,metal?188:71,metal?2410:580,metal?2190:288,.19,1,'triangle')
+    }
+    if(meta.armor){
+      v.grit(4,94,metal?4100:1700,620,.24,3,1.5)
+      v.tone(6,121,metal?523:281,104,.19,2,'triangle')
+    }else if(kind==='parry'){
+      v.tone(7,metal?198:92,metal?2310:693,metal?2110:391,.09)
+    }
+    if(kind==='parry'||kind==='break'||counter)v.impact(kind==='break'?'break':'parry',.54,metal?.14:-.16,14)
+    if(big&&!blocked)v.tone(3,145,198,67,.26,2)
+    return
+  }
   switch(kind){
     case 'hit':strike(v,big,m,hero,counter,meta);break
     case 'guard':
@@ -434,6 +506,7 @@ export class Sound {
       let seed=731
       for(let i=0;i<data.length;i++)data[i]=((seed=Math.imul(seed,1664525)+1013904223>>>0)/2147483648)-1
       warmImpactBank(c)
+      void loadSprite(c)
       c.onstatechange=()=>{
         if(c.state!=='running')this.stop()
         if(c.state==='closed'){this.ctx=this.bus=this.noise=undefined;this.mix=this.effects=undefined}
@@ -443,6 +516,8 @@ export class Sound {
   play(kind:HitEvent['kind']|'ui',big=false,move?:Move,hero?:Hero,counter=false,meta:ImpactMeta={}){
     const c=this.ctx
     if(kind==='charge'||!this.enabled||!this.volume||!c||!this.noise||!this.bus||c.state!=='running')return
+    if(kind==='swing'&&!effectFor(kind,move,hero,meta))return
+    if(kind==='whiff'&&(hero==='staff'||hero==='blade')&&!throwing(move))return
     const priority=kind==='ko'?4:kind==='breach'||kind==='wall'||kind==='special'||kind==='parry'?3
       :kind==='hit'&&(big||counter)||kind==='guard'||kind==='break'||kind==='crash'||kind==='full'?2
       :kind==='hit'||kind==='cast'||kind==='catch'||kind==='tech'?1:0

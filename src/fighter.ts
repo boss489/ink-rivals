@@ -2,12 +2,14 @@ import {actIndex,isBoss} from './story'
 import {directionInfo,isThrow,directionThrow} from './direction'
 // Feet, fist and torso keyframes are authored in fight-space units. Positive X
 // is always forward. The simulation owns facing, contact and all frame counts.
-import { MOVES } from './combat'
+import {armed,usesWeapon} from './weapons'
+import { MOVES,weaponStrike } from './combat'
 import { heroes, arts, routeInfo, type Hero, type ArtId } from './roster'
 import type { Fighter, Gear, HitEvent, Move, Skin } from './types'
 
 type Point = [number, number]
 type Pose = {
+  weapon?:{angle:number,length:number,span:number,tip:Point,staff:boolean,attacking:boolean}
   hip: Point, chest: Point, head: Point,
   rearKnee: Point, rearAnkle: Point, knee: Point, ankle: Point,
   rearElbow: Point, rearHand: Point, elbow: Point, hand: Point,
@@ -261,20 +263,11 @@ const flash:Form[]=[
   {load:chamber.uppercut,close:inside.special,far:{...impact.special,rearHand:[105,-101]},
     joint:'rearHand',brush:[-.07,242,4,27]}
 ]
-// Slide the grip along the shaft at close quarters. Blade flourishes and
-// staff arcs rotate about the wrist, independently of the torso.
-function armedForm(load:Pose,y:number,angle:number,reach:number):Form {
-  return {load,close:{...inside.cross,hand:[32,y],elbow:[9,y+21]},
-    far:{...lunge,hand:[reach,y],elbow:[reach-35,y+11],rearHand:[15,-75]},
-    joint:'hand',brush:[angle,190,angle*45,17]}
-}
 const brace=pose([-3,-41],[28,-74],[44,-99],[-34,-20],[-65,-7],[42,-46],[53,-7],
   [59,-61],[71,-91],[51,-78],[76,-73],.5)
-const signatures:Record<Hero,Form>={
+const signatures:Record<Exclude<Hero,'staff'|'blade'>,Form>={
   crane:{load:leap,close:inside.heavy,far:{...impact.kick,ankle:[126,-91]},joint:'ankle',brush:[-.28,176,44,19]},
   lock:{load:clasp,close:brace,far:{...brace,hand:[97,-66],rearHand:[88,-97]},joint:'hand',brush:[.2,156,38,28]},
-  staff:armedForm(crouch,-37,.23,75),
-  blade:armedForm(landing,-99,-1.2,73),
   ink:{
     load:{...roll,rearElbow:[-24,-68],rearHand:[7,-74]},
     close:{...inside.cross,rearElbow:[49,-91],rearHand:[18,-71]},
@@ -301,11 +294,9 @@ const signatures:Record<Hero,Form>={
   }
 }
 const secondKick:Form={load:chamber.heavy,close:inside.heavy,far:{...impact.heavy,ankle:[99,-109]},joint:'ankle',brush:[-.26,163,61,18]}
-const finishers:Record<Exclude<Hero,'ink'|'swift'>,Form>={
+const finishers:Partial<Record<Hero,Form>>={
   crane:{load:headKick,close:inside.heavy,far:{...impact.heavy,hip:[37,-82],knee:[89,-103],ankle:[143,-107]},joint:'ankle',brush:[.79,234,81,27]},
   lock:{load:roll,close:brace,far:{...brace,elbow:[87,-85],hand:[71,-103]},joint:'elbow',brush:[-.15,184,13,39]},
-  staff:armedForm(chamber.special,-94,0,101),
-  blade:armedForm(lift,-76,.87,92),
   titan:{
     load:lift,close:{...ground,rearHand:[43,-17],hand:[54,-14],head:[44,-72]},
     far:{...ground,rearHand:[81,-16],hand:[93,-12],elbow:[86,-44]},
@@ -456,10 +447,6 @@ const normalForms:Partial<Record<Hero,Partial<Record<Base,Form>>>>={
   kick:signatures.lock,
   heavy:{load:crouch,close:{...brace,elbow:[55,-78]},far:{...brace,elbow:[89,-88],hand:[71,-67]},joint:'elbow',brush:[-.25,186,-35,28]}
  },
- staff:{jab:armedForm(chamber.cross,-111,-.1,67),cross:armedForm(landing,-77,-.76,74),
-   kick:armedForm(roll,-88,.15,84),heavy:armedForm(lift,-96,1.1,93)},
- blade:{jab:armedForm(roll,-111,-.06,62),cross:armedForm(lift,-81,.93,77),
-   kick:armedForm(pivot,-93,-.14,82),heavy:armedForm(lift,-100,1.01,84)},
  swift:{
   jab:{...jabBurst,load:{...chamber.jab,rearHand:[-7,-126]},far:{...impact.jab,hip:[25,-68],hand:[112,-111]},joint:'hand',brush:[-.28,136,9,12]},
   cross:{...bodyBurst,load:{...roll,rearHand:[-30,-75]},far:{...impact.cross,hip:[28,-59],rearHand:[104,-84],head:[33,-112]},joint:'rearHand',brush:[.28,154,14,15]},
@@ -488,7 +475,7 @@ const normalForms:Partial<Record<Hero,Partial<Record<Base,Form>>>>={
 function form(f:Fighter,hit=f.hitIndex):Form|undefined {
   const m=f.move
   if(m==='signature'&&f.hero==='crane'&&hit)return swiftMoonReverse
-  if(m==='heavy'&&f.hero==='blade'&&hit)return signatures.blade
+  if(armed(f.hero))return isThrow(m)?techniques[m]:undefined
   if(m==='heavy'&&f.hero==='swift'&&hit)return swiftMoonReverse
   const normal=normalForms[f.hero]?.[m as Base]
   if(normal)return normal
@@ -685,7 +672,7 @@ type Reaction=Pick<HitEvent,'move'|'counter'|'kind'>&{age:number}
 // Parry switches the attacking actor to stun before the renderer sees it.
 // Reconstruct only the contact keyframe, without rewinding combat state.
 function parried(f:Fighter):Fighter{
-  return {...f,mode:'attack',frame:MOVES[f.move].startup,reach:f.reach}
+  return {...f,mode:'attack',frame:MOVES[f.move].startup+(f.contact?.late??0),reach:f.reach}
 }
 
 // Only the skeleton absorbs the impulse. Vary the point of rotation between
@@ -738,6 +725,130 @@ function recoil(p:Pose,f:Fighter,r:Reaction,reduced:boolean) {
 }
 
 type Motion = {p:Pose,speed:number,streak:number,windup:number,turn:number}
+// Use the simulation's swept band for the contact and both ends of the
+// stroke. The shaft slides through two hands. The cutting edge turns at
+// the wrist, leaving the other arm free to counterbalance the swing.
+function armedMotion(f:Fighter,idle:Pose,distance:number):Motion{
+  const path=weaponStrike(f)!
+  const {staff,stroke,wind,finish,linear}=path
+  const {startup,active,recovery}=MOVES[f.move]
+  const age=f.frame-startup
+  const waiting=f.move==='counter'&&!f.armed
+  const load=ease((f.frame+1)/(startup*.63))
+  const drive=waiting?0:ease((age+4)/4)
+  const release=ease((age-active)/(recovery*.69))
+  const follow=ease((age-(f.contact?.late??0))/(active+1))
+  const air=f.height>0
+  const low=f.low||f.move==='quake'||f.move==='signature'&&staff
+  const liftUp=stroke==='lift'||stroke==='return'
+  const downstroke=stroke==='slam'||stroke==='slice'
+  const rest=air?flight(f):idle
+  const base=air?tuck:low?crouch:liftUp?landing:downstroke?lift:roll
+  const coil=tween(rest,base,load)
+  const gap=Math.min(path.reach,f.contact?.distance??distance)
+  const x=gap-12
+  const height=f.contact?.height??path.height
+  const y=-height+(f.contact?finish*follow*20:0)
+  const stretch=clamp((gap-67)/(f.reach-67))
+  const target=tween(air?tuck:low?crouch:idle,air?descend:low?landing:lunge,stretch)
+  if(air){
+    target.knee=[23+12*stretch,-64]
+    target.ankle=[-5+12*stretch,-32]
+    target.rearKnee=[-30,-49]
+    target.rearAnkle=[-62,-68]
+  }
+  // Lower the shoulders with the grip on ankle sweeps and descending blows.
+  const shoulderY=low?-58:air&&height<50?-74:liftUp?-100:height>96?-106:-95
+  const lean=Math.min(staff?35:40,stretch*40)+(air?5:0)
+  target.chest=[lean,shoulderY]
+  target.head=[lean+(downstroke?-4:7),shoulderY-28]
+  target.hip=[lean*.41,shoulderY+36]
+  target.tilt=stretch*.31
+  target.twist=8
+  const turn=stroke==='draw'||stroke==='sweep'?sin(PI*clamp((f.frame+1)/startup))*.7:0
+  let p=tween(tween(coil,target,drive),rest,release)
+  const handX=staff?max(12,x*.37):max(5,min(86,x-70))
+  const highGrip=downstroke||low||air&&height<50
+  const bias=staff?(liftUp?12:downstroke?-15:0):(highGrip?-27:25)
+  const handY=shoulderY+max(-6,min(40,(y-shoulderY)*.54+bias))
+  const start:Point=linear?[7,shoulderY+9]:liftUp?[25,shoulderY+32]:downstroke?[44,max(-111,shoulderY-24)]:[7,shoulderY-7]
+  const grip=between(between(rest.hand,start,load),[handX,handY],drive)
+  p.hand=between(grip,rest.hand,release)
+  const aim=atan2(y-handY,x-handX)
+  const atRest=staff?-.85:-.62
+  const turnAngle=mix(mix(atRest,wind,load),aim,drive)
+  let angle=mix(turnAngle+finish*follow*(low?.08:.36),atRest,release)
+  const length=hypot(x-handX,y-handY)
+  let span=mix(mix(staff?87:69,length,drive),staff?87:69,release)
+  // Rewind only the grip during the five-frame gap between contacts.
+  if(f.hitIndex>0&&age < -2){
+    const previous=armedMotion({...f,frame:startup,hitIndex:f.hitIndex-1,reach:f.reach},idle,distance).p
+    const blend=ease((age+6)/4)
+    angle=mix(previous.weapon!.angle,angle,blend)
+    span=mix(previous.weapon!.span,span,blend)
+    p=tween(previous,p,blend)
+  }
+  // Keep a descending edge above the floor even on a missed aerial.
+  if(angle>0)angle=min(angle,Math.asin(clamp((f.height-p.hand[1])/span)))
+  // Long-range ki moves continue past the physical tip as a visible beam.
+  const solid=min(span,staff?124:81)
+  const tip=offset(p.hand,cos(angle)*span,sin(angle)*span)
+  p.weapon={angle,length:solid,span,tip,staff,attacking:true}
+  const elbow=(shoulder:Point,hand:Point,side:number):Point=>{
+    const dx=hand[0]-shoulder[0],dy=hand[1]-shoulder[1],d=max(1,hypot(dx,dy))
+    const bend=Math.sqrt(max(0,34**2-(d/2)**2))
+    return offset(between(shoulder,hand,.5),-side*bend*dy/d,side*bend*dx/d)
+  }
+  p.elbow=elbow(offset(p.chest,8,3),p.hand,1)
+  if(staff){
+    const back=min(38,154-solid)
+    p.rearHand=offset(p.hand,-cos(angle)*back,-sin(angle)*back)
+  }else p.rearHand=between(p.rearHand,offset(p.chest,-49,downstroke?-6:26),drive*(1-release))
+  p.rearElbow=elbow(offset(p.chest,-8,3),p.rearHand,staff?1:-1)
+  const streak=drive*(1-ease((age-active+1)/6))
+  return {p,turn,speed:drive*(1-release),streak,windup:age<0?load*(1-drive)*.6:0}
+}
+
+function weaponTrail(c:Ctx,p:Pose,f:Fighter,a:Palette,alpha:number,reduced:boolean){
+  const w=p.weapon!,path=weaponStrike(f)!
+  c.save()
+  c.globalAlpha*=alpha*(reduced?.54:.88)
+  c.translate(...p.hand)
+  c.rotate(w.angle)
+  const r=w.span
+  if(path.linear){
+    for(const side of [-1,1]){
+      c.save()
+      c.scale(1,side)
+      patch(c,a.bright,-39,6,r-24,8,r+2,0,r-22,15)
+      patch(c,a.glint,-26,8,r,5,r-18,11)
+      c.restore()
+    }
+  }else{
+    // A tapered brush follows the swept edge. Cross cuts retain a faint
+    // impression of the first stroke in the opposite diagonal.
+    const sweep=path.stroke==='draw'?1.94:path.staff?1.11:1.62
+    const sign=path.stroke==='draw'||path.finish>0?1:-1
+    c.scale(1,sign)
+    const fan=(radius:number,width:number,color:string)=>{
+      c.beginPath()
+      c.arc(0,0,radius,-sweep,0)
+      c.lineTo(radius-width,0)
+      c.quadraticCurveTo(radius*.67,-radius*.74,cos(sweep)*radius,-sin(sweep)*radius)
+      c.fillStyle=color
+      c.fill()
+    }
+    fan(r+3,path.staff?21:13,a.bright)
+    fan(r+2,5,a.glint)
+    if(!reduced)fan(r*.82,4,a.mid)
+    if(f.move==='heavy'&&!path.staff&&f.hitIndex){
+      c.globalAlpha*=.64
+      patch(c,a.glint,r-47,48,r+26,-40,r+5,-3)
+    }
+  }
+  c.restore()
+}
+
 function animation(f: Fighter, rival: number, time: number, distance: number, targetLow = false,
                    reaction?:Reaction, reduced=false):Motion {
   const tick = f.frame
@@ -847,6 +958,10 @@ function animation(f: Fighter, rival: number, time: number, distance: number, ta
       break
     }
     case 'attack': {
+      if(usesWeapon(f)){
+        ({p,turn,speed,windup,streak}=armedMotion(f,idle,distance))
+        break
+      }
       const action=form(f)
       if(action) {
         ({p,turn,speed,windup,streak}=extendedAttack(f,action,idle,distance,targetLow))
@@ -973,6 +1088,11 @@ function animation(f: Fighter, rival: number, time: number, distance: number, ta
       if(reaction?.kind==='parry'&&f.move===reaction.move&&tick<6&&reaction.age<14){
         const contact=animation(parried(f),rival,time,distance,targetLow)
         p=tween(contact.p,p,ease(tick/6))
+        const w=contact.p.weapon
+        if(w){
+          const angle=mix(w.angle,-1.29,ease(tick/6))
+          p.weapon={...w,angle,tip:offset(p.hand,cos(angle)*w.span,sin(angle)*w.span)}
+        }
         speed=-sin(PI*tick/6)
       }
       break
@@ -997,7 +1117,7 @@ function animation(f: Fighter, rival: number, time: number, distance: number, ta
       break
     }
   }
-  if (f.mode==='attack'&&f.move!=='grab'&&(f.move!=='counter'||f.armed)) {
+  if (f.mode==='attack'&&!usesWeapon(f)&&f.move!=='grab'&&(f.move!=='counter'||f.armed)) {
     // Store weight in the back leg, then let the shoulder carry past the
     // point of contact. The feet and striking limb stay on their own paths.
     const age=tick-MOVES[f.move].startup
@@ -1024,7 +1144,7 @@ function animation(f: Fighter, rival: number, time: number, distance: number, ta
     // Pull the planted lead foot in during a clinch so opposing shoes never
     // pass through each other. Exclude the lifted foot during kick contact.
     const strike=f.mode==='attack'&&form(f)?.joint==='ankle'
-    const sweeping=f.mode==='attack'&&f.move==='sweep'
+    const sweeping=f.mode==='attack'&&f.move==='sweep'&&!p.weapon
     const planted=strike ? 0 : sweeping ? 1-ease((tick-9)/4)*(1-ease((tick-23)/9)) : ease((p.ankle[1]+44)/21)
     const back = max(0,p.ankle[0]+19-distance/2)*planted
     p.ankle = offset(p.ankle,-back,0)
@@ -1338,7 +1458,7 @@ export function strikePoint(attacker:Fighter,target:Fighter,rival:number,time:nu
   if(attacker.mode==='stunned'&&attacker.frame===0)attacker=parried(attacker)
   // Projectiles, ground waves and throws land away from the hand. These
   // keep the simulation's own intersection with the defender.
-  if(attacker.mode!=='attack'||isThrow(m)||m==='pierce'||m==='palm'||m==='reel'||m==='quake'||
+  if(attacker.mode!=='attack'||isThrow(m)||!usesWeapon(attacker)&&(m==='pierce'||m==='palm'||m==='reel'||m==='quake')||
      m==='special'&&attacker.hero==='reed')return
   const gap=Math.abs(target.x-attacker.x)
   const {p}=animation(attacker,rival,time,gap,target.low)
@@ -1685,7 +1805,7 @@ export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
   if(f.invuln>0)crescent(c,paint,-15,-71,88,0,3,.85)
   if(f.mode==='attack'&&f.move==='counter'&&!f.armed&&f.frame>=2&&f.frame<MOVES.counter.startup)
     crescent(c,trail,16,-87,58,-.12,6)
-  if(f.mode==='attack'&&f.move==='retreatHook'){
+  if(!p.weapon&&f.mode==='attack'&&f.move==='retreatHook'){
     const n=f.frame/MOVES.retreatHook.startup
     if(n>.15&&n<1.56){
       c.save()
@@ -1707,7 +1827,8 @@ export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
       c.restore()
     }
   }
-  if (streak && f.move!=='airGrab') {
+  if (streak&&p.weapon)weaponTrail(c,p,f,trail,streak,reduced)
+  else if (streak && f.move!=='airGrab') {
     swipe(c,p,trail,f,streak,reduced)
     projection(c,p,trail,f,streak,reduced)
   }
@@ -1715,7 +1836,7 @@ export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
     const pulse = sin(f.frame*1.7)
     const r = (17+windup*16+pulse*3)*size
     c.save()
-    c.translate(...p[form(f)?.joint??'rearHand'])
+    c.translate(...(p.weapon?p.hand:p[form(f)?.joint??'rearHand']))
     c.globalAlpha *= windup*.8
     disc(c,paint.mid,[0,0],r*.66)
     c.strokeStyle = trail.bright
@@ -1737,8 +1858,7 @@ export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
   // intersecting silhouettes even when the guard is closed.
   bone(c,front,p.elbow,9*size,6.5*size,far,paint)
   bone(c,p.elbow,p.hand,(titan?10:7)*size,(titan?11:8)*size,far,paint,wraps)
-  drawWeapon(c,p,f,paint)
-  fist(c,p.elbow,p.hand,paint,far,size)
+  if(!armed(f.hero))fist(c,p.elbow,p.hand,paint,far,size)
   bone(c,p.hip,p.knee,11*size,8*size,far,paint)
   bone(c,p.knee,p.ankle,9*size,7,far,paint,boots ? 1 : 0)
   const point = f.height>0 ? (f.move==='dive'||f.move==='meteor' ? .35 : .09) : -clamp((-p.ankle[1]-22)/76)*.5
@@ -1772,6 +1892,10 @@ export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
   }
   mask(c,p,paint,style,skin,ko,accent || windup>.3 || streak>.8,turn,f.hero)
   crest(c,p,f,hero?-1:rival,boss,paint)
+  if(armed(f.hero)){
+    drawWeapon(c,p,f,paint)
+    fist(c,p.elbow,p.hand,paint,far,size)
+  }
   bone(c,back,p.rearElbow,9.5*size,7*size,ink,paint,0,true)
   if (titan) {
     c.save()
@@ -1797,7 +1921,7 @@ export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
     // Keep the core between both palms even at point-blank range, where
     // the other fighter can obscure the outer wind and dust.
     const k=f.meter/100,r=5+k*8
-    c.translate(...between(p.hand,p.rearHand,.5))
+    c.translate(...(armed(f.hero)?weaponPose(f,p)!.tip:between(p.hand,p.rearHand,.5)))
     c.globalAlpha*=ease(f.frame/8)
     disc(c,paint.shade,[0,0],r+2)
     disc(c,paint.bright,[0,0],r)
@@ -1822,25 +1946,12 @@ const liveries:Palette[]=[
 ]
 
 function weaponPose(f:Fighter,p:Pose){
-  if(f.hero!=='staff'&&f.hero!=='blade')return
-  const staff=f.hero==='staff',m=f.move
-  const attacking=f.mode==='attack'&&(m==='special'||m==='signature'||!!normalForms[f.hero]?.[m as Base])
-  const rest=staff?-.83:-.42
-  let angle=rest,length=staff?88:68
-  if(attacking){
-    const {startup,active,recovery}=MOVES[m]
-    const delta=f.frame-startup
-    const load=ease(f.frame/(startup*.6)),swing=drive(delta,6)
-    const release=ease((delta-active)/(recovery*.7))
-    const arc=form(f)!.brush[0]
-    const contact=m==='signature'&&staff?.16:m==='signature'?-.37:0
-    angle=mix(mix(mix(rest,-arc*1.65,load),contact,swing)+arc*.66*ease(delta/active),rest,release)
-    // The grip travels in the same near/far interpolation as the pose.
-    const action=form(f)!
-    const k=clamp((p.hand[0]-action.close.hand[0])/(action.far.hand[0]-action.close.hand[0]))
-    length=mix(length,mix(28,f.reach-action.far.hand[0]-16,k),swing*(1-release))
-  }else if(f.mode!=='idle'&&f.mode!=='walk')angle=-2.38
-  return {angle,length,attacking,staff,tip:offset(p.hand,cos(angle)*length,sin(angle)*length)}
+  if(p.weapon)return p.weapon
+  if(!armed(f.hero)||f.mode==='throw'||f.mode==='caught'||f.mode==='attack'&&isThrow(f.move))return
+  const staff=f.hero==='staff',length=staff?87:69
+  const fallen=f.mode==='down'||f.mode==='ko'
+  const angle=fallen?-3.05:f.mode==='idle'||f.mode==='walk'?(staff?-.85:-.62):f.mode==='charge'?-.55:-1.29
+  return {angle,length,span:length,staff,attacking:false,tip:offset(p.hand,cos(angle)*length,sin(angle)*length)}
 }
 function drawWeapon(c:Ctx,p:Pose,f:Fighter,a:Palette){
   const weapon=weaponPose(f,p)
@@ -1850,23 +1961,29 @@ function drawWeapon(c:Ctx,p:Pose,f:Fighter,a:Palette){
   c.translate(...p.hand)
   c.rotate(angle)
   if(staff){
-    const tail=l-168
+    const tail=max(l-158,sin(angle)<-.01?(p.hand[1]-f.height+5)/-sin(angle):-158)
     patch(c,ink,tail,-5,l,-5,l,5,tail,5)
-    patch(c,a.mid,tail,-3,l,-3,l,0,tail,0)
+    patch(c,'#b57336',tail,-3,l,-3,l,3,tail,3)
+    patch(c,'#ffda8a',tail,-3,l,-3,l,-1,tail,0)
     for(const x of [tail+1,l-15]){
       patch(c,a.bright,x,-5,x+14,-5,x+14,5,x,5)
       patch(c,a.glint,x,-5,x+14,-5,x+11,-2,x,-2)
     }
-    for(let j=14;j<42;j+=7)patch(c,a.shade,-j,-5,4-j,-5,-j,5,-4-j,5)
+    for(let j=14;j<min(42,-tail);j+=7)patch(c,a.shade,-j,-5,4-j,-5,-j,5,-4-j,5)
   }else{
     patch(c,ink,-25,-4,8,-4,8,4,-25,4)
     patch(c,a.mid,-21,-2,4,-2,4,1,-21,1)
-    patch(c,ink,6,-9,l*.64,-6,l+5,-13,l-9,4,7,9)
-    patch(c,a.mid,8,-6,l*.7,-4,l,-9,l-10,2,8,6)
-    patch(c,a.glint,8,2,l-13,-1,l,-9,l-9,4,8,8)
-    patch(c,a.bright,6,-14,12,-15,10,16,5,11)
+    patch(c,ink,4,-10,l*.55,-4,l*.84,-4,l+4,-3,l-8,9,l*.54,13,5,8)
+    patch(c,'#f9f9ff',7,-7,l*.58,-1,l-1,0,l-11,7,l*.55,10,7,6)
+    patch(c,a.mid,7,-6,l*.57,0,l-5,1,l*.58,5,7,2)
+    patch(c,ink,5,-16,14,-14,11,18,3,13)
+    patch(c,'#ffe399',7,-13,12,-12,10,14,5,12)
   }
-  if(attacking&&Math.abs(f.frame-MOVES[f.move].startup)<5)disc(c,a.glint,[l,0],5)
+  if(weapon.span>l){
+    patch(c,a.bright,l-12,-7,weapon.span,0,l-12,7)
+    patch(c,a.glint,l,-3,weapon.span,0,l,3)
+  }
+  if(attacking&&Math.abs(f.frame-MOVES[f.move].startup)<5)disc(c,a.glint,[weapon.span,0],4)
   c.restore()
 }
 

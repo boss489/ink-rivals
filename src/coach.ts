@@ -1,3 +1,4 @@
+import {armed,weaponLabel} from './weapons'
 import {directionInfo,isThrow} from './direction'
 import type {Match} from './combat'
 import {MOVES,THROW_ESCAPE_TICKS} from './combat'
@@ -15,6 +16,8 @@ export class Coach {
 
   hint(m:Match,events:HitEvent[]){
     const {player:p,enemy:e,tick}=m
+    const airHint=armed(p.hero)?'공중에서 약은 무기 공격, 강은 급강하!':'공중에서 약은 킥, 강은 급강하!'
+    const wall=weaponLabel(p.hero,'eject')??'벽차기'
     const distance=Math.abs(e.x-p.x)
     const tell=(text:string,frames=78)=>{
       this.feedback=text
@@ -32,7 +35,7 @@ export class Coach {
         else tell('닿지 않았어요. 한 걸음 더 가까이!',65)
       }
       if(hero&&event.kind==='tech')tell('잡기 풀기 성공! 다시 거리를 재세요.')
-      if(hero&&event.kind==='jump')tell(m.options.arts?.some(airRoute)?'공중에서 기술 A / ↓+기술 B로 구매 연계!':'공중에서 약은 킥, 강은 급강하!',32)
+      if(hero&&event.kind==='jump')tell(m.options.arts?.some(airRoute)?'공중에서 기술 A / ↓+기술 B로 구매 연계!':airHint,32)
       if(!hero&&event.kind==='whiff'&&p.height)tell('점프로 피했어요! 공중에서 약을 누르세요.',40)
       if(!hero&&event.kind==='whiff'&&p.low&&event.move==='jab')tell('잽을 피했어요. ↓ + 강으로 반격하세요.')
       if(hero&&event.kind==='guard'){
@@ -50,12 +53,12 @@ export class Coach {
         const route=routeInfo(event.move)
         if(route){
           const phase=(event.phase??0)+1
-          tell(route.name+' '+phase+'/'+route.hits+(event.move==='airVault'&&phase===2?' · 띄웠다면 강으로 찍기':event.move==='slideEnd'?' · ↑약 추격':' 적중'))
+          tell((weaponLabel(p.hero,event.move)??route.name)+' '+phase+'/'+route.hits+(event.move==='airVault'&&phase===2?' · 띄웠다면 강으로 찍기':event.move==='slideEnd'?' · ↑약 추격':' 적중'))
         }else if(directionInfo(event.move)){
-          tell(directionInfo(event.move)!.name+' 적중! '+(event.move==='reverseThrow'?'위치 교대 · 앞/뒤 반전':event.move==='pushThrow'?'거리를 벌렸어요':event.move==='tripThrow'?'상대 착지 후 접근':event.move==='advanceKick'?'중단 내려차기 · 서서 막을 수 있어요':event.move==='retreatKick'?'거리 유지 후 가드':event.move==='retreatHook'?'회전 타격 · 약 또는 강 연결':'약으로 연계하거나 가드하세요'))
+          tell((weaponLabel(p.hero,event.move)??directionInfo(event.move)!.name)+' 적중! '+(event.move==='reverseThrow'?'위치 교대 · 앞/뒤 반전':event.move==='pushThrow'?'거리를 벌렸어요':event.move==='tripThrow'?'상대 착지 후 접근':event.move==='advanceKick'?'중단 공격 · 서서 막을 수 있어요':event.move==='retreatKick'?'거리 유지 후 가드':event.move==='retreatHook'?'회전 타격 · 약 또는 강 연결':'약으로 연계하거나 가드하세요'))
         }else if(event.move==='flurry'&&p.hitIndex===2)tell('연타권 3타 적중 · 강으로 쇄연장')
         else if(event.move==='grab')tell('잡기 성공! 일어날 때는 잠시 무적입니다.')
-        else if(event.move==='eject')tell(m.boundary.fracture?'벽차기! 다시 거리를 좁히세요.':'벽까지 날려 보내면 새 전장이 열립니다.')
+        else if(event.move==='eject')tell(m.boundary.fracture?wall+'! 다시 거리를 좁히세요.':'벽까지 날려 보내면 새 전장이 열립니다.')
         else if(event.move==='nova')tell('초필살 적중! 착지 뒤 거리를 좁히세요.')
         else if(event.move==='skyFall'&&p.high)tell('급강하! 착지한 뒤 다시 접근하세요.')
         else if(event.move==='skyPalm')tell('강으로 찍거나 약으로 착지하세요.')
@@ -83,8 +86,8 @@ export class Coach {
     if(p.high&&p.mode==='attack'){
       if(p.move==='nova')return '초필살 · 하늘 가르기'
       if(m.highLink==='soar')return '고공 추격 2타 · 약으로 3타!'
-      if(m.highLink==='skyPalm')return '고공 3타 · 강으로 지면 찍기 / 기술 벽차기'+(p.meter===100?' · 필살은 폭발':'')
-      if(e.slamming&&p.move==='eject')return '벽차기 · 충돌 후 다시 접근하세요.'
+      if(m.highLink==='skyPalm')return '고공 3타 · 강으로 지면 찍기 / 기술 '+wall+(p.meter===100?' · 필살은 폭발':'')
+      if(e.slamming&&p.move==='eject')return wall+' · 충돌 후 다시 접근하세요.'
       if(e.slamming&&p.move==='skyFall')return '급강하 · 착지 준비'
       if(p.clean&&!e.slamming&&p.connected&&!m.highLink)return '고공 연계 종료 · 착지 후 다시 시도'
     }
@@ -96,18 +99,18 @@ export class Coach {
     if(e.mode==='attack'&&isThrow(e.move))return '잡기! 점프로 피하거나 잡기로 풀기'
     if(e.mode==='attack'&&e.move==='sweep'&&e.frame<MOVES.sweep.startup)return '하단 공격! ↑로 뛰거나 ↓ + 가드'
     if(e.height>15&&e.mode!=='hurt')return '서서 막거나 ↓ + 강으로 받아치세요.'
-    if(p.mode==='guard'&&p.low)return '하단 방어 중 · 공중킥은 서서 방어'
+    if(p.mode==='guard'&&p.low)return '하단 방어 중 · 공중 타격은 서서 방어'
     if(p.mode==='attack'&&p.move==='special'&&p.frame<MOVES.special.startup)return '필살기 · '+heroes[p.hero].ultimate
-    if(p.mode==='crouch')return '↓ + 약은 쓸기, ↓ + 강은 어퍼컷'
+    if(p.mode==='crouch')return '↓ + 약은 쓸기, ↓ + 강은 '+(weaponLabel(p.hero,'uppercut')??'어퍼컷')
     if(tick<this.until)return this.feedback
-    if(p.height>0&&p.mode==='jump')return '공중에서 약은 킥, 강은 급강하!'
+    if(p.height>0&&p.mode==='jump')return airHint
     if(m.options.drill==='power')return p.meter<100?'멈춰서 기 충전 버튼을 길게 누르세요.':'필살을 탭하거나 ↓강 → ↑기술 → 필살'
     if(m.options.drill==='wall'&&!m.boundary.fracture)return '벽에 몰아 필살 또는 ↓강 → ↑기술 → 기술'
     if(tick>=260&&tick<355&&!this.linked)return '↓ + 강으로 띄우고 ↑ + 약으로 추격!'
     if(m.options.drill==='sky')return '고공 연계: ↓강 → ↑기술 → 약 → 강'
     if(m.options.training?.stationary)return distance>MOVES.heavy.reach?'정지 상대에게 가까이 이동하세요.':'정지 상대 · 앞/뒤 + 공격·잡기도 연습하세요.'
     if(e.meter>=100)return '상대 필살기가 옵니다. 가드하세요!'
-    if(m.options.drill==='lowGuard')return '앉아 가드 · 앞+강(쇄풍각) 중단으로 공략하세요.'
+    if(m.options.drill==='lowGuard')return '앉아 가드 · 앞+강('+(weaponLabel(p.hero,'advanceKick')??'쇄풍각')+') 중단으로 공략하세요.'
     if(m.options.drill==='guard')return '가까이에서 잡기로 가드를 뚫으세요.'
     if(m.options.drill==='idle')return '↓강 → ↑기술 → 약 → 강으로 지면 강타'
     if(m.options.drill==='jump')return '점프하면 ↓ + 강으로 띄우세요.'

@@ -3,6 +3,7 @@ import {icon} from './icons'
 import {GauntletRun,grantGauntletRecord,type GauntletMode} from './gauntlet'
 import {objectives,conditions} from './chronicle'
 import {actIndex,actStart,roundCount,isBoss,storyLength} from './story'
+import {armed,weaponLabel} from './weapons'
 import {horizontal} from './direction'
 import {destinations} from './boundary'
 import '@fontsource/anton/latin-400.css'
@@ -396,7 +397,7 @@ async function navigate(go:string){
       guideFromPractice=panel==='practice'
       popup('guide',views.guide(!!match,match?matchControls:p.controls,drills[pattern],guideFromPractice));break
     case 'direction-guide':
-      if(panel==='guide')popup('guide',views.directionGuide());break
+      if(panel==='guide')popup('guide',views.directionGuide(match?.player.hero??p.hero));break
     case 'guide-basic':
       if(panel==='guide')popup('guide',views.guide(!!match,match?matchControls:p.controls,drills[pattern],guideFromPractice));break
     case 'settings':
@@ -575,7 +576,10 @@ function hud(m:Match){
     ui.dataset.direction=dir
     ui.dataset.link=airLink
     ui.dataset.stance=stance
-    const [light,heavy]=airLink?[airLink==='airKick'?'장타':airLink==='soar'?'고공타':'착지','찍기']:stance==='air'?['공중킥','급강하']:stance==='low'?['쓸기','어퍼']:dir==='forward'?['돌진장','쇄풍각']:dir==='back'?['백스핀','회신각']:['약','강']
+    const label=(move:Parameters<typeof weaponLabel>[1],fallback:string)=>weaponLabel(f.hero,move)??fallback
+    const [light,heavy]=airLink?[airLink==='airKick'?(armed(f.hero)?'연격':'장타'):airLink==='soar'?'고공타':'착지','찍기']:stance==='air'?[label('airKick','공중킥'),'급강하']:
+      stance==='low'?['쓸기',label('uppercut','어퍼')]:dir==='forward'?[label('advancePalm','돌진장'),label('advanceKick','쇄풍각')]:
+      dir==='back'?[label('retreatHook','백스핀'),label('retreatKick','회신각')]:['약','강']
     for(const [button,text] of [['light',light],['heavy',heavy]]){
       const pad=el('.pad.'+button)
       pad.querySelector('span')!.textContent=text
@@ -593,7 +597,7 @@ function hud(m:Match){
   const skyActive=f.high||m.enemy.high
   sky.hidden=!skyActive&&!chase
   if(!sky.hidden){
-    const phase=!skyActive?'띄우기 성공':m.enemy.slamming?(f.move==='eject'?'벽차기':f.move==='nova'?'초필살':'급강하'):high&&f.move==='skyPalm'?'고공 3타':high&&f.move==='soar'?'고공 2타':f.vy>0?'고공 상승':'착지'
+    const phase=!skyActive?'띄우기 성공':m.enemy.slamming?(f.move==='eject'?(weaponLabel(f.hero,'eject')??'벽차기'):f.move==='nova'?'초필살':'급강하'):high&&f.move==='skyPalm'?'고공 3타':high&&f.move==='soar'?'고공 2타':f.vy>0?'고공 상승':'착지'
     const next=!skyActive?'↑ + 기술 추격':m.enemy.slamming?(f.move==='eject'?'벽 충돌 준비':'지면 착지 준비'):high&&f.move==='skyPalm'?'강 찍기 · 기술 벽':high&&f.move==='soar'?'약으로 고공 3타':'다음 연계는 착지 후'
     const ratio=altitude/106.5
     sky.dataset.height=String(Math.round(altitude))
@@ -607,13 +611,13 @@ function hud(m:Match){
     delete sky.dataset.phase
   }
   const airReady=stance==='air'&&key&&airRoute(key)&&!cd&&(f.mode==='jump'&&!f.airStrike||f.mode==='attack'&&['airKick','skyPalm'].includes(f.move)&&f.clean)
-  const branch=high?'벽차기':chase?'↑추격':airReady?routeInfo(airRoute(key)!)!.short:''
+  const branch=high?(armed(f.hero)?'벽 공격':'벽차기'):chase?'↑추격':airReady?weaponLabel(f.hero,airRoute(key)!)??routeInfo(airRoute(key)!)!.short:''
   write('.tech span',branch||(cd?cd+'초':key?'기술 '+(slot?'B':'A'):'빈 슬롯'))
   const tech=el('.pad.tech')
   const mode=branch||String(slot)
   if(tech.dataset.slot!==mode){
     tech.dataset.slot=mode
-    tech.setAttribute('aria-label',high?'고공 벽차기':(slot?'아래 기술 B ':'기술 A ')+label+(chase?' · 위와 함께 고공 추격':''))
+    tech.setAttribute('aria-label',high?'고공 '+branch:(slot?'아래 기술 B ':'기술 A ')+label+(chase?' · 위와 함께 고공 추격':''))
     tech.style.color=branch?'#a5f8ff':key?arts[key].color:'#cdcad5'
   }
   tech.classList.toggle('branch',!!branch)
@@ -634,7 +638,7 @@ function hud(m:Match){
   const goal=rivals[id].sheet?.goal
   const caption=m.powerLabel|| (m.impression&&!gauntlet&&goal?((m.options.round??0)+1)+'/3 · '+(m.options.round===2?
     (m.achieved?'✓ ':'')+objectives[goal]:conditions[m.rule]):'')
-  if(!run)write('#route',zone==='annex'?destinations[stage]:zone==='crossing'?(m.boundary.side===1?'→ ':'← ')+destinations[stage]:f.high?'고공 연계':f.mode==='attack'&&routeInfo(f.move)?routeInfo(f.move)!.name+' · '+(f.hitIndex+1)+' / '+routeInfo(f.move)!.hits:f.mode==='attack'&&f.move==='heavy'?styleGuide[f.hero].heavy.split(' · ')[0]:caption)
+  if(!run)write('#route',zone==='annex'?destinations[stage]:zone==='crossing'?(m.boundary.side===1?'→ ':'← ')+destinations[stage]:f.high?'고공 연계':f.mode==='attack'&&routeInfo(f.move)?(weaponLabel(f.hero,f.move)??routeInfo(f.move)!.name)+' · '+(f.hitIndex+1)+' / '+routeInfo(f.move)!.hits:f.mode==='attack'&&f.move==='heavy'?styleGuide[f.hero].heavy.split(' · ')[0]:caption)
   const caught=m.player.mode==='caught'
   const escape=caught&&m.player.frame<THROW_ESCAPE_TICKS
   const grabLabel=escape?'풀기':caught?'늦음':stance==='air'?(f.hero==='lock'&&f.mode==='jump'&&!f.airStrike?'공중잡기':'착지 후'):stance==='low'&&f.free?'걸기':dir==='forward'?'밀치기':dir==='back'?'뒤집기':'잡기'
@@ -678,9 +682,9 @@ function frame(m:Match){
   if(chainTime && --chainTime===0)el('#chain').textContent=''
   for(const e of events){
     const target=e.target===0?m.player:m.enemy
-    const source=e.kind==='hit'||e.kind==='guard'||e.kind==='break'||e.kind==='ko'||e.kind==='catch'
+    const source=e.kind==='hit'||e.kind==='guard'||e.kind==='break'||e.kind==='ko'||e.kind==='catch'||e.kind==='parry'
       ?(e.target===0?m.enemy:m.player):target
-    sound.play(e.kind,e.damage>=14,e.move,source.hero,e.counter,{
+    sound.play(e.kind,e.damage>=14,e.move,e.weapon??source.hero,e.counter,{
       damage:e.damage,phase:e.phase,combo:source.combo,air:target.height>0||source.height>0,armor:e.armor
     })
     music.duck(e)

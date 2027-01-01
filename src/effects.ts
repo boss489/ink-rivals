@@ -241,6 +241,7 @@ const specialAngle:Record<Hero,number>={crane:-.6,lock:-.2,staff:-.12,blade:.63,
 function direction(e:Burst,hero:Hero){
   if(e.kind==='wall'||e.kind==='breach')return 0
   if(e.kind==='crash')return PI/2
+  if(e.angle!==undefined)return e.angle
   if(e.move==='skyPalm'&&e.y<-220)return -.9
   if(e.move==='signature')return signatureAngle[hero]
   if(e.move==='special')return specialAngle[e.target?hero:'ink']
@@ -305,7 +306,7 @@ function impact(c:Pen,e:Burst,accent:string,reduced:boolean,hero:Hero,behind=fal
   const block=e.kind==='guard'||e.kind==='parry'||e.kind==='tech'
   const power=force(e)
   const strong=power>=5
-  if(behind&&(block||!strong))return
+  if(behind&&(block||!strong||e.weapon&&!e.finish&&power<8))return
   const counter=e.counter||e.kind==='break'||e.move==='counter'
   const tint=e.finish?'#ff522d':counter?'#ff582b':wall?'#ffdc83':move.tint
   const color=counter?'#ffed65':accent
@@ -374,7 +375,7 @@ function impact(c:Pen,e:Burst,accent:string,reduced:boolean,hero:Hero,behind=fal
       // The short, hard contact remains planted for the first frames
       // of hitstop. On release only the broken tips carry momentum.
       c.globalAlpha=fade
-      const n=reduced?3:strong?12:6
+      const n=reduced?3:e.weapon?5:strong?12:6
       for(let i=0;i<n;i++){
         const a=(i%2?1:-1)*(.28+(i*19%35)*.046)
         const u=cos(a)*(wall?-1:1),v=sin(a)
@@ -384,7 +385,13 @@ function impact(c:Pen,e:Burst,accent:string,reduced:boolean,hero:Hero,behind=fal
         ray(c,ink,x,y,u*len,v*len,4*fade)
         ray(c,i%3?tint:ivory,x,y,u*len*1.25,v*len*1.25,2*fade)
       }
-      if(e.move==='cross'||e.move==='lowHook'){
+      if(e.weapon==='blade'){
+        const len=31+age*2
+        ray(c,ink,-len*.38,0,len*1.65,0,7*fade)
+        ray(c,'#fff8da',-len*.38,0,len*1.65,0,3*fade)
+        if(e.phase)ray(c,'#ffd7a8',0,-23,0,46,3*fade)
+      }
+      if(e.weapon==='staff'||e.move==='cross'||e.move==='lowHook'){
         // A compressed chest hit sends a short, almost circular ripple.
         const radius=29+Math.sqrt(t+1)*9
         arc(c,ink,radius,7,-1.38,2.78)
@@ -392,7 +399,7 @@ function impact(c:Pen,e:Burst,accent:string,reduced:boolean,hero:Hero,behind=fal
       }
       const compression=1-mix(age/(strong?7:4))
       if(compression>0){
-        const size=(wall?.65:strong?.76:.84)*compression
+        const size=(e.weapon?.31:wall?.65:strong?.76:.84)*compression
         c.scale(size,size)
         const span=strong?51:power===3?42:33
         for(let i=0;i<(strong?7:5);i++){
@@ -436,7 +443,7 @@ export class Effects {
     this.origin=origin
   }
   emit(e:HitEvent){
-    if(e.kind==='charge')return
+    if(e.kind==='charge'||e.kind==='swing')return
     if(e.kind==='full'){
       this.ready={...e,x:e.x+18*(e.dir??(e.target?1:-1)),age:0,finish:false}
       return
