@@ -322,7 +322,7 @@ export class Match {
     const e=this.enemy
     if(this.warning)return '강습 예고 · 뒤로 회피'
     if(e.mode==='attack'&&e.move==='airGrab'&&e.frame<MOVES.airGrab.startup)return '공중잡기 · 잡히면 잡기로 풀기'
-    if(!this.impression||e.mode!=='attack'||e.frame>=MOVES[e.move].startup)return ''
+    if((!this.impression&&!this.options.trialPlan)||e.mode!=='attack'||e.frame>=MOVES[e.move].startup)return ''
     if(isThrow(e.move))return '잡기 · 점프 / 풀기'
     if(e.move==='counter')return '반격 자세 · 잡기'
     if(e.move==='smash'||e.move==='pierce')return '가드 파괴 · 회피'
@@ -917,7 +917,7 @@ export class Match {
       }
       return
     }
-    const plan = this.options.practice && !id ? PRACTICE : (this.enraged?OPPONENTS[id].phase!:this.impression?.plan??OPPONENTS[id].plan)
+    const plan = this.options.practice && !id ? PRACTICE : (this.enraged?OPPONENTS[id].phase!:this.options.trialPlan??this.impression?.plan??OPPONENTS[id].plan)
     const intent = plan[this.planIndex]
     const speed = (OPPONENTS[id].speed + (this.enraged ? 0.45 : 0))*
       (this.impression?heroes[e.hero].speed:1)*(this.rule==='wind'?1.25:1)

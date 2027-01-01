@@ -148,7 +148,7 @@ export class Art {
     this.zoom=1
   }
   menu(screen:string,id:number,profile:Profile,t:number){
-    const c=this.c,h=this.height, home=screen==='home', versus=screen==='campaign'
+    const c=this.c,h=this.height, home=screen==='home', versus=screen==='campaign'||screen==='trials'
     const time=profile.reduced ? 0 : t
     drawArena(c,versus?rivals[id].stage:0,h,h*.74,time,Math.sin(time*.28)*.42)
     c.save()
@@ -293,7 +293,7 @@ export class Art {
     const render=(f:Fighter)=>{
       c.save()
       c.translate(f.x,-f.height)
-      drawFighter(c,f,match.options.rival,p.skin,t,p.gear,gap,reduced,f.id?player.low:enemy.low,this.fx.reaction(f.id))
+      drawFighter(c,f,match.options.rival,p.skin,t,match.options.gear,gap,reduced,f.id?player.low:enemy.low,this.fx.reaction(f.id))
       c.restore()
     }
     for(const f of actors){

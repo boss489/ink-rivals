@@ -1,3 +1,4 @@
+import {tiers,trials,stars,starGoals,trialOpen,trialBonus,tierCount,starCoins,type TrialRun} from './trials'
 import {scenes,available,labels,type Film} from './cinematics'
 import {gauntletRules,type GauntletRun} from './gauntlet'
 import {conditions,objectives,letters,powers} from './chronicle'
@@ -10,7 +11,7 @@ import {icon} from './icons'
 import {SEAL_BONUS,currentRound,gears,skills,skins,products,rivals,stages,medals,medalMask,medalNames,masteryBonus,MASTERY_BONUS,heroWins,HERO_WIN_BONUS,type Profile} from './progress'
 
 
-export type Screen='roster'|'arts'|'missions'|'home'|'shop'|'gear'|'campaign'|'fight'
+export type Screen='trials'|'roster'|'arts'|'missions'|'home'|'shop'|'gear'|'campaign'|'fight'
 export const btn=(id:string,html:string,style='',label='')=>
   `<button data-go="${id}" class="${style}" ${label?'aria-label="'+label+'"':''}>${html}</button>`
 const square=(id:string,symbol:string,label:string)=>btn(id,icon(symbol),'square',label)
@@ -31,7 +32,8 @@ export function home(p:Profile){
     </div><span>격투가${icon('arrow')}</span></button><div class="row">${balance(p)}${btn('arts',icon('tech')+'특수기','square options accent')}${square('guide','book','조작법')}${btn('settings',icon('settings')+'설정','square options')}</div></header>
     <h1 class="sr">INK RIVALS</h1>
     ${recommendation}
-    ${btn('gauntlet',icon('fight')+'연승전','gauntlet-entry')}
+    <div class="side-modes">${btn('trials','★ 시련'+(trialBonus(p)?' !':''),'trial-entry')}
+      ${btn('gauntlet',icon('fight')+'연승전','gauntlet-entry')}</div>
     <nav class="dock">
       ${btn('campaign',icon('fight')+'스토리 '+p.cleared+'/'+storyLength+icon('arrow'),'primary')}
       ${btn('missions',icon('missions')+'미션<small>'+p.completed.length+' / '+missions.length+'</small>','dojo-link')}
@@ -240,10 +242,11 @@ export function practiceSetup(p:Profile,pattern:string,stage:string,fromPause=fa
     <div class="buttons practice-buttons">${btn('drills','전장·상대')}${btn('guide','조작법')}${btn('missions','콤보 미션')}${btn('practice-go',(fromPause?'설정 적용·재시작':'연습 시작')+icon('arrow'),'primary')}</div>`
 }
 
-export function pause(inMission:boolean,loadout:[ArtId|null,ArtId|null],training=false,gauntlet=false) {
+export function pause(inMission:boolean,loadout:[ArtId|null,ArtId|null],training=false,gauntlet=false,trial?:TrialRun) {
   return title('PAUSED','일시 정지')+`
     <p>기술 A · ${loadout[0]?arts[loadout[0]].name:'비움'}　 ↓ + 기술 B · ${loadout[1]?arts[loadout[1]].name:'비움'}</p>
-    <div class="buttons">${btn(gauntlet?'gauntlet-exit':inMission?'missions':'home',gauntlet?'연승 포기':inMission?'미션 목록':icon('home')+'홈')}${btn('guide','조작법')}${training?btn('practice-config','연습 설정'):''}${gauntlet?'':btn('retry','재시작')}${btn('resume','계속','primary')}</div>`
+    ${trial?'<p>'+trial.spec.goal+'</p><p>'+trial.spec.hint+'</p>':''}
+    <div class="buttons">${btn(trial?'trials':gauntlet?'gauntlet-exit':inMission?'missions':'home',trial?'시련 목록':gauntlet?'연승 포기':inMission?'미션 목록':icon('home')+'홈')}${btn('guide','조작법')}${training?btn('practice-config','연습 설정'):''}${gauntlet?'':btn('retry','재시작')}${btn('resume','계속','primary')}</div>`
 }
 
 export function gauntletMenu(p:Profile){
@@ -314,3 +317,55 @@ export function battle(id:number,practice:boolean,controls:Controls,hero:Hero,ti
     <div class="actions">${pad('light','약공격','약')}${pad('heavy','강공격','강')}${pad('guard','가드','가드')}${pad('special','필살기','필살')}${pad('grab','잡기와 풀기','잡기')}${pad('tech','장착 기술','기술')}</div>`
 }
 export const closeButton=square('close','close','닫기')
+
+function trialStars(p:Profile,i:number){
+  const n=stars(p.trials[i],i)
+  return `<span class="trial-stars" aria-label="별 ${n}개">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}</i></span>`
+}
+const trialTime=(ticks:number)=>(ticks/60).toFixed(2)+'초'
+function trialBest(p:Profile,i:number){
+  const r=p.trials[i]
+  return r.ticks?'최단 '+trialTime(r.ticks)+' · 최고 체력 '+r.hp:'아직 기록이 없습니다'
+}
+function trialAwards(p:Profile,i:number){
+  const earned=starGoals(p.trials[i],i)
+  return ['성공',trials[i].fast+'초 이내','무피격'].map((goal,k)=>
+    '<span class="'+(earned[k]?'earned':'')+'">'+(earned[k]?'✓ ':'★ ')+goal+'</span>').join('　')
+}
+function trialClaim(p:Profile){
+  const coins=trialBonus(p)
+  return coins?btn('trial-claim',icon('coin')+'+'+coins+' 받기','claim-stars'):''
+}
+export function trialBoard(p:Profile,i:number){
+  const t=trials[i],tier=Math.floor(i/4),from=tier*4,r=rivals[t.rival],open=trialOpen(p,i)
+  const tabs=tiers.map((name,n)=>btn('tier-'+n,(!trialOpen(p,n*4)?icon('lock'):'')+
+    name+' '+tierCount(p,n)+'/4',n===tier?'selected':'')).join('')
+  return head(p,'시련','<nav class="tabs">'+tabs+'</nav>')+`
+    <article class="trial-board">
+      <nav>${trials.slice(from,from+4).map((spec,j)=>btn('trial-'+(from+j),
+        '<small>'+String(from+j+1).padStart(2,'0')+'</small>'+spec.name+trialStars(p,from+j),
+        from+j===i?'selected':'')).join('')}</nav>
+      <section>
+        <b>${heroes[t.hero].name} VS ${r.name}　·　${stages[r.stage]}　·　${t.seconds}초</b>
+        <h2>${t.goal}</h2>
+        <p>${t.hint}</p>
+        <p class="trial-record">${trialBest(p,i)}</p>
+        <p class="trial-awards">${trialAwards(p,i)}　·　별당 ${starCoins}코인</p>
+      </section>
+      <aside>★ ${p.trials.reduce((sum,r,k)=>sum+stars(r,k),0)} / ${trials.length*3}${trialClaim(p)}</aside>
+      <div class="row">${open?btn('trial-go',(p.trials[i].ticks?'기록 도전':'시련 시작')+icon('arrow'),'primary'):
+        '<button disabled>'+icon('lock')+tiers[tier-1]+' 시련 2개 성공 시 개방</button>'}
+        <span>지정 격투가 · 기본 기술 · 장비 없음<br>${tier===2?'목표를 달성하면 즉시 성공':'시련 2개 성공 시 다음 단계 개방'}</span>
+      </div>
+    </article>`
+}
+export function trialResult(p:Profile,run:TrialRun,improved:boolean,temporary:boolean){
+  const i=run.index,t=run.spec,m=run.match
+  return `<div class="trial-result"><small>TRIAL ${i+1} · ${t.name} / VS ${rivals[t.rival].name}${temporary?' · 임시 진행':''}</small>
+    <strong class="${run.won?'win':''}">${run.won?'CLEAR':'FAILED'}</strong>
+    <h3>${run.won?'✓ '+t.goal:run.failure}</h3>
+    <p>${run.won?trialTime(m.tick)+' · 남은 체력 '+m.player.hp+(improved?'　신기록!':''):t.goal}</p>
+    <p>${run.won?trialBest(p,i)+'　·　'+trialAwards(p,i):t.hint}</p>
+    <div class="buttons">${btn('home',icon('home')+'홈')}${btn('trials','시련 목록')}${btn('retry',icon('retry')+'재도전',trialBonus(p)?'':'primary')}${trialClaim(p)}</div>
+  </div>`
+}
