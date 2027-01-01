@@ -1,3 +1,4 @@
+import {blankRematches,validRematches} from './rematches'
 import {blankTrials,validTrials,type TrialRecord} from './trials'
 import {blankGauntlet,validGauntlet,type GauntletRecords} from './gauntlet'
 import type { Gear, Skin, Skill, TrainingSettings } from './types'
@@ -105,11 +106,12 @@ export type Profile = Dojo & {
   mastery:Mastery[]
   heroWins:number[]
   trials:TrialRecord[]
+  rematches:number[][]
   gauntlet:GauntletRecords
 }
 export function fresh():Profile {
   return { ...starterKit(), version:3, cinematics:true,presented:-1, checkpoint:0,losses:0,seals:[], cleared:0, coins:0, crystals:0, wins:0, gear:'none', skin:'jade',
-    skill:'standard', ownedSkills:['standard'], ownedGear:['none'], ownedSkins:['jade'], receipts:[], sound:true, music:true, soundLevel:100, musicLevel:60, reduced:false, controls:'dpad', training:{infiniteHealth:false,stationary:false}, mastery:blankMastery(), heroWins:rivals.map(()=>0), trials:blankTrials(), gauntlet:blankGauntlet() }
+    skill:'standard', ownedSkills:['standard'], ownedGear:['none'], ownedSkins:['jade'], receipts:[], sound:true, music:true, soundLevel:100, musicLevel:60, reduced:false, controls:'dpad', training:{infiniteHealth:false,stationary:false}, mastery:blankMastery(), heroWins:rivals.map(()=>0), trials:blankTrials(), rematches:blankRematches(), gauntlet:blankGauntlet() }
 }
 
 function isKnown<T extends object>(table:T, value:unknown): value is keyof T {
@@ -183,6 +185,8 @@ export function decode(raw:string,expectedVersion?:1|2|3):Profile {
     !Array.isArray(p.seals)||new Set(p.seals).size!==p.seals.length||
     p.seals.some(i=>!Number.isInteger(i)||!rivals[i]?.sheet||i>=p.cleared))throw Error('invalid checkpoint')
   if(version!==3||!Object.hasOwn(p,'trials'))p.trials=blankTrials()
+  if(!Object.hasOwn(p,'rematches'))p.rematches=blankRematches()
+  if(!validRematches(p.rematches))throw Error('invalid rematch ledger')
   if(!validTrials(p))throw Error('invalid trial ledger')
   if(!validGauntlet(p.gauntlet))throw Error('invalid gauntlet')
   if(!Array.isArray(p.heroWins)||p.heroWins.length!==storyLength||p.heroWins.some((m,i)=>!Number.isInteger(m)||m<0||m>=2**heroIds.length||(i>=p.cleared&&m!==0)))throw Error('invalid hero mastery')

@@ -10,6 +10,7 @@
     "build": "npm run typecheck && vite build",
     "preview": "vite preview",
     "verify:offline": "INK_EVIDENCE=${INK_EVIDENCE:-.cache/offline} node --import tsx scripts/offline-live.mjs",
+    "verify:rematches": "INK_EVIDENCE=${INK_EVIDENCE:-.cache/rematches} node --import tsx scripts/rematches-live.mjs",
     "verify:trials": "INK_EVIDENCE=${INK_EVIDENCE:-.cache/trials} node --import tsx scripts/trials-live.mjs",
     "verify:dojo": "node scripts/dojo-layout.mjs && node scripts/dojo-live.mjs && node --import tsx scripts/dojo.mjs",
     "verify:joystick": "node scripts/stick-live.mjs && node scripts/stick-sizes.mjs",

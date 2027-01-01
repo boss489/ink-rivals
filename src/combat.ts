@@ -322,7 +322,7 @@ export class Match {
     const e=this.enemy
     if(this.warning)return '강습 예고 · 뒤로 회피'
     if(e.mode==='attack'&&e.move==='airGrab'&&e.frame<MOVES.airGrab.startup)return '공중잡기 · 잡히면 잡기로 풀기'
-    if((!this.impression&&!this.options.trialPlan)||e.mode!=='attack'||e.frame>=MOVES[e.move].startup)return ''
+    if((!this.impression&&!this.options.trialPlan&&!this.options.rematch)||e.mode!=='attack'||e.frame>=MOVES[e.move].startup)return ''
     if(isThrow(e.move))return '잡기 · 점프 / 풀기'
     if(e.move==='counter')return '반격 자세 · 잡기'
     if(e.move==='smash'||e.move==='pierce')return '가드 파괴 · 회피'
@@ -810,8 +810,10 @@ export class Match {
       this.warning=0
       return
     }
-    if (isBoss(id) && !this.enraged && e.hp <= e.maxHp / 2) {
+    const rematch=this.options.rematch
+    if ((rematch||isBoss(id)) && !this.enraged && e.hp <= e.maxHp / 2) {
       this.enraged = true
+      if(rematch)this.tip('후반 · '+rematch.shift+' 주의',72)
       if(this.impression){
         this.tip('두 번째 자세 · '+OPPONENTS[id].name,48)
         this.reaction=60
@@ -917,14 +919,16 @@ export class Match {
       }
       return
     }
-    const plan = this.options.practice && !id ? PRACTICE : (this.enraged?OPPONENTS[id].phase!:this.options.trialPlan??this.impression?.plan??OPPONENTS[id].plan)
+    const plan = rematch ? (this.enraged?rematch.phase:rematch.opening)
+      : this.options.practice && !id ? PRACTICE
+      : this.enraged ? OPPONENTS[id].phase! : this.options.trialPlan??this.impression?.plan??OPPONENTS[id].plan
     const intent = plan[this.planIndex]
     const speed = (OPPONENTS[id].speed + (this.enraged ? 0.45 : 0))*
       (this.impression?heroes[e.hero].speed:1)*(this.rule==='wind'?1.25:1)
     const leap = intent === 'airKick' || intent === 'dive'
     const range = this.impression&&intent==='heavy'?(normalStyle(e.hero,'heavy')?.reach??140)-4
       :this.impression&&intent==='signature'?SIGNATURES[e.hero].reach-3
-      :isThrow(intent)&&this.impression?(e.hero==='lock'?109:84)
+      :isThrow(intent)&&(this.impression||rematch)?(e.hero==='lock'?109:84)
       :intent==='quake'||intent==='reel'?180:intent==='meteor'?194:intent==='pierce'?163
       :intent === 'smash' ? 224 : intent === 'heavy' ? 136
       : intent === 'rush' || leap ? 190 : intent === 'sweep' ? 121 : intent==='palm'?205:intent==='grab'?84:intent==='signature'&&e.hero==='reed'?158:intent==='retreatHook'?114:intent==='advanceKick'?145:intent==='slide'?170:104

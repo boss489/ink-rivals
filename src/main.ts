@@ -1,3 +1,4 @@
+import {contracts,Rematch,nextRematch,recordRematch} from './rematches'
 import {offlineEntry,offlinePanel,openOffline,renderOffline,prepareOffline,installGame} from './offline'
 import {TrialRun,trials,trialOpen,recordTrial,claimTrials} from './trials'
 import {Playback,entrance,takeEntrance,conclusion,scenes,available,filmFor,type Film} from './cinematics'
@@ -56,6 +57,7 @@ let last=0, elapsed=0, menuTime=0, toastTimer=0
 let loot:ReturnType<typeof settle>
 let heroBonus=0,seal=0
 let gauntlet:GauntletRun|null=null
+let rematch:Rematch|null=null, rematchIndex=0, loaner:Hero=profiles.current.hero, rematchBonus=0
 let trial:TrialRun|null=null, trialIndex=0, improved=false
 let prevFocus:HTMLElement|null
 let reel:Playback|null=null
@@ -167,6 +169,7 @@ function menu(where:Exclude<views.Screen,'fight'>,present=true){
   run=null
   gauntlet=null
   trial=null
+  rematch=null
   combo=null
   screen=where
   music.scene('menu')
@@ -178,6 +181,7 @@ function menu(where:Exclude<views.Screen,'fight'>,present=true){
   const p=profiles.current
   ui.className=where
   switch(where){
+    case 'rematches':id=contracts[rematchIndex].rival;ui.innerHTML=views.rematchBoard(p,rematchIndex,loaner);break
     case 'trials':id=trials[trialIndex].rival;ui.innerHTML=views.trialBoard(p,trialIndex);break
     case 'home':ui.innerHTML=views.home(p,offlineEntry());renderOffline();break
     case 'arts':ui.innerHTML=arsenal(p,focusArt);break
@@ -201,10 +205,12 @@ function openBook(){
   el('[data-go=handbook]').focus({preventScroll:true})
   popup('handbook',comboBook(preview,comboBest))
 }
-type StartOptions={mission?:Mission,carry?:boolean,challenge?:number,guide?:ComboCoach}
-function start(training:boolean,{mission,carry,challenge,guide}:StartOptions={}){
+type StartOptions={mission?:Mission,carry?:boolean,challenge?:number,guide?:ComboCoach,contract?:Rematch}
+function start(training:boolean,{mission,carry,challenge,guide,contract}:StartOptions={}){
   if(challenge!==undefined&&!trialOpen(profiles.current,challenge)){menu('trials');return}
   trial=challenge===undefined?null:new TrialRun(challenge)
+  rematch=contract??null
+  rematchBonus=0
   improved=false
   if(!carry)gauntlet=null
   el('#toast').classList.remove('visible')
@@ -218,6 +224,7 @@ function start(training:boolean,{mission,carry,challenge,guide}:StartOptions={})
     toast(prerequisite(p,mission))
     return
   }
+  if(rematch)id=rematch.spec.rival
   if(trial)id=trial.spec.rival
   if(gauntlet)id=gauntlet.rival
   if(training)id=0
@@ -228,10 +235,10 @@ function start(training:boolean,{mission,carry,challenge,guide}:StartOptions={})
   granted=false
   const drill=mission?mission.drill:training&&pattern!=='free'?pattern:undefined
   const kit=gauntlet?.kit??p
-  const story=!training&&!mission&&!gauntlet&&!trial
+  const story=!training&&!mission&&!gauntlet&&!trial&&!rematch
   const round=story?currentRound(p,id):0
   seal=heroBonus=0
-  match=combo?.createMatch()??trial?.match??new Match({rival:id,round,gauntlet:!!gauntlet,assist:story&&p.cleared===id?p.losses:0,gear:kit.gear,skill:kit.skill,hero:kit.hero,arts:[...kit.arts],practice,drill,training:training&&!mission?p.training:undefined,seed:gauntlet?.fightSeed??Math.floor(Math.random()*0xffffffff)})
+  match=combo?.createMatch()??trial?.match??rematch?.match??new Match({rival:id,round,gauntlet:!!gauntlet,assist:story&&p.cleared===id?p.losses:0,gear:kit.gear,skill:kit.skill,hero:kit.hero,arts:[...kit.arts],practice,drill,training:training&&!mission?p.training:undefined,seed:gauntlet?.fightSeed??Math.floor(Math.random()*0xffffffff)})
   if(gauntlet){if(gauntlet.hp!==null)match.player.hp=gauntlet.hp;match.player.meter=gauntlet.meter}
   screen='fight'
   climax=false
@@ -248,7 +255,7 @@ function start(training:boolean,{mission,carry,challenge,guide}:StartOptions={})
   art.frameControls(ui)
   ui.removeAttribute('data-state')
   ui.removeAttribute('data-stance')
-  el('#callout').textContent=trial?'TRIAL '+(trial.index+1):run?'MISSION':practice?'PRACTICE':gauntlet?'ROUND '+(gauntlet.wins+1)+' / '+gauntlet.rounds:'READY'
+  el('#callout').textContent=rematch?'REMATCH':trial?'TRIAL '+(trial.index+1):run?'MISSION':practice?'PRACTICE':gauntlet?'ROUND '+(gauntlet.wins+1)+' / '+gauntlet.rounds:'READY'
   if(combo){
     ui.classList.add('learning')
     ui.dataset.state='live'
@@ -265,7 +272,7 @@ function start(training:boolean,{mission,carry,challenge,guide}:StartOptions={})
 function pause(){
   if(match&&!finishDelay&&match.winner===null){
     sound.stop()
-    popup('pause',combo?comboPause(combo):views.pause(!!run,match.options.arts!,practice&&!run,!!gauntlet,trial??undefined))
+    popup('pause',combo?comboPause(combo):views.pause(!!run,match.options.arts!,practice&&!run,!!gauntlet,trial??undefined,rematch??undefined))
   }
 }
 function close(){
@@ -325,6 +332,16 @@ async function navigate(go:string){
     pattern=go.slice(6) as Pattern
     practiceSetup()
   }
+  if(screen==='rematches'&&go.startsWith('loan-')){
+    loaner=heroIds.find(h=>go==='loan-'+h)??loaner
+    menu('rematches')
+    return
+  }
+  if(screen==='rematches'&&/^rival-\d+$/.test(go)){
+    const n=Number(go.slice(6))
+    if(contracts[n]){rematchIndex=n;menu('rematches')}
+    return
+  }
   if(screen==='trials'&&/^(trial|tier)-[0-9]+$/.test(go)){
     const n=Number(go.split('-')[1])*(go.startsWith('tier-')?4:1)
     if(trials[n]){trialIndex=n;menu('trials')}
@@ -374,6 +391,21 @@ async function navigate(go:string){
     case 'journal':popup('journal',views.journal(p,id));break
     case 'contents':popup('contents',views.contents(p,id));break
     case 'mastery':popup('mastery',views.mastery(p));break
+    case 'rematches':
+      if(screen==='home'){
+        loaner=p.hero
+        const next=nextRematch(p,loaner)
+        rematchIndex=next?.index??0
+        loaner=next?.hero??loaner
+      }
+      menu('rematches');break
+    case 'rematch-next':{
+      if(!rematch||panel!=='result')break
+      const next=nextRematch(p,rematch.hero,rematch.index)
+      if(next){rematchIndex=next.index;loaner=next.hero}
+      menu('rematches');break
+    }
+    case 'rematch-go':if(screen==='rematches')start(false,{contract:new Rematch(rematchIndex,loaner)});break
     case 'trials':menu('trials');break
     case 'trial-go':if(screen==='trials')start(false,{challenge:trialIndex});break
     case 'trial-claim':{
@@ -524,7 +556,10 @@ async function navigate(go:string){
     }
     case 'practice-go':start(true);break
     case 'start':if(id<=p.cleared)start(false);else toast('이전 챕터를 먼저 클리어하세요.');break
-    case 'retry':if(!gauntlet)start(practice,{mission:run?lesson:undefined,challenge:trial?.index});break
+    case 'retry':
+      if(rematch)start(false,{contract:new Rematch(rematch.index,rematch.hero)})
+      else if(!gauntlet)start(practice,{mission:run?lesson:undefined,challenge:trial?.index})
+      break
     case 'pause':pause();break
     case 'resume':
     case 'close':close();break
@@ -746,6 +781,7 @@ function hud(m:Match){
   const caption=m.powerLabel|| (m.impression&&!gauntlet&&goal?((m.options.round??0)+1)+'/3 · '+(m.options.round===2?
     (m.achieved?'✓ ':'')+objectives[goal]:conditions[m.rule]):'')
   if(combo)comboHud(m,combo)
+  else if(rematch)write('#route',rematch.status)
   else if(trial)write('#route',trial.won?'목표 달성':trial.failure||trial.status)
   else if(!run)write('#route',zone==='annex'?destinations[stage]:zone==='crossing'?(m.boundary.side===1?'→ ':'← ')+destinations[stage]:f.high?'고공 연계':f.mode==='attack'&&routeInfo(f.move)?(weaponLabel(f.hero,f.move)??routeInfo(f.move)!.name)+' · '+(f.hitIndex+1)+' / '+routeInfo(f.move)!.hits:f.mode==='attack'&&f.move==='heavy'?styleGuide[f.hero].heavy.split(' · ')[0]:caption)
   const caught=m.player.mode==='caught'
@@ -755,14 +791,18 @@ function hud(m:Match){
   el('.grab').setAttribute('aria-label',grabLabel==='잡기'?'잡기와 풀기':grabLabel==='착지 후'?'공중에서는 잡기 불가':grabLabel)
   el('.grab').classList.toggle('escape',escape)
   write('#notice',combo?.failure?'':caught&&!escape?'풀기 늦음':m.cue||m.notice)
-  if(isBoss(id))el('.enemy').classList.toggle('enraged',m.enemy.hp<=m.enemy.maxHp/2)
+  if(rematch||isBoss(id))el('.enemy').classList.toggle('enraged',m.enemy.hp<=m.enemy.maxHp/2)
 }
-// Serialize the record and claim read-modify-writes across trial tabs.
-async function saveTrial(result:TrialRun){
+// Serialize challenge records with claims in other tabs.
+async function saveChallenge(result:TrialRun|Rematch){
   busy=true
   try{
-    const action=()=>profiles.update(p=>recordTrial(p,result))
-    improved=navigator.locks?await navigator.locks.request(SAVE_KEY,action):action()
+    const action=()=>{
+      if(result instanceof Rematch)rematchBonus=profiles.update(p=>recordRematch(p,result))
+      else improved=profiles.update(p=>recordTrial(p,result))
+    }
+    if(navigator.locks)await navigator.locks.request(SAVE_KEY,action)
+    else action()
     checkStorage()
   }finally{busy=false}
 }
@@ -833,13 +873,16 @@ function frame(m:Match){
       const result=trial
       finishDelay=36
       resetInput()
-      if(result.won)void saveTrial(result)
+      if(result.won)void saveChallenge(result)
     }
     return
   }
+  if(rematch&&previousWinner===null)rematch.update(events)
   if(!run&&previousWinner===null&&m.winner!==null){
     ui.dataset.state=m.decision?'decision':'ko'
-    if(gauntlet){
+    if(rematch){
+      if(rematch.rank)void saveChallenge(rematch)
+    }else if(gauntlet){
       const g=gauntlet;g.resolve(m.winner===0,m.player.hp,m.player.maxHp,m.player.meter)
       g.lastBonus=profiles.update(p=>{const n=grantGauntletRecord(p.gauntlet,g.mode,g.kit.hero,g.wins);p.coins+=n;return n})
       g.reward+=g.lastBonus
@@ -873,12 +916,17 @@ function frame(m:Match){
     if(el('#coach').textContent!==label)el('#coach').textContent=label
   }
   if(m.winner!==null){
+    if(outro===83&&busy)return
     outro++
     if(outro===20)el('#callout').textContent=m.decision?'TIME':'K.O.'
     if(outro===84){
       el('#callout').textContent=''
       paint()
       music.finish(m.winner===0)
+      if(rematch){
+        popup('result',views.rematchResult(profiles.current,rematch,rematchBonus,profiles.temporary))
+        return
+      }
       const round=m.options.round??0
       if(!gauntlet&&!practice&&m.winner===0&&round+1<roundCount(id)){
         popup('result',views.intermission(id,round,profiles.temporary))

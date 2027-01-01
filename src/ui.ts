@@ -1,3 +1,4 @@
+import {contracts,ranks,rankCoins,nextRematch,type Rematch} from './rematches'
 import {tiers,trials,stars,starGoals,trialOpen,trialBonus,tierCount,starCoins,type TrialRun} from './trials'
 import {scenes,available,labels,type Film} from './cinematics'
 import {gauntletRules,type GauntletRun} from './gauntlet'
@@ -11,7 +12,7 @@ import {icon} from './icons'
 import {SEAL_BONUS,currentRound,gears,skills,skins,products,rivals,stages,medals,medalMask,medalNames,masteryBonus,MASTERY_BONUS,heroWins,HERO_WIN_BONUS,type Profile} from './progress'
 
 
-export type Screen='trials'|'roster'|'arts'|'missions'|'home'|'shop'|'gear'|'campaign'|'fight'
+export type Screen='rematches'|'trials'|'roster'|'arts'|'missions'|'home'|'shop'|'gear'|'campaign'|'fight'
 export const btn=(id:string,html:string,style='',label='')=>
   `<button data-go="${id}" class="${style}" ${label?'aria-label="'+label+'"':''}>${html}</button>`
 const square=(id:string,symbol:string,label:string)=>btn(id,icon(symbol),'square',label)
@@ -32,7 +33,7 @@ export function home(p:Profile,offline=''){
     </div><span>격투가${icon('arrow')}</span></button><div class="row">${balance(p)}${btn('arts',icon('tech')+'특수기','square options accent')}${square('guide','book','조작법')}${btn('settings',icon('settings')+'설정','square options')}</div></header>
     <h1 class="sr">INK RIVALS</h1>
     ${recommendation}
-    <div class="side-modes">${offline}${btn('trials','★ 시련'+(trialBonus(p)?' !':''),'trial-entry')}
+    <div class="side-modes">${offline}${btn('rematches','재대결','rematch-entry')}${btn('trials','★ 시련'+(trialBonus(p)?' !':''),'trial-entry')}
       ${btn('gauntlet',icon('fight')+'연승전','gauntlet-entry')}</div>
     <nav class="dock">
       ${btn('campaign',icon('fight')+'스토리 '+p.cleared+'/'+storyLength+icon('arrow'),'primary')}
@@ -242,11 +243,12 @@ export function practiceSetup(p:Profile,pattern:string,stage:string,fromPause=fa
     <div class="buttons practice-buttons">${fromPause?'':btn('handbook','콤보 수첩')}${btn('drills','전장·상대')}${btn('guide','조작법')}${btn('missions','콤보 미션')}${btn('practice-go',(fromPause?'설정 적용·재시작':'연습 시작')+icon('arrow'),'primary')}</div>`
 }
 
-export function pause(inMission:boolean,loadout:[ArtId|null,ArtId|null],training=false,gauntlet=false,trial?:TrialRun) {
+export function pause(inMission:boolean,loadout:[ArtId|null,ArtId|null],training=false,gauntlet=false,trial?:TrialRun,rematch?:Rematch) {
   return title('PAUSED','일시 정지')+`
     <p>기술 A · ${loadout[0]?arts[loadout[0]].name:'비움'}　 ↓ + 기술 B · ${loadout[1]?arts[loadout[1]].name:'비움'}</p>
+    ${rematch?'<p>'+rematch.spec.goal+' '+rematch.count+'/'+rematch.spec.target+' · 목표 달성 후 체력 50% 이상으로 KO하면 금메달</p><p>'+rematch.spec.hint+'</p>':''}
     ${trial?'<p>'+trial.spec.goal+'</p><p>'+trial.spec.hint+'</p>':''}
-    <div class="buttons">${btn(trial?'trials':gauntlet?'gauntlet-exit':inMission?'missions':'home',trial?'시련 목록':gauntlet?'연승 포기':inMission?'미션 목록':icon('home')+'홈')}${btn('guide','조작법')}${training?btn('practice-config','연습 설정'):''}${gauntlet?'':btn('retry','재시작')}${btn('resume','계속','primary')}</div>`
+    <div class="buttons">${btn(rematch?'rematches':trial?'trials':gauntlet?'gauntlet-exit':inMission?'missions':'home',rematch?'대진표':trial?'시련 목록':gauntlet?'연승 포기':inMission?'미션 목록':icon('home')+'홈')}${btn('guide','조작법')}${training?btn('practice-config','연습 설정'):''}${gauntlet?'':btn('retry','재시작')}${btn('resume','계속','primary')}</div>`
 }
 
 export function gauntletMenu(p:Profile){
@@ -368,4 +370,46 @@ export function trialResult(p:Profile,run:TrialRun,improved:boolean,temporary:bo
     <p>${run.won?trialBest(p,i)+'　·　'+trialAwards(p,i):t.hint}</p>
     <div class="buttons">${btn('home',icon('home')+'홈')}${btn('trials','시련 목록')}${btn('retry',icon('retry')+'재도전',trialBonus(p)?'':'primary')}${trialClaim(p)}</div>
   </div>`
+}
+
+function medalTag(rank:number){
+  return `<span class="grade grade-${rank}" aria-label="${ranks[rank]}">${rank?ranks[rank]:'–'}</span>`
+}
+export function rematchBoard(p:Profile,index:number,hero:Hero){
+  const spec=contracts[index],row=p.rematches[index],slot=heroIds.indexOf(hero)
+  const gold=p.rematches.flat().filter(n=>n===3).length
+  const left=(3-Math.max(...row))*rankCoins
+  const progress=`<span class="gold-count">금메달 ${gold} / ${contracts.length*heroIds.length}</span><span class="loan-kit">99초 · 기본 기술 · 장비 없음</span>`
+  return head(p,'라이벌 재대결',progress)+`
+    <article class="rematch-board">
+      <nav aria-label="라이벌 선택">${contracts.map((c,i)=>btn('rival-'+i,
+        `<b>${rivals[c.rival].name} ${medalTag(p.rematches[i][slot])}</b><small>${c.title}</small>`,i===index?'selected':'')).join('')}</nav>
+      <section>
+        <b>${heroes[hero].name} VS ${rivals[spec.rival].name}　·　후반 주의 · ${spec.rematch.shift}</b>
+        <h2>${spec.goal} ${spec.target}${spec.rule==='mix'?'종 적중':spec.rule==='chase'||spec.rule==='retreat'?'회 적중':'회'}</h2>
+        <p>${spec.hint}</p>
+        <p class="grades">동 · 승리　 은 · 목표 달성 후 승리　 금 · 은 + 체력 50% 이상 KO</p>
+        <div class="row">${btn('rematch-go','무료 대결'+icon('arrow'),'primary')}
+          <span>상대별 첫 메달마다 +${rankCoins}코인<br>${left?'남은 보상 '+left+'코인':'보상 모두 획득'}</span>
+        </div>
+      </section>
+      <nav aria-label="무료 격투가 선택">${heroIds.map((h,i)=>btn('loan-'+h,
+        `<b>${heroes[h].name} ${medalTag(row[i])}</b><small>${heroes[h].role}</small>`,h===hero?'selected':'')).join('')}</nav>
+    </article>`
+}
+export function rematchResult(p:Profile,run:Rematch,bonus:number,temporary:boolean){
+  const {spec,hero,rank,match}=run
+  const next=nextRematch(p,hero,run.index)
+  const suggest=next&&(next.index!==run.index||next.hero!==hero)
+  const record=p.rematches[run.index][heroIds.indexOf(hero)]
+  const advice=rank<2?spec.hint:rank===2?'목표를 달성하고 체력 50% 이상으로 KO하면 금메달을 받습니다.':
+    !next?'모든 조합에서 금메달을 받았습니다!':'대진표에서 다른 격투가로도 도전해 보세요.'
+  return `<div class="rematch-result"><small>REMATCH · ${heroes[hero].name} VS ${rivals[spec.rival].name}${temporary?' · 임시 진행':''}</small>
+    <strong class="${rank?'win':''}">${['DEFEAT','BRONZE','SILVER','GOLD'][rank]}</strong>
+    <h3>${match.decision?'판정':'KO'}${rank?'승 · '+ranks[rank]+'메달':'패'}　·　${record?'최고 '+ranks[record]+'메달':'기록 없음'}${bonus?'　+'+bonus+'코인':''}</h3>
+    <p>${spec.goal} ${run.count}/${spec.target}　·　남은 체력 ${Math.floor(match.player.hp*100/match.player.maxHp)}%</p>
+    <p>${advice}</p>
+    <div class="buttons">${btn('home',icon('home'),'','홈')}${btn('rematches','대진표')}${btn('retry','무료 재도전',rank<3?'primary':'')}
+      ${suggest?btn('rematch-next','다음 · '+heroes[next.hero].name+' VS '+rivals[contracts[next.index].rival].name,rank===3?'primary':''):''}
+    </div></div>`
 }
