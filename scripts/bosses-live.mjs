@@ -52,7 +52,19 @@ try{
      await run(544)
      await audit(page,'intro-'+id)
      await shot(width+'-intro-'+id)
-     await run(576)
+     const checkCallout=async text=>{
+       const label=page.locator('#callout')
+       assert.equal(await label.textContent(),text)
+       const box=await label.boundingBox(),move=await page.locator('.move').boundingBox()
+       const actions=await page.locator('.actions').boundingBox()
+       const gap=Math.min(box.x-move.x-move.width,actions.x-box.x-box.width)
+       assert.ok(gap>=4,`${width}px ${text} clearance ${gap}px`)
+       return gap
+     }
+     const readyGap=await checkCallout('READY')
+     await run(336)
+     const fightGap=await checkCallout('FIGHT')
+     await run(240)
      const edges=await page.evaluate(()=>{const edges=window.crestEdges;delete window.crestEdges;return edges})
      let clearance
      if(bossSign(id)){
@@ -69,7 +81,7 @@ try{
      await shot(width+'-strike-'+String(id).padStart(2,'0'))
      await tap('pause');await tap('home');await run(96)
      assert.deepEqual(await read(),saved,'quitting an unfinished fight must preserve the veteran save')
-     records.push({id,name:rivals[id].name,costume:bossCostume(id).name,clearance})
+     records.push({id,name:rivals[id].name,costume:bossCostume(id).name,clearance,readyGap,fightGap})
    }
    const touches=await page.evaluate(()=>window.events.filter(e=>e.trusted&&e.type==='touchstart').length)
    assert(touches>=bosses.length*5)

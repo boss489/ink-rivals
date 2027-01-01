@@ -167,7 +167,7 @@ article.shop{left:var(--left);right:var(--right);align-items:center;justify-cont
 .power i{background:var(--gold);transform:scaleX(var(--meter))}
 .pressure i{background:#ff7551;transform:scaleX(var(--pressure))}
 .move,.actions{position:absolute;bottom:var(--bottom);display:flex;gap:calc(var(--pad)*.12)}
-.move,#coach{
+.move,#coach,#callout{
   --key:clamp(44px,min(14.7cqh,8.25cqw),85px);
   --base-size:calc(3 * var(--key) + 4px)
 }
@@ -252,10 +252,12 @@ article.shop{left:var(--left);right:var(--right);align-items:center;justify-cont
 #coach{bottom:calc(var(--bottom) + 1cqh);left:46.8%;max-width:33.5%;transform:translateX(-50%);font-size:.97em;text-align:center;word-break:keep-all;background:#13111edb;padding:.65em 1em;clip-path:var(--cut)}
 /* Leave six pixels on each side even when the device has a notch.
    The bottom row spans two large attacks, guard and two gaps. */
-#coach:has(+ .move){
+#coach:has(+ .move),.fight:not([data-state]):has(.enemy[data-sign]) #callout{
   --start:calc(var(--left) + var(--base-size));
   --end:calc(var(--right) + 3.48 * var(--pad));
   left:calc((100% + var(--start) - var(--end)) / 2);
+}
+#coach:has(+ .move){
   max-width:min(33.5%,100% - var(--start) - var(--end) - 12px);
   padding-inline:.7em;text-wrap:balance
 }

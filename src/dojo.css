@@ -200,8 +200,11 @@
   .book-heading button{min-width:86px}
 }
 
+/* Allow 2.6 em for READY including its skew between the two pads. */
+.fight:not([data-state]):has(.enemy[data-sign]) #callout{
+  top:85%;font-size:clamp(16px,(100cqw - var(--start) - var(--end) - 12px) / 2.6,12.5cqh)
+}
 /* Keep the wind-up strip off the timer and out of the touch lanes. */
-.fight:not([data-state]):has(.enemy[data-sign]) #callout{top:85%;font-size:12.5cqh}
 #route[data-sign]{--accent:#ff8260;color:#fff7df;background:#210f1bf5;white-space:nowrap;
   font-size:clamp(12px,3.55cqh,22px);padding:.38em .95em .53em;border-left:4px solid var(--accent)}
 #route[data-sign=wings]{--accent:#a5efff;background:#0c203af5}
