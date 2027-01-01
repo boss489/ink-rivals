@@ -3,6 +3,7 @@ import {btn,head} from './ui'
 import {icon} from './icons'
 import {heroes,heroIds,normalStyle,styleGuide,arts,artIds,artRoute,type Hero,type ArtId,type RouteMove} from './roster'
 import {missions,type Mission,type MissionRun} from './missions'
+import {handbook,type Recipe,type ComboCoach} from './handbook'
 import {rivals,type Profile} from './progress'
 import type {MatchOptions} from './types'
 
@@ -36,10 +37,50 @@ export function roster(p:Profile,focus:Hero){
       <div class="attributes"><span>체력 <b>${h.hp}</b></span><span>속도 <b>${Math.round(h.speed*100)}%</b></span><span>약 사거리 <b>${normalStyle(focus,'jab')?.reach??110+h.reach}</b></span></div>
       <p class="style-note"><b>약 3타</b>${styleGuide[focus].combo}</p><p class="style-note"><b>강</b>${styleGuide[focus].heavy} · ${styleGuide[focus].tradeoff}</p><p><b>약 → 강</b>${h.unique}</p><p><b>잡기</b>${h.throwName}<b>필살</b>${h.ultimate}</p>
     </div>
-    <div class="choices">${!owns&&earn?btn('find-'+earn.id,'미션으로 해금'+icon('arrow')):''}
+    <div class="choices">${btn('handbook',icon('book')+'콤보 수첩','learn')}
+    ${!owns&&earn?btn('find-'+earn.id,'미션으로 해금'+icon('arrow')):''}
     ${current?btn('practice','연습하기'+icon('arrow'),'primary'):btn('select-hero',owns?'선택하기':price(h.cost)+' 구매 후 선택','primary')}
     ${current?btn('arts','특수기 장착'):''}</div>
     </article>`
+}
+
+function commands(recipe:Recipe,current=-1){
+  return recipe.steps.map(([key],i)=>`<kbd class="${i===current?'next':i<current?'passed':''}">${key}</kbd>`).join('<i>›</i>')
+}
+export function comboBook(hero:Hero,records:ReadonlyMap<Recipe,number>){
+  const h=heroes[hero]
+  const all=Object.values(handbook).flat()
+  const done=all.filter(r=>records.get(r)===r.steps.length).length
+  return `<div class="book-body" style="--hue:${h.color}">
+    <h2>${h.name} <span>콤보 수첩</span><small>전체 ${done} / ${all.length}</small></h2>
+    <p>앞은 상대 쪽, 뒤는 반대쪽입니다. +는 동시에 누르세요. 노란 테두리가 다음 입력을 알려 줍니다.</p>
+    <div class="book-pages">${handbook[hero].map((recipe,i)=>{
+      const n=records.get(recipe)??0
+      const status=n===recipe.steps.length?icon('check')+'성공':n?'최고 '+n+'/'+recipe.steps.length:recipe.guard?drills[recipe.guard]:'거리 '+recipe.gap
+      return `<section>
+        <h3>${recipe.name}<span>${status}</span></h3>
+        <div class="commands">${commands(recipe)}</div>
+        <p>${recipe.hint}</p>
+        ${btn('combo-'+i,'바로 연습'+icon('arrow'),'primary',recipe.name+' 바로 연습')}
+      </section>`
+    }).join('')}</div>
+    <p>잠긴 격투가도 무료 · 장비와 특수기 없이 연습합니다. 새로고침하면 수첩 기록은 사라집니다.</p>
+  </div>`
+}
+export function comboBar(slow:boolean){
+  return `<nav class="combo-bar" aria-label="콤보 연습">
+    ${btn('combo-book',icon('book')+'수첩')}
+    <button data-go="combo-speed" aria-label="절반 속도로 연습" aria-pressed="${slow}">${slow?'0.5':'1'}배속</button>
+    ${btn('combo-retry',icon('retry')+'다시','primary','다시 연습')}
+  </nav>`
+}
+export function comboProgress(c:ComboCoach){
+  return `<span>${c.count}/${c.recipe.steps.length}</span>${commands(c.recipe,c.count)}`
+}
+export function comboPause(c:ComboCoach){
+  return `<h2>${heroes[c.hero].name} · ${c.recipe.name}</h2>
+    <div class="commands">${commands(c.recipe,c.count)}</div><p>${c.recipe.hint}</p>
+    <div class="buttons">${btn('combo-book','콤보 수첩')}${btn('combo-retry','다시 연습')}${btn('resume','계속','primary')}</div>`
 }
 
 // Small ink marks share a frame, with distinct silhouettes for each move.

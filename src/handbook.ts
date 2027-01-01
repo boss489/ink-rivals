@@ -1,0 +1,175 @@
+import {Match} from './combat'
+import {directionInfo} from './direction'
+import {heroes,styleGuide,type Hero} from './roster'
+import {weaponLabel} from './weapons'
+import type {Action,HitEvent,Move} from './types'
+
+// One chip is one input. Automatic hits belong to the same chip, including
+// unarmed attacks whose HitEvent does not carry a weapon phase.
+const buttons={
+  '약':['light'],'강':['heavy'],'잡기':['grab'],'필살':['special'],'기술':['tech'],
+  '앞+약':['forward','light'],'뒤+약':['back','light'],'뒤+강':['back','heavy'],'↓+약':['down','light'],
+  '↓+강':['down','heavy'],'↑':['up'],'↑+약':['up','light'],'↑+기술':['up','tech']
+} as const
+type Command=keyof typeof buttons
+export function controlsFor(key:Command,face:1|-1):Action[]{
+  return buttons[key].map(k=>k==='forward'?(face===1?'right':'left'):k==='back'?(face===1?'left':'right'):k)
+}
+type Step=[command:Command,move:Move|'jump',hits?:number]
+export type Recipe={
+  name:string, gap:number, steps:Step[], hint:string,
+  guard?:'guard'|'lowGuard', afterRecovery?:string, minRange?:number
+}
+const jab:Step=['약','jab'],cross:Step=['약','cross'],kick:Step=['약','kick']
+const forward:Step=['앞+약','advancePalm'],back:Step=['뒤+약','retreatHook']
+const signature:Step=['강','signature'],double:Step=['강','signature',2]
+const lift:Step=['↓+강','uppercut'],chase:Step=['↑+약','airKick'],soar:Step=['↑+기술','soar']
+const palm:Step=['약','skyPalm'],slam:Step=['강','skyFall'],eject:Step=['기술','eject']
+const commonNames:Partial<Record<Move,string>>={
+  uppercut:'어퍼컷',sweep:'쓸기',soar:'고공 추격',eject:'벽차기',skyFall:'내려찍기',airKick:'공중킥'
+}
+
+export const handbook:Record<Hero,[Recipe,Recipe]>={
+  ink:[
+    {name:'어깨 밀기 4연타',gap:80,steps:[jab,signature,cross,kick],
+      hint:'어깨가 닿을 때 약을 누르면 몸통을 칩니다. 한 번 더 눌러 돌려차기로 끝내세요.'},
+    {name:'회전 반격과 벽차기',gap:68,steps:[back,jab,lift,soar,eject],
+      hint:'뒤로 빠지며 친 뒤 약으로 붙으세요. 띄우면 ↓를 떼고 ↑+기술, 공중에서 기술을 한 번 더 누르세요.'}
+  ],
+  swift:[
+    {name:'파고들어 쌍연각',gap:139,steps:[forward,double],
+      hint:'짧은 잽 대신 앞+약으로 거리를 좁히세요. 손바닥이 닿을 때 강을 한 번 누르면 두 번 찹니다.'},
+    {name:'발목 쓸고 삼연권',gap:81,steps:[jab,['↓+약','sweep'],['필살','special',3]],
+      hint:'첫 약은 서서, 두 번째는 ↓를 누르고 쓸어야 해요. 발목에 맞으면 필살 한 번으로 세 타가 나갑니다. 기 100이 필요해요.'}
+  ],
+  titan:[
+    {name:'돌아서 망치권',gap:72,steps:[back,signature],
+      hint:'가까이서 뒤+약을 맞힌 뒤 강으로 내리치세요. 너무 멀리 물러나면 짧은 망치권이 닿지 않아요.'},
+    {name:'가드를 뚫는 메치기',gap:106,guard:'guard',steps:[['잡기','grab']],
+      hint:'서서 막는 상대도 이 거리에서 잡힙니다. 방향을 떼고 잡기를 누르세요. 앞을 누르면 밀치기가 나가요.'}
+  ],
+  reed:[
+    {name:'먼 거리에서 세 타',gap:148,steps:[forward,cross,kick],
+      hint:'잽이 닿지 않는 거리예요. 앞+약으로 들어간 뒤 약을 두 번 더 눌러 앞차기로 밀어내세요.'},
+    {name:'물러서며 긴 앞차기',gap:84,steps:[back,jab,signature],
+      hint:'뒤+약이 맞으면 뒤를 떼고 약을 이으세요. 잽이 닿자마자 강을 눌러 상대와 거리를 벌리세요.'}
+  ],
+  kite:[
+    {name:'세 번째 약으로 띄우기',gap:85,steps:[jab,cross,kick,chase,slam],
+      hint:'약 세 번째에 무릎이 올라가면 ↑+약으로 따라가세요. 공중에서 발이 닿을 때 강을 눌러 찍으세요.'},
+    {name:'무릎에서 고공 강타',gap:122,steps:[forward,signature,soar,palm,slam],
+      hint:'돌진 후 강으로 띄우고 바로 ↑+기술을 누르세요. 고공에서 한 대 맞힌 뒤 약, 다시 맞으면 강을 누르세요.'}
+  ],
+  crane:[
+    {name:'앞차기부터 옆차기까지',gap:118,steps:[jab,cross,kick],
+      hint:'방향을 떼고 앞차기, 뒤차기, 옆차기를 한 타씩 이으세요. 첫 발은 앉은 상대의 머리 위로 지나갑니다.'},
+    {name:'두 번 감아차기',gap:116,steps:[jab,double],
+      hint:'앞차기가 닿을 때 강을 한 번만 누르세요. 이어지는 두 발은 앉은 가드를 뚫지만 서서 막을 수 있어요.'}
+  ],
+  lock:[
+    {name:'끌어온 뒤 허리 잡기',gap:110,steps:[jab,cross,kick,['잡기','grab']],afterRecovery:'당겼어요 · 자세를 잡고 나서 잡기',
+      hint:'약 세 번으로 당기고 양쪽이 자세를 되찾으면 잡으세요. 경직 중에는 잡히지 않아 실전에서는 상대가 피할 수 있어요.'},
+    {name:'띄워서 공중 메치기',gap:85,steps:[lift,['↑','jump'],['잡기','airGrab']],
+      hint:'띄운 순간 ↓를 떼고 ↑로 뛰세요. 두 발이 뜨자마자 잡기! 점프와 동시에 누르거나 공중에서 먼저 치면 놓쳐요.'}
+  ],
+  staff:[
+    {name:'장봉 끝으로 내리치기',gap:122,minRange:180,steps:[['뒤+강','retreatKick'],['강','heavy']],afterRecovery:'뒤를 떼고 상대가 밀려날 때까지 기다리세요',
+      hint:'뒤+강으로 찌른 뒤 방향을 떼세요. 상대가 밀려나고 자세가 돌아오면 강으로 내리치세요. 맞는 순간 거리가 180 이상이어야 해요.'},
+    {name:'돌진봉에서 고공 밀기',gap:128,steps:[forward,lift,soar,eject],
+      hint:'봉 끝이 닿으면 ↓+강으로 올려치세요. 바로 ↑+기술로 따라가 맞힌 뒤 기술을 다시 눌러 밀어내세요.'}
+  ],
+  blade:[
+    {name:'가드 위로 교차 베기',gap:111,guard:'lowGuard',steps:[['강','heavy',2]],
+      hint:'앉아 막는 상대에게 방향 없이 강을 한 번 누르세요. 칼이 돌아오는 두 번째 타격까지 닿아야 합니다. 서서 막으면 둘 다 막혀요.'},
+    {name:'올려 베고 공중 연격',gap:100,steps:[jab,signature,chase,palm,slam],
+      hint:'찌르기가 맞으면 강으로 올려 베세요. ↑+약으로 쫓아가 공중에서 약으로 한 번 더 벤 뒤 강으로 찍으세요.'}
+  ]
+}
+
+export class ComboCoach {
+  count=0
+  phase=0
+  failure=''
+  private lastHit=0
+  constructor(readonly hero:Hero,readonly recipe:Recipe){}
+  createMatch(){
+    const {guard,gap}=this.recipe
+    const m=new Match({hero:this.hero,rival:0,gear:'none',skill:'standard',arts:[null,null],practice:true,
+      drill:guard??'idle',training:{stationary:!guard,infiniteHealth:true}})
+    m.enemy.x=m.player.x+gap
+    return m
+  }
+  get step(){return this.recipe.steps[this.count]}
+  get done(){return this.count===this.recipe.steps.length}
+  get ended(){return this.done||!!this.failure}
+  get recovery(){return this.count===this.recipe.steps.length-1?this.recipe.afterRecovery:undefined}
+  ready(m:Match){
+    return !this.ended&&!this.phase&&m.player.mode!=='throw'&&(!this.recovery||m.player.free)
+  }
+
+  update(m:Match,events:HitEvent[]){
+    if(this.ended)return
+    const p=m.player
+    for(const e of events){
+      const [,move,hits=1]=this.step
+      if(!e.target&&e.kind==='whiff'){
+        this.failure=e.move==='airGrab'?'뛰자마자 가까이서 잡으세요':'빗나갔어요 · 거리를 확인하세요'
+        return
+      }
+      if(e.target&&(e.kind==='guard'||e.kind==='break'||e.kind==='parry')){
+        this.failure='막혔어요 · 방향을 확인하세요'
+        return
+      }
+      if(move==='jump'&&!e.target&&e.kind==='jump'&&p.launched){
+        this.count++
+        continue
+      }
+      if(!e.target||e.kind!=='hit')continue
+      if(e.move!==move||e.armor||(e.phase??p.hitIndex)!==this.phase){
+        this.failure='순서가 달라요 · '+this.step[0]+' 차례'
+        return
+      }
+      if(this.count===this.recipe.steps.length-1&&this.recipe.minRange&&Math.abs(p.x-m.enemy.x)<this.recipe.minRange){
+        this.failure='너무 가까워요 · 거리 '+this.recipe.minRange+' 이상'
+        return
+      }
+      this.lastHit=m.tick
+      if(++this.phase===hits){
+        this.phase=0
+        this.count++
+        if(this.done)return
+      }
+    }
+    if(!this.count&&!this.phase)return
+    // A spacing drill can have a deliberate gap before its final action.
+    // During a clinch combo resets before impact. A catch alone never passes.
+    if(this.recovery){
+      if(m.tick-this.lastHit>120&&p.mode!=='throw')this.failure='자세가 돌아오면 바로 '+this.step[0]+'!'
+    }else if(!p.combo&&p.mode!=='throw'){
+      this.failure=this.step[1]==='airGrab'?'점프 직후 잡기를 누르세요':'연계가 끊겼어요 · 적중할 때 누르세요'
+    }
+  }
+  hint(m:Match){
+    if(this.done)return '성공! · '+this.recipe.name
+    if(this.failure)return this.failure
+    if(m.player.mode==='throw')return '메치는 중…'
+    const [key,move,hits]=this.step
+    if(this.phase)return '자동 연타 · '+this.phase+' / '+hits+'타'
+    if(this.recovery&&!m.player.free&&m.player.move!==move)return this.recovery
+    if(move==='airGrab')return '지금 잡기!'
+    if(this.recipe.minRange&&this.count)return '거리 '+Math.floor(Math.abs(m.player.x-m.enemy.x))+' · '+this.recipe.minRange+' 이상에서 강'
+    const name=this.moveName(move)
+    return name?key+' · '+name:(this.count+1)+'단계 · '+key
+  }
+  private moveName(move:Step[1]){
+    const h=heroes[this.hero]
+    switch(move){
+      case 'jump':return '따라 뛰기'
+      case 'signature':return h.unique.split(' · ')[0]
+      case 'heavy':return styleGuide[this.hero].heavy.split(' · ')[0]
+      case 'grab':return h.throwName
+      case 'special':return h.ultimate
+      default:return weaponLabel(this.hero,move)??directionInfo(move)?.name??commonNames[move]
+    }
+  }
+}

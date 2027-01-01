@@ -239,7 +239,7 @@ export function practiceSetup(p:Profile,pattern:string,stage:string,fromPause=fa
       ${toggle('stationary','상대 행동 정지','이동·가드·공격 없음, 피격 반응 유지')}
     </div>
     <p class="training-summary">${p.training.stationary?'정지 모드에서는 대련 패턴보다 정지가 우선합니다.':'상대 패턴 · '+pattern} · 전장 ${stage} · 미션·실전에는 적용되지 않음</p>
-    <div class="buttons practice-buttons">${btn('drills','전장·상대')}${btn('guide','조작법')}${btn('missions','콤보 미션')}${btn('practice-go',(fromPause?'설정 적용·재시작':'연습 시작')+icon('arrow'),'primary')}</div>`
+    <div class="buttons practice-buttons">${fromPause?'':btn('handbook','콤보 수첩')}${btn('drills','전장·상대')}${btn('guide','조작법')}${btn('missions','콤보 미션')}${btn('practice-go',(fromPause?'설정 적용·재시작':'연습 시작')+icon('arrow'),'primary')}</div>`
 }
 
 export function pause(inMission:boolean,loadout:[ArtId|null,ArtId|null],training=false,gauntlet=false,trial?:TrialRun) {

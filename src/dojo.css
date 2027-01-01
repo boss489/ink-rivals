@@ -130,3 +130,52 @@
  .lineup.lab{left:26%}
  .lineup .portraits button{font-size:.94em}
 }
+
+/* Character handbook and the matching live input strip. */
+.choices button.learn{color:var(--hue);border:1px solid currentColor}
+.panel.handbook{width:min(94cqw,172cqh);max-height:97cqh;padding:2.6cqh 2.5cqw;overflow:auto}
+.handbook .square{min-width:44px;min-height:44px;top:1.7cqh}
+.book-body{display:grid;gap:1.7cqh}
+.book-body h2{margin:0;color:var(--hue)}
+.book-body h2 small{display:inline-block;margin-left:1em;color:var(--mint);letter-spacing:0;font:inherit;font-size:.57em}
+.book-body h2 span{color:white;font-size:.8em}
+.book-body>p:first-of-type{padding-right:var(--step)}
+.book-body p{line-height:1.38}
+.book-body>p:last-child{color:#cac7d7;font-size:.94em}
+.book-pages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6cqw}
+.book-pages section{display:grid;grid-template-rows:auto auto 1fr auto;gap:1.9cqh;background:#13121ded;clip-path:var(--cut);padding:2.5cqh 1.65cqw;border-top:3px solid var(--hue)}
+.book-pages h3,.book-pages h3 span,.commands,.combo-bar{display:flex;align-items:center}
+.book-pages h3{margin:0;justify-content:space-between;font-size:1.16em}
+.book-pages h3 span{color:var(--hue);font-size:.8em;gap:.22em}
+.book-pages .primary,.combo-bar button{min-height:44px}
+.book-pages .primary{background:var(--hue);color:var(--ink);font-size:1.1em}
+.commands{gap:.27em;white-space:nowrap}
+.commands i{font:inherit;color:#aaa6b8}
+.commands kbd{font:inherit;background:#383649;color:#fff;padding:.3em .45em;border-radius:.3em;box-shadow:inset 0 -2px #0003}
+.commands kbd.passed{color:var(--mint);background:#183941}
+.commands kbd.next{color:var(--ink);background:var(--gold);text-shadow:none}
+.pause:has(.commands){width:min(86cqw,135cqh)}
+.pause .commands{margin-bottom:2cqh}
+.learning .stats.enemy,.learning #sky-next{display:none}
+.combo-bar{gap:.65cqw;justify-content:end}
+.combo-bar button{height:var(--step);min-width:44px;padding-inline:1em;font-size:1em;clip-path:var(--cut)}
+.combo-bar button:not(.primary){background:#1b1929f2;border:1px solid #ffffff50}
+.combo-bar button[aria-pressed=true]{color:var(--mint)}
+.learning #route{top:max(21%,calc(3.6cqh + 48px));padding:.35em .6em}
+.learning #route span{margin-right:.3em}
+.learning #sky-hud{top:33%}
+.learning [inert]{opacity:.42}
+.learning .pad.prompt{opacity:1;outline:3px solid var(--gold);outline-offset:2px;box-shadow:0 0 10px #ffcb3580}
+.learning .compass .prompt{color:var(--gold);filter:drop-shadow(0 0 4px #ffa000)}
+.learning #coach{font-size:1.06em;color:var(--gold)}
+[data-combo=done] #coach{color:var(--mint)}
+[data-combo=failed] #coach{color:#ffb8a7}
+[data-combo=failed] .commands .next{background:#ffb8a7}
+@container (max-width:700px){
+  .book-pages section{gap:1.5cqh;padding:1.8cqh 1.35cqw}
+  .book-pages h3{font-size:1.1em}
+  .commands{gap:.21em}
+  .commands kbd{padding:.28em .33em}
+  .combo-bar button{gap:.28em;padding-inline:.57em}
+  .practice-buttons button{padding-inline:.54em}
+}

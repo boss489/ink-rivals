@@ -11,12 +11,13 @@ import {destinations} from './boundary'
 import '@fontsource/anton/latin-400.css'
 import '@fontsource/barlow-condensed/latin-800.css'
 import {Coach} from './coach'
+import {ComboCoach,controlsFor,handbook,type Recipe} from './handbook'
 import './style.css'
 import './dojo.css'
 import {arts,heroIds,artIds,styleGuide,routeInfo,airRoute,type Hero,type ArtId} from './roster'
 import {MissionRun,missions,claim,type Mission} from './missions'
 import {currentRound,awardSeal,selectHero,buyArt,slotArt} from './progress'
-import {drills,opponents,board,roster,arsenal,verdict,groups,stepLabel,prerequisite,type Pattern} from './dojo'
+import {comboBook,comboBar,comboProgress,comboPause,drills,opponents,board,roster,arsenal,verdict,groups,stepLabel,prerequisite,type Pattern} from './dojo'
 import {Art} from './art'
 import {Match,THROW_ESCAPE_TICKS,ROUND_TICKS} from './combat'
 import {TouchState,attachControls} from './input'
@@ -36,7 +37,7 @@ const profiles=new Profiles({
   getItem:key=>localStorage.getItem(key),
   setItem:(key,value)=>localStorage.setItem(key,value)
 },reduceMotion.matches)
-type Panel='offline'|'gallery'|'journal'|'contents'|'drills'|'settings'|'guide'|'pause'|'buy'|'result'|'practice'|'mastery'|'gauntlet'
+type Panel='handbook'|'offline'|'gallery'|'journal'|'contents'|'drills'|'settings'|'guide'|'pause'|'buy'|'result'|'practice'|'mastery'|'gauntlet'
 let screen:views.Screen='home', panel:Panel|null=null
 let id=0, sku=0, busy=false, warning=false
 let tab:views.InventoryTab='gear'
@@ -47,6 +48,8 @@ let guideFromPractice=false
 let pattern:Pattern='free'
 let practiceStage=0, stage=0
 let coach=new Coach()
+let combo:ComboCoach|null=null, slowPractice=true
+const comboBest=new Map<Recipe,number>()
 let match:Match|null=null, practice=false, best=0, intro=0, outro=0, chainTime=0
 let climax=false
 let last=0, elapsed=0, menuTime=0, toastTimer=0
@@ -113,7 +116,7 @@ function popup(next:Panel|null,html=''){
     return
   }
   const close=next==='pause'||next==='result'?'':views.closeButton
-  overlay.innerHTML='<div role="dialog" aria-modal="true" aria-label="'+({offline:'오프라인 플레이',gallery:'영상 다시보기',journal:'이야기',contents:'막 선택',drills:'연습 상대',pause:'일시 정지',guide:'조작법',practice:'연습',mastery:'도전 기록',gauntlet:'연승전',settings:'설정',buy:'모의 구매',result:'경기 결과'}[next])+'" class="panel '+next+'">'+close+html+'</div>'
+  overlay.innerHTML='<div role="dialog" aria-modal="true" aria-label="'+({handbook:'콤보 수첩',offline:'오프라인 플레이',gallery:'영상 다시보기',journal:'이야기',contents:'막 선택',drills:'연습 상대',pause:'일시 정지',guide:'조작법',practice:'연습',mastery:'도전 기록',gauntlet:'연승전',settings:'설정',buy:'모의 구매',result:'경기 결과'}[next])+'" class="panel '+next+'">'+close+html+'</div>'
   overlay.querySelector('button')?.focus({preventScroll:true})
 }
 // Films never start or settle a fight. Leave the invoking screen underneath.
@@ -164,12 +167,14 @@ function menu(where:Exclude<views.Screen,'fight'>,present=true){
   run=null
   gauntlet=null
   trial=null
+  combo=null
   screen=where
   music.scene('menu')
   syncMusicPause()
   ui.removeAttribute('data-stance')
   ui.removeAttribute('data-state')
   delete ui.dataset.gauntlet
+  delete ui.dataset.combo
   const p=profiles.current
   ui.className=where
   switch(where){
@@ -191,13 +196,20 @@ function menu(where:Exclude<views.Screen,'fight'>,present=true){
 function practiceSetup(){
   popup('practice',views.practiceSetup(profiles.current,drills[pattern],['도장','도시','성채'][practiceStage],!!match))
 }
-function start(training:boolean,mission?:Mission,carry=false,challenge?:number){
+function openBook(){
+  if(screen!=='roster')menu('roster')
+  el('[data-go=handbook]').focus({preventScroll:true})
+  popup('handbook',comboBook(preview,comboBest))
+}
+type StartOptions={mission?:Mission,carry?:boolean,challenge?:number,guide?:ComboCoach}
+function start(training:boolean,{mission,carry,challenge,guide}:StartOptions={}){
   if(challenge!==undefined&&!trialOpen(profiles.current,challenge)){menu('trials');return}
   trial=challenge===undefined?null:new TrialRun(challenge)
   improved=false
   if(!carry)gauntlet=null
   el('#toast').classList.remove('visible')
   popup(null)
+  combo=guide??null
   coach=new Coach()
   practice=training
   const p=profiles.current
@@ -210,7 +222,7 @@ function start(training:boolean,mission?:Mission,carry=false,challenge?:number){
   if(gauntlet)id=gauntlet.rival
   if(training)id=0
   if(mission)id=mission.rival
-  stage=training&&!mission?practiceStage:rivals[id].stage
+  stage=combo?0:training&&!mission?practiceStage:rivals[id].stage
   run=mission?new MissionRun(mission):null
   finishDelay=0
   granted=false
@@ -219,7 +231,7 @@ function start(training:boolean,mission?:Mission,carry=false,challenge?:number){
   const story=!training&&!mission&&!gauntlet&&!trial
   const round=story?currentRound(p,id):0
   seal=heroBonus=0
-  match=trial?.match??new Match({rival:id,round,gauntlet:!!gauntlet,assist:story&&p.cleared===id?p.losses:0,gear:kit.gear,skill:kit.skill,hero:kit.hero,arts:[...kit.arts],practice,drill,training:training&&!mission?p.training:undefined,seed:gauntlet?.fightSeed??Math.floor(Math.random()*0xffffffff)})
+  match=combo?.createMatch()??trial?.match??new Match({rival:id,round,gauntlet:!!gauntlet,assist:story&&p.cleared===id?p.losses:0,gear:kit.gear,skill:kit.skill,hero:kit.hero,arts:[...kit.arts],practice,drill,training:training&&!mission?p.training:undefined,seed:gauntlet?.fightSeed??Math.floor(Math.random()*0xffffffff)})
   if(gauntlet){if(gauntlet.hp!==null)match.player.hp=gauntlet.hp;match.player.meter=gauntlet.meter}
   screen='fight'
   climax=false
@@ -227,7 +239,7 @@ function start(training:boolean,mission?:Mission,carry=false,challenge?:number){
   music.scene(arenaMusic(stage,practice,!!mission))
   syncMusicPause()
   best=outro=chainTime=0
-  intro=66
+  intro=combo?0:66
   art.reset()
   ui.className='fight'
   // Each match keeps its own layout, even if another tab changes settings.
@@ -237,7 +249,14 @@ function start(training:boolean,mission?:Mission,carry=false,challenge?:number){
   ui.removeAttribute('data-state')
   ui.removeAttribute('data-stance')
   el('#callout').textContent=trial?'TRIAL '+(trial.index+1):run?'MISSION':practice?'PRACTICE':gauntlet?'ROUND '+(gauntlet.wins+1)+' / '+gauntlet.rounds:'READY'
-  if(run)missionHud(match,run)
+  if(combo){
+    ui.classList.add('learning')
+    ui.dataset.state='live'
+    el('#callout').textContent=''
+    el('.hud').insertAdjacentHTML('beforeend',comboBar(slowPractice))
+    el('#route').className='commands'
+    el('#coach').setAttribute('role','status')
+  }else if(run)missionHud(match,run)
   else if(practice)el('#coach').textContent=coach.hint(match,[])
   hud(match)
   paint()
@@ -246,7 +265,7 @@ function start(training:boolean,mission?:Mission,carry=false,challenge?:number){
 function pause(){
   if(match&&!finishDelay&&match.winner===null){
     sound.stop()
-    popup('pause',views.pause(!!run,match.options.arts!,practice&&!run,!!gauntlet,trial??undefined))
+    popup('pause',combo?comboPause(combo):views.pause(!!run,match.options.arts!,practice&&!run,!!gauntlet,trial??undefined))
   }
 }
 function close(){
@@ -348,7 +367,7 @@ async function navigate(go:string){
     case 'home':menu('home');break
     case 'recommended':{
       const next=views.recommendedMission(p)
-      if(next){lesson=next;start(true,next)}
+      if(next){lesson=next;start(true,{mission:next})}
       break
     }
     case 'gallery':if(screen==='campaign')popup('gallery',views.gallery(p,id));break
@@ -356,7 +375,7 @@ async function navigate(go:string){
     case 'contents':popup('contents',views.contents(p,id));break
     case 'mastery':popup('mastery',views.mastery(p));break
     case 'trials':menu('trials');break
-    case 'trial-go':if(screen==='trials')start(false,undefined,false,trialIndex);break
+    case 'trial-go':if(screen==='trials')start(false,{challenge:trialIndex});break
     case 'trial-claim':{
       if(screen!=='trials'&&!(trial&&panel==='result'))break
       busy=true
@@ -375,9 +394,9 @@ async function navigate(go:string){
       const mode=go.slice(9) as GauntletMode
       if(mode==='marathon'&&p.cleared<4){toast('1막을 먼저 클리어하세요.');break}
       gauntlet=new GauntletRun(mode,p.cleared,Math.floor(Math.random()*0xffffffff),p)
-      start(false,undefined,true);break
+      start(false,{carry:true});break
     }
-    case 'gauntlet-next':if(gauntlet&&!gauntlet.finished&&panel==='result')start(false,undefined,true);break
+    case 'gauntlet-next':if(gauntlet&&!gauntlet.finished&&panel==='result')start(false,{carry:true});break
     case 'gauntlet-exit':menu('home');break
     case 'claim-mastery':{
       if(panel!=='mastery')break
@@ -393,6 +412,26 @@ async function navigate(go:string){
       break
     }
     case 'roster':preview=p.hero;menu('roster');break
+    case 'handbook':
+      if(panel==='practice'&&!match)preview=p.hero
+      else if(screen!=='roster')break
+      openBook()
+      break
+    case 'combo-0':case 'combo-1':
+      if(panel==='handbook')start(true,{guide:new ComboCoach(preview,handbook[preview][go==='combo-0'?0:1])})
+      break
+    case 'combo-book':if(combo)openBook();break
+    case 'combo-retry':
+      if(combo)start(true,{guide:new ComboCoach(combo.hero,combo.recipe)})
+      break
+    case 'combo-speed':
+      if(combo){
+        slowPractice=!slowPractice
+        const speed=el('[data-go=combo-speed]')
+        speed.setAttribute('aria-pressed',String(slowPractice))
+        speed.textContent=slowPractice?'0.5배속':'1배속'
+      }
+      break
     case 'arts':menu('arts');break
     case 'missions':menu('missions');break
     case 'drills':popup('drills',opponents(pattern,practiceStage));break
@@ -409,7 +448,7 @@ async function navigate(go:string){
       break
     }
     case 'attempt':{
-      if(!prerequisite(p,lesson)){start(!!lesson.drill,lesson);break}
+      if(!prerequisite(p,lesson)){start(!!lesson.drill,{mission:lesson});break}
       if(!lesson.drill&&p.cleared<lesson.rival){id=p.cleared;menu('campaign')}
       else if(lesson.hero&&lesson.hero!==p.hero){preview=lesson.hero;menu('roster')}
       else if(lesson.art&&!p.arts.includes(lesson.art)){focusArt=lesson.art;menu('arts')}
@@ -485,7 +524,7 @@ async function navigate(go:string){
     }
     case 'practice-go':start(true);break
     case 'start':if(id<=p.cleared)start(false);else toast('이전 챕터를 먼저 클리어하세요.');break
-    case 'retry':if(!gauntlet)start(practice,run?lesson:undefined,false,trial?.index);break
+    case 'retry':if(!gauntlet)start(practice,{mission:run?lesson:undefined,challenge:trial?.index});break
     case 'pause':pause();break
     case 'resume':
     case 'close':close();break
@@ -533,7 +572,7 @@ document.addEventListener('keydown',e=>{
     else menu('home')
   }
 })
-const releaseControls=attachControls(ui,input,()=>!!match&&!panel&&!finishDelay&&match.winner===null,()=>match?.clearInput())
+const releaseControls=attachControls(ui,input,()=>!!match&&!panel&&!combo?.ended&&!finishDelay&&match.winner===null,()=>match?.clearInput())
 
 function suspend(){
   backgrounded=true
@@ -586,6 +625,24 @@ function missionHud(m:Match,active:MissionRun){
   const step=stepLabel(lesson,active.count,m.options.arts!)
   write('#route',lesson.name+'  '+active.count+' / '+lesson.steps.length+time)
   write('#coach',active.done?'미션 성공!':active.failed?active.feedback:(step?'다음 · '+step:'')+(active.feedback?'  '+active.feedback:''))
+}
+function comboHud(m:Match,c:ComboCoach){
+  write('#coach',c.hint(m))
+  const route=el('#route')
+  const state=c.done?'done':c.failure?'failed':'active'
+  const ready=c.ready(m)
+  const key=[c.count,state,ready,m.player.face].join('-')
+  if(route.dataset.step===key)return
+  route.dataset.step=key
+  ui.dataset.combo=state
+  route.innerHTML=comboProgress(c)
+  el('.move').inert=el('.actions').inert=c.ended
+  const keys=ready?controlsFor(c.step[0],m.player.face):[]
+  for(const pad of ui.querySelectorAll<HTMLElement>('[data-action]')){
+    pad.classList.toggle('prompt',keys.some(k=>k===pad.dataset.action))
+  }
+  const arrows=['up','right','down','left']
+  ui.querySelectorAll('.compass svg').forEach((svg,i)=>svg.classList.toggle('prompt',keys.some(k=>k===arrows[i])))
 }
 function hud(m:Match){
   for(const side of ['player','enemy'] as const){
@@ -658,16 +715,19 @@ function hud(m:Match){
     delete sky.dataset.phase
   }
   const airReady=stance==='air'&&key&&airRoute(key)&&!cd&&(f.mode==='jump'&&!f.airStrike||f.mode==='attack'&&['airKick','skyPalm'].includes(f.move)&&f.clean)
-  const branch=high?(armed(f.hero)?'벽 공격':'벽차기'):chase?'↑추격':airReady?weaponLabel(f.hero,airRoute(key)!)??routeInfo(airRoute(key)!)!.short:''
+  // Soar and its follow-up use the technique button even with empty slots.
+  // Show the physical label throughout hitstop, before altitude changes.
+  const guidedTech=combo?.recipe.steps.some(([,move])=>move==='soar')
+  const branch=guidedTech?'기술':high?(armed(f.hero)?'벽 공격':'벽차기'):chase?'↑추격':airReady?weaponLabel(f.hero,airRoute(key)!)??routeInfo(airRoute(key)!)!.short:''
   write('.tech span',branch||(cd?cd+'초':key?'기술 '+(slot?'B':'A'):'빈 슬롯'))
   const tech=el('.pad.tech')
   const mode=branch||String(slot)
   if(tech.dataset.slot!==mode){
     tech.dataset.slot=mode
-    tech.setAttribute('aria-label',high?'고공 '+branch:(slot?'아래 기술 B ':'기술 A ')+label+(chase?' · 위와 함께 고공 추격':''))
+    tech.setAttribute('aria-label',guidedTech?'기술 · 고공 연계':high?'고공 '+branch:(slot?'아래 기술 B ':'기술 A ')+label+(chase?' · 위와 함께 고공 추격':''))
     tech.style.color=branch?'#a5f8ff':key?arts[key].color:'#cdcad5'
   }
-  tech.classList.toggle('branch',!!branch)
+  tech.classList.toggle('branch',!!branch&&!guidedTech)
   tech.classList.toggle('cooling',!branch&&(!!cd||!key))
   const full=f.meter===100, charging=f.mode==='charge'
   const special=el('.special')
@@ -685,7 +745,8 @@ function hud(m:Match){
   const goal=rivals[id].sheet?.goal
   const caption=m.powerLabel|| (m.impression&&!gauntlet&&goal?((m.options.round??0)+1)+'/3 · '+(m.options.round===2?
     (m.achieved?'✓ ':'')+objectives[goal]:conditions[m.rule]):'')
-  if(trial)write('#route',trial.won?'목표 달성':trial.failure||trial.status)
+  if(combo)comboHud(m,combo)
+  else if(trial)write('#route',trial.won?'목표 달성':trial.failure||trial.status)
   else if(!run)write('#route',zone==='annex'?destinations[stage]:zone==='crossing'?(m.boundary.side===1?'→ ':'← ')+destinations[stage]:f.high?'고공 연계':f.mode==='attack'&&routeInfo(f.move)?(weaponLabel(f.hero,f.move)??routeInfo(f.move)!.name)+' · '+(f.hitIndex+1)+' / '+routeInfo(f.move)!.hits:f.mode==='attack'&&f.move==='heavy'?styleGuide[f.hero].heavy.split(' · ')[0]:caption)
   const caught=m.player.mode==='caught'
   const escape=caught&&m.player.frame<THROW_ESCAPE_TICKS
@@ -693,7 +754,7 @@ function hud(m:Match){
   write('.grab span',grabLabel)
   el('.grab').setAttribute('aria-label',grabLabel==='잡기'?'잡기와 풀기':grabLabel==='착지 후'?'공중에서는 잡기 불가':grabLabel)
   el('.grab').classList.toggle('escape',escape)
-  write('#notice',caught&&!escape?'풀기 늦음':m.cue||m.notice)
+  write('#notice',combo?.failure?'':caught&&!escape?'풀기 늦음':m.cue||m.notice)
   if(isBoss(id))el('.enemy').classList.toggle('enraged',m.enemy.hp<=m.enemy.maxHp/2)
 }
 // Serialize the record and claim read-modify-writes across trial tabs.
@@ -756,6 +817,15 @@ function frame(m:Match){
         chainTime=45
       }
     }
+  }
+  if(combo){
+    // Guided practice has no settlement path, including on retry or KO.
+    if(!combo.ended){
+      combo.update(m,events)
+      if(combo.count>(comboBest.get(combo.recipe)??0))comboBest.set(combo.recipe,combo.count)
+      if(combo.ended)resetInput()
+    }
+    return
   }
   if(trial){
     trial.update(events)
@@ -860,7 +930,7 @@ function animate(now:number){
   }
   last=now
   if(match){
-    elapsed+=dt
+    elapsed+=combo&&slowPractice?dt/2:dt
     if(elapsed<stepTime)return
     while(elapsed>=stepTime&&!panel){
       elapsed-=stepTime
