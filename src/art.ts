@@ -48,13 +48,24 @@ function aerialWake(c:Ctx,f:Fighter,accent:string,reduced:boolean){
 }
 // The mask's crest opens behind the rig. Leave both silhouettes, attack
 // trails and super titles in front. Reduced motion keeps the static crest.
-function crest(c:Ctx,f:Fighter,cue:BossCue,reduced:boolean){
+function crest(c:Ctx,f:Fighter,cue:BossCue,reduced:boolean,leftPad:number,rightPad:number){
   const {sign,remaining,shift,age,progress,diving}=cue
   const reveal=remaining>0
   const wind=progress??0
   const open=reduced?1:reveal?1-Math.pow(1-Math.min(1,age/21),3):wind
   c.save()
   c.translate(f.x,-f.height-86)
+  // On the live camera a pan or petal can reach behind the grab button.
+  // Fit each half to the space on its side, including hit shake and DPR.
+  let left=Infinity,right=Infinity
+  if((sign==='verdict'||sign==='flood')&&(shift||!reveal)){
+    const {a,e}=c.getTransform(),px=c.canvas.width/960
+    left=(e-leftPad*px)/a
+    right=(rightPad*px-e)/a
+    c.beginPath()
+    c.rect(-left,-300,left+right,600)
+    c.clip()
+  }
   c.scale(-f.face,1)
   c.globalAlpha=reduced?.58:reveal?.94:.8
   if(!reduced&&reveal){
@@ -64,7 +75,7 @@ function crest(c:Ctx,f:Fighter,cue:BossCue,reduced:boolean){
     c.save()
     c.globalAlpha*=1-spread*spread
     const ink={wings:'#efffff',eclipse:'#ffbd55',void:'#e7baff',tide:'#9effed',mirror:'#d5ff95',
-      kiln:'#ffad56',bell:'#ffe89a',root:'#dbff92'}
+      kiln:'#ffad56',bell:'#ffe89a',root:'#dbff92',verdict:'#ffdc83',flood:'#ffb1ce'}
     if(!shift)c.scale(.68,1) // keep the longest spark inside the entrance frame
     for(let i=0;i<16;i++){
       const radius=58+spread*((shift?154:94)+(i%3)*24)
@@ -112,7 +123,9 @@ function crest(c:Ctx,f:Fighter,cue:BossCue,reduced:boolean){
     if(!reveal)c.globalAlpha*=.76
     for(const side of [-1,1]){
       c.save()
-      c.scale(side*(reveal?.58+.42*open:.68+.16*open),1)
+      const room=side===f.face?left:right
+      const width=reveal?.58+.42*open:.68+.16*open
+      c.scale(side*Math.min(width,Math.max(0,room)/162),1)
       if(sign==='void'){
         // A split, faceted seal. A second shell unlocks in phase two.
         for(let i=shift?1:0;i>=0;i--){
@@ -175,6 +188,40 @@ function crest(c:Ctx,f:Fighter,cue:BossCue,reduced:boolean){
         poly(c,'#91b965',10,30,63,2,78,-60,83,6,134,-42,96,17,135,29,153,65,119,37,77,33,67,59,58,24)
         poly(c,'#ffe7a1',57,21,82,9,75,21,125,32,79,27)
         if(shift)poly(c,'#c4ec83',111,20,164,-18,157,-58,178,-39,170,-8,195,6,163,4,131,25)
+      }else if(sign==='verdict'){
+        // Unfold the balance beam. The second seal weights both pans.
+        c.translate(0,-22*(1-open))
+        poly(c,'#1e223d',0,-75,104,-62,128,-74,119,-45,0,-52)
+        poly(c,'#ffdb79',0,-68,105,-56,118,-63,114,-52,0,-59)
+        const drop=26+44*open
+        c.translate(109,-50)
+        for(const edge of [-1,1]){
+          const x=edge*40
+          poly(c,'#1e223d',-6,0,6,0,x+6,drop,x-6,drop)
+          poly(c,'#fff2bc',-2,0,2,0,x+2,drop,x-2,drop)
+        }
+        c.translate(0,drop)
+        poly(c,'#242443',-51,-5,51,-5,32,19,0,29,-32,19)
+        poly(c,'#ffcd61',-46,-1,46,-1,27,14,0,21,-27,14)
+        poly(c,'#fff3c1',-46,-1,46,-1,38,5,-38,5)
+        if(shift){
+          poly(c,'#863441',0,-39,19,-21,0,-3,-19,-21)
+          poly(c,'#ffe7a0',0,-33,12,-21,0,-9,-12,-21)
+        }
+      }else if(sign==='flood'){
+        // Open the lotus from the waterline, with a second tier in bloom.
+        c.translate(0,56)
+        for(let i=shift?3:2;i>0;i--){
+          c.save()
+          c.rotate((i*.42-.12)*(.52+.48*open))
+          const tip=-(168-i*7)
+          poly(c,'#47213e',0,5,41,-52,37,tip+57,0,tip,-27,tip+62,-29,-35)
+          poly(c,i===2?'#cc5188':'#ff8aaf',0,-6,32,-57,30,tip+58,0,tip+12,-18,tip+67,-19,-41)
+          poly(c,'#ffd1cc',0,-6,-18,tip+67,0,tip+12,-5,tip+70)
+          c.restore()
+        }
+        poly(c,'#6b3155',0,2,99,-6,161,-24,125,7,65,17,0,14)
+        poly(c,'#ffe1c9',0,6,105,-2,154,-20,122,1,76,8)
       }else{
         // Forked antlers with suspended glass leaves.
         c.rotate((1-open)*.38)
@@ -443,7 +490,7 @@ export class Art {
     c.scale(scale,scale)
     c.translate(-aim,0)
     if(!reduced)this.fx.backdrop(c,accent,player.hero)
-    if(cue)crest(c,enemy,cue,reduced)
+    if(cue)crest(c,enemy,cue,reduced,this.leftPad,this.grabEdge-10)
     const render=(f:Fighter)=>{
       c.save()
       c.translate(f.x,-f.height)

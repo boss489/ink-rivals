@@ -109,7 +109,13 @@ const entrances:Partial<Record<BossSign,Pose>>={
     [-32,-114],[-63,-139],[45,-80],[78,-102],.25),
   // Gatekeeper stance, arms spread to catch the opponent.
   root:pose([0,-74],[-4,-123],[1,-149],[-40,-45],[-57,-7],[41,-45],[57,-7],
-    [-48,-105],[-73,-73],[42,-105],[69,-73],.04,15)
+    [-48,-105],[-73,-73],[42,-105],[69,-73],.04,15),
+  // Hold both pans level, elbows tucked below the beam.
+  verdict:pose([0,-68],[0,-107],[4,-135],[-27,-40],[-32,-7],[28,-42],[36,-7],
+    [-33,-81],[-68,-99],[34,-81],[69,-99],0,12),
+  // Draw the blade low across the petals, free hand high behind.
+  flood:pose([-16,-51],[5,-87],[24,-111],[-45,-34],[-80,-7],[28,-45],[43,-7],
+    [-35,-92],[-60,-121],[31,-59],[62,-48],.2)
 }
 
 const rush = pose(

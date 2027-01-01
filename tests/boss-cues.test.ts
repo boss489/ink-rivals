@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {test} from 'node:test'
 import {bossCue,bossSign,INTRO_TICKS} from '../src/boss-cues'
 import {Match,PARRY_TICKS} from '../src/combat'
-import {rivals,roundCount} from '../src/story'
+import {isBoss,rivals,roundCount} from '../src/story'
 import type {Action} from '../src/types'
 
 function run(m:Match,ticks:number,keys:Action[]=[]){
@@ -10,9 +10,11 @@ function run(m:Match,ticks:number,keys:Action[]=[]){
   return Array.from({length:ticks},(_,i)=>m.step({held,pressed:i?new Set():held})).flat()
 }
 
-test('the first eight story bosses have crests, timed to recovery rather than HP alone',()=>{
-  assert.deepEqual(rivals.map((_,i)=>bossSign(i)).filter(Boolean),['eclipse','wings','void','tide','mirror','kiln','bell','root'])
-  for(const rival of [3,7,11,19,27,35,43,51])for(let round=0;round<roundCount(rival);round++){
+test('every story boss has a unique crest, timed to recovery rather than HP alone',()=>{
+  const bosses=[...rivals.keys()].filter(isBoss)
+  assert.deepEqual([...rivals.keys()].filter(bossSign),bosses)
+  assert.deepEqual(bosses.map(bossSign),['eclipse','wings','void','tide','mirror','kiln','bell','root','verdict','flood'])
+  for(const rival of bosses)for(let round=0;round<roundCount(rival);round++){
     const m=new Match({rival,round,gear:'none'}),sign=bossSign(rival)!
     assert.match(bossCue(m,sign,INTRO_TICKS)!.text,new RegExp(rivals[rival].name))
     m.enemy.enter('hurt',3)
@@ -139,24 +141,25 @@ test('the mirror calls each real overhead separately across kicks and blades',()
   }
 })
 
-test('the furnace names both guard breakers and times each parry to its own startup',()=>{
-  for(const [round,hit,name] of [[0,83,'파쇄격'],[2,23,'철산격']] as const){
+test('the furnace and lotus time each guard breaker to its own startup',()=>{
+  for(const [rival,round,hit,name] of [[35,0,83,'파쇄격'],[35,2,23,'철산격'],[67,0,62,'철산격']] as const){
     for(const left of [PARRY_TICKS,1]){
-      const m=new Match({rival:35,round,gear:'none',seed:1})
-      assert.match(bossCue(m,'kiln',66)!.text,new RegExp(name))
+      const m=new Match({rival,round,gear:'none',seed:1}),sign=bossSign(rival)!
+      assert.match(bossCue(m,sign,66)!.text,new RegExp(name))
       run(m,hit-PARRY_TICKS-1)
-      assert.equal(bossCue(m,'kiln',0)?.urgent,false)
+      assert.equal(bossCue(m,sign,0)?.urgent,false)
       run(m,PARRY_TICKS+1-left)
-      assert.match(bossCue(m,'kiln',0)!.text,new RegExp(name+'.*지금 가드'))
+      assert.match(bossCue(m,sign,0)!.text,new RegExp(name+'.*지금 가드'))
       assert.ok(run(m,left,['guard']).some(e=>e.kind==='parry'))
-      assert.equal(bossCue(m,'kiln',0),undefined)
+      assert.equal(bossCue(m,sign,0),undefined)
     }
   }
 })
 
-test('low quake and overhead meteor punish the opposite guard and clear at contact',()=>{
+test('low and overhead openings punish the opposite guard and clear at contact',()=>{
   for(const [rival,round,start,hit,name,low] of [
-    [35,1,36,56,/지맥파.*↓가드/,true],[43,0,42,58,/낙성각.*서서 가드/,false]
+    [35,1,36,56,/지맥파.*↓가드/,true],[43,0,42,58,/낙성각.*서서 가드/,false],
+    [59,1,44,54,/감아차기 1타.*서서 가드/,false],[59,2,42,54,/하단 쓸기.*↓가드/,true]
   ] as const)for(const correct of [true,false]){
     const m=new Match({rival,round,gear:'none',seed:1}),sign=bossSign(rival)!
     run(m,start)
@@ -167,11 +170,13 @@ test('low quake and overhead meteor punish the opposite guard and clear at conta
   }
 })
 
-test('the gatekeeper’s trip is jumpable, his staff opening is blockable, and the bell echo uses palm',()=>{
+test('the indicated jump or guard defends the committed opening without taking damage',()=>{
   for(const [rival,round,start,end,name,key,kind] of [
     [51,0,61,74,/잡기.*점프/,'up','whiff'],
     [51,1,6,20,/봉 내리치기.*서서 가드/,'guard','guard'],
-    [43,1,31,47,/파동장.*가드/,'guard','guard']
+    [43,1,31,47,/파동장.*가드/,'guard','guard'],
+    [59,0,42,54,/당김손.*가드/,'guard','guard'],
+    [67,1,60,78,/잡기.*점프/,'up','whiff']
   ] as const){
     const m=new Match({rival,round,gear:'none',seed:1}),sign=bossSign(rival)!
     run(m,start)
@@ -182,8 +187,90 @@ test('the gatekeeper’s trip is jumpable, his staff opening is blockable, and t
   }
 })
 
+function secondPhase(rival:number,round=0){
+  const m=new Match({rival,round,gear:'none',seed:1})
+  m.enemy.hp=m.enemy.maxHp/2
+  m.enemy.x=m.player.x+97
+  return m
+}
+
+test('verdict distinguishes a harmless stance, a triggered counter and its recovery',()=>{
+  for(const attack of [false,true]){
+    const m=secondPhase(59)
+    run(m,3)
+    assert.match(bossCue(m,'verdict',0)!.text,/반격 자세/)
+    if(attack){
+      assert.ok(run(m,8,['light']).some(e=>e.kind==='parry'))
+      assert.equal(m.player.mode,'stunned')
+      assert.equal(bossCue(m,'verdict',0)!.text,'반월반격 발동')
+      assert.ok(run(m,8).some(e=>e.kind==='hit'&&e.move==='counter'))
+    }else{
+      run(m,20)
+      assert.equal(m.player.hp,m.player.maxHp)
+    }
+    assert.equal(bossCue(m,'verdict',0),undefined)
+  }
+})
+
+test('verdict turns the ink rush into a guard breaker, while the echo opens low',()=>{
+  for(const early of [false,true]){
+    const m=secondPhase(59)
+    m.enemy.meter=100
+    run(m,33)
+    assert.equal(bossCue(m,'verdict',0),undefined)
+    run(m,early?8:9)
+    assert.equal(bossCue(m,'verdict',0)?.urgent,!early)
+    assert.ok(run(m,early?8:7,['guard']).some(e=>e.kind===(early?'break':'parry')&&e.move==='special'))
+    assert.equal(bossCue(m,'verdict',0),undefined)
+  }
+  const echo=secondPhase(59,1)
+  echo.enemy.meter=100
+  run(echo,36)
+  assert.match(bossCue(echo,'verdict',0)!.text,/풍차 뒤축 1타.*↓가드/)
+  assert.ok(run(echo,12,['down','guard']).some(e=>e.kind==='guard'))
+  run(echo,10)
+  assert.equal(bossCue(echo,'verdict',0),undefined)
+})
+
+test('only a committed second super step extends the reach of the returning kick',()=>{
+  const m=secondPhase(59,1)
+  m.enemy.meter=100
+  run(m,54)
+  const e=m.enemy
+  assert.equal(e.hitIndex,1)
+  e.x=m.player.x+e.reach+22
+  assert.equal(bossCue(m,'verdict',0),undefined)
+  e.x-=2 // Leave one unit for the residual push from the first hit.
+  assert.match(bossCue(m,'verdict',0)!.text,/풍차 뒤축 2타.*서서 가드/)
+  assert.ok(run(m,8).some(hit=>hit.kind==='hit'&&hit.move==='special'))
+})
+
+test('flood calls the returning blade and only signals low when the sweep starts',()=>{
+  for(const jump of [false,true]){
+    const m=secondPhase(67)
+    run(m,10)
+    assert.match(bossCue(m,'flood',0)!.text,/교차 베기 1타.*서서 가드/)
+    run(m,16)
+    assert.match(bossCue(m,'flood',0)!.text,/교차 베기 2타.*서서 가드/)
+    run(m,31)
+    assert.equal(bossCue(m,'flood',0),undefined)
+    run(m,6,jump?['up']:[])
+    assert.equal(bossCue(m,'flood',0),undefined)
+    run(m,1)
+    if(jump){
+      assert.ok(m.player.height>0)
+      assert.equal(bossCue(m,'flood',0),undefined)
+    }else{
+      assert.equal(m.enemy.move,'sweep')
+      assert.match(bossCue(m,'flood',0)!.text,/하단 쓸기.*↓가드/)
+      assert.ok(run(m,16,['down','guard']).some(e=>e.kind==='guard'&&e.move==='sweep'))
+      assert.equal(bossCue(m,'flood',0),undefined)
+    }
+  }
+})
+
 test('a dodge, interruption or KO cannot leave a prompt or predict the next blow',()=>{
-  for(const [rival,at] of [[11,36],[19,75],[27,56],[35,43],[43,42],[51,61]]){
+  for(const [rival,at] of [[11,36],[19,75],[27,56],[35,43],[43,42],[51,61],[59,42],[67,43]]){
     const m=new Match({rival,gear:'none',seed:1}),sign=bossSign(rival)!
     run(m,at)
     const cue=bossCue(m,sign,0)

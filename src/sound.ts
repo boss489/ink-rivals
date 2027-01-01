@@ -435,6 +435,18 @@ function cue(v:Voice,kind:Cue,big:boolean,m:Move|undefined,hero:Hero|undefined,c
       v.grit(77,156,330,650,.37,8,3.2)
       if(big)v.grit(163,184,1820,230,.56,6)
       break
+    case 'verdict':
+      // A wooden stamp with a short metallic rattle on the scales.
+      v.grit(0,115,1720,285,.57,3,2.6)
+      v.tone(1,131,244,91,.16,2,'triangle')
+      if(big)v.grit(117,172,4190,1220,.31,4,3.2)
+      break
+    case 'flood':
+      // Water rushing past the blade, then receding.
+      v.grit(0,322,425,3820,.46,110,1.2)
+      v.grit(107,203,4800,1620,.25,12,3)
+      if(big)v.grit(195,324,1800,240,.42,46,1.4)
+      break
     case 'hit':strike(v,big,m,hero,counter,meta);break
     case 'guard':
       v.contact('guard',.77,foot(m,hero)?-.08:0,'guard')
@@ -635,7 +647,7 @@ export class Sound {
     if(kind==='swing'&&!effectFor(kind,move,hero,meta))return
     if(kind==='whiff'&&(hero==='staff'||hero==='blade')&&!throwing(move))return
     const signature=kind==='eclipse'||kind==='wings'||kind==='void'||kind==='tide'||kind==='mirror'||
-      kind==='kiln'||kind==='bell'||kind==='root'
+      kind==='kiln'||kind==='bell'||kind==='root'||kind==='verdict'||kind==='flood'
     const priority=kind==='ko'?4:kind==='breach'||kind==='wall'||kind==='special'||kind==='parry'||signature?3
       :kind==='hit'&&(big||counter)||kind==='guard'||kind==='break'||kind==='crash'||kind==='full'?2
       :kind==='hit'||kind==='cast'||kind==='catch'||kind==='tech'?1:0

@@ -6,7 +6,7 @@ import {audit} from './audit.mjs'
 import {replayClock} from './chapters.mjs'
 import {winningRecord} from './story-record.mjs'
 import {fresh,settle,SEAL_BONUS} from '../src/progress.ts'
-import {rivals,roundCount} from '../src/story.ts'
+import {isBoss,rivals,roundCount} from '../src/story.ts'
 
 // Frames in the seed-1 recordings, including impact freezes. Check the
 // actual HUD before recovery, on the switch, and during a committed attack.
@@ -23,8 +23,14 @@ const checks={
   43:{sign:'bell',phase:/공명/,echo:/까마귀.*파동장/,opening:[42,/낙성각.*서서 가드/,31],
     rounds:[[640,696,680,/급강하/,666],[664,724,710,/급강하/,694],[818,848,938,/급강하/]]},
   51:{sign:'root',phase:/뿌리/,echo:/큰뿌리.*봉/,opening:[61,/잡기.*점프/,20],
-    rounds:[[390,433,522,/당김손/],[556,606,589,/당김손/,582],[556,606,589,/당김손/,582]]}
+    rounds:[[390,433,522,/당김손/],[556,606,589,/당김손/,582],[556,606,589,/당김손/,582]]},
+  59:{sign:'verdict',phase:/판결/,echo:/주심.*감아차기/,opening:[42,/당김손.*가드/,31],
+    rounds:[[632,675,712,/흑류 돌진.*지금 가드/],[637,683,695,/반격 자세/],[464,511,535,/반격 자세/]]},
+  67:{sign:'flood',phase:/범람/,echo:/연지.*잡기/,opening:[43,/철산격.*직전에/,46],
+    rounds:[[442,502,675,/교차 베기 1타/],[666,725,791,/하단 쓸기.*↓가드/],[595,669,663,/교차 베기 2타/,638]]}
 }
+assert.deepEqual(Object.keys(checks).map(Number),[...rivals.keys()].filter(isBoss))
+for(const [id,check] of Object.entries(checks))assert.equal(check.rounds.length,roundCount(+id))
 const browser=await launch()
 async function verify(w,h,id){
   const {sign,phase,opening,rounds}=checks[id],stick=w===568
@@ -51,6 +57,8 @@ async function verify(w,h,id){
       if(starts.get(this)===480&&value===2680)window.sweeps.push('kiln')
       if(starts.get(this)===5200&&value===1680)window.sweeps.push('bell')
       if(starts.get(this)===980&&value===178)window.sweeps.push('root')
+      if(starts.get(this)===1720&&value===285)window.sweeps.push('verdict')
+      if(starts.get(this)===425&&value===3820)window.sweeps.push('flood')
       return ramp.call(this,value,t)
     }
   })
@@ -99,13 +107,13 @@ async function verify(w,h,id){
     await capture('out-of-range');await run(interval(frame-40))
   }else await run(interval(frame))
   await capture('warning',warning)
-  if(id===3||id===35){await run(interval(35));await capture('timing',/지금 가드/)}
+  if(id===3||id===35||id===67){await run(interval(id===67?15:35));await capture('timing',/지금 가드/)}
   if(id===19)await down('down')
   if(id===51)await down('up')
   else await press('guard',2)
   if(id===7){await run(interval(14));await capture('air',/공중킥/)}
   if(id===27){await run(interval(19));await capture('return',/회전각 2타/)}
-  await run(interval([11,19,43,51].includes(id)?20:8));await lift(id===51?1:2)
+  await run(interval([11,19,43,51,59].includes(id)?20:8));await lift(id===51?1:2)
   if(id===19)await lift(1)
   const max=rounds.length===1?100:152
   assert.equal(await hp(),max+' / '+max)
@@ -126,6 +134,9 @@ async function verify(w,h,id){
     const marks=[[below,'below-half'],[caption,'shift',phase]]
     if(shift!==caption)marks.push([shift,'transition'])
     if(attack)marks.push([attack,'second',pattern])
+    if(id===59&&round===1)marks.push([705,'triggered',/반월반격 발동/])
+    if(id===67&&round===1)marks.push([740,'overhead',/어깨받기.*서서 가드/])
+    if(id===67&&round===2)marks.push([650,'first',/교차 베기 1타/],[700,'low',/하단 쓸기.*↓가드/])
     marks.sort((a,b)=>a[0]-b[0])
     let prev=[],frames=0
     for(const s of plan.segments){
@@ -139,6 +150,7 @@ async function verify(w,h,id){
         if(at===shift)assert.match(await page.locator('.enemy .names b').evaluate(
           n=>getComputedStyle(n,'::before').content),phase)
         await capture(name,text)
+        if(name==='triggered')assert.doesNotMatch(await page.locator('#notice').textContent(),/잡기/)
       }
       if(frames<until)await run(next(until-frames))
       frames=until;prev=s.buttons

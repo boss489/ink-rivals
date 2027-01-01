@@ -211,6 +211,8 @@
 #route[data-sign=kiln]{--accent:#ffab56;background:#381922f5}
 #route[data-sign=bell]{--accent:#ffe292;background:#172647f5}
 #route[data-sign=root]{--accent:#c9e88b;background:#233526f5}
+#route[data-sign=verdict]{--accent:#ffdc83;background:#20213df5}
+#route[data-sign=flood]{--accent:#ffadca;background:#431933f5}
 #route[data-sign].urgent{--accent:#ffe383;color:#ffe383}
 #route[data-sign]::after{content:"";position:absolute;bottom:0;left:0;width:100%;height:3px;
   transform-origin:left;transform:scaleX(var(--windup));background:var(--accent)}
@@ -222,6 +224,8 @@
 .enemy.enraged[data-sign=kiln] .names b:before{content:"주철 Ⅱ";background:#913423}
 .enemy.enraged[data-sign=bell] .names b:before{content:"공명 Ⅱ";background:#3c5084}
 .enemy.enraged[data-sign=root] .names b:before{content:"뿌리 Ⅱ";background:#49612c}
+.enemy.enraged[data-sign=verdict] .names b:before{content:"판결 Ⅱ";background:#674621}
+.enemy.enraged[data-sign=flood] .names b:before{content:"범람 Ⅱ";background:#922e5e}
 /* Keep the direction readable above White Night’s close dive. */
 .hud:has(.enemy[data-sign=wings]) .fight-center{position:relative}
 .hud:has(.enemy[data-sign=wings]) #facing-hint{position:absolute;right:110%;bottom:0}
