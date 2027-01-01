@@ -1,7 +1,7 @@
 import type {Fighter,HitEvent,Move} from './types'
 import type {Hero} from './roster'
 
-type Cue = Exclude<HitEvent['kind'],'charge'>|'ui'
+type Cue = Exclude<HitEvent['kind'],'charge'>|'ui'|'eclipse'|'wings'
 const maxVoices=8
 
 // Original, sample-shaped impact cores. These deterministic short buffers are
@@ -386,6 +386,17 @@ function cue(v:Voice,kind:Cue,big:boolean,m:Move|undefined,hero:Hero|undefined,c
     return
   }
   switch(kind){
+    // Short non-contact signatures. Only the phase change gets a second accent.
+    case 'eclipse':
+      v.grit(0,310,1350,145,.58,32,1.6)
+      v.tone(24,310,165,48,.28,8,'triangle')
+      if(big)v.impact('armor',.68,-.16,119)
+      break
+    case 'wings':
+      v.grit(0,246,760,6300,.53,37,2.8)
+      v.grit(59,186,1170,4750,.32,24,1.7)
+      if(big)v.grit(133,210,6300,390,.58,15,2.1)
+      break
     case 'hit':strike(v,big,m,hero,counter,meta);break
     case 'guard':
       v.contact('guard',.77,foot(m,hero)?-.08:0,'guard')
@@ -580,12 +591,12 @@ export class Sound {
       damage:e.damage,phase,combo:source.combo,air:target.height>0||source.height>0,armor:e.armor
     })
   }
-  play(kind:HitEvent['kind']|'ui',big=false,move?:Move,hero?:Hero,counter=false,meta:ImpactMeta={}){
+  play(kind:Cue|'charge',big=false,move?:Move,hero?:Hero,counter=false,meta:ImpactMeta={}){
     const c=this.ctx
     if(kind==='charge'||!this.enabled||!this.volume||!c||!this.noise||!this.bus||c.state!=='running')return
     if(kind==='swing'&&!effectFor(kind,move,hero,meta))return
     if(kind==='whiff'&&(hero==='staff'||hero==='blade')&&!throwing(move))return
-    const priority=kind==='ko'?4:kind==='breach'||kind==='wall'||kind==='special'||kind==='parry'?3
+    const priority=kind==='ko'?4:kind==='breach'||kind==='wall'||kind==='special'||kind==='parry'||kind==='eclipse'||kind==='wings'?3
       :kind==='hit'&&(big||counter)||kind==='guard'||kind==='break'||kind==='crash'||kind==='full'?2
       :kind==='hit'||kind==='cast'||kind==='catch'||kind==='tech'?1:0
     if(this.voices.size>=maxVoices-2&&priority<2)return

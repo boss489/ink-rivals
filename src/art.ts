@@ -1,3 +1,4 @@
+import type {BossCue} from './boss-cues'
 import {drawFilm} from './film-art'
 import type {Playback} from './cinematics'
 import {landmark} from './landmarks'
@@ -42,6 +43,66 @@ function aerialWake(c:Ctx,f:Fighter,accent:string,reduced:boolean){
       poly(c,accent,x,y*direction+dy,x+3,y*direction+dy+7,x-11,y*direction+reach*.78)
     }
     c.restore()
+  }
+  c.restore()
+}
+// The mask's crest opens behind the rig. Leave both silhouettes, attack
+// trails and super titles in front. Reduced motion keeps the static crest.
+function crest(c:Ctx,f:Fighter,cue:BossCue,reduced:boolean){
+  const {sign,remaining,shift,age,progress,diving}=cue
+  const reveal=remaining>0
+  const wind=progress??0
+  const open=reduced?1:reveal?1-Math.pow(1-Math.min(1,age/21),3):wind
+  c.save()
+  c.translate(f.x,-f.height-86)
+  c.scale(-f.face,1)
+  c.globalAlpha=reduced?.58:reveal?.94:.8
+  if(!reduced&&reveal){
+    if(progress===undefined)c.globalAlpha*=Math.min(1,remaining/18)
+    // A single outward burst of shards at the entrance and stance change.
+    const spread=Math.min(1,age/38)
+    c.save()
+    c.globalAlpha*=1-spread*spread
+    for(let i=0;i<16;i++){
+      const radius=58+spread*((shift?154:94)+(i%3)*24)
+      c.rotate(TAU/16)
+      poly(c,sign==='wings'?'#efffff':'#ffbd55',radius,-3,radius+(i%2?18:42),-10,radius-8,3,radius-24,5)
+    }
+    c.restore()
+  }
+  if(sign==='eclipse'){
+    const r=(shift?99:84)*(reduced?1:.72+.28*open)
+    const arc=(radius:number,from:number,to:number,color:string,width:number)=>{
+      c.beginPath();c.arc(0,0,radius,from,to);c.strokeStyle=color;c.lineWidth=width;c.stroke()
+    }
+    c.beginPath();c.arc(0,0,r,0,TAU);c.fillStyle='#2a0e26cf';c.fill()
+    arc(r,0,TAU,'#7d1631',9)
+    arc(r-5,1.9,5.31,'#ff452c',14)
+    arc(r-1,2.1,5.16,'#ffe2ad',3)
+    if(shift)arc(r+13,1.9,6.2,'#ff8850',3)
+    if(progress!==undefined&&!reduced)arc(r+6,-1.57,-1.57+wind*TAU,'#ffef85',6)
+    for(let i=0;i<12;i++){
+      c.save()
+      c.rotate(i*TAU/12+(reduced?0:open*.47))
+      const end=r+(i%3?12:shift?64:38)*open
+      poly(c,i%3?'#ff6444':'#ffd077',r,-4,end,0,r,4)
+      c.restore()
+    }
+  }else{
+    for(const side of [-1,1]){
+      c.save()
+      c.scale(side,1)
+      c.rotate(reduced?-.12:diving?-.44*wind:.19-.44*open)
+      if(reveal&&!reduced)c.scale(.42+.58*open,1)
+      for(let i=0;i<(shift?6:4);i++){
+        const tip=(shift?154:133)-i*11,y=i*25-55
+        poly(c,'#192342',9,9,tip*.58,y*.52-13,tip+10,y-6,tip*.72,y+19,23,36)
+        poly(c,i%2?'#94cdfd':'#e3fbff',16,11,tip*.62,y*.52-8,tip,y,tip*.67,y+14,31,29)
+        poly(c,'#4865a9',18,14,tip*.82,y+6,tip*.62,y+16,34,32)
+        if(shift)poly(c,'#d9ffff',tip+12,y-3,tip+42,y-13,tip+21,y+3)
+      }
+      c.restore()
+    }
   }
   c.restore()
 }
@@ -223,7 +284,7 @@ export class Art {
     this.fx.emit(event)
   }
   advance(){this.fx.advance()}
-  fight(match:Match,p:Profile,stage=rivals[match.options.rival].stage,reduced=p.reduced){
+  fight(match:Match,p:Profile,stage=rivals[match.options.rival].stage,reduced=p.reduced,cue?:BossCue){
     const {player,enemy}=match, c=this.c,h=this.height,floor=h*.74
     const t=match.tick/60
     const gap=Math.abs(enemy.x-player.x)
@@ -290,6 +351,7 @@ export class Art {
     c.scale(scale,scale)
     c.translate(-aim,0)
     if(!reduced)this.fx.backdrop(c,accent,player.hero)
+    if(cue)crest(c,enemy,cue,reduced)
     const render=(f:Fighter)=>{
       c.save()
       c.translate(f.x,-f.height)
@@ -324,7 +386,7 @@ export class Art {
     this.fx.labels(c,player,enemy,(h*.194+24-g)/scale)
     c.restore()
     this.fx.superTitle(c,h)
-    if(enemy.mode==='attack' && enemy.move==='smash' && enemy.frame<MOVES.smash.startup){
+    if(!cue && enemy.mode==='attack' && enemy.move==='smash' && enemy.frame<MOVES.smash.startup){
       const k=enemy.frame/MOVES.smash.startup
       c.save()
       c.translate(altitude>40?704:480,h*.226)

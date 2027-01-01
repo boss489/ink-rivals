@@ -10,6 +10,7 @@ import type { Fighter, HitEvent, Input, MatchOptions, Mode, Move } from './types
 // All timings count simulation frames at 60 Hz, excluding impact freezes.
 // Reach is centre to centre (hand/foot extension plus the opposing hurtbox).
 export const THROW_ESCAPE_TICKS = 15
+export const PARRY_TICKS = 7
 export const ROUND_TICKS=99*60
 export const MOVES = {
   airGrab:   { startup: 9, active: 4, recovery: 23, reach: 94, damage: 19, push: 24, stun: 30, pressure: 0, step: 0 },
@@ -257,7 +258,7 @@ class Actor implements Fighter {
     if (this.mode !== 'guard') this.enter('guard')
     this.low = low
     if (timed && !this.parryCooldown) {
-      this.parry = 7
+      this.parry = PARRY_TICKS
       this.parryCooldown = 31
     }
   }

@@ -197,6 +197,7 @@ async function upgrade(){
     music:data.sound,musicLevel:60,soundLevel:100,training:{infiniteHealth:false,stationary:false},
     mastery:Array.from({length:68},()=>({ticks:null,hp:0,combo:0,claimed:0})),heroWins:Array(68).fill(0),
     trials:Array.from({length:12},()=>({ticks:0,hp:0,claimed:0})),
+    rematches:Array.from({length:6},()=>Array(9).fill(0)),
     gauntlet:{trial:{ink:0,swift:0,titan:0,reed:0,kite:0,crane:0,lock:0,staff:0,blade:0},marathon:{ink:0,swift:0,titan:0,reed:0,kite:0,crane:0,lock:0,staff:0,blade:0}}})
   const load=async data=>{
     await page.evaluate(([k,p])=>{localStorage.removeItem(k);localStorage.setItem('ink-rivals:profile:v1',JSON.stringify(p))},[key,data])

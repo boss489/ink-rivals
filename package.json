@@ -9,6 +9,7 @@
     "test": "node --import tsx --test tests/*.test.ts",
     "build": "npm run typecheck && vite build",
     "preview": "vite preview",
+    "verify:boss-cues": "INK_EVIDENCE=${INK_EVIDENCE:-.cache/boss-cues} node --import tsx scripts/boss-cues-live.mjs",
     "verify:bosses": "INK_EVIDENCE=${INK_EVIDENCE:-.cache/bosses} node --import tsx scripts/bosses-live.mjs",
     "verify:super-lessons": "INK_EVIDENCE=${INK_EVIDENCE:-.cache/super-lessons} node --import tsx scripts/super-lessons-live.mjs",
     "verify:supers14": "INK_EVIDENCE=${INK_EVIDENCE:-.cache/supers14} node --import tsx scripts/supers-round14-live.mjs",

@@ -1,3 +1,4 @@
+import {bossSign,bossCue,INTRO_TICKS,type BossCue} from './boss-cues'
 import {contracts,Rematch,nextRematch,recordRematch} from './rematches'
 import {offlineEntry,offlinePanel,openOffline,renderOffline,prepareOffline,installGame} from './offline'
 import {TrialRun,trials,trialOpen,recordTrial,claimTrials} from './trials'
@@ -52,6 +53,7 @@ let coach=new Coach()
 let combo:ComboCoach|null=null, slowPractice=true
 const comboBest=new Map<Recipe,number>()
 let superBook=false
+let sign:ReturnType<typeof bossSign>,shiftTick:number|undefined
 let match:Match|null=null, practice=false, best=0, intro=0, outro=0, chainTime=0
 let climax=false
 let last=0, elapsed=0, menuTime=0, toastTimer=0
@@ -238,6 +240,8 @@ function start(training:boolean,{mission,carry,challenge,guide,contract}:StartOp
   const drill=mission?mission.drill:training&&pattern!=='free'?pattern:undefined
   const kit=gauntlet?.kit??p
   const story=!training&&!mission&&!gauntlet&&!trial&&!rematch
+  sign=story?bossSign(id):undefined
+  shiftTick=undefined
   const round=story?currentRound(p,id):0
   seal=heroBonus=0
   match=combo?.createMatch()??trial?.match??rematch?.match??new Match({rival:id,round,gauntlet:!!gauntlet,assist:story&&p.cleared===id?p.losses:0,gear:kit.gear,skill:kit.skill,hero:kit.hero,arts:[...kit.arts],practice,drill,training:training&&!mission?p.training:undefined,seed:gauntlet?.fightSeed??Math.floor(Math.random()*0xffffffff)})
@@ -248,7 +252,7 @@ function start(training:boolean,{mission,carry,challenge,guide,contract}:StartOp
   music.scene(arenaMusic(stage,practice,!!mission))
   syncMusicPause()
   best=outro=chainTime=0
-  intro=combo?0:66
+  intro=combo?0:INTRO_TICKS
   art.reset()
   ui.className='fight'
   // Each match keeps its own layout, even if another tab changes settings.
@@ -267,6 +271,10 @@ function start(training:boolean,{mission,carry,challenge,guide,contract}:StartOp
     el('#coach').setAttribute('role','status')
   }else if(run)missionHud(match,run)
   else if(practice)el('#coach').textContent=coach.hint(match,[])
+  if(sign){
+    el('.enemy').dataset.sign=sign
+    sound.play(sign)
+  }
   hud(match)
   paint()
 }
@@ -685,7 +693,7 @@ function comboHud(m:Match,c:ComboCoach){
   const arrows=['up','right','down','left']
   ui.querySelectorAll('.compass svg').forEach((svg,i)=>svg.classList.toggle('prompt',keys.some(k=>k===arrows[i])))
 }
-function hud(m:Match){
+function hud(m:Match,cue?:BossCue){
   for(const side of ['player','enemy'] as const){
     const f=m[side], group=el('.stats.'+side)
     const bar=group.querySelector<HTMLElement>('.hp')!
@@ -789,7 +797,20 @@ function hud(m:Match){
   const goal=rivals[id].sheet?.goal
   const caption=m.powerLabel|| (m.impression&&!gauntlet&&goal?((m.options.round??0)+1)+'/3 · '+(m.options.round===2?
     (m.achieved?'✓ ':'')+objectives[goal]:conditions[m.rule]):'')
-  if(combo)comboHud(m,combo)
+  if(sign){
+    const route=el('#route')
+    if(cue){
+      if(route.dataset.sign!==cue.sign)route.dataset.sign=cue.sign
+      route.classList.toggle('urgent',!!cue.urgent)
+      route.style.setProperty('--windup',String(cue.progress??0))
+    }else if(route.dataset.sign){
+      delete route.dataset.sign
+      route.classList.remove('urgent')
+      route.style.removeProperty('--windup')
+    }
+  }
+  if(cue)write('#route',cue.text)
+  else if(combo)comboHud(m,combo)
   else if(rematch)write('#route',rematch.status)
   else if(trial)write('#route',trial.won?'목표 달성':trial.failure||trial.status)
   else if(!run)write('#route',zone==='annex'?destinations[stage]:zone==='crossing'?(m.boundary.side===1?'→ ':'← ')+destinations[stage]:f.high?'고공 연계':f.mode==='attack'&&routeInfo(f.move)?(weaponLabel(f.hero,f.move)??routeInfo(f.move)!.name)+' · '+(f.hitIndex+1)+' / '+routeInfo(f.move)!.hits:f.mode==='attack'&&f.move==='heavy'?styleGuide[f.hero].heavy.split(' · ')[0]:caption)
@@ -801,7 +822,7 @@ function hud(m:Match){
   el('.grab').classList.toggle('escape',escape)
   const staleCharge=combo?.recipe.superGoal&&m.player.meter<100&&m.notice.startsWith('기 완충')
   write('#notice',combo?.failure||combo?.done&&combo.recipe.superGoal||staleCharge?'':caught&&!escape?'풀기 늦음':m.cue||m.notice)
-  if(rematch||isBoss(id))el('.enemy').classList.toggle('enraged',m.enemy.hp<=m.enemy.maxHp/2)
+  if(rematch||isBoss(id))el('.enemy').classList.toggle('enraged',sign?m.enraged:m.enemy.hp<=m.enemy.maxHp/2)
 }
 // Serialize challenge records with claims in other tabs.
 async function saveChallenge(result:TrialRun|Rematch){
@@ -847,6 +868,10 @@ function frame(m:Match){
   const previousWinner=m.winner
   const events=m.step(commands)
   if(!practice&&!run&&!trial)m.judgeRound()
+  if(sign&&m.enraged&&shiftTick===undefined&&m.winner===null){
+    shiftTick=m.tick
+    sound.play(sign,true)
+  }
   if(!climax&&!practice&&!run&&m.winner===null&&((isBoss(id)&&m.enemy.hp<=m.enemy.maxHp*.50)||m.player.hp<=m.player.maxHp*.25||m.enemy.hp<=m.enemy.maxHp*.25)){
     climax=true
     music.scene('climax')
@@ -965,8 +990,9 @@ function paint(){
     return
   }
   if(match){
-    art.fight(match,profiles.current,stage,profiles.current.reduced||reduceMotion.matches)
-    hud(match)
+    const cue=sign?bossCue(match,sign,intro,shiftTick):undefined
+    art.fight(match,profiles.current,stage,profiles.current.reduced||reduceMotion.matches,cue)
+    hud(match,cue)
   } else art.menu(screen,id,screen==='roster'?{...profiles.current,hero:preview}:profiles.current,menuTime)
 }
 
