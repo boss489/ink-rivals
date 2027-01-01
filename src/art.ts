@@ -8,7 +8,7 @@ import {Effects} from './effects'
 import {heroes} from './roster'
 import {drawFighter,strikePoint} from './fighter'
 import {drawArena} from './arena'
-import {Match, MOVES} from './combat'
+import {Match, MOVES, moveData} from './combat'
 import {currentRound,rivals, skins, type Profile} from './progress'
 import type {Fighter,HitEvent} from './types'
 
@@ -309,7 +309,7 @@ export class Art {
       aerialWake(c,f,f.id?'#ff8469':accent,reduced)
       const rush=f.mode==='attack' && (f.move==='special'||f.move==='smash'||f.move==='rush'||f.move==='advancePalm'||f.move==='advanceKick'||f.move==='wheel'
         ||f.move==='soar'||f.move==='nova'||f.move==='eject'||f.move==='slide'||f.move==='meteor'||f.move==='signature'&&f.hero==='swift')
-        && Math.abs(f.frame-MOVES[f.move].startup)<6
+        && Math.abs(f.frame-moveData(f).startup)<6
       if(!reduced&&(f.mode==='dodge'||rush||f.mode==='attack'&&f.move==='dive'&&f.vy<0)){
         c.save()
         c.globalAlpha=.16

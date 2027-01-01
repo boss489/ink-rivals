@@ -1,9 +1,9 @@
 import {actIndex,isBoss} from './story'
-import {directionInfo,isThrow,directionThrow} from './direction'
+import {swiftKick,swiftKicks,heelHeight,directionInfo,isThrow,directionThrow} from './direction'
 // Feet, fist and torso keyframes are authored in fight-space units. Positive X
 // is always forward. The simulation owns facing, contact and all frame counts.
 import {armed,usesWeapon} from './weapons'
-import { MOVES,weaponStrike } from './combat'
+import { MOVES,moveData,weaponStrike } from './combat'
 import { heroes, arts, routeInfo, type Hero, type ArtId } from './roster'
 import type { Fighter, Gear, HitEvent, Move, Skin } from './types'
 
@@ -472,8 +472,69 @@ const normalForms:Partial<Record<Hero,Partial<Record<Base,Form>>>>={
   heavy:{load:{...leap,knee:[44,-126],ankle:[20,-162]},close:{...inside.heavy,ankle:[77,-124]},far:{...impact.heavy,knee:[62,-99],ankle:[108,-98],head:[-14,-118]},joint:'ankle',brush:[1.12,183,-21,24]}
  }
 }
+// Swift changes level before committing. The rear hand props up the sweep.
+// For the cartwheel both palms take the weight and the legs split overhead.
+const palmPlant=pose([-8,-52],[12,-46],[39,-51],[-50,-45],[-85,-22],[26,-38],[37,-7],
+  [-21,-34],[4,-8],[43,-28],[42,-8],.62)
+const cartwheel:Form={
+  load:pose([-6,-99],[-3,-57],[-29,-46],[-49,-108],[-88,-96],[7,-141],[30,-177],
+    [-26,-32],[-22,-8],[25,-33],[25,-8],.34),
+  close:pose([-13,-98],[-21,-56],[-48,-49],[-51,-122],[-78,-157],[4,-142],[42,-119],
+    [-39,-32],[-42,-8],[6,-32],[-4,-8],.29),
+  far:pose([24,-94],[-5,-57],[-32,-48],[-7,-129],[-32,-164],[61,-121],[108,-119],
+    [-32,-32],[-24,-8],[25,-36],[16,-8],.31),
+  joint:'ankle',brush:[1.14,126,-44,18]
+}
+const moonSweep:Form={
+  load:pose([-22,-32],[-56,-51],[-41,-75],[-44,-50],[-55,-7],[15,-54],[-7,-17],
+    [-84,-34],[-79,-8],[-21,-44],[4,-69],-.15,-9),
+  close:pose([-27,-24],[-58,-49],[-43,-72],[-55,-42],[-40,-7],[6,-48],[42,-22],
+    [-89,-37],[-79,-8],[-17,-40],[8,-66],-.1,-9),
+  far:pose([31,-23],[-7,-43],[3,-69],[2,-47],[-18,-7],[76,-29],[121,-22],
+    [-42,-34],[-58,-8],[28,-44],[51,-68],-.25,-9),
+  joint:'ankle',brush:[.06,147,-14,13]
+}
+
+function swiftMotion(f:Fighter,idle:Pose,distance:number,action:Form):Motion{
+  const high=action===cartwheel
+  const {startup,active,recovery,step,stepFrames}=high?swiftKicks.advanceKick:swiftKicks.retreatKick
+  const age=f.frame-startup
+  const stretch=clamp(((f.contact?.distance??distance)-67)/(f.reach-67))
+  const target=tween(action.close,action.far,stretch)
+  const swing=ease(1+age/(high?6:5))
+  const release=ease((age-active+1)/(high?10:8))
+  const reset=ease((age-active-7)/(recovery-7))
+  let load:Pose
+  if(high){
+    // Carry the trailing foot over the hips, then let the heel fall through
+    // the actual contact point. The victim's pushback cannot extend the leg.
+    load=tween(tween(idle,palmPlant,ease(f.frame/11)),action.load,ease((f.frame-13)/6))
+    const height=f.contact&&age===f.contact.late?f.contact.height:heelHeight(f.frame)
+    target.knee=offset(target.knee,3,(heelHeight(startup)-height)*.64)
+    target.ankle[1]=-height
+  }else load=tween(idle,action.load,ease(f.frame/5))
+  const pivot=high?palmPlant:moonSweep.load
+  const strike=tween(load,target,swing)
+  const p=tween(tween(strike,pivot,release),idle,reset)
+  if(high){
+    // Offset both palms by the remaining travel so they stay planted as
+    // the hips move past them. Unfold into a low landing before standing.
+    const travel=step*clamp(-age/stepFrames)
+    const brace=ease((f.frame-6)/5)*(1-release)
+    p.rearHand=between(p.rearHand,[target.rearHand[0]+travel,-10],brace)
+    p.hand=between(p.hand,[target.hand[0]+travel,-10],brace)
+    p.rearElbow=offset(p.rearElbow,0,-3*brace)
+  }else{
+    p.rearHand=between(p.rearHand,[-74,-10],ease(f.frame/5)*(1-reset))
+  }
+  const streak=swing*(1-ease((age-active+2)/5))
+  return {p,turn:0,speed:swing*(1-release),windup:0,streak}
+}
+
 function form(f:Fighter,hit=f.hitIndex):Form|undefined {
   const m=f.move
+  if(f.hero==='swift'&&m==='advanceKick')return cartwheel
+  if(f.hero==='swift'&&m==='retreatKick')return moonSweep
   if(m==='signature'&&f.hero==='crane'&&hit)return swiftMoonReverse
   if(armed(f.hero))return isThrow(m)?techniques[m]:undefined
   if(m==='heavy'&&f.hero==='swift'&&hit)return swiftMoonReverse
@@ -506,6 +567,7 @@ function swingFoot(from: Pose, to: Pose, p: Pose, t: number, fold=0): Point {
 const drive=(delta:number,span:number)=>ease(clamp(1+delta/span)**2.4)
 
 function extendedAttack(f:Fighter,action:Form,idle:Pose,distance:number,targetLow:boolean) {
+  if(action===cartwheel||action===moonSweep)return swiftMotion(f,idle,distance,action)
   const {startup,active,recovery}=MOVES[f.move]
   const tick=f.frame,m=f.move,end=startup+active
   const before=f.hitIndex>0?form(f,f.hitIndex-1):undefined
@@ -672,7 +734,7 @@ type Reaction=Pick<HitEvent,'move'|'counter'|'kind'>&{age:number}
 // Parry switches the attacking actor to stun before the renderer sees it.
 // Reconstruct only the contact keyframe, without rewinding combat state.
 function parried(f:Fighter):Fighter{
-  return {...f,mode:'attack',frame:MOVES[f.move].startup+(f.contact?.late??0),reach:f.reach}
+  return {...f,mode:'attack',frame:moveData(f).startup+(f.contact?.late??0),reach:f.reach}
 }
 
 // Only the skeleton absorbs the impulse. Vary the point of rotation between
@@ -1117,7 +1179,7 @@ function animation(f: Fighter, rival: number, time: number, distance: number, ta
       break
     }
   }
-  if (f.mode==='attack'&&!usesWeapon(f)&&f.move!=='grab'&&(f.move!=='counter'||f.armed)) {
+  if (f.mode==='attack'&&!usesWeapon(f)&&!swiftKick(f.hero,f.move)&&f.move!=='grab'&&(f.move!=='counter'||f.armed)) {
     // Store weight in the back leg, then let the shoulder carry past the
     // point of contact. The feet and striking limb stay on their own paths.
     const age=tick-MOVES[f.move].startup
@@ -1471,7 +1533,7 @@ function swipe(c: Ctx, p: Pose, a: Palette, f: Fighter, opacity: number, reduced
   const action=form(f)
   const [angle,length,bend,width] = action?.brush??strokes[m as Base]
   const [x,y]=tip(p,f)
-  const age = f.frame-MOVES[m].startup
+  const age = f.frame-moveData(f).startup
   const growth = clamp((age+4)/4)
   c.save()
   c.globalAlpha *= opacity*(reduced ? .63 : 1)*(1-.74*ease((age-1)/4))
@@ -1548,7 +1610,7 @@ function crescent(c:Ctx,a:Palette,x:number,y:number,r:number,angle:number,w:numb
 }
 
 function projection(c:Ctx,p:Pose,a:Palette,f:Fighter,alpha:number,reduced:boolean){
-  const m=f.move,t=f.frame-MOVES[m].startup
+  const m=f.move,t=f.frame-moveData(f).startup
   const ultimate=m==='special'
   const beam=m==='pierce'||ultimate&&f.hero==='reed'
   const pound=m==='quake'||ultimate&&f.hero==='titan'
@@ -1557,10 +1619,18 @@ function projection(c:Ctx,p:Pose,a:Palette,f:Fighter,alpha:number,reduced:boolea
   c.globalAlpha*=alpha*(reduced ? .65 : .93)
   const route=routeInfo(m)
   if(directionInfo(m)&&!isThrow(m)){
-    const origin=form(f)?.joint??'rearHand'
-    c.translate(...p[origin])
-    const angle=m==='advancePalm'?-.07:m==='advanceKick'?1.16:m==='retreatHook'?.08:-.52
-    c.rotate(angle)
+    const action=form(f)!
+    c.translate(...p[action.joint])
+    c.rotate(action.brush[0])
+    if(swiftKick(f.hero,m)){
+      // A short crescent follows the descending heel. Flatten the low arc
+      // along the floor so the ink never hides the supporting hand.
+      c.scale(.76,m==='retreatKick'?.32:.82)
+      crescent(c,a,-21,0,45,.03,8,.65)
+      if(!reduced)crescent(c,a,-33,0,60,.03,4,.7)
+      c.restore()
+      return
+    }
     const length=m==='retreatHook'?175:m==='advanceKick'||m==='retreatKick'?155:115
     for(let i=0;i<(reduced?1:3);i++){
       patch(c,i===0?a.glint:i===1?a.bright:a.shade,-length-i*16,-9-i*3,-23,-16-i*3,15,0,-26,12+i*4)

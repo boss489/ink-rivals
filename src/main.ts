@@ -7,7 +7,7 @@ import {GauntletRun,grantGauntletRecord,type GauntletMode} from './gauntlet'
 import {objectives,conditions} from './chronicle'
 import {actIndex,actStart,roundCount,isBoss,storyLength} from './story'
 import {armed,weaponLabel} from './weapons'
-import {horizontal} from './direction'
+import {horizontal,swiftKick} from './direction'
 import {destinations} from './boundary'
 import '@fontsource/anton/latin-400.css'
 import '@fontsource/barlow-condensed/latin-800.css'
@@ -711,18 +711,21 @@ function hud(m:Match){
     horizontal(f.face,input.held.has('left'),input.held.has('right')):'neutral'
   ui.dataset.facing=f.face===1?'right':'left'
   write('#facing-hint',f.face===1?'앞 →':'← 앞')
-  if(ui.dataset.stance!==stance||ui.dataset.link!==airLink||ui.dataset.direction!==dir){
+  const kick=f.mode==='attack'?swiftKick(f.hero,f.move):undefined
+  if(ui.dataset.stance!==stance||ui.dataset.link!==airLink||ui.dataset.direction!==dir||ui.dataset.kick!==kick?.name){
+    if(kick)ui.dataset.kick=kick.name
+    else if(ui.dataset.kick)delete ui.dataset.kick
     ui.dataset.direction=dir
     ui.dataset.link=airLink
     ui.dataset.stance=stance
-    const label=(move:Parameters<typeof weaponLabel>[1],fallback:string)=>weaponLabel(f.hero,move)??fallback
-    const [light,heavy]=airLink?[airLink==='airKick'?(armed(f.hero)?'연격':'장타'):airLink==='soar'?'고공타':'착지','찍기']:stance==='air'?[label('airKick','공중킥'),'급강하']:
+    const label=(move:Parameters<typeof weaponLabel>[1],fallback:string)=>swiftKick(f.hero,move)?.name??weaponLabel(f.hero,move)??fallback
+    const [light,heavy]=kick?['약',kick.name]:airLink?[airLink==='airKick'?(armed(f.hero)?'연격':'장타'):airLink==='soar'?'고공타':'착지','찍기']:stance==='air'?[label('airKick','공중킥'),'급강하']:
       stance==='low'?['쓸기',label('uppercut','어퍼')]:dir==='forward'?[label('advancePalm','돌진장'),label('advanceKick','쇄풍각')]:
       dir==='back'?[label('retreatHook','백스핀'),label('retreatKick','회신각')]:['약','강']
     for(const [button,text] of [['light',light],['heavy',heavy]]){
       const pad=el('.pad.'+button)
       pad.querySelector('span')!.textContent=text
-      pad.setAttribute('aria-label',stance==='standing'&&dir==='neutral'?text+'공격':text==='어퍼'?'어퍼컷':text==='쇄풍각'?'쇄풍각 · 중단 내려차기':text)
+      pad.setAttribute('aria-label',kick&&button==='heavy'?kick.name:stance==='standing'&&dir==='neutral'?text+'공격':text==='어퍼'?'어퍼컷':text==='쇄풍각'?'쇄풍각 · 중단 내려차기':text)
     }
   }
   const slot=input.held.has('down')?1:0

@@ -1,3 +1,6 @@
+import type {Hero} from './roster'
+import type {Move} from './types'
+
 // Directions are relative to the rival, not absolute screen arrows. Shared
 // labels drive the combat decoder, live pad captions and move list.
 export type DirectionMove='advancePalm'|'advanceKick'|'retreatHook'|'retreatKick'|'pushThrow'|'reverseThrow'|'tripThrow'
@@ -16,4 +19,19 @@ export const directionThrow=(move:string)=>isThrow(move)&&move!=='grab'&&move!==
 export function horizontal(face:1|-1,left:boolean,right:boolean){
   const dir=Number(right)-Number(left)
   return dir===0?'neutral':dir===face?'forward':'back'
+}
+
+// Both kicks retain their directional slots for missions and rematch goals.
+// Reach here is the final centre-to-centre distance, including Swift's build.
+export const swiftKicks={
+  advanceKick:{name:'제비돌기',level:'overhead',startup:25,active:5,recovery:30,reach:133,damage:18,push:42,stun:25,pressure:52,step:46,stepFrames:10},
+  retreatKick:{name:'달쓸기',level:'low',startup:15,active:4,recovery:29,reach:146,damage:13,push:26,stun:21,pressure:36,step:-22,stepFrames:5}
+} as const
+export function swiftKick(hero:Hero,move:Move){
+  return hero==='swift'&&(move==='advanceKick'||move==='retreatKick')?swiftKicks[move]:undefined
+}
+// The heel descends through the guard. A crouching target is reached later.
+export function heelHeight(frame:number){
+  const {startup,active}=swiftKicks.advanceKick
+  return 119-15*Math.max(0,Math.min(active-1,frame-startup))
 }

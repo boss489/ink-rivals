@@ -9,7 +9,7 @@ type Style={
 export const heroes:Record<Hero,Style>={
   ink:{name:'묵영',role:'균형',speed:1,reach:0,hp:100,cost:0,color:'#47ffda',
     unique:'어깨 밀기 · 약으로 잇기',ultimate:'흑류 돌진',throwName:'업어치기'},
-  swift:{name:'비연',role:'속공',speed:1.2,reach:-6,hp:91,cost:0,color:'#ff8ec9',
+  swift:{name:'비연',role:'회피 속공',speed:1.2,reach:-6,hp:91,cost:0,color:'#ff8ec9',
     unique:'쌍연각 · 연속 두 타',ultimate:'섬광 삼연권',throwName:'회전 던지기'},
   titan:{name:'석갑',role:'잡기',speed:.84,reach:2,hp:114,cost:120,color:'#ffad55',
     unique:'망치권 · 경직 저항',ultimate:'철벽 분쇄',throwName:'바닥 메치기'},

@@ -5,7 +5,7 @@ import {gauntletRules,type GauntletRun} from './gauntlet'
 import {conditions,objectives,letters,powers} from './chronicle'
 import {acts,actStart,actIndex,isBoss,storyLength} from './story'
 import {armed,weaponLabel} from './weapons'
-import {directionalMoves} from './direction'
+import {directionalMoves,swiftKick} from './direction'
 import {heroes,heroIds,arts,type Hero,type ArtId} from './roster'
 import {missions} from './missions'
 import {icon} from './icons'
@@ -213,20 +213,20 @@ export function guide(paused:boolean,controls:Controls,pattern:string,fromPracti
 }
 
 export function directionGuide(hero:Hero='ink'){
-  const weapon=armed(hero)
-  const cell=(id:keyof typeof directionalMoves,detail:string)=>'<b>'+(weaponLabel(hero,id)??directionalMoves[id].name)+'</b><small>'+detail+'</small>'
+  const weapon=armed(hero),swift=hero==='swift'
+  const cell=(id:keyof typeof directionalMoves,detail:string)=>'<b>'+(swiftKick(hero,id)?.name??weaponLabel(hero,id)??directionalMoves[id].name)+'</b><small>'+detail+'</small>'
   return title('MOVE LIST','방향 기술표')+`
     ${btn('guide-basic','기본 조작','guide-tab')}
-    <p class="direction-lead">앞은 상대 쪽, 뒤는 상대 반대쪽. ${weapon?heroes[hero].name+'는 장착 기술도 '+heroes[hero].role+'로 공격합니다.':'방향을 누른 채 공격·잡기.'}</p>
+    <p class="direction-lead">앞은 상대 쪽, 뒤는 상대 반대쪽. ${swift?'비연은 뒤+강으로 잽을 피하며 발목을 쓸어요.':weapon?heroes[hero].name+'는 장착 기술도 '+heroes[hero].role+'로 공격합니다.':'방향을 누른 채 공격·잡기.'}</p>
     <div class="direction-table" role="table" aria-label="방향 기술표">
       <div role="row" class="head"><span>방향</span><span>약</span><span>강</span><span>잡기</span></div>
       <div role="row"><b>중립</b><span>기본 연타</span><span>강 공격</span><span>고유 잡기</span></div>
-      <div role="row"><b>앞</b><span>${cell('advancePalm','파고들기')}</span><span>${cell('advanceKick',weapon?'중단 공격':'중단 내려차기')}</span><span>${cell('pushThrow','거리 벌리기')}</span></div>
-      <div role="row"><b>뒤</b><span>${cell('retreatHook',weapon?'후퇴 후 반격':'회전 백핸드')}</span><span>${cell('retreatKick',weapon?'거리 벌리기':'긴 반격 차기')}</span><span>${cell('reverseThrow','위치 교대')}</span></div>
+      <div role="row"><b>앞</b><span>${cell('advancePalm','파고들기')}</span><span>${cell('advanceKick',swift?'늦은 중단 찍기':weapon?'중단 공격':'중단 내려차기')}</span><span>${cell('pushThrow','거리 벌리기')}</span></div>
+      <div role="row"><b>뒤</b><span>${cell('retreatHook',weapon?'후퇴 후 반격':'회전 백핸드')}</span><span>${cell('retreatKick',swift?'후퇴 후 하단':weapon?'거리 벌리기':'긴 반격 차기')}</span><span>${cell('reverseThrow','위치 교대')}</span></div>
       <div role="row"><b>↓</b><span>쓸기</span><span>${weaponLabel(hero,'uppercut')??'어퍼컷'}</span><span>${cell('tripThrow','긴 다운')}</span></div>
       <div role="row"><b>↑</b><span>${weaponLabel(hero,'airKick')??'공중 타격'}</span><span>급강하</span><span>바위만 공중잡기<small>그 외 사용 불가</small></span></div>
     </div>
-    <p class="direction-foot">바위는 상대와 나란히 뛴 뒤 잡기. 잡히면 즉시 잡기로 풀기 · 중단은 서서 가드 · ↓+기술 B</p>`
+    <p class="direction-foot">${swift?'제비돌기는 서서 막고, 달쓸기는 앉아 막거나 점프로 피하세요. 두 기술 모두 빗나가면 빈틈이 큽니다.':'바위는 상대와 나란히 뛴 뒤 잡기. 잡히면 즉시 잡기로 풀기 · 중단은 서서 가드 · ↓+기술 B'}</p>`
 }
 
 export function practiceSetup(p:Profile,pattern:string,stage:string,fromPause=false) {
