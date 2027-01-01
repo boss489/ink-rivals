@@ -30,12 +30,13 @@ function bounty(m:Mission){
 export function roster(p:Profile,focus:Hero){
   const h=heroes[focus], owns=p.ownedHeroes.includes(focus), current=p.hero===focus
   const earn=missions.find(m=>m.unlock===focus)
+  const detail=focus==='ink'?'긴 돌진':focus==='swift'?'첫 타 적중 시 3연타':focus==='titan'?'중단 내려찍기':''
   return head(p,'격투가')+`<article class="lineup lab" style="--hue:${h.color}">
     <nav class="portraits">${heroIds.map(id=>btn('see-'+id,(id===p.hero?icon('check'):p.ownedHeroes.includes(id)?'':icon('lock'))+heroes[id].name,focus===id?'active':'')).join('')}</nav>
     <div class="hero-info">
       <div class="hero-name"><h2>${h.name}</h2><strong>${h.role}</strong></div>
       <div class="attributes"><span>체력 <b>${h.hp}</b></span><span>속도 <b>${Math.round(h.speed*100)}%</b></span><span>약 사거리 <b>${normalStyle(focus,'jab')?.reach??110+h.reach}</b></span></div>
-      <p class="style-note"><b>약 3타</b>${styleGuide[focus].combo}</p><p class="style-note"><b>강</b>${styleGuide[focus].heavy} · ${styleGuide[focus].tradeoff}</p><p><b>약 → 강</b>${h.unique}${focus==='swift'?' · 앞강 중단 / 뒤강 하단':focus==='staff'?' · 앞강 중단 / 뒤강 상단':''}</p><p><b>잡기</b>${h.throwName}<b>필살</b>${h.ultimate}</p>
+      <p class="style-note"><b>약 3타</b>${styleGuide[focus].combo}</p><p class="style-note"><b>강</b>${styleGuide[focus].heavy} · ${styleGuide[focus].tradeoff}</p><p><b>약 → 강</b>${h.unique}${focus==='swift'?' · 앞강 중단 / 뒤강 하단':focus==='staff'?' · 앞강 중단 / 뒤강 상단':''}</p><p class="style-note"><b>잡기</b>${h.throwName}<b>필살</b>${h.ultimate}${detail?' · '+detail:''}</p>
     </div>
     <div class="choices">${btn('handbook',icon('book')+'콤보 수첩','learn')}
     ${!owns&&earn?btn('find-'+earn.id,'미션으로 해금'+icon('arrow')):''}

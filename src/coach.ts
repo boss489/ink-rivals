@@ -1,7 +1,7 @@
 import {armed,staffHeavy,weaponLabel} from './weapons'
 import {directionInfo,isThrow,swiftKick,swiftKicks} from './direction'
 import type {Match} from './combat'
-import {MOVES,THROW_ESCAPE_TICKS} from './combat'
+import {moveData,MOVES,THROW_ESCAPE_TICKS} from './combat'
 import type {HitEvent} from './types'
 import {heroes,arts,routeInfo,airRoute,type ArtId} from './roster'
 
@@ -76,8 +76,14 @@ export class Coach {
         else if(event.move==='airKick'||event.move==='dive')tell(p.combo>1&&event.move==='airKick'?'공중 연계 성공! 약 → 강으로 찍기':'공중 타격 성공! 착지할 때 가드를 준비하세요.')
         else if(event.move==='sweep')tell('하단 적중! 약 → 약 또는 강을 누르세요.')
         else if(event.move==='special'){
-          this.launched=true
-          tell('필살 적중! 기 버튼을 길게 눌러 충전하세요.')
+          if(event.armor)tell('경직을 버텼어요. 반격에 주의하세요.')
+          else {
+            this.launched=true
+            tell(event.superHero==='swift'?'섬광 삼연권 · '+((event.phase??0)+1)+'/3타 적중':
+              event.superHero==='ink'?'흑류 돌진 적중! 멀리서도 파고들어요.':
+              event.superHero==='titan'?'철벽 분쇄 적중! 앉은 가드도 뚫어요.':
+              '필살 적중! 기 버튼을 길게 눌러 충전하세요.')
+          }
         } else if(event.move==='flurry')tell('연타권 적중!')
         else if(p.combo>=3){
           this.linked=true
@@ -90,7 +96,9 @@ export class Coach {
         else if(event.move==='jab')tell('약으로 잇거나 강으로 고유기를 쓰세요.',34)
       }
       if(!hero&&event.kind==='guard'){
-        if(staff)tell('서서 막았어요 · ↓+약으로 발목을 노리세요')
+        if(event.move==='special'&&(p.hero==='ink'||p.hero==='swift'||p.hero==='titan'))tell(p.hero==='swift'?'첫 타가 막혀서 연타가 끊겼어요.':
+          p.hero==='titan'?'서서 막았어요. 앉은 가드를 노리세요.':'막혔어요. 약 → 약 적중 후 필살!')
+        else if(staff)tell('서서 막았어요 · ↓+약으로 발목을 노리세요')
         else if(kick)tell(kick.level==='low'?'앉아 막았어요 · 앞+강으로 내려찍으세요':'서서 막았어요 · 뒤+강으로 발목을 노리세요')
         else tell('강공격 두 번으로 가드를 깨 보세요.')
       }
@@ -114,7 +122,7 @@ export class Coach {
     if(tick<this.until&&p.mode==='attack'&&p.move==='retreatKick'&&p.hero==='swift'&&p.frame>=swiftKicks.retreatKick.startup)return this.feedback
     if(e.height>15&&e.mode!=='hurt')return '서서 막거나 ↓ + 강으로 받아치세요.'
     if(p.mode==='guard'&&p.low)return '하단 방어 중 · 공중 타격은 서서 방어'
-    if(p.mode==='attack'&&p.move==='special'&&p.frame<MOVES.special.startup)return '필살기 · '+heroes[p.hero].ultimate
+    if(p.mode==='attack'&&p.move==='special'&&!p.hitIndex&&p.frame<moveData(p).startup)return '필살기 · '+heroes[p.hero].ultimate
     if(p.mode==='crouch')return '↓ + 약은 쓸기, ↓ + 강은 '+(weaponLabel(p.hero,'uppercut')??'어퍼컷')
     if(tick<this.until)return this.feedback
     if(p.height>0&&p.mode==='jump')return airHint

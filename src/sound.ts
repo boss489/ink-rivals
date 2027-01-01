@@ -248,7 +248,7 @@ function strike(v:Voice,big:boolean,m:Move|undefined,hero:Hero|undefined,counter
   const actual=meta.damage===undefined||meta.armor?1:Math.max(.86,Math.min(1.10,.94+meta.damage*.005))
   const weight=(profile==='armor'?.91:heavy||finalAir?1.48:kick?1.17:profile==='cross'?1.26:1.08)*(1+chain*.017)*actual
   const quickSuper=m==='special'&&hero==='swift'&&phase<2
-  const material=meta.armor||kick||throwing(m)?undefined:quickSuper?'punch':superHit?'super':
+  const material=meta.armor||kick||throwing(m)?undefined:quickSuper?'punch':m==='special'&&hero==='titan'?'slam':superHit?'super':
     counter||m==='counter'?'counter':profile==='slam'?'slam':heavy?'thud':'punch'
   v.contact(profile,weight,identity+phase*.027+(counter?.045:0),material)
   if(meta.armor){

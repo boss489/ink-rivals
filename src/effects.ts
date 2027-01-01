@@ -1,7 +1,8 @@
+import {superBeat,supers} from './supers'
 import {isThrow} from './direction'
 import {force,kick,type Contact as Burst} from './impact'
-import {MOVES} from './combat'
-import {arts,type Hero} from './roster'
+import {moveData} from './combat'
+import {arts,heroes,type Hero} from './roster'
 import type {Fighter,HitEvent,Move} from './types'
 
 type Pen=CanvasRenderingContext2D
@@ -306,7 +307,7 @@ function impact(c:Pen,e:Burst,accent:string,reduced:boolean,hero:Hero,behind=fal
   const block=e.kind==='guard'||e.kind==='parry'||e.kind==='tech'
   const power=force(e)
   const strong=power>=5
-  if(behind&&(block||!strong||e.weapon&&!e.finish&&power<8))return
+  if(behind&&(e.superHero||block||!strong||e.weapon&&!e.finish&&power<8))return
   const counter=e.counter||e.kind==='break'||e.move==='counter'
   const tint=e.finish?'#ff522d':counter?'#ff582b':wall?'#ffdc83':move.tint
   const color=counter?'#ffed65':accent
@@ -417,19 +418,92 @@ function impact(c:Pen,e:Burst,accent:string,reduced:boolean,hero:Hero,behind=fal
   }
   c.restore()
 }
+// Painted behind both fighters, anchored at the sampled fist. The floor
+// remains y=0 even for a delayed hit on a crouching or falling opponent.
+function superMark(c:Pen,b:Burst){
+  const hero=b.superHero!,t=b.age
+  const color=b.target?heroes[hero].color:'#ff745c'
+  const spread=Math.sqrt(t+1)
+  c.save()
+  c.translate(b.x,b.y)
+  c.scale(b.dir??1,1)
+  c.globalAlpha=mix((26-t)/12)
+  c.fillStyle='#130d27a6'
+  c.fillRect(-1200,-660,2400,1320)
+  if(hero==='ink'){
+    // A long unfurling wake, broken into dry brush tips and ink beads.
+    c.rotate(-.06)
+    for(const side of [-1,1]){
+      c.save()
+      c.scale(side,1)
+      for(let i=-2;i<=2;i++){
+        const length=(side<0?345:192)+spread*29-27*Math.abs(i)
+        const curve=i*(39+6*spread)
+        slash(c,ink,length,59,curve)
+        slash(c,color,length*.91,18,curve*.98)
+        slash(c,ivory,length*.86,5,curve)
+        for(let j=0;j<4;j++){
+          c.fillStyle=j%2?color:ink
+          c.beginPath()
+          c.ellipse(length*.8+j*26,curve+i*j*4,14-j*2,5-j,i*.18,0,TAU)
+          c.fill()
+        }
+      }
+      c.restore()
+    }
+  }else if(hero==='swift'){
+    // Each punch adds a blade of light, crossing at the last contact.
+    for(let i=0;i<=(b.phase??0);i++){
+      c.save()
+      c.rotate(supers.swift[i].angle)
+      for(const side of [-1,1]){
+        c.scale(-1,-1)
+        const length=(i===2?395:251)+spread*21
+        slash(c,ink,length,56,side*22)
+        slash(c,color,length,36,side*22)
+        slash(c,ivory,length*.97,10,side*21)
+        ray(c,color,22,29,length*.73,side*35,3)
+      }
+      c.restore()
+    }
+  }else{
+    // The blow drives a vertical fissure into the boards; splinters
+    // spring upward from either side and fall under their own weight.
+    c.translate(0,-b.y)
+    for(const side of [-1,1]){
+      c.save()
+      c.scale(side,1)
+      for(let i=0;i<6;i++){
+        const x=36+i*34+spread*8
+        const y=-max(0,(i*37%73+35)*spread*.61-t*t*.36)
+        ray(c,ink,x,y,18+i*6,-46,16)
+        ray(c,color,x,y,17+i*6,-43,7)
+        ray(c,ivory,x,y,11+i*4,-30,2)
+      }
+      slash(c,color,194+spread*45,24,-4)
+      c.rotate(-1.39)
+      slash(c,ink,420,106,22)
+      slash(c,color,385,53,28)
+      slash(c,ivory,331,15,28)
+      c.restore()
+    }
+  }
+  c.restore()
+}
 export class Effects {
   private bursts:Burst[]=[]
   private crater?:Burst
   private ready?:Burst
   private origin=0
   private impulse?:Burst
+  private superImpact?:Burst
   private now=0
 
   reset(){
     this.bursts=[]
     this.crater=this.ready=undefined
     this.origin=0
-    this.impulse=undefined
+    this.impulse=this.superImpact=undefined
     this.now=0
   }
   // Existing marks are in local fight-space. Rebase them once when the
@@ -473,6 +547,7 @@ export class Effects {
     if(this.bursts.length>=9)this.bursts.shift()
     this.bursts.push(b)
     if(force(b))this.impulse=b
+    if(b.superHero)this.superImpact=b
   }
   reaction(id:0|1){
     for(let i=this.bursts.length-1;i>=0;i--){
@@ -487,7 +562,48 @@ export class Effects {
     for(const b of this.bursts)b.age++
     while(this.bursts.length&&this.bursts[0].age>=32)this.bursts.shift()
     if(this.impulse&&this.impulse.age>=17)this.impulse=undefined
+    if(this.superImpact&&this.superImpact.age>=26)this.superImpact=undefined
     this.now++
+  }
+  // Camera, lettering and marks share the age of a real contact. They
+  // decay through hitstop without another clock or a combat callback.
+  focus(reduced:boolean){
+    const b=this.superImpact
+    if(!b?.superHero||reduced)return 1
+    const {stop}=supers[b.superHero][b.phase??0]
+    return 1+min(.14,stop*.012)*mix((b.age+1)/4)*mix((stop+11-b.age)/11)**2
+  }
+  superTitle(c:Pen,h:number){
+    const b=this.superImpact
+    if(!b?.superHero)return
+    const style=heroes[b.superHero],beats=supers[b.superHero]
+    const tint=b.target?style.color:'#ff745c'
+    c.save()
+    c.globalAlpha=mix((26-b.age)/9)
+    c.translate(787,h*.401)
+    c.rotate(-.065)
+    c.transform(1,0,-.14,1,0,0)
+    c.fillStyle=ink
+    c.beginPath()
+    c.moveTo(-124,-19)
+    c.lineTo(140,-26)
+    c.lineTo(116,-16)
+    c.lineTo(133,-16)
+    c.lineTo(111,17)
+    c.lineTo(-135,25)
+    c.lineTo(-115,12)
+    c.closePath()
+    c.fill()
+    ray(c,tint,-136,24,254,-6,5)
+    c.font='900 28px Pretendard,sans-serif'
+    c.textAlign='center'
+    c.fillStyle=ivory
+    c.fillText(style.ultimate,-2,9)
+    for(let i=0;i<beats.length;i++){
+      c.fillStyle=i<=(b.phase??0)?tint:ink
+      c.fillRect(-110+i*26,-31,22,8)
+    }
+    c.restore()
   }
   offset(c:Pen,h:number,hero:Hero,top:number){
     if(!this.impulse)return top
@@ -502,8 +618,8 @@ export class Effects {
   // the action. They stop before the central silhouettes and the HUD.
   rush(c:Pen,h:number,actors:Fighter[]){
     const finish=this.bursts.some(e=>e.finish&&e.age<16)
-    const source=actors.find(f=>f.mode==='attack'&&(f.move==='special'||f.move==='nova'||f.move==='smash')
-      &&Math.abs(f.frame-MOVES[f.move].startup)<12)
+    const source=actors.find(f=>f.mode==='attack'&&!superBeat(f)&&(f.move==='special'||f.move==='nova'||f.move==='smash')
+      &&Math.abs(f.frame-moveData(f).startup)<12)
     if(!finish&&!source)return
     c.save()
     c.translate(480,h*.5)
@@ -524,9 +640,9 @@ export class Effects {
     if(f.mode==='charge')return gather(c,f,accent,reduced)
     if(!reduced&&f.high&&f.height>0)slipstream(c,f,accent)
     if(f.mode!=='attack'||(f.move!=='special'&&f.move!=='nova'&&f.move!=='smash'))return
-    const t=f.frame-MOVES[f.move].startup
+    const t=f.frame-moveData(f).startup
     if(t>12)return
-    const power=t<0?(f.frame+1)/MOVES[f.move].startup:1-t/13
+    const power=t<0?(f.frame+1)/moveData(f).startup:1-t/13
     c.save()
     c.translate(f.x,-f.height-83)
     c.scale(f.face,1)
@@ -557,7 +673,7 @@ export class Effects {
         ray(c,i%2?accent:ivory,cos(a)*d,sin(a)*d*.62,-cos(a)*28,-sin(a)*19,2)
       }
     }else{
-      if(f.move==='special')c.rotate(specialAngle[f.hero])
+      if(f.move==='special')c.rotate(superBeat(f)?.angle??specialAngle[f.hero])
       else if(f.move==='nova')c.rotate(1.19)
       for(let i=0;i<(reduced?5:18);i++){
         const y=(i*37)%115-57
@@ -571,6 +687,7 @@ export class Effects {
     c.restore()
   }
   backdrop(c:Pen,playerColor:string,hero:Hero){
+    if(this.superImpact)superMark(c,this.superImpact)
     if(this.crater)rupture(c,this.crater,this.crater.target?playerColor:'#ff583e',false)
     if(this.ready){
       const t=this.ready.age

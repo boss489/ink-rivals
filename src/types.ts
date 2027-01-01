@@ -35,6 +35,7 @@ export interface Fighter {
   readonly reach: number
 }
 export type HitEvent = {
+  superHero?:import('./supers').SuperHero // clean contact only, including a finishing blow
   weapon?:'staff'|'blade'
   angle?:number
   kind: 'swing'|'jump'|'land'|'hit'|'guard'|'parry'|'dodge'|'whiff'|'special'|'ko'|'break'|'cast'|'tech'|'catch'|'charge'|'full'|'crash'|'wall'|'breach'

@@ -223,9 +223,9 @@ export class Art {
     this.fx.emit(event)
   }
   advance(){this.fx.advance()}
-  fight(match:Match,p:Profile,stage=rivals[match.options.rival].stage){
+  fight(match:Match,p:Profile,stage=rivals[match.options.rival].stage,reduced=p.reduced){
     const {player,enemy}=match, c=this.c,h=this.height,floor=h*.74
-    const t=match.tick/60, reduced=p.reduced
+    const t=match.tick/60
     const gap=Math.abs(enemy.x-player.x)
     const leftActor=player.x<=enemy.x?player:enemy,rightActor=leftActor===player?enemy:player
     const actors=[player,enemy]
@@ -259,7 +259,7 @@ export class Art {
     const fit=(right-this.leftPad)/(gap+leftMargin+rightMargin)
     const desired=Math.min(1.4,h/375,fit,high?h/452:reduced||altitude>0?h/486:Infinity)
     this.zoom+=(desired-this.zoom)*(desired<this.zoom ? .14 : .075)
-    const scale=Math.min(this.zoom,limit,fit)
+    const scale=Math.min(this.zoom*this.fx.focus(reduced),limit,fit)
     const bias=Math.min(1,Math.max(0,(gap-110)/170))*(this.leftPad+this.rightPad-960)/2
     this.camera+=((player.x+enemy.x)/2-bias/scale-this.camera)*.10
     const leftLimit=leftActor.x-leftMargin+(480-this.leftPad)/scale
@@ -307,7 +307,7 @@ export class Art {
       c.restore()
       this.fx.charge(c,f,f.id?'#ff513e':accent,reduced)
       aerialWake(c,f,f.id?'#ff8469':accent,reduced)
-      const rush=f.mode==='attack' && (f.move==='special'||f.move==='smash'||f.move==='rush'||f.move==='advancePalm'||f.move==='advanceKick'||f.move==='wheel'
+      const rush=f.mode==='attack' && (f.move==='special'&&f.hero!=='titan'||f.move==='smash'||f.move==='rush'||f.move==='advancePalm'||f.move==='advanceKick'||f.move==='wheel'
         ||f.move==='soar'||f.move==='nova'||f.move==='eject'||f.move==='slide'||f.move==='meteor'||f.move==='signature'&&f.hero==='swift')
         && Math.abs(f.frame-moveData(f).startup)<6
       if(!reduced&&(f.mode==='dodge'||rush||f.mode==='attack'&&f.move==='dive'&&f.vy<0)){
@@ -323,6 +323,7 @@ export class Art {
     this.fx.draw(c,accent,reduced,player.hero)
     this.fx.labels(c,player,enemy,(h*.194+24-g)/scale)
     c.restore()
+    this.fx.superTitle(c,h)
     if(enemy.mode==='attack' && enemy.move==='smash' && enemy.frame<MOVES.smash.startup){
       const k=enemy.frame/MOVES.smash.startup
       c.save()

@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {kick,force,type Contact} from '../src/impact'
-import {Match,MOVES} from '../src/combat'
+import {Match,moveData} from '../src/combat'
 import {Effects} from '../src/effects'
 import {strikePoint} from '../src/fighter'
 import {heroIds} from '../src/roster'
@@ -50,7 +50,7 @@ test('anchoring uses the actual limb and preserves the actor for all five builds
       const a=m.player,d=m.enemy
       a.enter('attack')
       a.move=move
-      a.frame=MOVES[move].startup
+      a.frame=moveData(a).startup
       const before=JSON.stringify(a)
       const tip=strikePoint(a,d,0,0)
       assert.equal(JSON.stringify(a),before)

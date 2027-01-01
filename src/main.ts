@@ -958,7 +958,7 @@ function paint(){
     return
   }
   if(match){
-    art.fight(match,profiles.current,stage)
+    art.fight(match,profiles.current,stage,profiles.current.reduced||reduceMotion.matches)
     hud(match)
   } else art.menu(screen,id,screen==='roster'?{...profiles.current,hero:preview}:profiles.current,menuTime)
 }

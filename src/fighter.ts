@@ -1,3 +1,4 @@
+import {superBeat,superHeight,supers} from './supers'
 import {actIndex,isBoss} from './story'
 import {swiftKick,swiftKicks,heelHeight,directionInfo,isThrow,directionThrow} from './direction'
 // Feet, fist and torso keyframes are authored in fight-space units. Positive X
@@ -258,10 +259,14 @@ const hookBurst:Form={
 }
 const flurry=[jabBurst,bodyBurst,hookBurst]
 const flash:Form[]=[
-  {...bodyBurst,load:chamber.special,brush:[.18,189,-44,19]},
-  {...jabBurst,load:chamber.kick,brush:[-.31,193,-65,20]},
-  {load:chamber.uppercut,close:inside.special,far:{...impact.special,rearHand:[105,-101]},
-    joint:'rearHand',brush:[-.07,242,4,27]}
+  // Sink into the ribs, spring up with the other hand, then drive through.
+  {load:{...chamber.cross,hand:[32,-117]},close:{...inside.cross,rearHand:[53,-68]},
+    far:{...lunge,rearHand:[99,-68],rearElbow:[69,-86]},joint:'rearHand',brush:[.38,151,-46,14]},
+  {load:{...chamber.uppercut,hand:[25,-55]},close:{...inside.jab,hand:[51,-109],elbow:[30,-79]},
+    far:{...impact.uppercut,hand:[103,-109],elbow:[78,-81],rearElbow:[-4,-72],rearHand:[12,-102]},
+    joint:'hand',brush:[-.75,165,-56,16]},
+  {load:{...chamber.kick,rearHand:[-18,-76]},close:inside.special,
+    far:{...impact.special,rearHand:[116,-90]},joint:'rearHand',brush:[-.03,242,4,27]}
 ]
 const brace=pose([-3,-41],[28,-74],[44,-99],[-34,-20],[-65,-7],[42,-46],[53,-7],
   [59,-61],[71,-91],[51,-78],[76,-73],.5)
@@ -295,6 +300,13 @@ const signatures:Record<Exclude<Hero,'staff'|'blade'>,Form>={
 }
 const secondKick:Form={load:chamber.heavy,close:inside.heavy,far:{...impact.heavy,ankle:[99,-109]},joint:'ankle',brush:[-.26,163,61,18]}
 const finishers:Partial<Record<Hero,Form>>={
+  ink:{
+    load:pose([-23,-32],[8,-58],[26,-79],[-46,-16],[-76,-7],[21,-44],[38,-7],
+      [-27,-46],[-57,-62],[36,-53],[52,-83],.45,14),
+    close:{...inside.special,rearElbow:[27,-64],rearHand:[52,-80],hand:[-56,-80]},
+    far:{...lunge,rearHand:[125,-80],rearElbow:[87,-82],hand:[-30,-95]},
+    joint:'rearHand',brush:[-.06,245,9,27]
+  },
   crane:{load:headKick,close:inside.heavy,far:{...impact.heavy,hip:[37,-82],knee:[89,-103],ankle:[143,-107]},joint:'ankle',brush:[.79,234,81,27]},
   lock:{load:roll,close:brace,far:{...brace,elbow:[87,-85],hand:[71,-103]},joint:'elbow',brush:[-.15,184,13,39]},
   titan:{
@@ -542,7 +554,6 @@ function form(f:Fighter,hit=f.hitIndex):Form|undefined {
   if(normal)return normal
   if(m==='signature')return f.hero==='swift'&&hit?secondKick:signatures[f.hero]
   if(m==='special'){
-    if(f.hero==='ink')return
     return f.hero==='swift'?flash[hit]:finishers[f.hero]
   }
   if(m==='airTrio')return airTrioForms[Math.min(hit,2)]
@@ -568,7 +579,8 @@ const drive=(delta:number,span:number)=>ease(clamp(1+delta/span)**2.4)
 
 function extendedAttack(f:Fighter,action:Form,idle:Pose,distance:number,targetLow:boolean) {
   if(action===cartwheel||action===moonSweep)return swiftMotion(f,idle,distance,action)
-  const {startup,active,recovery}=MOVES[f.move]
+  const {startup,active,recovery}=moveData(f)
+  const beat=superBeat(f)
   const tick=f.frame,m=f.move,end=startup+active
   const before=f.hitIndex>0?form(f,f.hitIndex-1):undefined
   const waiting=m==='counter'&&!f.armed
@@ -578,12 +590,12 @@ function extendedAttack(f:Fighter,action:Form,idle:Pose,distance:number,targetLo
   const delta=tick-startup
   const swing=waiting?0:drive(delta,before?3:jump?7:m==='heel'||m==='quake'?6:4)
   const release=ease((tick-end)/(recovery*(air ? .88 : .72)))
-  const stretch=clamp((distance-67)/(f.reach-67))
+  const stretch=clamp(((beat&&f.contact?f.contact.distance:distance)-67)/(f.reach-67))
   const contact=(v:Form)=>tween(v.close,v.far,stretch)
   const rest=air?flight(f):idle
   const low=m==='lowHook'||m==='heel'
   const origin=before?contact(before):low?crouch:rest
-  const coil=before?ease((delta+6)/3):ease((tick+1)/(startup*.57))
+  const coil=before?beat?ease(tick/(startup-2)):ease((delta+6)/3):ease((tick+1)/(startup*.57))
   const spin=m==='retreatHook'
   // Backspin windup turns the head/mask through the reverse side, coils
   // the striking elbow across the body and then unfurls into a backhand.
@@ -591,17 +603,25 @@ function extendedAttack(f:Fighter,action:Form,idle:Pose,distance:number,targetLo
   const spinTurn=sin(PI*clamp((tick+1)/startup))
   const turn=spin?spinTurn:turnKick?sin(PI*coil):0
   const backSpin=pose([-22,-69],[-41,-100],[-45,-130],[-19,-36],[-8,-7],[-55,-38],[-72,-11],[-12,-109],[-66,-93],[-42,-86],[-9,-66],-.27,-15)
-  const load=tween(tween(origin,action.load,coil),spin?backSpin:pivot,turn)
+  let load=tween(tween(origin,action.load,coil),spin?backSpin:pivot,turn)
+  if(beat&&f.hero==='titan'){
+    // Plant both feet in a squat before raising the joined fists.
+    load=tween(tween(idle,brace,ease(tick/6)),lift,ease((tick-6)/10))
+  }
   const target=contact(action)
   const rise=ease((delta+1)/active)
   if(m==='special'&&f.hero==='titan'){
-    // Pass through the torso on the first active frame. The follow-through
-    // hits the floor only after contact, as the opponent starts to fall.
-    const height=ease(delta/4)
+    const drop=clamp(delta/active)
     const stop=tween(inside.smash,impact.cross,stretch)
-    stop.hand=offset(stop.rearHand,-8,-12)
-    stop.elbow=offset(stop.rearElbow,-9,-29)
-    for(const j of joints)target[j]=between(stop[j],target[j],height)
+    const y=-superHeight(f)
+    for(const j of joints)target[j]=between(stop[j],target[j],drop)
+    const x=mix(52,94,stretch)
+    target.hand=[x,y]
+    target.rearHand=[x-10,y-5]
+    target.elbow=[x-30,y-25*drop+9*(1-drop)]
+    target.rearElbow=[x-39,y-26*drop+7*(1-drop)]
+  }else if(beat){
+    target[action.joint][1]=-(f.contact?.height??beat.height)
   }else if(m==='soar'){
     // Make initial contact under the ribs, then carry the fist overhead.
     const sweep=1-ease(delta/(active-1))
@@ -1199,7 +1219,7 @@ function animation(f: Fighter, rival: number, time: number, distance: number, ta
   if (f.mode==='attack'&&!usesWeapon(f)&&!swiftKick(f.hero,f.move)&&f.move!=='grab'&&(f.move!=='counter'||f.armed)) {
     // Store weight in the back leg, then let the shoulder carry past the
     // point of contact. The feet and striking limb stay on their own paths.
-    const age=tick-MOVES[f.move].startup
+    const age=tick-moveData(f).startup
     const load=ease((age+8)/5)*(1-ease((age+3)/3))
     const carry=ease(age/2)*(1-ease((age-2)/5))
     const amount=(MOVES[f.move].damage>=16?1:.63)*(reduced ? .6 : 1)
@@ -1719,7 +1739,7 @@ function projection(c:Ctx,p:Pose,a:Palette,f:Fighter,alpha:number,reduced:boolea
     c.translate(...(f.hitIndex===1?p.hand:p.rearHand))
     for(let i=reduced?f.hitIndex:0;i<=f.hitIndex;i++){
       c.save()
-      c.rotate(i===0?.29:i===1?-.4:-.06)
+      c.rotate(supers.swift[i].angle)
       if(i!==f.hitIndex)c.globalAlpha*=.46
       const w=i===2?18:10
       patch(c,a.shade,-211,-w*.5,-24,-w,12,0,-73,w)
