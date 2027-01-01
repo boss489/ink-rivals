@@ -238,7 +238,9 @@ export class Art {
     // the upper body stays below the HUD even after a missed follow-up.
     const low=Math.min(player.height,enemy.height)
     const high=player.high||enemy.high
-    const cameraSky=skyFrame(h,low,altitude,this.vertical,high,overhead,match.impression?201:player.hero==='reed'||player.hero==='kite'?182:168)
+    const clinch=actors.some(f=>f.height&&f.move==='airGrab'&&(f.mode==='attack'||f.mode==='throw'))
+    const headroom=clinch?211:match.impression?201:player.hero==='reed'||player.hero==='kite'?182:168
+    const cameraSky=skyFrame(h,low,altitude,this.vertical,high,overhead,headroom)
     this.vertical=cameraSky.vertical
     const limit=cameraSky.limit
     // A prone fighter extends a full head past the standing rear foot.

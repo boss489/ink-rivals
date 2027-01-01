@@ -132,3 +132,17 @@ test('only grappler enemies intercept, 15-tick break, late input loses, round de
     }
   }
 })
+
+test('grappler interception works from the actual round spawn, without forcing an AI move or height',()=>{
+  for(const [rival,delay] of [[6,64],[14,58],[10,64]]){
+    const m=new Match({rival,gear:'none'})
+    run(m,delay)
+    m.step(tap('right','up'))
+    const events=run(m,23)
+    assert.equal(events.some(e=>e.kind==='catch'&&e.move==='airGrab'),rival!==10)
+    if(rival!==10){
+      assert.ok(m.step(tap('grab')).some(e=>e.kind==='tech'&&e.move==='airGrab'))
+      assert.equal(m.player.hp,m.player.maxHp)
+    }
+  }
+})

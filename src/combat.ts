@@ -283,7 +283,7 @@ export class Match {
   private grabCooldown = 0
   private techAttempt = false
   private aiEscape = false
-  private airHold?:{attacker:number,defender:number,followUp:boolean}
+  private airHold?:{attacker:number,defender:number,priorHits:number}
   private landingLink = false
   private events: HitEvent[] = []
   private buffered: Command | null = null
@@ -1093,7 +1093,7 @@ export class Match {
       this.escape(a,d)
       return
     }
-    this.airHold={attacker:a.height,defender:d.height,followUp}
+    this.airHold={attacker:a.height,defender:d.height,priorHits:followUp?a.combo:0}
     a.vy=d.vy=0
     this.hold(a,d)
   }
@@ -1144,7 +1144,8 @@ export class Match {
     this.aiEscape = !this.options.practice && d.id === 1 && this.repetitions >= 2 &&
       this.random() < Math.min(.8,0.32 + this.options.rival * 0.16)
     this.emit('catch',d,move)
-    this.tip(d.id ? move==='airGrab'?'공중 메치기':directionInfo(move)?.name??heroes[a.hero].throwName : '잡기!  잡기 눌러 풀기', THROW_ESCAPE_TICKS)
+    const name=move==='airGrab'?'공중 메치기':directionInfo(move)?.name??heroes[a.hero].throwName
+    this.tip(d.id?name:move==='airGrab'?'공중잡기! 잡기로 풀기':'잡기!  잡기 눌러 풀기',THROW_ESCAPE_TICKS)
   }
 
   private resolveThrow(a:Actor,d:Actor) {
@@ -1174,7 +1175,9 @@ export class Match {
         d.airHits=3
       }
       const move=a.move,variant=directionThrow(move)
-      const strength=air?(air.followUp?12:MOVES.airGrab.damage):variant?MOVES[move].damage+(a.hero==='lock'?6:a.hero==='titan'?4:0):a.hero==='lock'?25:a.hero==='titan'?23:16
+      const strength=air?(air.priorHits?12:MOVES.airGrab.damage)
+        :variant?MOVES[move].damage+(a.hero==='lock'?6:a.hero==='titan'?4:0)
+        :a.hero==='lock'?25:a.hero==='titan'?23:16
       const base=strength*(this.rule==='close'?1.35:1)
       const damage=a.id?Math.round(base*OPPONENTS[this.options.rival].power):
         Math.round(base*(this.options.gear==='wraps'?1.1:1))
@@ -1184,7 +1187,7 @@ export class Match {
         a.face=a.face===1?-1:1;d.face=d.face===1?-1:1
         this.tapTime=this.tapSide=0
       }
-      a.combo = 1
+      a.combo = (air?.priorHits??0)+1
       if(a.id&&this.power==='root')a.hp=Math.min(a.maxHp,a.hp+12)
       a.charge(18)
       d.charge(9)
