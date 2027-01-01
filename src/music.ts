@@ -1,9 +1,10 @@
 import type {HitEvent} from './types'
 
-export type LoopTrack='menu'|'dojo'|'sunset'|'city'|'citadel'|'climax'
+export type LoopTrack='rooftop'|'menu'|'dojo'|'sunset'|'city'|'citadel'|'climax'
 export type MusicTrack=LoopTrack|'win'|'loss'
-const loops:readonly LoopTrack[]=['menu','dojo','sunset','city','citadel','climax']
-export const arenaMusic=(stage:number,practice:boolean):LoopTrack=>practice?'dojo':(['sunset','city','citadel'] as const)[Math.max(0,Math.min(2,Math.trunc(stage)))]
+const loops:readonly LoopTrack[]=['rooftop','menu','dojo','sunset','city','citadel','climax']
+export const arenaMusic=(stage:number,practice:boolean,mission=false):LoopTrack=>
+  practice?(stage===1&&!mission?'rooftop':'dojo'):(['sunset','city','citadel'] as const)[Math.max(0,Math.min(2,Math.trunc(stage)))]
 
 export function duckFor(event:Pick<HitEvent,'kind'|'move'|'counter'>):{gain:number,seconds:number}|undefined{
   switch(event.kind){
@@ -22,7 +23,7 @@ type Flight={context:AudioContext,promise:Promise<AudioBuffer>,controller:AbortC
 const volumeScale=.72 // 100% BGM still leaves headroom for the attack bus.
 const fadeSeconds=.28
 const cacheLimit=2
-const asset=(key:MusicTrack)=>import.meta.env.BASE_URL+'audio/'+key+'.mp3'
+const asset=(key:MusicTrack)=>import.meta.env.BASE_URL+(key==='rooftop'?'sound/inkarena.mp3':'audio/'+key+'.mp3')
 
 /** Audio clock, never the combat clock. A late fetch cannot revive a paused
  * or superseded scene. No network/audio exception escapes into game state. */
@@ -85,6 +86,7 @@ export class Music {
   }
   private get ready(){return this.c?.state==='running'&&!this.blocked&&this.audible&&this.volume>0&&!!this.level&&!!this.duckBus}
   scene(track:LoopTrack){
+    if(track==='rooftop'&&(this.failures.get(track)??0)>(this.c?.currentTime??0))track='dojo'
     if(this.desired===track){this.refresh();return}
     this.epoch++;this.requesting=undefined
     this.cancelLoads(track)
@@ -200,7 +202,8 @@ export class Music {
       // Never block input or a match if an audio asset is unavailable.
       if(epoch===this.epoch&&this.desired===key){
         this.failures.set(key,c.currentTime+8)
-        this.stopLoop(false,.12)
+        if(key==='rooftop')this.scene('dojo')
+        else this.stopLoop(false,.12)
       }
     }).finally(()=>{
       if(this.requesting?.epoch===epoch&&this.requesting.key===key)this.requesting=undefined

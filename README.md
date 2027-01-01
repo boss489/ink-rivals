@@ -218,7 +218,7 @@ Chrome 모바일 에뮬레이션으로 검증했으며 실제 휴대폰의 터�
 | [combat.ts](src/combat.ts), [coach.ts](src/coach.ts) | 전투 규칙, 상대 행동, 연습 피드백 |
 | [fighter.ts](src/fighter.ts), [arena.ts](src/arena.ts), [art.ts](src/art.ts), [effects.ts](src/effects.ts) | 관절 자세, 경기장 합성, 카메라, 로고, 타격 효과 |
 | [ui.ts](src/ui.ts), [style.css](src/style.css), [icons.ts](src/icons.ts) | 한국어 메뉴, HUD와 터치 버튼 |
-| [sound.ts](src/sound.ts) | Web Audio의 짧은 노이즈와 감쇠 진동을 사용한 독자 효과음 |
+| [sound.ts](src/sound.ts) | Web Audio 합성음과 OpenAI Sound로 만든 전투 효과음 |
 | [roster.ts](src/roster.ts), [missions.ts](src/missions.ts), [dojo.ts](src/dojo.ts), [dojo.css](src/dojo.css) | 격투가, 특수기, 미션 판정과 도장 화면 |
 | [progress.ts](src/progress.ts) | 챕터, 보상, 상품, 지급, 저장 |
 
@@ -227,12 +227,13 @@ Chrome 모바일 에뮬레이션으로 검증했으며 실제 휴대폰의 터�
 
 ## 오디오 · 오리지널 사운드트랙
 
-- 전투 효과음은 OpenAI Sound 플러그인으로 한 번 생성한 12초짜리 효과음 원본을 편집했습니다. 여덟 구간에서 필요한 소리를 잘라 속도와 주파수 대역을 조절하고 겹친 뒤, 앞뒤를 페이드하고 첫 150ms의 실효 음량을 맞췄습니다. 게임에는 [duel.wav](public/audio/duel.wav) 한 파일만 추가했습니다. 24kHz 모노 16비트 PCM으로 각 320ms, 총 2.56초입니다.
-- 순서대로 장봉 휘두르기·타격·막힘, 곡도 휘두르기·타격·막힘, 발차기, 메치기입니다. 방어·갑옷·쳐내기·가드 붕괴는 각 무기의 막힘 소리에 상황별 재생 속도와 합성음을 적용합니다. 파일을 불러오는 동안이나 로딩 실패 시에도 합성음이 바로 납니다. 이전 배경음악은 그대로입니다.
+- [duel.wav](public/audio/duel.wav)는 OpenAI Sound 플러그인으로 생성한 12초짜리 효과음 원본을 편집한 파일입니다. 여덟 구간에서 필요한 소리를 잘라 속도와 주파수 대역을 조절하고 겹친 뒤, 앞뒤를 페이드하고 첫 150ms의 실효 음량을 맞췄습니다. 24kHz 모노 16비트 PCM으로 각 320ms, 총 2.56초입니다.
+- 순서대로 장봉 휘두르기·타격·막힘, 곡도 휘두르기·타격·막힘, 발차기, 메치기입니다. 방어·갑옷·쳐내기·가드 붕괴는 각 무기의 막힘 소리에 상황별 재생 속도와 합성음을 적용합니다. 파일을 불러오는 동안이나 로딩 실패 시에도 합성음이 바로 납니다.
+- 맨손 타격, 가드, 카운터와 벽 충돌에는 [combat.mp3](public/sound/combat.mp3)의 소리를 섞습니다. **연습장 → 전장·상대 → 도시**에서 상대를 고르고 연습을 시작하면 전용 배경음악이 나옵니다. [음원 출처와 Chrome 비교 결과](AUDIO-QA.md)를 참고하세요.
 - 로컬 미리보기에서 `BASE_URL=http://127.0.0.1:5217/ink-rivals/ INK_EVIDENCE=.cache/weapon-check node --import tsx scripts/weapon-live.mjs`로 터치 입력, 적중, 효과음 구간, 피크와 음소거 저장을 확인합니다. 미리보기 포트에 맞춰 주소를 바꾸세요.
 
 - 메뉴·도장, 노을 고개·빗속의 도심·월식의 성채의 세 전장, 위기 상황을 위한 6개 독자적인 24마디 연주곡(36.9~55.4초), 승리·패배 스팅어를 제공합니다. 상업 음악이나 캐릭터 테마의 채보·샘플을 사용하지 않습니다.
 - 기존 타격음의 컴프레서/리미터를 유지하고 BGM·효과음을 독립적으로 조절합니다. 홈 > 설정에서 각 ON/OFF 및 0~100% 볼륨을 저장합니다. 기존 무음 저장은 새 음악도 꺼진 상태로 유지됩니다.
 - 경기 시작/종료, 위기 전환 시 상황에 맞는 음악을 페이드하고 필살·벽 돌파·KO·반격 순간 BGM을 자동으로 낮춰 타격음을 강조합니다. 일시정지·백그라운드·세로 모드에는 음악과 충전음을 멈추며 복귀 시 이어서 재생합니다. 첫 터치 이후에만 현재 음악을 불러오고 오디오 로드 실패는 경기를 막지 않습니다.
-- 8개 동시 음성 제한(필살·KO·벽 붕괴 등 중요 음 우선), 합산 피크 소프트 리미터 및 최대 2개 디코딩 캐시로 모바일 안정성을 유지합니다. 음악은 96kbps 스테레오 MP3, 총 약 3.2MB, 장면별 필요할 때만 다운로드합니다. 소스는 [독자 신시사이저 작곡·렌더 스크립트](scripts/music-render.py), [검증된 음원 메타데이터](public/audio/manifest.json)입니다. Python NumPy / SciPy 및 ffmpeg 설치 환경에서 재렌더할 수 있으며, 일상 빌드는 선렌더된 에셋을 그대로 사용합니다.
+- 8개 동시 음성 제한(필살·KO·벽 붕괴 등 중요 음 우선), 합산 피크 소프트 리미터 및 최대 2개 디코딩 캐시로 모바일 안정성을 유지합니다. 기존 8곡은 96kbps 스테레오 MP3, 총 약 3.2MB, 장면별 필요할 때만 다운로드합니다. 소스는 [독자 신시사이저 작곡·렌더 스크립트](scripts/music-render.py), [검증된 음원 메타데이터](public/audio/manifest.json)입니다. Python NumPy / SciPy 및 ffmpeg 설치 환경에서 재렌더할 수 있으며, 일상 빌드는 선렌더된 에셋을 그대로 사용합니다.
 - 모바일 검증: `npm run build` 후 `CHROMIUM_PATH=/path/to/chromium node scripts/music-browser.mjs` (Chromium 2가지 모바일 크기, 실제 터치/오디오 상태 및 실패 복구, 실제 믹스 OfflineAudioContext 검증). 물리적 휴대폰 스피커와 이어폰 청취는 별도 검증 대상입니다.

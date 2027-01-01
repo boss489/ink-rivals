@@ -26,6 +26,11 @@ try{
     const probe=window.probe={sprites:[],peak:0,clips:0,frames:0}
     const connect=AudioNode.prototype.connect,start=AudioBufferSourceNode.prototype.start
     AudioBufferSourceNode.prototype.start=function(...args){
+      // An unexpected second bank on the same contact must fail the
+      // exact slice sequence assertions below, even if duel.wav also fired.
+      if(Math.abs(this.buffer?.duration-10.038625)<.002){
+        probe.sprites.push({slice:'combat',offset:args[1],ms:performance.now()})
+      }
       if(Math.abs(this.buffer?.duration-2.56)<.001){
         probe.sprites.push({slice:Math.round(args[1]/.32),rate:this.playbackRate.value,ms:performance.now()})
       }

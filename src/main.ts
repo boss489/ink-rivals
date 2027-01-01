@@ -222,7 +222,8 @@ function start(training:boolean,mission?:Mission,carry=false,challenge?:number){
   if(gauntlet){if(gauntlet.hp!==null)match.player.hp=gauntlet.hp;match.player.meter=gauntlet.meter}
   screen='fight'
   climax=false
-  music.scene(arenaMusic(stage,practice))
+  sound.prepareFight()
+  music.scene(arenaMusic(stage,practice,!!mission))
   syncMusicPause()
   best=outro=chainTime=0
   intro=66
@@ -726,12 +727,7 @@ function frame(m:Match){
   }
   if(chainTime && --chainTime===0)el('#chain').textContent=''
   for(const e of events){
-    const target=e.target===0?m.player:m.enemy
-    const source=e.kind==='hit'||e.kind==='guard'||e.kind==='break'||e.kind==='ko'||e.kind==='catch'||e.kind==='parry'
-      ?(e.target===0?m.enemy:m.player):target
-    sound.play(e.kind,e.damage>=14,e.move,e.weapon??source.hero,e.counter,{
-      damage:e.damage,phase:e.phase,combo:source.combo,air:target.height>0||source.height>0,armor:e.armor
-    })
+    sound.playEvent(e,m.player,m.enemy)
     music.duck(e)
     art.onEvent(e,m)
     if(e.kind==='hit' && e.target===1){

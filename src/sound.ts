@@ -1,4 +1,4 @@
-import type {HitEvent,Move} from './types'
+import type {Fighter,HitEvent,Move} from './types'
 import type {Hero} from './roster'
 
 type Cue = Exclude<HitEvent['kind'],'charge'>|'ui'
@@ -94,13 +94,31 @@ const throwing=(m:Move|undefined)=>m==='airGrab'||m==='grab'||m==='pushThrow'||m
 // Offset and duration are in source seconds, independent of playback rate.
 const slice=.32
 const sprites=new WeakMap<BaseAudioContext,AudioBuffer>()
-async function loadSprite(c:AudioContext){
+// Start and length in seconds on the gapless 32 kHz master. The deeper
+// thuds carry the weight of a heavy strike. Kicks and throws keep duel.wav.
+export const cuts={
+  punch:[[.05,.226083],[3.357604,.236104],[6.484063,.239792]],
+  thud:[[.326083,.264562],[3.643708,.265125],[6.773854,.264542]],
+  guard:[[.640646,.231083],[3.958833,.241104],[7.088396,.244792]],
+  counter:[[.921729,.346333],[4.249937,.314958],[7.383188,.380479]],
+  slam:[[1.318062,.478271],[4.614896,.434896],[7.813667,.525479]],
+  wall:[[1.846333,.491271],[5.099792,.447896],[8.389146,.538479]],
+  super:[[2.387604,.92],[5.597688,.836375],[8.977625,1.011]]
+} as const
+type Material=keyof typeof cuts
+// [dry core, sample]. Keep noisy tails behind the immediate contact.
+const balance:Record<Material,readonly [number,number]>={
+  punch:[.76,.91],thud:[.78,.93],guard:[.64,1.04],counter:[.82,.70],
+  slam:[.84,.79],wall:[.86,.33],super:[.85,.29]
+}
+const textures=new WeakMap<BaseAudioContext,AudioBuffer>()
+async function loadSprite(c:AudioContext,path:string,duration:number,bank:typeof sprites){
   if(typeof OfflineAudioContext!=='undefined'&&c instanceof OfflineAudioContext)return
   try{
-    const response=await fetch(new URL('audio/duel.wav',document.baseURI))
+    const response=await fetch(new URL(path,document.baseURI))
     if(!response.ok)return
     const buffer=await c.decodeAudioData(await response.arrayBuffer())
-    if(c.state!=='closed'&&buffer.duration>=8*slice-.001)sprites.set(c,buffer)
+    if(c.state!=='closed'&&buffer.numberOfChannels===1&&Math.abs(buffer.duration-duration)<.002)bank.set(c,buffer)
   }catch{/* The synchronous material layers still play offline. */}
 }
 
@@ -128,7 +146,7 @@ class Voice {
   private gate:GainNode
   private at:number
   constructor(private c:AudioContext,bus:AudioNode,private noise:AudioBuffer,
-              private offset:number,private done:()=>void){
+              private offset:number,private rotations:Map<Material,number>,private done:()=>void){
     this.at=c.currentTime
     this.gate=c.createGain()
     this.gate.connect(bus)
@@ -174,6 +192,19 @@ class Voice {
   impact(kind:Core,level:number,shift=0,start=0){
     this.sample(coreBuffer(this.c,kind,Math.round(this.offset/.021)),level,1+shift,start)
   }
+  // Only primary contacts opt in. Secondary cores (land, counter accent,
+  // KO) and every weapon branch must never trigger another sampled attack.
+  contact(kind:Core,level:number,shift:number,material?:Material){
+    const bank=textures.get(this.c)
+    if(!bank||!material){this.impact(kind,level,shift);return}
+    const [dry,wet]=balance[material]
+    // UI and intervening combo sounds must not reset or skip a take.
+    const index=this.rotations.get(material)??0
+    const [offset,length]=cuts[material][index]
+    this.rotations.set(material,(index+1)%cuts[material].length)
+    this.impact(kind,level*dry,shift)
+    this.sample(bank,level*wet,1+shift,0,offset,length)
+  }
   sprite(index:number,rate:number,level:number){
     const b=sprites.get(this.c)
     if(!b)return false
@@ -216,7 +247,10 @@ function strike(v:Voice,big:boolean,m:Move|undefined,hero:Hero|undefined,counter
   // material, not an indiscriminate gain increase or inaudible sub-bass.
   const actual=meta.damage===undefined||meta.armor?1:Math.max(.86,Math.min(1.10,.94+meta.damage*.005))
   const weight=(profile==='armor'?.91:heavy||finalAir?1.48:kick?1.17:profile==='cross'?1.26:1.08)*(1+chain*.017)*actual
-  v.impact(profile,weight,identity+phase*.027+(counter?.045:0))
+  const quickSuper=m==='special'&&hero==='swift'&&phase<2
+  const material=meta.armor||kick||throwing(m)?undefined:quickSuper?'punch':superHit?'super':
+    counter||m==='counter'?'counter':profile==='slam'?'slam':heavy?'thud':'punch'
+  v.contact(profile,weight,identity+phase*.027+(counter?.045:0),material)
   if(meta.armor){
     v.grit(8,94,3500,980,.31,3,1.25)
     return
@@ -317,7 +351,15 @@ function cue(v:Voice,kind:Cue,big:boolean,m:Move|undefined,hero:Hero|undefined,c
       if(!loaded){strike(v,big,m,hero,counter,meta);return}
       const slam=effect.index===7
       v.impact(slam?'throw':'kick',slam?.74:.61,big?-.08:.03)
-      if(slam)v.tone(5,175,164,54,.29,3)
+      // The two dry recordings are sub-heavy. Shape the midrange without
+      // stacking a second kick or throw sample, including on an air grab.
+      if(slam){
+        v.tone(5,175,164,54,.29,3)
+        v.grit(3,188,2440,230,.62,4)
+      }else{
+        v.grit(1,104,3820,550,.58,2)
+        if(counter)v.tone(8,114,1510,741,.18)
+      }
       return
     }
     const metal=hero==='blade'
@@ -345,7 +387,7 @@ function cue(v:Voice,kind:Cue,big:boolean,m:Move|undefined,hero:Hero|undefined,c
   switch(kind){
     case 'hit':strike(v,big,m,hero,counter,meta);break
     case 'guard':
-      v.impact('guard',.77,foot(m,hero)?-.08:0)
+      v.contact('guard',.77,foot(m,hero)?-.08:0,'guard')
       v.grit(0,61,1740,620,.48)
       v.tone(0,83,375,214,.25,1,'triangle')
       v.tone(4,79,802,724,.075)
@@ -370,14 +412,18 @@ function cue(v:Voice,kind:Cue,big:boolean,m:Move|undefined,hero:Hero|undefined,c
       v.grit(42,145,3010,560,.51,5)
       break
     case 'wall':
-      v.impact('wall',1.41)
+      v.contact('wall',1.41,.08,'wall')
       v.grit(0,49,4310,1740,.73)
       v.tone(0,129,323,104,.33,1,'triangle')
       v.grit(17,162,1180,341,.56)
       v.grit(48,63,5700,1620,.41)
       break
     case 'breach':case 'crash':case 'ko':
-      v.impact(kind==='ko'?'ko':kind==='crash'?'slam':'wall',kind==='ko'?1.68:1.5,kind==='crash'?-.07:0)
+      // KO already shares its clock edge with the finishing hit. Leave
+      // that transient exposed and let the lower, longer decay carry KO.
+      if(kind==='ko')v.impact('ko',1.15,-.16)
+      else if(kind==='crash')v.contact('slam',1.5,-.07,'slam')
+      else v.contact('wall',1.5,-.08,'wall')
       v.tone(1,322,kind==='ko'?110:162,43,.4,4)
       v.grit(0,181,kind==='crash'?1930:930,153,.74)
       v.tone(4,131,394,117,.26,2,'triangle')
@@ -431,6 +477,8 @@ export class Sound {
     if(!this.volume)this.stop()
   }
   private variant=0
+  private rotations=new Map<Material,number>()
+  private prepared=false
   private wind?:{source:AudioBufferSourceNode,filter:BiquadFilterNode,gain:GainNode}
   private audible=true
   get enabled(){return this.audible}
@@ -506,12 +554,30 @@ export class Sound {
       let seed=731
       for(let i=0;i<data.length;i++)data[i]=((seed=Math.imul(seed,1664525)+1013904223>>>0)/2147483648)-1
       warmImpactBank(c)
-      void loadSprite(c)
+      void loadSprite(c,'audio/duel.wav',8*slice,sprites)
       c.onstatechange=()=>{
         if(c.state!=='running')this.stop()
-        if(c.state==='closed'){this.ctx=this.bus=this.noise=undefined;this.mix=this.effects=undefined}
+        if(c.state==='closed'){this.prepared=false;this.ctx=this.bus=this.noise=undefined;this.mix=this.effects=undefined}
       }
     }catch{this.enabled=false}
+  }
+  // The round intro gives decode a head start. Never wait on it or fetch
+  // the extra bank for menu-only or music-only sessions.
+  prepareFight(){
+    if(!this.ctx||this.prepared||!this.enabled||!this.volume)return
+    this.prepared=true
+    void loadSprite(this.ctx,'sound/combat.mp3',10.038625,textures)
+  }
+  playEvent(e:HitEvent,player:Fighter,enemy:Fighter){
+    const target=e.target===0?player:enemy
+    const source=e.kind==='hit'||e.kind==='guard'||e.kind==='break'||e.kind==='ko'||e.kind==='catch'||e.kind==='parry'
+      ?(e.target===0?enemy:player):target
+    // The contact weapon can belong to the defender. The attack phase
+    // and combo still belong to the attacker, including Swift's triple.
+    const phase=e.phase??(e.move==='special'&&source.hero==='swift'?source.hitIndex:undefined)
+    this.play(e.kind,e.damage>=14,e.move,e.weapon??source.hero,e.counter,{
+      damage:e.damage,phase,combo:source.combo,air:target.height>0||source.height>0,armor:e.armor
+    })
   }
   play(kind:HitEvent['kind']|'ui',big=false,move?:Move,hero?:Hero,counter=false,meta:ImpactMeta={}){
     const c=this.ctx
@@ -529,7 +595,7 @@ export class Sound {
     }
     // Rotate through different slices of noise on successive combo hits.
     this.variant=(this.variant+1)%11
-    const voice=new Voice(c,this.bus,this.noise,this.variant*.021,()=>this.voices.delete(voice))
+    const voice=new Voice(c,this.bus,this.noise,this.variant*.021,this.rotations,()=>this.voices.delete(voice))
     this.voices.set(voice,priority)
     cue(voice,kind,big,move,hero,counter,meta)
   }

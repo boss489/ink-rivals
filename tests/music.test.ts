@@ -7,7 +7,8 @@ import {decode,fresh} from '../src/progress'
 
 test('all arena and practice moods are independent, priorities duck dramatic sounds',()=>{
   assert.deepEqual([0,1,2].map(n=>arenaMusic(n,false)),['sunset','city','citadel'])
-  assert.deepEqual([0,1,2].map(n=>arenaMusic(n,true)),['dojo','dojo','dojo'])
+  assert.deepEqual([0,1,2].map(n=>arenaMusic(n,true)),['dojo','rooftop','dojo'])
+  assert.deepEqual([0,1,2].map(n=>arenaMusic(n,true,true)),['dojo','dojo','dojo'])
   const normal=duckFor({kind:'hit',move:'jab'})
   const parry=duckFor({kind:'parry',move:'heavy'})!
   const superHit=duckFor({kind:'hit',move:'nova'})!
