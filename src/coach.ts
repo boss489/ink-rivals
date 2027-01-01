@@ -1,4 +1,4 @@
-import {armed,weaponLabel} from './weapons'
+import {armed,staffHeavy,weaponLabel} from './weapons'
 import {directionInfo,isThrow,swiftKick,swiftKicks} from './direction'
 import type {Match} from './combat'
 import {MOVES,THROW_ESCAPE_TICKS} from './combat'
@@ -26,12 +26,14 @@ export class Coach {
     for(const event of events){
       const hero=event.target===0
       const kick=swiftKick(p.hero,event.move)
+      const staff=staffHeavy(p.hero,event.move)
       if(event.kind==='full')tell('완충! 손을 뗀 뒤 필살을 누르세요.')
       if(event.kind==='wall')tell('벽 충돌! 상대의 착지를 확인하세요.')
       if(event.kind==='breach')tell('벽 돌파! 다시 거리를 좁히세요.')
       if(!hero&&event.kind==='crash')tell('지면 강타! 일어날 때는 잠시 무적입니다.')
       if(hero&&event.kind==='whiff'){
-        if(kick?.level==='low'&&e.height)tell(kick.name+'를 뛰어넘었어요 · 다음엔 앞+강')
+        if(staff?.level==='high'&&e.low)tell('상대가 숙였어요 · 앞+강으로 내려치세요')
+        else if(kick?.level==='low'&&e.height)tell(kick.name+'를 뛰어넘었어요 · 다음엔 앞+강')
         else if(event.move==='sweep'&&e.height)tell('상대가 뛰면 ↓ + 강으로 받아치세요.')
         else if(event.move==='jab'&&e.low)tell('앉은 상대에게는 강공격을 쓰세요.')
         else tell('닿지 않았어요. 한 걸음 더 가까이!',65)
@@ -57,6 +59,8 @@ export class Coach {
         if(route){
           const phase=(event.phase??0)+1
           tell((weaponLabel(p.hero,event.move)??route.name)+' '+phase+'/'+route.hits+(event.move==='airVault'&&phase===2?' · 띄웠다면 강으로 찍기':event.move==='slideEnd'?' · ↑약 추격':' 적중'))
+        }else if(staff){
+          tell(staff.name+' 적중! '+(staff.level==='high'?'상단 · 앉으면 피할 수 있어요':'중단 · 서서 막을 수 있어요'))
         }else if(kick){
           tell(kick.name+' 적중! '+(kick.level==='low'?'하단 · 앉아 막을 수 있어요':'중단 · 서서 막을 수 있어요'))
         }else if(directionInfo(event.move)){
@@ -86,7 +90,8 @@ export class Coach {
         else if(event.move==='jab')tell('약으로 잇거나 강으로 고유기를 쓰세요.',34)
       }
       if(!hero&&event.kind==='guard'){
-        if(kick)tell(kick.level==='low'?'앉아 막았어요 · 앞+강으로 내려찍으세요':'서서 막았어요 · 뒤+강으로 발목을 노리세요')
+        if(staff)tell('서서 막았어요 · ↓+약으로 발목을 노리세요')
+        else if(kick)tell(kick.level==='low'?'앉아 막았어요 · 앞+강으로 내려찍으세요':'서서 막았어요 · 뒤+강으로 발목을 노리세요')
         else tell('강공격 두 번으로 가드를 깨 보세요.')
       }
     }
@@ -117,6 +122,7 @@ export class Coach {
     if(m.options.drill==='wall'&&!m.boundary.fracture)return '벽에 몰아 필살 또는 ↓강 → ↑기술 → 기술'
     if(tick>=260&&tick<355&&!this.linked)return '↓ + 강으로 띄우고 ↑ + 약으로 추격!'
     if(m.options.drill==='sky')return '고공 연계: ↓강 → ↑기술 → 약 → 강'
+    if(p.hero==='staff'&&(m.options.training?.stationary||m.options.drill==='idle'))return '앞+강 중단 · 뒤+강 상단'
     if(p.hero==='swift'){
       if(m.options.training?.stationary||m.options.drill==='idle')return '앞+강 중단 · 뒤+강 하단'
       if(m.options.drill==='guard')return '서서 가드 · 뒤+강으로 '+swiftKicks.retreatKick.name

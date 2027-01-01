@@ -6,7 +6,7 @@ import {icon} from './icons'
 import {GauntletRun,grantGauntletRecord,type GauntletMode} from './gauntlet'
 import {objectives,conditions} from './chronicle'
 import {actIndex,actStart,roundCount,isBoss,storyLength} from './story'
-import {armed,weaponLabel} from './weapons'
+import {armed,staffHeavy,weaponLabel} from './weapons'
 import {horizontal,swiftKick} from './direction'
 import {destinations} from './boundary'
 import '@fontsource/anton/latin-400.css'
@@ -711,7 +711,7 @@ function hud(m:Match){
     horizontal(f.face,input.held.has('left'),input.held.has('right')):'neutral'
   ui.dataset.facing=f.face===1?'right':'left'
   write('#facing-hint',f.face===1?'앞 →':'← 앞')
-  const kick=f.mode==='attack'?swiftKick(f.hero,f.move):undefined
+  const kick=f.mode==='attack'?swiftKick(f.hero,f.move)??staffHeavy(f.hero,f.move):undefined
   if(ui.dataset.stance!==stance||ui.dataset.link!==airLink||ui.dataset.direction!==dir||ui.dataset.kick!==kick?.name){
     if(kick)ui.dataset.kick=kick.name
     else if(ui.dataset.kick)delete ui.dataset.kick

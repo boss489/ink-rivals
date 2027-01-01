@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {Match,MOVES,weaponStrike} from '../src/combat'
+import {Match,MOVES,moveData,weaponStrike} from '../src/combat'
 import {drawFighter,strikePoint} from '../src/fighter'
 import {isThrow} from '../src/direction'
 import {artIds,arts} from '../src/roster'
@@ -45,7 +45,7 @@ test('every armed strike has moving geometry, mirrored contact at max range and 
         assert.equal(weaponStrike(a),undefined)
         continue
       }
-      const {startup,active}=MOVES[move]
+      const {startup,active}=moveData(a)
       d.x=a.x+face*a.reach
       a.frame=startup-4
       const before=strikePoint(a,d,0,0)!
@@ -71,11 +71,11 @@ test('directional reach trades, retreat and low/high defence use weapon bands an
       ['left','light','retreatHook'],['left','heavy','retreatKick'],
       ['down','light','sweep'],['down','heavy','uppercut']
     ] as const){
-      const {startup,step,recovery,active}=MOVES[move]
       for(const extra of [0,.5]){
         const m=match(hero)
         m.step(input(side,key))
         const p=m.player
+        const {startup,step,recovery,active}=moveData(p)
         assert.equal(p.move,move)
         assert.ok(p.duration>=startup+active+recovery)
         if(hero==='staff')assert.ok(p.reach>MOVES[move].reach&&p.duration>startup+active+recovery)
@@ -189,4 +189,96 @@ test('Sound sprite has separate equal-RMS windows, headroom and distinct variant
   assert.equal(effectFor('hit','airGrab','lock')?.index,7)
   assert.equal(effectFor('hit','jab','crane')?.index,6)
   assert.equal(effectFor('hit','jab','ink'),undefined)
+})
+
+test('Maru drops through low guard three ticks late, while the quick thrust sails over it',()=>{
+  for(const face of [1,-1] as const)for(const drop of [true,false]){
+    for(const guard of ['none','standing','low'] as const){
+      const m=match('staff'),p=m.player,e=m.enemy
+      p.face=face;e.face=face===1?-1:1
+      p.x=480;e.x=p.x+face*130
+      if(guard!=='none')e.enter('block',70)
+      e.low=guard==='low'
+      m.step(input((face===1)===drop?'right':'left','heavy'))
+      assert.equal(p.duration,drop?61:43)
+      assert.equal(p.reach,drop?177:190)
+      const startup=drop?24:12
+      assert.deepEqual(run(m,5),[])
+      assert.equal(p.x,drop?480:480-face*25)
+      const swing=run(m,startup-8)
+      assert.deepEqual(swing.map(e=>e.kind),['swing'])
+      assert.equal(effectFor('swing',p.move,swing[0].weapon)?.index,0)
+      assert.deepEqual(run(m,2),[])
+      if(!drop&&guard==='low'){
+        assert.deepEqual(run(m,5).map(e=>e.kind),['whiff'])
+        assert.equal(p.connected,false)
+        continue
+      }
+      if(guard==='low')assert.deepEqual(run(m,3),[])
+      const [impact]=run(m,1),blocked=guard==='standing'
+      assert.equal(impact.kind,blocked?'guard':'hit')
+      assert.equal(impact.damage,blocked?0:drop?18:12)
+      assert.equal(impact.dir,face)
+      assert.equal(p.frame,guard==='low'?27:startup)
+      assert.ok(guard==='low'?-impact.y<91:-impact.y>104)
+      assert.equal(effectFor(impact.kind,p.move,impact.weapon)?.index,blocked?2:1)
+      assert.ok(!run(m,55).some(e=>e.kind==='hit'||e.kind==='guard'))
+    }
+  }
+})
+
+test('Maru has a shorter overhead against crouch, and both directions preserve the low signature',()=>{
+  for(const gap of [208,209]){
+    const m=match('staff')
+    m.enemy.x=m.player.x+gap
+    m.enemy.enter('block',60);m.enemy.low=true
+    m.step(input('right','heavy'))
+    assert.deepEqual(run(m,32).map(e=>e.kind),['swing',gap===208?'hit':'whiff'])
+  }
+  for(const side of ['left','right'] as const){
+    const m=match('staff')
+    m.step(input('light'))
+    assert.equal(run(m,7).at(-1)?.kind,'hit')
+    m.step(input(side,'heavy'))
+    assert.deepEqual(run(m,45).filter(e=>e.kind==='hit').map(e=>e.move),['signature'])
+  }
+})
+
+test('Maru can be interrupted on the way in, punished on a miss and parried on either strike',()=>{
+  const early=match('staff')
+  early.step(input('right','heavy'))
+  early.enemy.enter('attack',30);early.enemy.move='jab'
+  assert.ok(run(early,8).some(e=>e.kind==='hit'&&!e.target&&e.counter))
+  for(const side of ['left','right'] as const){
+    const m=match('staff')
+    m.enemy.x=m.player.x+78
+    m.step(input(side,'heavy'))
+    m.enemy.invuln=32
+    assert.ok(run(m,31).some(e=>e.kind==='whiff'))
+    m.enemy.enter('attack',30);m.enemy.move='jab'
+    assert.ok(run(m,7).some(e=>e.kind==='hit'&&!e.target&&e.counter))
+    const parry=match('staff')
+    parry.step(input(side,'heavy'))
+    run(parry,side==='right'?23:11)
+    parry.enemy.enter('block',20);parry.enemy.parry=3
+    const [event]=run(parry,1)
+    assert.equal(event.kind,'parry')
+    assert.equal(parry.player.mode,'stunned')
+    assert.equal(effectFor('parry',event.move,event.weapon)?.index,2)
+  }
+})
+
+test('a crouch without guard ducks a rival staff thrust but takes the delayed overhead',()=>{
+  const rival=rivals.findIndex(r=>r.sheet?.rounds[0].hero==='staff')
+  for(const move of ['advanceKick','retreatKick'] as const){
+    const m=new Match({rival,gear:'none',practice:true,drill:'idle'})
+    m.enemy.x=m.player.x+90
+    m.enemy.enter('attack',60);m.enemy.move=move
+    const drop=move==='advanceKick'
+    assert.equal(m.cue,drop?'중단 · 서서 가드':'상단 · 앉아서 피하기')
+    const events:HitEvent[]=[]
+    for(let t=0;t<(drop?27:16);t++)events.push(...m.step(input('down')))
+    assert.deepEqual(events.map(e=>e.kind),['swing',drop?'hit':'whiff'])
+    assert.equal(m.player.mode,drop?'hurt':'crouch')
+  }
 })

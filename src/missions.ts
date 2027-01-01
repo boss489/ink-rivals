@@ -97,7 +97,7 @@ export const missions:Mission[]=[
   task('격투가','kite','하늘의 추격','idle','무릎으로 띄운 뒤 점프해 공중에서 약을 두 번 이으세요.',
     [jab,unique,chase,palm],65,{hero:'kite',chain:true}),
   task('격투가','intercept','공중 봉쇄','jump','상대가 지면에서 뜨면 어퍼컷으로 요격하세요.',[['대공 ↓강','antiAir']],60,{crystals:5}),
-  task('심화','overhead','앉은 방어 공략','lowGuard','앞 방향과 강을 동시에 눌러 중단 내려차기를 맞혀 보세요.',[['앞+강','advanceKick']],45),
+  task('심화','overhead','앉은 방어 공략','lowGuard','상대 쪽으로 방향을 누른 채 강을 눌러 중단 공격을 맞혀 보세요.',[['앞+강','advanceKick']],45),
   task('심화','reverse','반신 전환','idle','뒤+잡기로 위치를 바꾼 뒤 새로운 뒤쪽 방향과 약으로 회전 타격하세요.',[['뒤+잡기','reverseThrow'],['뒤+약','retreatHook']],60),
   task('심화','skyfour','하늘의 네 타','sky','어퍼컷이 맞으면 ↓를 떼고 ↑기술, 약, 강을 차례로 누르세요.',[lift,['↑기술','soar'],palm,smash],75,{chain:true,crystals:5}),
   task('심화','skywall','공중 벽돌파','sky','고공 추격 이후 약, 기술을 누르면 벽차기가 나갑니다.',[lift,['↑기술','soar'],palm,['기술','eject']],75,{chain:true}),
@@ -167,7 +167,11 @@ export class MissionRun {
     for(const event of events){
       if(event.kind==='land'&&event.target===0&&q.id==='jump'&&this.count===1)reset('점프 직후 약!')
       if(event.kind==='hit'&&event.target===0&&q.drill)reset('다시 시도하세요')
-      if(event.kind==='whiff'&&event.target===0)tell(event.move==='counter'?'상대의 발을 보세요':'거리를 좁혀 보세요')
+      if(event.kind==='whiff'&&event.target===0){
+        if(q.id==='overhead'&&m.player.hero==='staff'&&event.move==='retreatKick'&&m.enemy.low)
+          tell('앉은 상대에게는 벼락봉!')
+        else tell(event.move==='counter'?'상대의 발을 보세요':'거리를 좁혀 보세요')
+      }
       if(event.kind==='guard'&&event.target===1&&q.chain)reset('막혔어요')
       if(q.chain&&event.kind==='hit'&&event.target===1&&
         (this.count&&m.player.combo===1||!matches(q.goals[this.count],m,event)))reset('순서를 다시 확인하세요')

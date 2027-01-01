@@ -1,4 +1,4 @@
-import {weaponLabel,usesWeapon,weaponReach,weaponFrame,weaponRecovery,armed} from './weapons'
+import {staffHeavy,weaponLabel,usesWeapon,weaponReach,weaponFrame,weaponRecovery,armed} from './weapons'
 import {powers,type Impression} from './chronicle'
 import {rivals as OPPONENTS,isBoss,type Intent} from './story'
 import {swiftKick,swiftKicks,heelHeight,directionInfo,isThrow,directionThrow,horizontal,type DirectionMove} from './direction'
@@ -130,7 +130,12 @@ const FINISHERS:Record<Hero,{damage:number,reach:number,step:number,pressure:num
   kite:{damage:31,reach:120,step:110,pressure:75}
 }
 export function moveData(f:Fighter,move:Move=f.move){
-  return swiftKick(f.hero,move)??MOVES[move]
+  return swiftKick(f.hero,move)??staffHeavy(f.hero,move)??MOVES[move]
+}
+// Swift's sweep and Maru's thrust have already stepped back by the AI's
+// reaction window. Don't subtract that distance twice.
+function withdrawsEarly(m:ReturnType<typeof moveData>){
+  return m.step<0 && 'stepFrames' in m
 }
 function strikeZone(f:Fighter){
   const kick=swiftKick(f.hero,f.move)
@@ -138,11 +143,11 @@ function strikeZone(f:Fighter){
     const center=kick.level==='low'?22:heelHeight(f.frame)
     return {level:kick.level,bottom:center-15,top:center+15}
   }
-  return f.move==='signature'?SIGNATURES[f.hero]:STRIKES[f.move]
+  return staffHeavy(f.hero,f.move)??(f.move==='signature'?SIGNATURES[f.hero]:STRIKES[f.move])
 }
 export function weaponStrike(f:Fighter){
-  const zone=f.move==='signature'?SIGNATURES[f.hero]:STRIKES[f.move]
-  return weaponFrame(f,MOVES[f.move],zone)
+  if(!usesWeapon(f))return
+  return weaponFrame(f,moveData(f),strikeZone(f))
 }
 export const GRAVITY = 0.44
 export const JUMP_VELOCITY = 9.46 // 44 ticks, 106.5 units at the apex
@@ -338,6 +343,7 @@ export class Match {
     if(e.move==='counter')return '반격 자세 · 잡기'
     if(e.move==='smash'||e.move==='pierce')return '가드 파괴 · 회피'
     const level=strikeZone(e).level
+    if(level==='high'&&e.hero==='staff'&&e.move==='retreatKick')return '상단 · 앉아서 피하기'
     return level==='low'?'하단 · ↓가드':level==='overhead'?'중단 · 서서 가드':''
   }
   private opener?: Move
@@ -897,7 +903,8 @@ export class Match {
     const predictAt = id === 0 ? (this.opener === 'jab' ? 5 : 4) : jumpIn || this.opener === 'sweep' ? 2 : 3
     if (this.repetitions >= predictAt && p.mode === 'attack' && p.move === this.opener) {
       const m = moveData(p)
-      if (diff <= m.reach + (moonSweep ? 0 : m.step) + (jumpIn ? 25 : 0) && p.frame >= m.startup - 5 && p.frame < m.startup + m.active) {
+      const remainingStep = withdrawsEarly(m) ? 0 : m.step
+      if (diff <= m.reach + remainingStep + (jumpIn ? 25 : 0) && p.frame >= m.startup - 5 && p.frame < m.startup + m.active) {
         e.defend(true, p.move === 'sweep' || moonSweep)
         this.regroup = 0
         return
@@ -1071,8 +1078,7 @@ export class Match {
       // Plant the leading foot on the first active frame.
       const step = f.hitIndex ? 0 : f.move === 'special' ? FINISHERS[f.hero].step : m.step
       const frames = 'stepFrames' in m ? m.stepFrames : Math.min(m.startup, step > 30 ? 10 : 5)
-      // Swift withdraws on the first beat, before the foot swings out.
-      const plant = m===swiftKicks.retreatKick ? frames : m.startup
+      const plant = withdrawsEarly(m) ? frames : m.startup
       f.velocity = f.frame > plant - frames && f.frame <= plant ? f.face * step / frames : 0
     } else if (f.mode === 'dodge') {
       const length = f.id === 0 && this.options.gear === 'boots' ? 108 : 90

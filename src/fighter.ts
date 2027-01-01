@@ -787,25 +787,34 @@ function recoil(p:Pose,f:Fighter,r:Reaction,reduced:boolean) {
 }
 
 type Motion = {p:Pose,speed:number,streak:number,windup:number,turn:number}
+// Raise the front knee and cock the shaft over the back shoulder. The
+// thrust instead sits on the rear leg with the front heel braced.
+const staffRaise=pose([-18,-70],[-27,-113],[-21,-142],[-39,-37],[-53,-7],[24,-90],[19,-47],
+  [-37,-124],[30,-112],[3,-130],[8,-143],-.24)
+const staffBrace=pose([-33,-51],[-19,-89],[-9,-119],[-68,-45],[-62,-7],[10,-35],[57,-7],
+  [-49,-62],[-38,-95],[14,-64],[0,-92],.19)
+
 // Use the simulation's swept band for the contact and both ends of the
 // stroke. The shaft slides through two hands. The cutting edge turns at
 // the wrist, leaving the other arm free to counterbalance the swing.
 function armedMotion(f:Fighter,idle:Pose,distance:number):Motion{
   const path=weaponStrike(f)!
   const {staff,stroke,wind,finish,linear}=path
-  const {startup,active,recovery}=MOVES[f.move]
+  const drop=stroke==='drop',poke=stroke==='poke'
+  const {startup,active,recovery}=moveData(f)
   const age=f.frame-startup
   const waiting=f.move==='counter'&&!f.armed
   const load=ease((f.frame+1)/(startup*.63))
   const drive=waiting?0:ease((age+4)/4)
   const release=ease((age-active)/(recovery*.69))
-  const follow=ease((age-(f.contact?.late??0))/(active+1))
+  const followStart=f.contact?.late??(drop||poke?active-1:0)
+  const follow=ease((age-followStart)/(active+1))
   const air=f.height>0
   const low=f.low||f.move==='quake'||f.move==='signature'&&staff
   const liftUp=stroke==='lift'||stroke==='return'
-  const downstroke=stroke==='slam'||stroke==='slice'
+  const downstroke=drop||stroke==='slam'||stroke==='slice'
   const rest=air?flight(f):idle
-  const base=air?tuck:low?crouch:liftUp?landing:downstroke?lift:roll
+  const base=drop?staffRaise:poke?staffBrace:air?tuck:low?crouch:liftUp?landing:downstroke?lift:roll
   const coil=tween(rest,base,load)
   const gap=Math.min(path.reach,f.contact?.distance??distance)
   const x=gap-12
@@ -820,20 +829,28 @@ function armedMotion(f:Fighter,idle:Pose,distance:number):Motion{
     target.rearAnkle=[-62,-68]
   }
   // Lower the shoulders with the grip on ankle sweeps and descending blows.
-  const shoulderY=low?-58:air&&height<50?-74:liftUp?-100:height>96?-106:-95
-  const lean=Math.min(staff?35:40,stretch*40)+(air?5:0)
+  const shoulderY=drop?-111+follow*27:poke?-94:low?-58:air&&height<50?-74:liftUp?-100:height>96?-106:-95
+  const lean=drop?19+follow*17:poke?stretch*22:Math.min(staff?35:40,stretch*40)+(air?5:0)
   target.chest=[lean,shoulderY]
   target.head=[lean+(downstroke?-4:7),shoulderY-28]
   target.hip=[lean*.41,shoulderY+36]
   target.tilt=stretch*.31
   target.twist=8
+  if(drop){
+    target.rearAnkle=[-83,-7];target.rearKnee=[-40,-38]
+    target.knee=[56,-56+follow*13];target.ankle=[63,-7]
+    target.tilt=.21+follow*.29
+  }else if(poke){
+    target.hip=[-20,-53];target.rearKnee=[-58,-48];target.rearAnkle=[-71,-7]
+    target.knee=[23,-37];target.ankle=[68,-7];target.tilt=.17
+  }
   const turn=stroke==='draw'||stroke==='sweep'?sin(PI*clamp((f.frame+1)/startup))*.7:0
   let p=tween(tween(coil,target,drive),rest,release)
   const handX=staff?max(12,x*.37):max(5,min(86,x-70))
   const highGrip=downstroke||low||air&&height<50
   const bias=staff?(liftUp?12:downstroke?-15:0):(highGrip?-27:25)
-  const handY=shoulderY+max(-6,min(40,(y-shoulderY)*.54+bias))
-  const start:Point=linear?[7,shoulderY+9]:liftUp?[25,shoulderY+32]:downstroke?[44,max(-111,shoulderY-24)]:[7,shoulderY-7]
+  const handY=drop?shoulderY-19+follow*16:poke?-105:shoulderY+max(-6,min(40,(y-shoulderY)*.54+bias))
+  const start:Point=drop||poke?base.hand:linear?[7,shoulderY+9]:liftUp?[25,shoulderY+32]:downstroke?[44,max(-111,shoulderY-24)]:[7,shoulderY-7]
   const grip=between(between(rest.hand,start,load),[handX,handY],drive)
   p.hand=between(grip,rest.hand,release)
   const aim=atan2(y-handY,x-handX)
@@ -889,7 +906,7 @@ function weaponTrail(c:Ctx,p:Pose,f:Fighter,a:Palette,alpha:number,reduced:boole
   }else{
     // A tapered brush follows the swept edge. Cross cuts retain a faint
     // impression of the first stroke in the opposite diagonal.
-    const sweep=path.stroke==='draw'?1.94:path.staff?1.11:1.62
+    const sweep=path.stroke==='drop'?1.76:path.stroke==='draw'?1.94:path.staff?1.11:1.62
     const sign=path.stroke==='draw'||path.finish>0?1:-1
     c.scale(1,sign)
     const fan=(radius:number,width:number,color:string)=>{
@@ -2053,7 +2070,7 @@ function drawWeapon(c:Ctx,p:Pose,f:Fighter,a:Palette){
     patch(c,a.bright,l-12,-7,weapon.span,0,l-12,7)
     patch(c,a.glint,l,-3,weapon.span,0,l,3)
   }
-  if(attacking&&Math.abs(f.frame-MOVES[f.move].startup)<5)disc(c,a.glint,[weapon.span,0],4)
+  if(attacking&&Math.abs(f.frame-moveData(f).startup)<5)disc(c,a.glint,[weapon.span,0],4)
   c.restore()
 }
 

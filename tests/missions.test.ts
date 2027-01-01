@@ -19,6 +19,20 @@ for(const q of missions){
   })
 }
 
+test('the overhead lesson explains a ducked staff thrust and accepts a retry in the same attempt',()=>{
+  const q=find('overhead')
+  const {run}=play(q,(t,lesson)=>{
+    if(!t)return ['left','heavy']
+    if(t===53){
+      assert.equal(lesson.count,0)
+      assert.match(lesson.feedback,/벼락봉/)
+      return ['right','heavy']
+    }
+    return []
+  },{hero:'staff'})
+  assert.ok(run.done)
+})
+
 test('all mission and campaign rewards are reachable without billing and pay once across reloads',()=>{
   let p=fresh()
   for(let i=0;i<12;i++)settle(p,i,true,false)
