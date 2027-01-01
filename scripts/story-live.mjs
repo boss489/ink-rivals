@@ -11,9 +11,9 @@ try{
  await open();const run=ms=>page.clock.runFor(ms);await run(128)
  await tap('settings');await tap('sound');await tap('close');await tap('campaign')
  // Locked chapter browsing must not start an encounter or advance rewards.
- await tap('act-2');assert.equal(await page.locator('.story-chapter .primary').isDisabled(),true)
+ await tap('contents');await tap('act-2');assert.equal(await page.locator('.story-chapter .primary').isDisabled(),true)
  await shot('locked-act-3')
- await tap('act-0');assert.equal(await page.locator('.story-chapter .primary').isDisabled(),false)
+ await tap('contents');await tap('act-0');assert.equal(await page.locator('.story-chapter .primary').isDisabled(),false)
  const records=[]
  for(const plan of storyRuns){
    if(plan.rival)await tap('next')
@@ -41,13 +41,13 @@ try{
    await shot('clear-'+(plan.rival+1));records.push({rival:plan.rival+1,hp,p})
    console.log('PASS 568×320 trusted touch story chapter',plan.rival+1,hp)
  }
- const done=await profile();assert.equal(done.cleared,storyLength);assert.equal(done.receipts.length,0)
- assert.equal(done.coins,rivals.reduce((s,r)=>s+r.reward,0));assert.equal(done.crystals,rivals.reduce((s,r)=>s+r.gems,0))
+ const done=await profile();assert.equal(done.cleared,12);assert.equal(done.receipts.length,0)
+ assert.equal(done.coins,rivals.slice(0,12).reduce((s,r)=>s+r.reward,0));assert.equal(done.crystals,rivals.slice(0,12).reduce((s,r)=>s+r.gems,0))
  await tap('home');await tap('campaign');await tap('mastery')
- assert.equal(await page.locator('.medal-grid section').count(),12)
- assert.match(await page.locator('.hero-win-caption').textContent(),/12\/60/)
+ assert.equal(await page.locator('.medal-grid section').count(),storyLength)
+ assert.match(await page.locator('.hero-win-caption').textContent(),/12\/612/)
  await shot('mastery');await page.reload()
  assert.deepEqual(await profile(),done)
  save('story-replay',{records,done})
- await end();console.log('PASS all 12 chapters via touch UI, no purchases, reload persists full campaign')
+ await end();console.log('PASS all 12 chapters via touch UI, no purchases, reload persists original arc')
 }finally{await browser.close()}

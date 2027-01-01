@@ -61,7 +61,7 @@ try{
     const errors=[];page.on('pageerror',err=>errors.push(String(err)))
     const tap=async(go)=>page.locator('[data-go="'+go+'"]').first().tap({timeout:10000})
     const soundState=()=>page.evaluate(()=>structuredClone(window.__audioTest))
-    const profile=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ink-rivals:profile:v2')))
+    const profile=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ink-rivals:profile:v3')))
     const waitLoop=async name=>page.waitForFunction(duration=>window.__audioTest.sources.some(s=>s.loop&&!s.ended&&!s.stopped&&Math.abs(s.duration-duration)<.04),manifest[name].seconds,{timeout:15000})
     const noLoop=()=>page.waitForFunction(()=>window.__audioTest.sources.every(s=>!s.loop||s.ended||s.stopped),null,{timeout:5000})
     const shot=name=>page.screenshot({path:out+'/'+width+'-'+name+'.png'})
@@ -83,7 +83,7 @@ try{
       const r=await el.boundingBox()
       assert.ok(r&&r.height>=36&&r.y+r.height<=height)
       await page.touchscreen.tap(r.x+7+(r.width-14)*want*.01,r.y+r.height/2)
-      await page.waitForFunction(k=>JSON.parse(localStorage.getItem('ink-rivals:profile:v2'))[k]!==({musicLevel:60,soundLevel:100})[k],key)
+      await page.waitForFunction(k=>JSON.parse(localStorage.getItem('ink-rivals:profile:v3'))[k]!==({musicLevel:60,soundLevel:100})[k],key)
     }
     let saved=await profile()
     assert.ok(saved.musicLevel>=20&&saved.musicLevel<=50&&saved.soundLevel>=60&&saved.soundLevel<=90)

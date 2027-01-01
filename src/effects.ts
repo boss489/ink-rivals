@@ -235,8 +235,8 @@ function slipstream(c:Pen,f:Fighter,accent:string){
   c.restore()
 }
 
-const signatureAngle:Record<Hero,number>={ink:-.17,swift:-.23,titan:1.1,reed:-.1,kite:-1.17}
-const specialAngle:Record<Hero,number>={ink:-.09,swift:-.19,titan:1.31,reed:-.07,kite:1.06}
+const signatureAngle:Record<Hero,number>={crane:-.42,lock:.14,staff:.2,blade:-1,ink:-.17,swift:-.23,titan:1.1,reed:-.1,kite:-1.17}
+const specialAngle:Record<Hero,number>={crane:-.6,lock:-.2,staff:-.12,blade:.63,ink:-.09,swift:-.19,titan:1.31,reed:-.07,kite:1.06}
 function direction(e:Burst,hero:Hero){
   if(e.kind==='wall'||e.kind==='breach')return 0
   if(e.kind==='crash')return PI/2

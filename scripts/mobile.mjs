@@ -192,11 +192,11 @@ async function upgrade(){
       {sku:'inkrivals.crystals.v1',transactionId:'local-inkrivals.crystals.v1'}
     ]
   }
-  const normalized=data=>({...data,version:2,skill:data.skill??'standard',ownedSkills:data.ownedSkills??['standard'],
-    hero:'ink',ownedHeroes:['ink','swift'],arts:['rush','rise'],ownedArts:['rush','rise'],completed:[],controls:'dpad',
+  const normalized=data=>({...data,version:3,checkpoint:0,seals:[],losses:0,skill:data.skill??'standard',ownedSkills:data.ownedSkills??['standard'],
+    hero:'ink',ownedHeroes:['ink','swift','crane','lock','staff','blade'],arts:['rush','rise'],ownedArts:['rush','rise'],completed:[],controls:'dpad',
     music:data.sound,musicLevel:60,soundLevel:100,training:{infiniteHealth:false,stationary:false},
-    mastery:Array.from({length:12},()=>({ticks:null,hp:0,combo:0,claimed:0})),heroWins:Array(12).fill(0),
-    gauntlet:{trial:{ink:0,swift:0,titan:0,reed:0,kite:0},marathon:{ink:0,swift:0,titan:0,reed:0,kite:0}}})
+    mastery:Array.from({length:68},()=>({ticks:null,hp:0,combo:0,claimed:0})),heroWins:Array(68).fill(0),
+    gauntlet:{trial:{ink:0,swift:0,titan:0,reed:0,kite:0,crane:0,lock:0,staff:0,blade:0},marathon:{ink:0,swift:0,titan:0,reed:0,kite:0,crane:0,lock:0,staff:0,blade:0}}})
   const load=async data=>{
     await page.evaluate(([k,p])=>{localStorage.removeItem(k);localStorage.setItem('ink-rivals:profile:v1',JSON.stringify(p))},[key,data])
     await page.reload()
@@ -211,7 +211,7 @@ async function upgrade(){
   assert.deepEqual(await page.locator('.balance span').allTextContents(),['50','70'])
   await tap('campaign')
   assert.equal(await page.locator('.stops .selected').getAttribute('data-go'),'chapter-4')
-  await tap('act-0')
+  await tap('contents');await tap('act-0')
   assert.equal(await page.locator('.stops .locked').count(),0)
   assert.equal(await page.locator('.stops .selected').getAttribute('data-go'),'chapter-3')
   await tap('start')
@@ -234,7 +234,7 @@ async function upgrade(){
   const expected={...normalized(previous),controls:'joystick'}
   assert.deepEqual(await profile(),expected)
   await tap('campaign')
-  await tap('act-0')
+  await tap('contents');await tap('act-0')
   await tap('start')
   await page.locator('[data-state=live]').waitFor()
   assert.equal(await page.locator('.move.joystick[data-direction=neutral]').count(),1)
@@ -304,13 +304,14 @@ async function arenas(){
     await audit(page,'arena '+i)
     if(i===0){
       await press('right')
-      await run(640)
+      // Release forward before the jab. Holding it now selects a slower dash strike.
+      await run(560)
+      await lift()
       await press('light',2)
       await run(48)
       await lift(2)
       await run(112)
       await shot('strike')
-      await lift()
       assert.notEqual(await page.locator('.enemy em').textContent(),'86 / 86')
     }
     if(i===3){

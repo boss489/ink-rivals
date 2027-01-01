@@ -44,7 +44,7 @@ test('fresh profiles have independent inventories and initialize only the game n
 test('invalid versions, progress, balances, settings, inventories and receipts are rejected', () => {
   const a = receipt(starter.sku, 'tx-1').receipt
   const patches = [
-    { version: 3 }, { cleared: 1, wins: 0 }, { cleared: 13, wins: 13 }, { wins: -1 },
+    { version: 4 }, { cleared: 1, wins: 0 }, { cleared: 69, wins: 69 }, { wins: -1 },
     { coins: 1.25 }, { coins: Number.MAX_SAFE_INTEGER + 1 }, { crystals: '10' },
     { crystals: -1 }, { sound: null }, { reduced: 0 },
     { hero:'titan' }, { ownedHeroes:['ink'] }, { ownedHeroes:['ink','swift','swift'] },
@@ -287,7 +287,7 @@ test('existing deployed v1 gains the starter kit in memory without changing any 
   const profiles=new Profiles(store)
   assert.equal(profiles.temporary,false)
   assert.equal(store.getItem(LEGACY_SAVE_KEY),raw)
-  assert.deepEqual(profiles.current,{...old,hero:'ink',ownedHeroes:['ink','swift'],arts:['rush','rise'],ownedArts:['rush','rise'],completed:[]})
+  assert.deepEqual(profiles.current,{...old,hero:'ink',ownedHeroes:fresh().ownedHeroes,arts:['rush','rise'],ownedArts:['rush','rise'],completed:[]})
   profiles.update(p=>selectHero(p,'swift'))
   const reload=new Profiles(store)
   assert.deepEqual(reload.current,{...old,hero:'swift',ownedHeroes,arts:slots,ownedArts,completed})
@@ -308,7 +308,7 @@ test('heroes unlock for exact cost, persist selection and never spend twice',()=
   const reloaded=new Profiles(store)
   assert.equal(reloaded.current.coins,0)
   assert.equal(reloaded.current.hero,'titan')
-  assert.deepEqual(reloaded.current.ownedHeroes,['ink','swift','titan'])
+  assert.deepEqual(reloaded.current.ownedHeroes,[...fresh().ownedHeroes,'titan'])
 })
 
 test('each art is a deterministic single purchase, switching and removing slots is free',()=>{

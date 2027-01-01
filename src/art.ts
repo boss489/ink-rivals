@@ -1,3 +1,5 @@
+import {landmark} from './landmarks'
+import {actIndex} from './story'
 import {skyFrame} from './sky-camera'
 import {LEFT, RIGHT} from './boundary'
 import {Effects} from './effects'
@@ -5,7 +7,7 @@ import {heroes} from './roster'
 import {drawFighter,strikePoint} from './fighter'
 import {drawArena} from './arena'
 import {Match, MOVES} from './combat'
-import {rivals, skins, type Profile} from './progress'
+import {currentRound,rivals, skins, type Profile} from './progress'
 import type {Fighter,HitEvent} from './types'
 
 type Ctx=CanvasRenderingContext2D
@@ -148,6 +150,7 @@ export class Art {
     const time=profile.reduced ? 0 : t
     drawArena(c,versus?rivals[id].stage:0,h,h*.74,time,Math.sin(time*.28)*.42)
     c.save()
+    if(versus)landmark(c,actIndex(id)-3,h*.74,time,0)
     const wash=c.createLinearGradient(0,0,0,h)
     wash.addColorStop(0,'#12081977')
     wash.addColorStop(.22,'#12081900')
@@ -160,11 +163,11 @@ export class Art {
       const f=versus?this.cast.enemy:this.cast.player
       f.frame=Math.floor(time*60)
       // Align headwear to the same safe margin under the top controls.
-      const height=versus?154:{ink:154,swift:144,titan:166,reed:182,kite:179}[profile.hero]
-      const scale=roster?Math.min(h*.67/185,1.59):Math.min((home?1.24:1.07)*h/height,home?4.38:3.4)
+      const height=versus?id>=4?187:154:{crane:170,lock:159,staff:180,blade:167,ink:154,swift:144,titan:166,reed:182,kite:179}[profile.hero]
+      const scale=roster?Math.min(h*.64/185,profile.hero==='staff'||profile.hero==='blade'?1.12:1.36):Math.min((home?1.24:1.07)*h/height,home?4.38:3.4)
       c.save()
       if(roster){
-        c.translate(165,h*.89)
+        c.translate(110,h*.81)
         c.fillStyle='#0c102566'
         c.beginPath()
         c.ellipse(0,1,64*scale,7*scale,0,0,TAU)
@@ -174,7 +177,7 @@ export class Art {
         c.translate(center,scale*height+(home?.206:.197)*h)
       }
       c.scale(scale,scale)
-      f.hero=versus?rivals[id].hero:profile.hero
+      f.hero=versus?rivals[id].sheet?.rounds[currentRound(profile,id)].hero??rivals[id].hero:profile.hero
       drawFighter(c,f,id,profile.skin,time,profile.gear)
       c.restore()
     }
@@ -230,7 +233,7 @@ export class Art {
     // the upper body stays below the HUD even after a missed follow-up.
     const low=Math.min(player.height,enemy.height)
     const high=player.high||enemy.high
-    const cameraSky=skyFrame(h,low,altitude,this.vertical,high,overhead,player.hero==='reed'||player.hero==='kite'?182:168)
+    const cameraSky=skyFrame(h,low,altitude,this.vertical,high,overhead,match.impression?201:player.hero==='reed'||player.hero==='kite'?182:168)
     this.vertical=cameraSky.vertical
     const limit=cameraSky.limit
     // A prone fighter extends a full head past the standing rear foot.
@@ -271,6 +274,7 @@ export class Art {
       wallY:gate.fracture?g-gate.height*scale:flyingActor?g-(flyingActor.height+80)*scale:undefined,side,fracture:gate.fracture,travel:gate.travel,
       charge:player.mode==='charge'?Math.min(1,(player.frame+5)/20):0,chargeX:screenX(player.x),reduced
     })
+    landmark(c,actIndex(match.options.rival)-3,floor+lift,reduced?0:t,reduced?0:(aim-480)/192,1-gate.travel)
     c.beginPath()
     c.rect(0,clipTop,960,h-clipTop)
     c.clip()

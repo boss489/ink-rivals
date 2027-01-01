@@ -1,3 +1,4 @@
+import {actIndex,isBoss} from './story'
 import {directionInfo,isThrow,directionThrow} from './direction'
 // Feet, fist and torso keyframes are authored in fight-space units. Positive X
 // is always forward. The simulation owns facing, contact and all frame counts.
@@ -64,6 +65,14 @@ const ready = pose(
 // Feet remain in the same local units as the hurtboxes.
 const stances:Record<Hero,Pose>={
   ink:ready,
+  crane:pose([-4,-71],[-18,-109],[-14,-138],[-13,-39],[-28,-7],[33,-96],[17,-62],
+    [-52,-98],[-76,-126],[20,-89],[46,-118],-.15),
+  lock:pose([-10,-49],[10,-81],[34,-104],[-47,-25],[-76,-7],[37,-44],[54,-7],
+    [-21,-50],[20,-55],[49,-69],[70,-84],.38),
+  staff:pose([-16,-62],[-7,-104],[1,-134],[-42,-32],[-69,-7],[31,-48],[48,-7],
+    [-39,-76],[4,-68],[32,-75],[52,-103],.12),
+  blade:pose([-9,-53],[-12,-94],[1,-121],[-43,-29],[-78,-7],[33,-49],[59,-7],
+    [-42,-65],[-63,-89],[21,-65],[53,-77],-.08),
   swift:pose([-16,-54],[9,-88],[29,-109], [-41,-24],[-74,-7],[26,-49],[47,-7],
     [-25,-72],[-45,-45], [40,-72],[57,-99], .15,11),
   titan:pose([-7,-61],[2,-102],[13,-129], [-39,-37],[-57,-7],[34,-44],[57,-7],
@@ -73,7 +82,7 @@ const stances:Record<Hero,Pose>={
   kite:pose([-8,-72],[-13,-111],[-4,-137], [-6,-34],[-19,-7],[31,-89],[17,-52],
     [-49,-99],[-63,-68], [28,-99],[51,-123], -.06,11)
 }
-const builds:Record<Hero,number>={ink:1,swift:.86,titan:1.32,reed:.96,kite:.9}
+const builds:Record<Hero,number>={crane:.9,lock:1.38,staff:1,blade:.94,ink:1,swift:.86,titan:1.32,reed:.96,kite:.9}
 
 const rush = pose(
   [-8,-58],[14,-94],[31,-120], [-31,-27],[-62,-7],[33,-54],[46,-7],
@@ -252,7 +261,20 @@ const flash:Form[]=[
   {load:chamber.uppercut,close:inside.special,far:{...impact.special,rearHand:[105,-101]},
     joint:'rearHand',brush:[-.07,242,4,27]}
 ]
+// Slide the grip along the shaft at close quarters. Blade flourishes and
+// staff arcs rotate about the wrist, independently of the torso.
+function armedForm(load:Pose,y:number,angle:number,reach:number):Form {
+  return {load,close:{...inside.cross,hand:[32,y],elbow:[9,y+21]},
+    far:{...lunge,hand:[reach,y],elbow:[reach-35,y+11],rearHand:[15,-75]},
+    joint:'hand',brush:[angle,190,angle*45,17]}
+}
+const brace=pose([-3,-41],[28,-74],[44,-99],[-34,-20],[-65,-7],[42,-46],[53,-7],
+  [59,-61],[71,-91],[51,-78],[76,-73],.5)
 const signatures:Record<Hero,Form>={
+  crane:{load:leap,close:inside.heavy,far:{...impact.kick,ankle:[126,-91]},joint:'ankle',brush:[-.28,176,44,19]},
+  lock:{load:clasp,close:brace,far:{...brace,hand:[97,-66],rearHand:[88,-97]},joint:'hand',brush:[.2,156,38,28]},
+  staff:armedForm(crouch,-37,.23,75),
+  blade:armedForm(landing,-99,-1.2,73),
   ink:{
     load:{...roll,rearElbow:[-24,-68],rearHand:[7,-74]},
     close:{...inside.cross,rearElbow:[49,-91],rearHand:[18,-71]},
@@ -280,6 +302,10 @@ const signatures:Record<Hero,Form>={
 }
 const secondKick:Form={load:chamber.heavy,close:inside.heavy,far:{...impact.heavy,ankle:[99,-109]},joint:'ankle',brush:[-.26,163,61,18]}
 const finishers:Record<Exclude<Hero,'ink'|'swift'>,Form>={
+  crane:{load:headKick,close:inside.heavy,far:{...impact.heavy,hip:[37,-82],knee:[89,-103],ankle:[143,-107]},joint:'ankle',brush:[.79,234,81,27]},
+  lock:{load:roll,close:brace,far:{...brace,elbow:[87,-85],hand:[71,-103]},joint:'elbow',brush:[-.15,184,13,39]},
+  staff:armedForm(chamber.special,-94,0,101),
+  blade:armedForm(lift,-76,.87,92),
   titan:{
     load:lift,close:{...ground,rearHand:[43,-17],hand:[54,-14],head:[44,-72]},
     far:{...ground,rearHand:[81,-16],hand:[93,-12],elbow:[86,-44]},
@@ -408,6 +434,23 @@ const swiftMoonReverse:Form={
 }
 // Distinct normal-chain silhouettes, not recolored stock attacks.
 const normalForms:Partial<Record<Hero,Partial<Record<Base,Form>>>>={
+ crane:{
+  jab:{load:leap,close:{...leap,knee:[53,-106],ankle:[62,-100]},far:{...impact.kick,knee:[56,-106],ankle:[102,-115]},joint:'ankle',brush:[-.42,157,-39,13]},
+  cross:{load:pivot,close:{...inside.kick,rearKnee:[36,-78],rearAnkle:[63,-83],knee:[12,-31],ankle:[22,-7]},
+    far:{...impact.kick,rearKnee:[73,-79],rearAnkle:[117,-81],knee:[8,-32],ankle:[16,-7]},joint:'rearAnkle',brush:[.15,174,43,19]},
+  kick:swiftMoonReverse,
+  heavy:{load:headKick,close:inside.heavy,far:{...impact.heavy,knee:[86,-110],ankle:[135,-90]},joint:'ankle',brush:[1.23,218,58,23]}
+ },
+ lock:{
+  jab:{...jabBurst,load:brace,far:{...clasp,hand:[88,-112]}},
+  cross:{load:roll,close:brace,far:{...brace,rearElbow:[91,-88],rearHand:[57,-98]},joint:'rearElbow',brush:[.2,133,36,17]},
+  kick:signatures.lock,
+  heavy:{load:crouch,close:{...brace,elbow:[55,-78]},far:{...brace,elbow:[89,-88],hand:[71,-67]},joint:'elbow',brush:[-.25,186,-35,28]}
+ },
+ staff:{jab:armedForm(chamber.cross,-111,-.1,67),cross:armedForm(landing,-77,-.76,74),
+   kick:armedForm(roll,-88,.15,84),heavy:armedForm(lift,-96,1.1,93)},
+ blade:{jab:armedForm(roll,-111,-.06,62),cross:armedForm(lift,-81,.93,77),
+   kick:armedForm(pivot,-93,-.14,82),heavy:armedForm(lift,-100,1.01,84)},
  swift:{
   jab:{...jabBurst,load:{...chamber.jab,rearHand:[-7,-126]},far:{...impact.jab,hip:[25,-68],hand:[112,-111]},joint:'hand',brush:[-.28,136,9,12]},
   cross:{...bodyBurst,load:{...roll,rearHand:[-30,-75]},far:{...impact.cross,hip:[28,-59],rearHand:[104,-84],head:[33,-112]},joint:'rearHand',brush:[.28,154,14,15]},
@@ -435,6 +478,8 @@ const normalForms:Partial<Record<Hero,Partial<Record<Base,Form>>>>={
 }
 function form(f:Fighter,hit=f.hitIndex):Form|undefined {
   const m=f.move
+  if(m==='signature'&&f.hero==='crane'&&hit)return swiftMoonReverse
+  if(m==='heavy'&&f.hero==='blade'&&hit)return signatures.blade
   if(m==='heavy'&&f.hero==='swift'&&hit)return swiftMoonReverse
   const normal=normalForms[f.hero]?.[m as Base]
   if(normal)return normal
@@ -565,6 +610,10 @@ const tumble=pose([-5,-65],[-48,-68],[-78,-81],[28,-41],[65,-51],[30,-86],[59,-6
 const seized=pose([-6,-58],[4,-98],[12,-121],[-23,-30],[-57,-7],[25,-45],[38,-7],
   [-22,-76],[9,-90],[32,-84],[52,-108],.25)
 const throws:Record<Hero,{lift:Pose,finish:Pose,angle:number,high:number,reach:number}>={
+  crane:{lift:leap,finish:impact.sweep,angle:2.8,high:100,reach:52},
+  staff:{lift:clasp,finish:ground,angle:-1.8,high:94,reach:71},
+  blade:{lift:pivot,finish:lunge,angle:3.43,high:109,reach:33},
+  lock:{lift:{...lift,hand:[6,-139],rearHand:[-37,-111]},finish:brace,angle:4.13,high:137,reach:13},
   ink:{
     lift:{...landing,elbow:[32,-99],hand:[1,-112],rearElbow:[44,-85],rearHand:[12,-101]},
     finish:{...ground,rearHand:[48,-20],hand:[59,-25]},
@@ -684,7 +733,7 @@ function animation(f: Fighter, rival: number, time: number, distance: number, ta
   const tick = f.frame
   const beat = time*4.6 + f.id*2
   const bob = sin(beat)*2 + sin(beat*2)*.6
-  const stance = f.id === 0 ? stances[f.hero] : [ready,rush,shell,king][rival] || ready
+  const stance = f.id === 0 || rival>=4 ? stances[f.hero] : [ready,rush,shell,king][rival] || ready
   const idle = { ...stance }
   for (const j of ['chest','head','rearHand','hand','elbow','rearElbow'] as const) {
     idle[j] = offset(stance[j],cos(beat)*1.4,bob)
@@ -734,7 +783,7 @@ function animation(f: Fighter, rival: number, time: number, distance: number, ta
       const direction = f.velocity*f.face < 0 ? -1 : 1
       // Over the support half of a step the foot travels back exactly as
       // fast as the fighter advances. The free foot arcs over the floor.
-      const stepTime = f.id===0 ? 12/heroes[f.hero].speed : 12
+      const stepTime = f.id===0 || rival>=4 ? 12/heroes[f.hero].speed : 12
       const lane = (tick/stepTime + .5) % 2
       const swing = lane < 1 ? lane : lane-1
       const lift = sin(swing*PI)
@@ -745,9 +794,9 @@ function animation(f: Fighter, rival: number, time: number, distance: number, ta
       const stride = { ...idle }
       const toe = lane<1 ? lift : 0
       const heel = lane>=1 ? lift : 0
-      stride.ankle = offset(stance===stances.kite ? ready.ankle : idle.ankle,step*span,-toe*11)
+      stride.ankle = offset(stance===stances.kite||stance===stances.crane ? ready.ankle : idle.ankle,step*span,-toe*11)
       stride.rearAnkle = offset(idle.rearAnkle,-step*span,-heel*11)
-      stride.knee = offset(stance===stances.kite ? ready.knee : idle.knee,step*span*.22,-toe*5+bend+step*9)
+      stride.knee = offset(stance===stances.kite||stance===stances.crane ? ready.knee : idle.knee,step*span*.22,-toe*5+bend+step*9)
       stride.rearKnee = offset(idle.rearKnee,-step*span*.64,-heel*6+bend-step*4)
       for (const j of ['chest','head','rearHand','hand','elbow','rearElbow','hip'] as const) {
         stride[j] = offset(idle[j],direction*(j === 'hip' ? 2 : 6),bend)
@@ -1090,6 +1139,10 @@ function tails(c: Ctx, origin: Point, palette: Palette, phase: number,
 // Wearable silhouettes rotate in the axes of the joints, so a headpiece
 // doesn't float off during a sweep and the hip pennants follow the pelvis.
 const heroPaint:Record<Hero,Palette>={
+  crane:{bright:heroes.crane.color,mid:'#8bbe27',shade:'#46612b',glint:'#fcffcb'},
+  lock:{bright:heroes.lock.color,mid:'#c26948',shade:'#753428',glint:'#fff0bc'},
+  staff:{bright:heroes.staff.color,mid:'#3296ac',shade:'#144165',glint:'#eaffff'},
+  blade:{bright:heroes.blade.color,mid:'#cb5061',shade:'#702557',glint:'#fff9ea'},
   ink:palettes.jade,
   swift:{bright:heroes.swift.color,mid:'#e84b9d',shade:'#882464',glint:'#fff0f4'},
   titan:{bright:heroes.titan.color,mid:'#df8427',shade:'#903d23',glint:'#fff6ca'},
@@ -1209,7 +1262,7 @@ function mask(c: Ctx, p: Pose, a: Palette, style: number, skin: Skin,
     patch(c,a.bright,-19,0, 5,8, 22,5, 6,11)
     for (let i=0;i<3;i++) patch(c,ink,2+4*i,12, 4+4*i,12, 3+4*i,20)
   }
-  if (boss) {
+  if (boss && archetype==='ink') {
     patch(c,ink,-2,-7, 18,-19, 24,-34, 25,-19, 20,-7)
     patch(c,a.bright,16,-10, 24,-30, 25,-23, 23,-14)
     patch(c,ink,-8,1, -29,-13, -38,-37, -22,-22, 0,-9)
@@ -1221,7 +1274,7 @@ function mask(c: Ctx, p: Pose, a: Palette, style: number, skin: Skin,
     patch(c,a.mid,-4,2, -30,-11, -16,-8, -26,-21, -7,-10)
     patch(c,a.glint,-3,1, -23,-14, -11,-9)
   }
-  if (hero) headpiece(c,archetype,a)
+  if (hero||boss) headpiece(c,archetype,a)
   if (!knocked) {
     if (turn) c.scale(cos(turn*PI),1)
     if (charged) patch(c,a.mid,19,4, 8,2, -42,-10, -6,1, -14,1, 14,7)
@@ -1251,6 +1304,8 @@ const strokes: Record<Base,Stroke> = {
 // range. The paint trail and the hit effect share the same surface point.
 function tip(p:Pose,f:Fighter):Point{
   const m=f.move
+  const weapon=weaponPose(f,p)
+  if(weapon?.attacking)return weapon.tip
   const joint=form(f)?.joint??(m==='jab'?'hand':
     m==='kick'||m==='heavy'||m==='sweep'||m==='airKick'||m==='dive'?'ankle':'rearHand')
   if(joint==='ankle'){
@@ -1599,18 +1654,18 @@ function grapple(c:Ctx,f:Fighter,a:Palette,reduced:boolean){
 export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
                             time: number, gear: Gear = 'none', distance = Infinity,
                             reduced = false, targetLow = false, reaction?:Reaction): void {
-  const style = f.id===0 ? -1 : rival<4?rival:rival===7||rival===11?3:f.hero==='titan'||f.hero==='reed'?2:f.hero==='swift'||f.hero==='kite'?1:0
+  const style = f.id===0 ? -1 : rival<4?rival:isBoss(rival)?3:f.hero==='titan'||f.hero==='reed'?2:f.hero==='swift'||f.hero==='kite'?1:0
   const boss = style===3, hero = style<0
-  const paint = hero && skin==='jade' ? heroPaint[f.hero] : palettes[hero ? skin : boss ? 'boss' : 'rival']
+  const paint = !hero&&rival>=4?liveries[(rival+actIndex(rival))%liveries.length]:hero && skin==='jade' ? heroPaint[f.hero] : palettes[hero ? skin : boss ? 'boss' : 'rival']
   const { p, speed, streak, windup, turn } = animation(f,rival,time,distance,targetLow,reaction,reduced)
-  const titan = hero && f.hero==='titan'
-  const size = hero ? builds[f.hero] : boss ? 1.29 : style===2 ? 1.15 : style===1 ? .91 : 1
+  const titan = f.hero==='lock'||f.hero==='titan'
+  const size = hero||rival>=4 ? builds[f.hero]*(boss?1.14:1) : boss ? 1.29 : style===2 ? 1.15 : style===1 ? .91 : 1
   const front = offset(p.chest,p.twist,3), back = offset(p.chest,-p.twist,3)
   const neck = between(p.chest,p.head,.36)
   const accent = f.meter >= 100
   const ko = f.mode==='ko'
   const wraps = hero && gear==='wraps' || boss || style===2 ? 2 : 1
-  const boots = hero && gear==='boots' || style===1
+  const boots = f.hero==='crane'||hero && gear==='boots' || style===1
   c.save()
   c.scale(f.face,1)
   const route=routeInfo(f.move)
@@ -1663,7 +1718,7 @@ export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
     c.restore()
   }
   const fallen=(ko && (f.frame>17||f.slamming))||f.mode==='down'&&f.frame<21&&(f.slamming||f.frame>=7)
-  if (hero && f.hero!=='ink') regalia(c,p,paint,f.hero,time*6,speed,fallen)
+  if ((hero||rival>=4) && f.hero!=='ink') regalia(c,p,paint,f.hero,time*6,speed,fallen)
   if (style!==2 && (!hero||f.hero==='ink')) tails(c,style===1 || style===0 ? offset(p.head,-16,-6) : neck,
     paint,time*7+f.id,speed,fallen,boss ? 1.4 : style===0 ? .54 : 1,
     -f.vy*.035+turn*.56)
@@ -1671,6 +1726,7 @@ export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
   // intersecting silhouettes even when the guard is closed.
   bone(c,front,p.elbow,9*size,6.5*size,far,paint)
   bone(c,p.elbow,p.hand,(titan?10:7)*size,(titan?11:8)*size,far,paint,wraps)
+  drawWeapon(c,p,f,paint)
   fist(c,p.elbow,p.hand,paint,far,size)
   bone(c,p.hip,p.knee,11*size,8*size,far,paint)
   bone(c,p.knee,p.ankle,9*size,7,far,paint,boots ? 1 : 0)
@@ -1704,6 +1760,7 @@ export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
     c.restore()
   }
   mask(c,p,paint,style,skin,ko,accent || windup>.3 || streak>.8,turn,f.hero)
+  crest(c,p,f,hero?-1:rival,boss,paint)
   bone(c,back,p.rearElbow,9.5*size,7*size,ink,paint,0,true)
   if (titan) {
     c.save()
@@ -1739,6 +1796,127 @@ export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
       c.rotate(2*PI/3)
       patch(c,paint.glint,0,-r*.5,-2,-r,r*.45,-1.75*r,2,-r)
     }
+  }
+  c.restore()
+}
+
+const liveries:Palette[]=[
+ {bright:'#ff9062',mid:'#df4331',shade:'#861631',glint:'#fff4ad'},
+ {bright:'#ffdc54',mid:'#cf762c',shade:'#804437',glint:'#fff8cd'},
+ {bright:'#dcabff',mid:'#8d56e7',shade:'#482371',glint:'#fff0ff'},
+ {bright:'#ff779a',mid:'#ce2364',shade:'#74243e',glint:'#ffe9da'},
+ {bright:'#adf7ff',mid:'#508dde',shade:'#282e79',glint:'#eefaff'},
+ {bright:'#afff85',mid:'#44ae73',shade:'#245054',glint:'#ffffb8'},
+ {bright:'#f6f5ff',mid:'#9ba4cb',shade:'#343355',glint:'#ffcb8a'}
+]
+
+function weaponPose(f:Fighter,p:Pose){
+  if(f.hero!=='staff'&&f.hero!=='blade')return
+  const staff=f.hero==='staff',m=f.move
+  const attacking=f.mode==='attack'&&(m==='special'||m==='signature'||!!normalForms[f.hero]?.[m as Base])
+  const rest=staff?-.83:-.42
+  let angle=rest,length=staff?88:68
+  if(attacking){
+    const {startup,active,recovery}=MOVES[m]
+    const delta=f.frame-startup
+    const load=ease(f.frame/(startup*.6)),swing=drive(delta,6)
+    const release=ease((delta-active)/(recovery*.7))
+    const arc=form(f)!.brush[0]
+    const contact=m==='signature'&&staff?.16:m==='signature'?-.37:0
+    angle=mix(mix(mix(rest,-arc*1.65,load),contact,swing)+arc*.66*ease(delta/active),rest,release)
+    // The grip travels in the same near/far interpolation as the pose.
+    const action=form(f)!
+    const k=clamp((p.hand[0]-action.close.hand[0])/(action.far.hand[0]-action.close.hand[0]))
+    length=mix(length,mix(28,f.reach-action.far.hand[0]-16,k),swing*(1-release))
+  }else if(f.mode!=='idle'&&f.mode!=='walk')angle=-2.38
+  return {angle,length,attacking,staff,tip:offset(p.hand,cos(angle)*length,sin(angle)*length)}
+}
+function drawWeapon(c:Ctx,p:Pose,f:Fighter,a:Palette){
+  const weapon=weaponPose(f,p)
+  if(!weapon)return
+  const {length:l,angle,staff,attacking}=weapon
+  c.save()
+  c.translate(...p.hand)
+  c.rotate(angle)
+  if(staff){
+    const tail=l-168
+    patch(c,ink,tail,-5,l,-5,l,5,tail,5)
+    patch(c,a.mid,tail,-3,l,-3,l,0,tail,0)
+    for(const x of [tail+1,l-15]){
+      patch(c,a.bright,x,-5,x+14,-5,x+14,5,x,5)
+      patch(c,a.glint,x,-5,x+14,-5,x+11,-2,x,-2)
+    }
+    for(let j=14;j<42;j+=7)patch(c,a.shade,-j,-5,4-j,-5,-j,5,-4-j,5)
+  }else{
+    patch(c,ink,-25,-4,8,-4,8,4,-25,4)
+    patch(c,a.mid,-21,-2,4,-2,4,1,-21,1)
+    patch(c,ink,6,-9,l*.64,-6,l+5,-13,l-9,4,7,9)
+    patch(c,a.mid,8,-6,l*.7,-4,l,-9,l-10,2,8,6)
+    patch(c,a.glint,8,2,l-13,-1,l,-9,l-9,4,8,8)
+    patch(c,a.bright,6,-14,12,-15,10,16,5,11)
+  }
+  if(attacking&&Math.abs(f.frame-MOVES[f.move].startup)<5)disc(c,a.glint,[l,0],5)
+  c.restore()
+}
+
+// Chapter crests are rigidly attached to the head. Wide-brimmed rain hats,
+// antlers, kiln fins, bells, lotus leaves, court boards and a broken halo.
+function crest(c:Ctx,p:Pose,f:Fighter,id:number,boss:boolean,a:Palette){
+  if(id>=0&&id<4)return
+  const shape=boss?actIndex(id)-3:id>=4?(id*3+actIndex(id))%7:
+    f.hero==='staff'?0:f.hero==='crane'?4:f.hero==='lock'?2:f.hero==='blade'?3:-1
+  if(shape<0)return
+  c.save()
+  c.translate(...p.head);c.rotate(p.tilt)
+  if(!boss)c.scale(.8,.8)
+  if(shape===0){
+    patch(c,ink,-58,-7,-6,-44,54,-6,2,-8)
+    patch(c,a.mid,-48,-11,-6,-39,43,-11,4,-17)
+    patch(c,a.glint,-60,-7,-6,-19,56,-6,2,-13)
+    patch(c,a.bright,-26,-10,-36,42,-15,16)
+  }else if(shape===1){
+    for(const s of [-1,1]){
+      c.save();c.scale(s,1)
+      patch(c,ink,8,-11,26,-38,25,-58,35,-34,51,-48,43,-25,13,-3)
+      patch(c,a.bright,12,-8,29,-40,30,-26,46,-39,39,-27)
+      c.restore()
+    }
+  }else if(shape===2){
+    for(let i=0;i<4;i++){
+      const x=-28+i*11
+      patch(c,ink,x-15,-38-i*4,x+7,-22,x+8,-10,x,-10)
+      patch(c,a.bright,x-13,-36-i*4,x+3,-21,x+1,-14)
+    }
+    patch(c,a.mid,-24,-17,24,-17,20,-8,-20,-6)
+  }else if(shape===3){
+    patch(c,ink,-37,-10,-17,-36,0,-45,17,-36,35,-11)
+    patch(c,a.mid,-37,-10,0,-36,35,-11,0,-18)
+    for(const x of [-34,-27,29]){
+      const y=x===-27?29:15
+      patch(c,a.glint,x,-12,x+2,-12,x+2,y,x,y)
+      disc(c,a.bright,[x,y],5)
+    }
+  }else if(shape===4){
+    for(let i=0;i<5;i++){
+      c.save();c.rotate((i-2)*.59)
+      patch(c,ink,-12,-19,0,-52,12,-19,0,-9)
+      patch(c,i%2?a.mid:a.bright,-8,-20,0,-46,6,-25,0,-14)
+      c.restore()
+    }
+  }else if(shape===5){
+    patch(c,ink,-24,-13,-28,-42,12,-46,19,-14)
+    patch(c,a.mid,-56,-37,36,-47,42,-39,-52,-30)
+    patch(c,a.glint,-3,-38,5,-30,-2,-21,-9,-29)
+  }else{
+    c.lineWidth=6;c.strokeStyle=a.bright
+    for(let i=0;i<5;i++){
+      c.beginPath();c.arc(-7,-7,37,i*1.26,i*1.26+1.05);c.stroke()
+    }
+  }
+  if(boss){
+    patch(c,a.mid,-21,2,6,11,23,7,9,25,-12,18)
+    patch(c,a.glint,-21,2,7,10,23,7,9,15)
+    if(f.hp<=f.maxHp/2)for(let i=0;i<3;i++)patch(c,a.glint,-12,-4-i*7,-78+i*9,-35-i*10,-32,-7-i*7)
   }
   c.restore()
 }

@@ -1,3 +1,4 @@
+import {heroes} from '../src/roster.ts'
 import {GauntletRun} from '../src/gauntlet.ts'
 import {fresh} from '../src/progress.ts'
 import {winningRecord} from './story-record.mjs'
@@ -9,7 +10,7 @@ export function gauntletReplay(mode,cleared,hero='ink'){
    while(!g.finished){
     const start={hp:g.hp,meter:g.meter}
     const plan=winningRecord(g.rival,g.kit.hero,g.fightSeed,start)
-    g.resolve(true,plan.hp,hero==='ink'?100:hero==='swift'?91:hero==='titan'?114:hero==='reed'?94:96,plan.meter)
+    g.resolve(true,plan.hp,heroes[hero].hp,plan.meter)
     plans.push({...plan,start,carry:{hp:g.hp,meter:g.meter}})
    }
    return {seed,mode,cleared,plans,order:g.order}

@@ -1,9 +1,9 @@
 import {blankGauntlet,validGauntlet,type GauntletRecords} from './gauntlet'
 import type { Gear, Skin, Skill, TrainingSettings } from './types'
-import { heroes, arts, type Hero, type ArtId } from './roster'
+import { heroIds,heroes, arts, type Hero, type ArtId } from './roster'
 import { missions } from './missions'
 
-import { rivals, storyLength } from './story'
+import { rivals, storyLength,roundCount } from './story'
 export { rivals } from './story'
 export const stages = ['노을 고개','빗속의 도심','월식의 성채']
 export const skins: Record<Skin,{name:string, color:string, cost:number, gems?:boolean}> = {
@@ -46,7 +46,9 @@ export class MockBilling implements BillingProvider {
 }
 
 export const LEGACY_SAVE_KEY = 'ink-rivals:profile:v1'
-export const SAVE_KEY = 'ink-rivals:profile:v2'
+export const PREVIOUS_SAVE_KEY = 'ink-rivals:profile:v2'
+export const SAVE_KEY = 'ink-rivals:profile:v3'
+const freeHeroes=heroIds.filter(id=>!heroes[id].cost)
 type Dojo = {
   hero: Hero
   ownedHeroes: Hero[]
@@ -56,12 +58,12 @@ type Dojo = {
 }
 
 function starterKit():Dojo {
-  return {hero:'ink',ownedHeroes:['ink','swift'],arts:['rush','rise'],ownedArts:['rush','rise'],completed:[]}
+  return {hero:'ink',ownedHeroes:[...freeHeroes],arts:['rush','rise'],ownedArts:['rush','rise'],completed:[]}
 }
 
 export const MASTERY_BONUS=25
 export const HERO_WIN_BONUS=15
-export const heroWins=(p:Profile)=>p.heroWins.reduce((n,mask)=>n+Array.from({length:5},(_,i)=>Number(!!(mask&(1<<i)))).reduce((a,b)=>a+b,0),0)
+export const heroWins=(p:Profile)=>p.heroWins.reduce((n,mask)=>n+Array.from({length:heroIds.length},(_,i)=>Number(!!(mask&(1<<i)))).reduce((a,b)=>a+b,0),0)
 export const medalNames=['속전 (20초 이내)','여유 (체력 60% 이상)','연격 (4타 이상)'] as const
 export type Mastery={ticks:number|null,hp:number,combo:number,claimed:number}
 const blankMastery=():Mastery[]=>rivals.map(()=>({ticks:null,hp:0,combo:0,claimed:0}))
@@ -94,7 +96,7 @@ export function claimMastery(p:Profile){
   return bonus
 }
 export type Profile = Dojo & {
-  version:2, cleared:number, coins:number, crystals:number, wins:number,
+  version:3, checkpoint:number, losses:number, seals:number[], cleared:number, coins:number, crystals:number, wins:number,
   gear:Gear, skill:Skill, ownedSkills:Skill[], skin:Skin, ownedGear:Gear[], ownedSkins:Skin[],
   receipts:Receipt[], sound:boolean, music:boolean, soundLevel:number, musicLevel:number, reduced:boolean, controls:'dpad'|'joystick',
   training:TrainingSettings
@@ -103,7 +105,7 @@ export type Profile = Dojo & {
   gauntlet:GauntletRecords
 }
 export function fresh():Profile {
-  return { ...starterKit(), version:2, cleared:0, coins:0, crystals:0, wins:0, gear:'none', skin:'jade',
+  return { ...starterKit(), version:3, checkpoint:0,losses:0,seals:[], cleared:0, coins:0, crystals:0, wins:0, gear:'none', skin:'jade',
     skill:'standard', ownedSkills:['standard'], ownedGear:['none'], ownedSkins:['jade'], receipts:[], sound:true, music:true, soundLevel:100, musicLevel:60, reduced:false, controls:'dpad', training:{infiniteHealth:false,stationary:false}, mastery:blankMastery(), heroWins:rivals.map(()=>0), gauntlet:blankGauntlet() }
 }
 
@@ -128,11 +130,11 @@ function validDojo(p:Profile) {
     && new Set(p.completed).size===p.completed.length
 }
 
-export function decode(raw:string,expectedVersion?:1|2):Profile {
+export function decode(raw:string,expectedVersion?:1|2|3):Profile {
   const p:Profile=JSON.parse(raw)
   const version:unknown=p?.version
   const legacy=version===1
-  if((!legacy&&version!==2)||(expectedVersion!==undefined&&version!==expectedVersion))throw Error('invalid profile')
+  if((!legacy&&version!==2&&version!==3)||(expectedVersion!==undefined&&version!==expectedVersion))throw Error('invalid profile')
   // Early v1 saves predate the technique slot.
   if(legacy && !Object.hasOwn(p,'skill') && !Object.hasOwn(p,'ownedSkills')){
     p.skill='standard'
@@ -158,8 +160,27 @@ export function decode(raw:string,expectedVersion?:1|2):Profile {
   if(legacy&&Array.isArray(p.mastery)&&p.mastery.length===4)p.mastery=[...p.mastery,...blankMastery().slice(4)]
   if(legacy&&!Object.hasOwn(p,'heroWins'))p.heroWins=rivals.map(()=>0)
   if(legacy&&!Object.hasOwn(p,'gauntlet'))p.gauntlet=blankGauntlet()
+  if(version!==3){
+    if(version===2){
+      if(p.cleared>12||p.mastery?.length!==12||p.heroWins?.length!==12||p.heroWins.some(mask=>mask>31))
+        throw Error('invalid v2 ledger')
+      p.mastery.push(...blankMastery().slice(12))
+      p.heroWins.push(...rivals.slice(12).map(()=>0))
+    }
+    for(const h of freeHeroes)if(!p.ownedHeroes.includes(h))p.ownedHeroes.push(h)
+    for(const mode of ['trial','marathon'] as const){
+      const records=p.gauntlet?.[mode]
+      if(records)for(const h of heroIds.slice(5))if(!Object.hasOwn(records,h))records[h]=0
+    }
+    p.seals=[]
+    p.checkpoint=p.losses=0
+  }
+  if(!Number.isInteger(p.checkpoint)||p.checkpoint<0||p.checkpoint>=roundCount(p.cleared)||
+    !Number.isInteger(p.losses)||p.losses<0||p.losses>3||
+    !Array.isArray(p.seals)||new Set(p.seals).size!==p.seals.length||
+    p.seals.some(i=>!Number.isInteger(i)||!rivals[i]?.sheet||i>=p.cleared))throw Error('invalid checkpoint')
   if(!validGauntlet(p.gauntlet))throw Error('invalid gauntlet')
-  if(!Array.isArray(p.heroWins)||p.heroWins.length!==storyLength||p.heroWins.some((m,i)=>!Number.isInteger(m)||m<0||m>31||(i>=p.cleared&&m!==0)))throw Error('invalid hero mastery')
+  if(!Array.isArray(p.heroWins)||p.heroWins.length!==storyLength||p.heroWins.some((m,i)=>!Number.isInteger(m)||m<0||m>=2**heroIds.length||(i>=p.cleared&&m!==0)))throw Error('invalid hero mastery')
   if(!validMastery(p))throw Error('invalid mastery')
   // A missing or unsupported input preference must not invalidate a v1 save.
   if (p.controls !== 'joystick') p.controls = 'dpad'
@@ -171,12 +192,30 @@ export function decode(raw:string,expectedVersion?:1|2):Profile {
   p.musicLevel=audioLevel(p.musicLevel,60)
   // Optional free-practice preferences never invalidate a legacy inventory.
   p.training = {infiniteHealth:p.training?.infiniteHealth===true,stationary:p.training?.stationary===true}
-  p.version=2
+  p.version=3
   return p
 }
 
-export function settle(p:Profile, rival:number, won:boolean, practice:boolean) {
-  if(!Number.isInteger(rival) || !rivals[rival] || rival>p.cleared || practice || !won) {
+export const currentRound=(p:Profile,id:number)=>id<p.cleared?roundCount(id)-1:id===p.cleared?p.checkpoint:0
+export const SEAL_BONUS=35
+export function awardSeal(p:Profile,id:number,achieved:boolean){
+  if(!achieved||!Number.isInteger(id)||id>=p.cleared||!rivals[id]?.sheet||p.seals.includes(id))return 0
+  p.seals.push(id)
+  p.coins+=SEAL_BONUS
+  return SEAL_BONUS
+}
+
+export function settle(p:Profile, rival:number, won:boolean, practice:boolean,round=0) {
+  if(!Number.isInteger(rival)||!rivals[rival]||rival>p.cleared||practice||round!==currentRound(p,rival)){
+    return {coins:0, crystals:0, first:false}
+  }
+  if(!won){
+    if(rival===p.cleared&&rivals[rival].sheet)p.losses=Math.min(3,p.losses+1)
+    return {coins:0, crystals:0, first:false}
+  }
+  if(rival===p.cleared)p.losses=0
+  if(round+1<roundCount(rival)){
+    p.checkpoint++
     return {coins:0, crystals:0, first:false}
   }
   const first = rival===p.cleared
@@ -185,12 +224,12 @@ export function settle(p:Profile, rival:number, won:boolean, practice:boolean) {
   p.coins+=coins
   p.crystals+=crystals
   p.wins++
-  if(first) p.cleared++
+  if(first){p.cleared++;p.checkpoint=0}
   return {coins, crystals, first}
 }
 
 export function recordHeroWin(p:Profile,rival:number,hero:Hero,won:boolean,practice:boolean){
-  if(!won||practice||rival<0||rival>=p.cleared||!p.ownedHeroes.includes(hero))return 0
+  if(!won||practice||!Number.isInteger(rival)||rival<0||rival>=p.cleared||!p.ownedHeroes.includes(hero))return 0
   const i=Object.keys(heroes).indexOf(hero), bit=1<<i
   if(i<0||p.heroWins[rival]&bit)return 0
   p.heroWins[rival]|=bit
@@ -294,16 +333,13 @@ export class Profiles {
     try {
       const raw=this.storage.getItem(SAVE_KEY)
       if(raw!==null){
-        // Once v2 exists it is the authoritative economy and progress ledger.
-        // Never fall back to v1 on a broken v2: doing so would reset claims.
-        this.current=decode(raw,2)
+        this.current=decode(raw,3)
       }else{
-        const previous=this.storage.getItem(LEGACY_SAVE_KEY)
-        if(previous!==null){
-          this.current=decode(previous,1)
-          // Initial import is atomic as one localStorage item. Preserve the
-          // old key byte-for-byte so the four-chapter build can be rolled back.
-          // Subsequent v1 changes made on a rollback are not merged into v2.
+        // Never fall through a malformed newer save to an old reward ledger.
+        const previous=this.storage.getItem(PREVIOUS_SAVE_KEY)
+        const raw=previous??this.storage.getItem(LEGACY_SAVE_KEY)
+        if(raw!==null){
+          this.current=decode(raw,previous!==null?2:1)
           this.storage.setItem(SAVE_KEY,JSON.stringify(this.current))
         }
       }
@@ -315,7 +351,7 @@ export class Profiles {
     const next=structuredClone(this.current)
     const result=mutate(next)
     const raw=JSON.stringify(next)
-    this.current=decode(raw,2)
+    this.current=decode(raw,3)
     if(!this.temporary) {
       try { this.storage.setItem(SAVE_KEY,raw) } catch { this.temporary=true }
     }

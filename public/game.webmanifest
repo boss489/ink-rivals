@@ -1,0 +1,12 @@
+{
+  "name": "INK RIVALS · 잉크 라이벌즈",
+  "short_name": "INK RIVALS",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0e0d15",
+  "theme_color": "#111118",
+  "icons": [{"src":"./ink.svg","sizes":"any","type":"image/svg+xml"}]
+}

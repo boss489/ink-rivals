@@ -1,5 +1,6 @@
 import {GauntletRun,grantGauntletRecord,type GauntletMode} from './gauntlet'
-import {acts,actIndex,isBoss,storyLength} from './story'
+import {objectives,conditions} from './chronicle'
+import {actStart,roundCount,isBoss,storyLength} from './story'
 import {horizontal} from './direction'
 import {destinations} from './boundary'
 import '@fontsource/anton/latin-400.css'
@@ -9,7 +10,7 @@ import './style.css'
 import './dojo.css'
 import {arts,heroIds,artIds,styleGuide,routeInfo,airRoute,type Hero,type ArtId} from './roster'
 import {MissionRun,missions,claim,type Mission} from './missions'
-import {selectHero,buyArt,slotArt} from './progress'
+import {currentRound,awardSeal,selectHero,buyArt,slotArt} from './progress'
 import {drills,opponents,board,roster,arsenal,verdict,groups,stepLabel,prerequisite,type Pattern} from './dojo'
 import {Art} from './art'
 import {Match,THROW_ESCAPE_TICKS,ROUND_TICKS} from './combat'
@@ -29,7 +30,7 @@ const profiles=new Profiles({
   getItem:key=>localStorage.getItem(key),
   setItem:(key,value)=>localStorage.setItem(key,value)
 },matchMedia('(prefers-reduced-motion: reduce)').matches)
-type Panel='drills'|'settings'|'guide'|'pause'|'buy'|'result'|'practice'|'mastery'|'gauntlet'
+type Panel='journal'|'contents'|'drills'|'settings'|'guide'|'pause'|'buy'|'result'|'practice'|'mastery'|'gauntlet'
 let screen:views.Screen='home', panel:Panel|null=null
 let id=0, sku=0, busy=false, warning=false
 let tab:views.InventoryTab='gear'
@@ -44,7 +45,7 @@ let match:Match|null=null, practice=false, best=0, intro=0, outro=0, chainTime=0
 let climax=false
 let last=0, elapsed=0, menuTime=0, toastTimer=0
 let loot:ReturnType<typeof settle>
-let heroBonus=0
+let heroBonus=0,seal=0
 let gauntlet:GauntletRun|null=null
 let prevFocus:HTMLElement|null
 const portrait=matchMedia('(orientation: portrait)')
@@ -102,7 +103,7 @@ function popup(next:Panel|null,html=''){
     return
   }
   const close=next==='pause'||next==='result'?'':views.closeButton
-  overlay.innerHTML='<div role="dialog" aria-modal="true" aria-label="'+({drills:'연습 상대',pause:'일시 정지',guide:'조작법',practice:'연습',mastery:'도전 기록',gauntlet:'연승전',settings:'설정',buy:'모의 구매',result:'경기 결과'}[next])+'" class="panel '+next+'">'+close+html+'</div>'
+  overlay.innerHTML='<div role="dialog" aria-modal="true" aria-label="'+({journal:'이야기',contents:'막 선택',drills:'연습 상대',pause:'일시 정지',guide:'조작법',practice:'연습',mastery:'도전 기록',gauntlet:'연승전',settings:'설정',buy:'모의 구매',result:'경기 결과'}[next])+'" class="panel '+next+'">'+close+html+'</div>'
   overlay.querySelector('button')?.focus({preventScroll:true})
 }
 function menu(where:Exclude<views.Screen,'fight'>){
@@ -154,7 +155,10 @@ function start(training:boolean,mission?:Mission,carry=false){
   granted=false
   const drill=mission?mission.drill:training&&pattern!=='free'?pattern:undefined
   const kit=gauntlet?.kit??p
-  match=new Match({rival:id,gear:kit.gear,skill:kit.skill,hero:kit.hero,arts:[...kit.arts],practice,drill,training:training&&!mission?p.training:undefined,seed:gauntlet?.fightSeed??Math.floor(Math.random()*0xffffffff)})
+  const story=!training&&!mission&&!gauntlet
+  const round=story?currentRound(p,id):0
+  seal=heroBonus=0
+  match=new Match({rival:id,round,gauntlet:!!gauntlet,assist:story&&p.cleared===id?p.losses:0,gear:kit.gear,skill:kit.skill,hero:kit.hero,arts:[...kit.arts],practice,drill,training:training&&!mission?p.training:undefined,seed:gauntlet?.fightSeed??Math.floor(Math.random()*0xffffffff)})
   if(gauntlet){if(gauntlet.hp!==null)match.player.hp=gauntlet.hp;match.player.meter=gauntlet.meter}
   screen='fight'
   climax=false
@@ -246,8 +250,8 @@ async function navigate(go:string){
     id=n;menu('campaign');return
   }
   if(go.startsWith('act-')){
-    const n=Number(go.slice(4))*4
-    if(rivals[n]){id=Math.min(n+3,Math.max(n,Math.min(p.cleared,n+3)));menu('campaign')}
+    const act=Number(go.slice(4)),n=actStart(act)
+    if(rivals[n]){id=Math.max(n,Math.min(p.cleared,actStart(act+1)-1));menu('campaign')}
     return
   }
   if(go.startsWith('chapter-')){
@@ -272,6 +276,8 @@ async function navigate(go:string){
       if(next){lesson=next;start(true,next)}
       break
     }
+    case 'journal':popup('journal',views.journal(p,id));break
+    case 'contents':popup('contents',views.contents(p,id));break
     case 'mastery':popup('mastery',views.mastery(p));break
     case 'gauntlet':popup('gauntlet',views.gauntletMenu(p));break
     case 'gauntlet-trial':case 'gauntlet-marathon':{
@@ -558,14 +564,17 @@ function hud(m:Match){
   }
   const zone=m.boundary.travel===1?'annex':m.boundary.fracture?'crossing':'start'
   if(ui.dataset.zone!==zone)ui.dataset.zone=zone
-  if(!run)write('#route',zone==='annex'?destinations[stage]:zone==='crossing'?(m.boundary.side===1?'→ ':'← ')+destinations[stage]:f.high?'고공 연계':f.mode==='attack'&&routeInfo(f.move)?routeInfo(f.move)!.name+' · '+(f.hitIndex+1)+' / '+routeInfo(f.move)!.hits:f.mode==='attack'&&f.move==='heavy'?styleGuide[f.hero].heavy.split(' · ')[0]:'')
+  const goal=rivals[id].sheet?.goal
+  const caption=m.powerLabel|| (m.impression&&!gauntlet&&goal?((m.options.round??0)+1)+'/3 · '+(m.options.round===2?
+    (m.achieved?'✓ ':'')+objectives[goal]:conditions[m.rule]):'')
+  if(!run)write('#route',zone==='annex'?destinations[stage]:zone==='crossing'?(m.boundary.side===1?'→ ':'← ')+destinations[stage]:f.high?'고공 연계':f.mode==='attack'&&routeInfo(f.move)?routeInfo(f.move)!.name+' · '+(f.hitIndex+1)+' / '+routeInfo(f.move)!.hits:f.mode==='attack'&&f.move==='heavy'?styleGuide[f.hero].heavy.split(' · ')[0]:caption)
   const caught=m.player.mode==='caught'
   const escape=caught&&m.player.frame<THROW_ESCAPE_TICKS
   const grabLabel=escape?'풀기':caught?'늦음':stance==='air'?'착지 후':stance==='low'&&f.free?'걸기':dir==='forward'?'밀치기':dir==='back'?'뒤집기':'잡기'
   write('.grab span',grabLabel)
   el('.grab').setAttribute('aria-label',grabLabel==='잡기'?'잡기와 풀기':grabLabel==='착지 후'?'공중에서는 잡기 불가':grabLabel)
   el('.grab').classList.toggle('escape',escape)
-  write('#notice',caught&&!escape?'풀기 늦음':m.notice)
+  write('#notice',caught&&!escape?'풀기 늦음':m.cue||m.notice)
   if(isBoss(id))el('.enemy').classList.toggle('enraged',m.enemy.hp<=m.enemy.maxHp/2)
 }
 function frame(m:Match){
@@ -624,7 +633,9 @@ function frame(m:Match){
       g.lastBonus=profiles.update(p=>{const n=grantGauntletRecord(p.gauntlet,g.mode,g.kit.hero,g.wins);p.coins+=n;return n})
       g.reward+=g.lastBonus
     }else loot=profiles.update(p=>{
-      const reward=settle(p,id,m.winner===0,practice)
+      const reward=settle(p,id,m.winner===0,practice,m.options.round)
+      if(!reward.coins)return reward
+      seal=awardSeal(p,id,m.achieved)
       recordMastery(p,id,m.winner===0,practice,m.tick,m.player.hp/m.player.maxHp*100,best,m.decision)
       heroBonus=recordHeroWin(p,id,m.player.hero,m.winner===0,practice)
       return reward
@@ -657,7 +668,12 @@ function frame(m:Match){
       el('#callout').textContent=''
       paint()
       music.finish(m.winner===0)
-      popup('result',gauntlet?views.gauntletResult(gauntlet,m.winner===0,m.player.maxHp):views.result(id,practice,m.winner===0,best,loot,m.decision,masteryBonus(profiles.current),heroBonus))
+      const round=m.options.round??0
+      if(!gauntlet&&!practice&&m.winner===0&&round+1<roundCount(id)){
+        popup('result',views.intermission(id,round,profiles.temporary))
+        return
+      }
+      popup('result',gauntlet?views.gauntletResult(gauntlet,m.winner===0,m.player.maxHp):views.result(id,practice,m.winner===0,best,loot,m.decision,masteryBonus(profiles.current),heroBonus,round,seal))
     }
   }
 }

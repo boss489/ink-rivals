@@ -1,6 +1,6 @@
 // Combat and collection share the same identities and costs. Speed scales
 // horizontal movement, reach is a signed adjustment in arena units.
-export type Hero='ink'|'swift'|'titan'|'reed'|'kite'
+export type Hero='ink'|'swift'|'titan'|'reed'|'kite'|'crane'|'lock'|'staff'|'blade'
 export type ArtId='rush'|'rise'|'quake'|'reel'|'wheel'|'palm'|'counter'|'vault'|'pierce'|'slide'|'flurry'|'meteor'
 type Style={
   name:string,role:string,speed:number,reach:number,hp:number,cost:number,color:string,
@@ -16,7 +16,15 @@ export const heroes:Record<Hero,Style>={
   reed:{name:'장우',role:'견제',speed:.95,reach:14,hp:94,cost:150,color:'#97d6ff',
     unique:'긴 앞차기 · 거리 벌리기',ultimate:'관통 일섬',throwName:'발걸이'},
   kite:{name:'하늘',role:'공중',speed:1.05,reach:-2,hp:96,cost:170,color:'#c4a2ff',
-    unique:'무릎 띄우기 · 공중 추격',ultimate:'낙하 비상격',throwName:'공중 뒤집기'}
+    unique:'무릎 띄우기 · 공중 추격',ultimate:'낙하 비상격',throwName:'공중 뒤집기'},
+  crane:{name:'솔개',role:'발차기',speed:1.13,reach:12,hp:93,cost:0,color:'#caff5d',
+    unique:'두 번 감아차기',ultimate:'풍차 뒤축',throwName:'무릎 넘기기'},
+  lock:{name:'바위',role:'씨름',speed:.89,reach:0,hp:112,cost:0,color:'#ffc069',
+    unique:'빗장치기 · 끌어오기',ultimate:'들소받기',throwName:'허리 감아 던지기'},
+  staff:{name:'마루',role:'장봉',speed:.91,reach:0,hp:92,cost:0,color:'#78e5ff',
+    unique:'발목 쓸기 · 하단',ultimate:'푸른 장대',throwName:'봉 걸기'},
+  blade:{name:'여울',role:'곡도',speed:1.09,reach:0,hp:94,cost:0,color:'#ff9f95',
+    unique:'올려 베기 · 띄우기',ultimate:'반달 가르기',throwName:'어깨 넘기기'}
 }
 
 type Technique={name:string,cost:number,gems?:boolean,cooldown:number,color:string,hint:string}
@@ -56,6 +64,10 @@ export type NormalMove='jab'|'cross'|'kick'|'heavy'
 type NormalStats={damage?:number,pressure?:number,push?:number,reach?:number,hits?:number,launch?:boolean,armor?:boolean,hand?:string}
 export const normalStyles:Record<Hero,Partial<Record<NormalMove,NormalStats>>>={
  ink:{},
+ crane:{jab:{damage:6},cross:{reach:138,damage:9},kick:{reach:154,push:48,damage:14},heavy:{reach:161,damage:16,push:50}},
+ lock:{jab:{damage:8,push:5},cross:{damage:9,push:6},kick:{damage:12,push:-38},heavy:{reach:117,damage:19,pressure:72,push:17}},
+ staff:{jab:{damage:6,reach:150},cross:{reach:168,damage:8},kick:{reach:180,damage:11,push:68},heavy:{reach:202,damage:15,pressure:52,push:81}},
+ blade:{jab:{damage:7,reach:134},cross:{damage:9,reach:149},kick:{damage:12,reach:153,push:22},heavy:{reach:158,damage:9,hits:2,pressure:27,push:36}},
  swift:{jab:{damage:7},cross:{damage:8},kick:{damage:11,push:23},heavy:{damage:8,pressure:29,push:27,reach:124,hits:2}},
  titan:{jab:{damage:9},cross:{damage:11,push:14},kick:{damage:15,push:55,reach:127},heavy:{damage:21,pressure:62,push:66,reach:132,armor:true}},
  reed:{jab:{damage:7,reach:124},cross:{damage:8,push:17,reach:140},kick:{damage:11,push:55,reach:153},heavy:{damage:15,pressure:55,push:70,reach:168}},
@@ -63,6 +75,10 @@ export const normalStyles:Record<Hero,Partial<Record<NormalMove,NormalStats>>>={
 }
 export function normalStyle(hero:Hero,move:string){return normalStyles[hero][move as NormalMove]}
 export const styleGuide:Record<Hero,{combo:string,heavy:string,tradeoff:string}>={
+ crane:{combo:'앞차기 → 뒤차기 → 옆차기',heavy:'도끼차기 · 중단',tradeoff:'긴 다리와 낮은 체력'},
+ lock:{combo:'손바닥 → 팔꿈치 → 끌어오기',heavy:'어깨받기 · 가드 압박',tradeoff:'잡기 거리 +24'},
+ staff:{combo:'봉 끝 찌르기 → 올려치기 → 밀기',heavy:'장봉 내리치기',tradeoff:'최장 거리 · 낮은 위력'},
+ blade:{combo:'찌르기 → 사선 베기 → 가로 베기',heavy:'교차 베기 · 2타',tradeoff:'가드에 약함'},
  ink:{combo:'정통 연환권 · 짧은 거리 균형형',heavy:'돌려차기 · 중단 1타',tradeoff:'기본 방어·연계에 균형적'},
  swift:{combo:'속권 → 발차기 · 빠른 근접 연계',heavy:'쌍월각 · 중단 2타',tradeoff:'낮은 체력과 짧은 사거리'},
  titan:{combo:'망치 주먹 → 밀치기 · 큰 피해',heavy:'낙철권 · 초반 경직 저항',tradeoff:'느린 이동과 짧은 사거리'},

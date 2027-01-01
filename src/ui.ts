@@ -1,10 +1,11 @@
 import {gauntletRules,type GauntletRun} from './gauntlet'
-import {acts,actIndex,isBoss,storyLength} from './story'
+import {conditions,objectives,letters,powers} from './chronicle'
+import {acts,actStart,actIndex,isBoss,storyLength} from './story'
 import {directionalMoves} from './direction'
 import {heroes,heroIds,arts,type Hero,type ArtId} from './roster'
 import {missions} from './missions'
 import {icon} from './icons'
-import {gears,skills,skins,products,rivals,stages,medals,medalMask,medalNames,masteryBonus,MASTERY_BONUS,heroWins,HERO_WIN_BONUS,type Profile} from './progress'
+import {SEAL_BONUS,currentRound,gears,skills,skins,products,rivals,stages,medals,medalMask,medalNames,masteryBonus,MASTERY_BONUS,heroWins,HERO_WIN_BONUS,type Profile} from './progress'
 
 
 export type Screen='roster'|'arts'|'missions'|'home'|'shop'|'gear'|'campaign'|'fight'
@@ -24,7 +25,7 @@ export function home(p:Profile){
   const recommendation=next?btn('recommended',icon('practice')+'<span><small>첫걸음 · '+(missions.indexOf(next)+1)+'/3</small><b>'+next.name+' +'+next.coins+'코인</b></span>'+icon('arrow'),'recommendation'):
     p.cleared>=4||masteryBonus(p)>0?btn('mastery',icon('missions')+'<span><small>도전 기록</small><b>'+medals(p)+'/'+(storyLength*3)+' '+(masteryBonus(p)?' · 보상 받기':' · 다시 도전')+'</b></span>'+icon('arrow'),'recommendation'):''
   return `<header><button class="profile" data-go="roster"><img src="./ink.svg" alt=""><div><b>${heroes[p.hero].name}</b><em>${p.wins}승</em>
-    <div>${rivals.map((_,i)=>'<i class="'+(i<p.cleared?'done':'')+'"></i>').join('')}</div>
+    <div>${acts.map((_,i)=>'<i class="'+(actStart(i+1)<=p.cleared?'done':'')+'"></i>').join('')}</div>
     </div><span>격투가${icon('arrow')}</span></button><div class="row">${balance(p)}${btn('arts',icon('tech')+'특수기','square options accent')}${square('guide','book','조작법')}${btn('settings',icon('settings')+'설정','square options')}</div></header>
     <h1 class="sr">INK RIVALS</h1>
     ${recommendation}
@@ -36,18 +37,44 @@ export function home(p:Profile){
     </nav>`
 }
 
+export function journal(p:Profile,id:number){
+  const n=actIndex(id),act=acts[n]
+  const complete=p.cleared>=actStart(n+1)
+  const hasSeal=p.seals.some(s=>actIndex(s)===n)
+  const letter=n<3?'':complete&&hasSeal?letters[n-3]:'이 막을 끝내고 결전 목표를 하나 달성하면 편지가 열립니다.'
+  return title('JOURNAL',act.name)+
+    '<p>'+(complete?act.ending:'보스를 이기면 이 막의 결말을 다시 읽을 수 있습니다.')+'</p>'+
+    (letter?'<p class="letter">'+letter+'</p>':'')+
+    '<div class="buttons">'+btn('contents','목차')+btn('close','대결로 돌아가기','primary')+'</div>'
+}
+
+export function contents(p:Profile,id:number){
+  return title('CHRONICLE','막 선택')+`
+    <nav class="volume-grid">${acts.map((a,n)=>{
+      const from=actStart(n),size=actStart(n+1)-from
+      const cleared=Math.max(0,Math.min(size,p.cleared-from))
+      return btn('act-'+n,a.name+'<span>'+(from>p.cleared?icon('lock'):cleared+'/'+size)+'</span>',actIndex(id)===n?'selected':'')
+    }).join('')}</nav>
+    <div class="buttons">${btn('journal',acts[actIndex(id)].short+' · 이야기')}${btn('campaign',p.cleared===storyLength?'마지막 대결':'이어 하기 · '+(p.cleared+1),'primary')}</div>`
+}
+
 export function campaign(p:Profile,id:number) {
   const r=rivals[id], first=p.cleared===id, unlocked=id<=p.cleared, act=actIndex(id)
-  return head(p,'스토리',btn('mastery',icon('missions')+'도전 '+medals(p)+'/'+(storyLength*3),'record-link'))+`
+  const from=actStart(act),round=currentRound(p,id),sheet=r.sheet,bout=sheet?.rounds[round]
+  const title=first&&round?'이어 하기':unlocked&&!first&&sheet?'결전 재도전':'대결 시작'
+  return head(p,'스토리',btn('contents',icon('book')+'목차 '+(act+1)+'/'+acts.length,'record-link')+btn('mastery',icon('missions')+'도전 '+medals(p)+'/'+(storyLength*3),'record-link'))+`
   <article class="chapter story-chapter">
-    <nav class="story-acts" aria-label="스토리 막">${acts.map((a,n)=>btn('act-'+n,(p.cleared<n*4?icon('lock'):'')+a.short+' '+Math.min(4,Math.max(0,p.cleared-n*4))+'/4',act===n?'selected':'')).join('')}</nav>
-    <div class="stops">${rivals.slice(act*4,act*4+4).map((_,j)=>{const n=act*4+j;return btn('chapter-'+n,
-      (p.cleared<n?icon('lock'):p.cleared>n?icon('check'):'')+(isBoss(n)?'BOSS':String(n+1).padStart(2,'0')),(id===n?'selected':'')+(p.cleared<n?' locked':''),'챕터 '+(n+1))}).join('')}</div>
+
+    <div class="stops">${rivals.slice(from,actStart(act+1)).map((_,j)=>{const n=from+j;return btn('chapter-'+n,
+      (p.cleared<n?icon('lock'):p.cleared>n?icon('check'):'')+(isBoss(n)?'보스':String(n+1).padStart(2,'0')),(id===n?'selected':'')+(p.cleared<n?' locked':''),'챕터 '+(n+1))}).join('')}</div>
     <div class="intro"><small>${acts[act].name} · ${String(id+1).padStart(2,'0')} / ${r.chapter}</small>
-    <h2>${r.name} <em>${r.style}</em></h2><p class="story-line">${r.intro}</p><p class="story-tip">${r.hint}</p><p class="round-rule">99초 · 남은 체력 비율 판정 · 동률 도전자 패</p>
+    <h2>${r.name} <em>${bout?.label??r.style}</em></h2><p class="story-line">${sheet&&round===1?sheet.memoryLine:r.intro}</p><p class="story-tip">${bout?.hint??r.hint}</p><p class="round-rule">99초 · 남은 체력 비율 판정 · 동률 도전자 패</p>
     <div class="hero-win-row" aria-label="격투가별 정복">${heroIds.map((hero,i)=>'<span class="'+(p.heroWins[id]&(1<<i)?'earned':'')+'" title="'+heroes[hero].name+'">'+heroes[hero].name+'</span>').join('')}</div></div>
-    <div class="row">${unlocked?btn('start','대결 시작'+icon('arrow'),'primary'):'<button class="primary" disabled>이전 챕터 클리어</button>'}
-      <div class="prize">${first?'첫 승리':'재승리'} 보상<span>${icon('coin')}${first?r.reward:40}${first?icon('gem')+r.gems:''}</span></div>
+    ${sheet&&bout?`<aside class="impression"><b>${round+1} / 3판 · ${conditions[bout.rule]}</b>
+      ${sheet.power?'<span>체력 절반 · '+powers[sheet.power]+'</span>':''}
+      <span>${first&&p.losses?'재도전 체력 +'+30*p.losses+' · ':''}${p.seals.includes(id)?'인장 획득':'결전 목표 +'+SEAL_BONUS+'코인'} · ${objectives[sheet.goal]}</span></aside>`:''}
+    <div class="row">${unlocked?btn('start',title+icon('arrow'),'primary'):'<button class="primary" disabled>이전 챕터 클리어</button>'}
+      <div class="prize">${!unlocked?'잠김':first?sheet?'결전 첫 승리':'첫 승리':'재승리'} 보상<span>${icon('coin')}${id>=p.cleared?r.reward:40}${id>=p.cleared?icon('gem')+r.gems:''}</span></div>
     </div></article>`
 }
 
@@ -55,11 +82,11 @@ export function mastery(p:Profile){
   const bonus=masteryBonus(p)
   return title('MASTERY','도전 기록')+`
   <p class="medal-caption">챕터 재도전 · 각 조건 첫 달성 +${MASTERY_BONUS} 코인 (총 ${medals(p)}/${storyLength*3})</p>
-  <p class="hero-win-caption">격투가별 정복 ${heroWins(p)}/${storyLength*heroIds.length} · 다른 격투가 첫 정복 +${HERO_WIN_BONUS} 코인</p>
+  <p class="hero-win-caption">인장 ${p.seals.length}/${rivals.filter(r=>r.sheet).length} · 격투가별 정복 ${heroWins(p)}/${storyLength*heroIds.length} · 다른 격투가 첫 정복 +${HERO_WIN_BONUS} 코인</p>
   <div class="medal-grid story-medals">${rivals.map((r,i)=>{
     const m=p.mastery[i],mask=medalMask(m)
     const metrics=[m.ticks===null?'—':(m.ticks/60).toFixed(1)+'초',m.hp?m.hp+'%':'—',m.combo?m.combo+'타':'—']
-    return '<section><b>'+r.name+'</b>'+medalNames.map((label,n)=>'<span class="'+(mask&(1<<n)?'earned':'')+'" aria-label="'+label+' '+metrics[n]+' '+(mask&(1<<n)?'달성':'미달성')+'">'+
+    return '<section><b>'+(p.seals.includes(i)?'◆ ':'')+r.name+'</b>'+medalNames.map((label,n)=>'<span class="'+(mask&(1<<n)?'earned':'')+'" aria-label="'+label+' '+metrics[n]+' '+(mask&(1<<n)?'달성':'미달성')+'">'+
       ((mask&(1<<n)?icon('check'):'')+label.split(' ')[0]+' '+metrics[n])+'</span>').join('')+
       btn('mastery-'+i,p.cleared>=i?'도전':'잠김','medal-replay')+'</section>'
   }).join('')}</div>
@@ -210,16 +237,24 @@ export function gauntletResult(g:GauntletRun,won:boolean,maxHp:number){
  <div class="buttons">${btn('gauntlet-exit',next?'연승 종료':'홈')}${next?btn('gauntlet-next','다음 경기'+icon('arrow'),'primary'):''}</div></div>`
 }
 
-export function result(id:number,practice:boolean,won:boolean,best:number,loot:{coins:number,crystals:number,first:boolean},decision=false,bonus=0,heroBonus=0){
+export function intermission(id:number,round:number,temporary:boolean){
+  const sheet=rivals[id].sheet!,next=sheet.rounds[round+1]
+  return `<div class="result"><small>${rivals[id].name} · ${round+1} / 3판 승리 · ${temporary?'임시 진행':'저장 완료'}</small>
+    <strong class="win">VICTORY</strong><h3>${next.label} · ${conditions[next.rule]}</h3>
+    <p>${round?'선택 목표 · '+objectives[sheet.goal]+' 후 승리하면 인장과 '+SEAL_BONUS+'코인을 받습니다.':sheet.memoryLine}</p>
+    <p class="story-ending">${next.hint}</p><div class="buttons">${btn('home','홈')}${btn('campaign','대결 정보')}${btn('start',(round+2)+'판 시작'+icon('arrow'),'primary')}</div></div>`
+}
+export function result(id:number,practice:boolean,won:boolean,best:number,loot:{coins:number,crystals:number,first:boolean},decision=false,bonus=0,heroBonus=0,round=0,seal=0){
   const clear=loot.first&&id===storyLength-1
   const next=won&&id<storyLength-1&&!practice
   return `<div class="result">
-    <small>${practice?'PRACTICE':clear?'ALL CLEAR':'CHAPTER 0'+(id+1)} &nbsp; / &nbsp; VS ${rivals[id].name}</small>
+    <small>${practice?'PRACTICE':clear?'ALL CLEAR':'CHAPTER '+String(id+1).padStart(2,'0')+(rivals[id].sheet?' · '+(round+1)+'/3':'')} &nbsp; / &nbsp; VS ${rivals[id].name}</small>
     <strong class="${won?'win':''}">${won?'VICTORY':'DEFEAT'}</strong>
     <h3>${practice?'연습 완료':decision?won?'시간 종료 · 판정승':'시간 종료 · 판정패':clear?'모든 챕터 정복!':won?'승리':'패배'} &nbsp;·&nbsp; 최고 ${best}연타</h3>
     ${loot.coins?`<p class="loot">${loot.first?'첫 승리':'재승리'} 보상 ${icon('coin')} +${loot.coins} ${loot.crystals?icon('gem')+' +'+loot.crystals:''}</p>`:
-    '<p>'+(practice?'연습에서는 보상이 지급되지 않습니다.':rivals[id].hint)+'</p>'}
+    '<p>'+(practice?'연습에서는 보상이 지급되지 않습니다.':rivals[id].sheet?.rounds[round].hint??rivals[id].hint)+'</p>'}
     ${won&&!practice&&loot.first&&rivals[id].finale?'<p class="story-ending">'+rivals[id].finale+'</p>':''}
+    ${seal?'<p class="result-medal">결전 인장 획득 +'+seal+' 코인</p>':''}
     ${heroBonus?'<p class="result-medal">새 격투가 첫 정복 +'+heroBonus+' 코인</p>':''}
     ${bonus&&!practice?'<p class="result-medal">홈 또는 캠페인 도전 기록 · 수령 가능 +'+bonus+' 코인</p>':''}
     <div class="buttons">${btn('home',icon('home')+'홈')}${btn('gear','장비')}${btn('retry',icon('retry')+'재경기',next?'':'primary')}${next?btn('next','다음 챕터'+icon('arrow'),'primary'):''}</div>

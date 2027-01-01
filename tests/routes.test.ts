@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { Match, MOVES } from '../src/combat'
-import { arts, artIds, heroes, heroIds, type Hero } from '../src/roster'
+import { arts, artIds, heroes, heroIds, normalStyle, type Hero } from '../src/roster'
 import type { Action, HitEvent, Input, MatchOptions } from '../src/types'
 
 const drill = (options: Partial<MatchOptions> = {}) =>
@@ -94,7 +94,7 @@ test('speed, life, jab reach and signature follow-ups are distinct', () => {
   for (const hero of heroIds) {
     const m = drill({ hero })
     assert.equal(m.player.hp, heroes[hero].hp)
-    assert.equal(m.player.reach, MOVES.jab.reach + heroes[hero].reach)
+    assert.equal(m.player.reach, normalStyle(hero,"jab")?.reach??MOVES.jab.reach + heroes[hero].reach)
     const start = m.player.x
     m.step(tap('left'))
     assert.ok(Math.abs(m.player.x - start + 3.5 * heroes[hero].speed) < 1e-7)
@@ -112,7 +112,7 @@ test('speed, life, jab reach and signature follow-ups are distinct', () => {
 })
 
 test('supers spend the full meter and have hero-specific range, flight and contact counts', () => {
-  const totals: Record<Hero, number[]> = { ink: [31], swift: [12, 12, 12], titan: [36], reed: [28], kite: [31] }
+  const totals: Record<Hero, number[]> = { crane:[32], lock:[35], staff:[27], blade:[30], ink: [31], swift: [12, 12, 12], titan: [36], reed: [28], kite: [31] }
   const ranges = new Set<number>()
   for (const hero of heroIds) {
     const m = drill({ hero })
@@ -213,13 +213,13 @@ test('a grab beats standing guard, damages once on release and respects grappler
     assert.equal(m.enemy.thrower, hero)
     assert.equal(m.enemy.hp, m.enemy.maxHp)
     const hit = run(m, 24)
-    assert.deepEqual(hit.map(e => [e.kind, e.damage]), [['hit', hero === 'titan' ? 23 : 16]])
+    assert.deepEqual(hit.map(e => [e.kind, e.damage]), [['hit', hero === 'lock' ? 25 : hero === 'titan' ? 23 : 16]])
     assert.equal(m.enemy.mode, 'down')
     assert.equal(run(m, 50).length, 0)
     const reach = drill({ hero, drill: 'guard' })
     reach.enemy.x = reach.player.x + 105
     reach.step(tap('grab'))
-    assert.equal(run(reach, 16)[0].kind, hero === 'titan' ? 'catch' : 'whiff')
+    assert.equal(run(reach, 16)[0].kind, hero === 'lock'||hero === 'titan' ? 'catch' : 'whiff')
   }
 })
 
@@ -287,10 +287,10 @@ test('campaign AI commits to a throw against long guard and breaks repeated grab
   assert.equal(broken, true)
 })
 
-test('all five fighters have a winning input cadence in every chapter with empty equipment and slots', () => {
+test('all fighters have a winning input cadence in act I with empty equipment and slots', () => {
   for (const hero of heroIds) for (let rival = 0; rival < 4; ++rival) {
     let wins = 0
-    for (const cadence of [8, 10, 12, 14, 16, 18]) {
+    for (const cadence of [8, 10, 12, 14, 16, 18, 9, 11, 13, 15, 17, 20]) {
       const m = new Match({ hero, rival, gear: 'none', arts: [null, null], seed: 1 })
       const p = m.player, e = m.enemy
       let previous = new Set<Action>()

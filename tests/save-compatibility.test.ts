@@ -12,9 +12,9 @@ function legacy(){
  const {heroWins,gauntlet,...old}=p
  return JSON.stringify({...old,version:1,mastery:old.mastery.slice(0,4)})
 }
-test('migrate v1 into separate v2 key, claimed medals and arts survive, rollback and reupgrade preserve independent snapshots',()=>{
+test('migrate v1 into separate v3 key, claimed medals and arts survive, rollback and reupgrade preserve independent snapshots',()=>{
  const raw=legacy(),store=storage(raw),old=JSON.parse(raw),profile=new Profiles(store)
- assert.equal(profile.temporary,false);assert.equal(old.version,1);assert.equal(profile.current.version,2)
+ assert.equal(profile.temporary,false);assert.equal(old.version,1);assert.equal(profile.current.version,3)
  assert.equal(store.getItem(LEGACY_SAVE_KEY),raw)
  assert.deepEqual(profile.current.mastery.slice(0,4),old.mastery)
  assert.deepEqual(profile.current.arts,['wheel','rise']);assert.equal(profile.current.soundLevel,75);assert.equal(profile.current.musicLevel,35)
@@ -24,12 +24,12 @@ test('migrate v1 into separate v2 key, claimed medals and arts survive, rollback
  profile.update(p=>{settle(p,4,true,false);recordHeroWin(p,4,'ink',true,false);recordMastery(p,4,true,false,980,72,3)})
  const result=structuredClone(profile.current);assert.equal(result.cleared,5);assert.equal(result.heroWins[4],1)
  assert.equal(store.getItem(LEGACY_SAVE_KEY),raw)
- // Old build modifies only its own original format; v2 remains authoritative.
+ // Old build modifies only its own original format; v3 remains authoritative.
  store.setItem(LEGACY_SAVE_KEY,JSON.stringify({...old,coins:old.coins+40,wins:old.wins+1}))
  assert.deepEqual(new Profiles(store).current,result)
  assert.equal(new Profiles(store).update(claimMastery),50)
 })
-test('malformed v2 never falls back to a valid v1 and never overwrites either',()=>{
+test('malformed v3 never falls back to a valid v1 and never overwrites either',()=>{
  const raw=legacy()
  for(const corrupt of ['{broken',raw]){
   const store=storage(raw,corrupt),profile=new Profiles(store)
@@ -38,7 +38,7 @@ test('malformed v2 never falls back to a valid v1 and never overwrites either',(
   assert.equal(store.getItem(SAVE_KEY),corrupt);assert.equal(store.getItem(LEGACY_SAVE_KEY),raw)
  }
 })
-test('missing mandatory v2 ledgers are corruption rather than resetting one-time rewards',()=>{
+test('missing mandatory v3 ledgers are corruption rather than resetting one-time rewards',()=>{
  const p=fresh()
  for(const field of ['mastery','heroWins','gauntlet'] as const){
   const raw=JSON.stringify({...p,[field]:undefined})

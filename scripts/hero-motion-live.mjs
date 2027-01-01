@@ -2,14 +2,14 @@
 // unlocks. This also checks migration and selection through normal menus.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {launch,phone,save,wait,key} from './phone.mjs'
+import {launch,phone,save,wait} from './phone.mjs'
 const old=JSON.parse(readFileSync(process.env.PRIOR_SAVE,'utf8')).done
 assert.equal(old.cleared,4);assert.equal(old.coins,510);assert.equal(old.receipts.length,0)
 const browser=await launch(),results=[]
 try{
  for(const [w,h,mode] of [[568,320,'dpad'],[844,390,'joystick']]){
   const {page,open,tap,press,pressAt,lift,calibrate,profile,shot,end}=await phone(browser,w,h,1)
-  await page.addInitScript(({k,p})=>{if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify(p))},{k:old.version===1?'ink-rivals:profile:v1':key,p:old})
+  await page.addInitScript(({k,p})=>{if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify(p))},{k:'ink-rivals:profile:v'+old.version,p:old})
   await open()
   await tap('settings');if(mode==='joystick')await tap('joystick');await tap('sound');await tap('close')
   const capture=async()=>page.evaluate(()=>({hp:parseInt(document.querySelector('.enemy em').textContent),chain:document.querySelector('#chain').textContent,route:document.querySelector('#route').textContent,stance:document.querySelector('#ui').dataset.stance}))
@@ -25,7 +25,7 @@ try{
   }
   const leave=async()=>{await tap('pause');await tap('home')}
   const data=[]
-  for(const hero of ['ink','swift','titan','reed','kite'].filter(h=>!process.env.HERO_ONLY||process.env.HERO_ONLY===h)){
+  for(const hero of ['ink','swift','titan','reed','kite','crane','lock','staff','blade'].filter(h=>!process.env.HERO_ONLY||process.env.HERO_ONLY===h)){
    await tap('roster');await tap('see-'+hero)
    assert.ok(await page.locator('.style-note').first().isVisible())
    if(hero!=='ink')await tap('select-hero')
@@ -53,8 +53,8 @@ try{
    await leave();data.push({hero,heavy,after,jab,cross,kick})
    console.log('PASS',mode,hero,'heavy damage',86-after.hp,'third chain',kick.chain)
   }
-  const p=await profile();assert.equal(p.cleared,4);assert.equal(p.mastery.length,12)
-  if(!process.env.HERO_ONLY){assert.equal(p.coins,70);assert.equal(p.ownedHeroes.length,5)}assert.equal(p.receipts.length,0)
+  const p=await profile();assert.equal(p.cleared,4);assert.equal(p.mastery.length,68)
+  if(!process.env.HERO_ONLY){assert.equal(p.coins,70);assert.equal(p.ownedHeroes.length,9)}assert.equal(p.receipts.length,0)
   results.push({mode,data,profile:p});await end()
  }
  save('hero-motion-live',results)

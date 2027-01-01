@@ -5,7 +5,9 @@ import {launch,phone,save,base} from './phone.mjs'
 import {missions} from '../src/missions.ts'
 import {arts,heroIds,artIds} from '../src/roster.ts'
 import {play,drills,challenge} from '../tests/mission-play.ts'
-import {runs,replayClock} from './chapters.mjs'
+import {replayClock} from './chapters.mjs'
+import {storyRuns as runs} from './story-record.mjs'
+import {groups} from '../src/dojo.ts'
 import {audit} from './audit.mjs'
 
 const browser=await launch()
@@ -79,7 +81,7 @@ async function mission(q,index){
   await select(q.hero||'ink')
   if(q.art)await readyArt(q.art,q.art==='rise'?1:0)
   const before=await profile()
-  await mark('missions','group-'+Math.floor(index/6),'mission-'+q.id)
+  await mark('missions','group-'+groups.indexOf(q.group),'mission-'+q.id)
   await audit(page,q.id)
   const segments=[]
   const {run:trial,match}=play(q,q.drill?drills[q.id]():challenge,{},undefined,buttons=>{
@@ -179,9 +181,9 @@ try{
   const final=await profile()
   assert.deepEqual(final.arts,[null,'meteor'])
   assert.equal(final.receipts.length,0)
-  assert.equal(final.ownedHeroes.length,5)
+  assert.equal(final.ownedHeroes.length,heroIds.length)
   assert.equal(final.ownedArts.length,12)
-  assert.equal(final.completed.length,36)
+  assert.equal(final.completed.length,missions.length)
   report.final=final
   const events=await page.evaluate(()=>window.events)
   assert(events.every(e=>e.trusted))

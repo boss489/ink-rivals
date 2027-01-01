@@ -1,3 +1,4 @@
+import {powers,type Impression} from './chronicle'
 import {rivals as OPPONENTS,isBoss,type Intent} from './story'
 import {directionInfo,isThrow,directionThrow,horizontal,type DirectionMove} from './direction'
 import {Boundary, LEFT, RIGHT, MIN_DISTANCE} from './boundary'
@@ -104,6 +105,10 @@ const STRIKES: Record<Move, {level: Level, bottom: number, top: number}> = {
 }
 
 const SIGNATURES:Record<Hero,{damage:number,reach:number,level:Level,bottom:number,top:number}>={
+  crane: {damage:8,reach:148,level:'overhead',bottom:73,top:120},
+  lock:  {damage:13,reach:118,level:'mid',bottom:58,top:100},
+  staff: {damage:12,reach:178,level:'low',bottom:9,top:39},
+  blade: {damage:11,reach:151,level:'mid',bottom:66,top:144},
   ink:   {damage:12,reach:125,level:'mid',bottom:70,top:102},
   swift: {damage:7, reach:123,level:'mid',bottom:67,top:111},
   titan: {damage:18,reach:106,level:'overhead',bottom:67,top:125},
@@ -112,6 +117,10 @@ const SIGNATURES:Record<Hero,{damage:number,reach:number,level:Level,bottom:numb
 }
 const FINISHERS:Record<Hero,{damage:number,reach:number,step:number,pressure:number}>={
   ink:MOVES.special,
+  crane:{damage:32,reach:166,step:65,pressure:70},
+  lock:{damage:35,reach:119,step:80,pressure:94},
+  staff:{damage:27,reach:218,step:31,pressure:68},
+  blade:{damage:30,reach:174,step:84,pressure:75},
   swift:{damage:12,reach:124,step:105,pressure:28},
   titan:{damage:36,reach:116,step:52,pressure:100},
   reed:{damage:28,reach:211,step:24,pressure:74},
@@ -191,7 +200,7 @@ class Actor implements Fighter {
   }
 
   get reach(){
-    if(isThrow(this.move))return MOVES[this.move].reach+(this.hero==='titan'?(this.move==='grab'?18:13):0)
+    if(isThrow(this.move))return MOVES[this.move].reach+(this.hero==='lock'?24:this.hero==='titan'?(this.move==='grab'?18:13):0)
     if(this.move==='special')return FINISHERS[this.hero].reach
     if(this.move==='signature')return SIGNATURES[this.hero].reach
     return normalStyle(this.hero,this.move)?.reach??(MOVES[this.move].reach+(this.id?0:heroes[this.hero].reach))
@@ -283,7 +292,25 @@ export class Match {
   private antiAirCooldown = 0
   private riposte = false
   private regroup = 0
-  private enraged = false
+  enraged = false
+  readonly impression?:Impression
+  achieved=false
+  private reaction=0
+  private followSweep=false
+  get power(){return this.enraged?OPPONENTS[this.options.rival].sheet?.power:undefined}
+  get powerLabel(){return this.power?powers[this.power]:''}
+  private warning=0
+  get rule(){return this.impression?.rule??'plain'}
+  get cue(){
+    const e=this.enemy
+    if(this.warning)return '강습 예고 · 뒤로 회피'
+    if(!this.impression||e.mode!=='attack'||e.frame>=MOVES[e.move].startup)return ''
+    if(isThrow(e.move))return '잡기 · 점프 / 풀기'
+    if(e.move==='counter')return '반격 자세 · 잡기'
+    if(e.move==='smash'||e.move==='pierce')return '가드 파괴 · 회피'
+    const level=e.move==='signature'?SIGNATURES[e.hero].level:STRIKES[e.move].level
+    return level==='low'?'하단 · ↓가드':level==='overhead'?'중단 · 서서 가드':''
+  }
   private opener?: Move
   private lastAttackTick = 0
   private repetitions = 0
@@ -293,13 +320,18 @@ export class Match {
     if (!Number.isInteger(options.rival) || !OPPONENTS[options.rival]) throw new RangeError('Invalid rival')
     this.options = { ...options, training:options.practice && options.training ? {...options.training} : undefined }
     const hero = options.hero ?? 'ink'
-    this.player = new Actor(0, heroes[hero].hp + (options.gear === 'charm' ? 15 : 0), hero)
-    this.enemy = new Actor(1, OPPONENTS[options.rival].hp, OPPONENTS[options.rival].hero)
+    const rival=OPPONENTS[options.rival]
+    this.impression=rival.sheet?.rounds[options.round??0]
+    const stamina=this.impression&&!options.gauntlet?52+Math.min(3,options.assist??0)*30:0
+    this.player = new Actor(0, heroes[hero].hp + stamina + (options.gear === 'charm' ? 15 : 0), hero)
+    this.enemy = new Actor(1,options.gauntlet&&rival.sheet?Math.round(rival.hp*.65):rival.hp,this.impression?.hero??rival.hero)
     if(options.practice && (options.drill || this.options.training?.stationary)){
       this.player.x=options.drill==='wall'?690:440
       this.enemy.x=this.player.x+80
     }
     this.enemy.meter = 0
+    if(this.rule==='torrent')this.enemy.meter=this.player.meter=75
+    if(this.rule==='close'){this.player.x=420;this.enemy.x=540}
     this.seed = options.seed ?? 73
     if (options.practice) this.player.meter = options.drill === 'power' ? 0 : 100
   }
@@ -313,6 +345,17 @@ export class Match {
     const feet = kind === 'jump' || kind === 'land' || kind === 'crash'
     const x = feet ? target.x : target.x + 18 * target.face
     const y = feet ? 0 : -(impact ?? target.height + (target.low ? 55 : 99))
+    const goal=OPPONENTS[this.options.rival].sheet?.goal
+    if(goal&&!this.achieved){
+      if(goal==='guard'&&!target.id&&(kind==='parry'||kind==='guard'))this.achieved=true
+      if(target.id&&kind==='hit'){
+        const p=this.player
+        this.achieved=goal==='trip'?(move==='signature'?SIGNATURES[p.hero]:STRIKES[move]).level==='low':
+          goal==='throw'?isThrow(move):goal==='chain'?p.combo>=3:goal==='air'?p.height>0:
+          goal==='lift'?p.launched&&target.vy>0:goal==='burst'?move==='special'||move==='nova':
+          goal==='counter'&&counter
+      }
+    }
     this.events.push({ kind, target: target.id, x, y, move, damage, counter, dir:-target.face as 1|-1, ...(phase===undefined?{}:{phase}), ...(armor?{armor:true}:{}) })
   }
 
@@ -460,6 +503,7 @@ export class Match {
     f.connected = false
     f.avoided = false
     f.move = move
+    if(f.id)this.followSweep=this.power==='flood'&&move==='heavy'
     f.launched = false
     f.low = move==='tripThrow' || move === 'sweep' || move === 'uppercut' || move === 'slide' || move === 'lowHook'
     // Aim once at windup. Both bodies continue to move under gravity and
@@ -514,7 +558,7 @@ export class Match {
     if (p.cooldowns[slot]) return this.tip('재사용 '+Math.ceil(p.cooldowns[slot]/60)+'초')
     if (p.artChain.has(id)) return this.tip('같은 기술은 한 연계에 한 번')
     p.artChain.add(id)
-    p.cooldowns[slot] = arts[id].cooldown
+    p.cooldowns[slot] = arts[id].cooldown/(this.rule==='spring'?2:1)
     this.attack(p,move)
     this.emit('cast',p,move)
     this.tip(routeInfo(move)?.name??arts[id].name,22)
@@ -658,7 +702,7 @@ export class Match {
         if (p.mode !== 'crouch') p.enter('crouch')
       } else {
         const dir = Number(input.held.has('right')) - Number(input.held.has('left'))
-        p.walk(dir * this.speed(p))
+        p.walk(dir * this.speed(p)*(this.rule==='wind'?1.25:1))
       }
       this.buffered = null
     }
@@ -708,13 +752,50 @@ export class Match {
       this.chain--
       return
     }
-    if (!e.free) return
+    if(this.reaction)this.reaction--
+    if(!e.free){
+      if(e.mode!=='attack')this.followSweep=false
+      this.warning=0
+      return
+    }
     if (isBoss(id) && !this.enraged && e.hp <= e.maxHp / 2) {
       this.enraged = true
+      if(this.impression){
+        this.tip('두 번째 자세 · '+OPPONENTS[id].name,48)
+        this.reaction=60
+        this.regroup=this.charging=0
+      }
       this.planIndex = this.intentTime = 0
     }
     const diff = Math.abs(e.x - this.player.x)
     const p = this.player
+    if(this.followSweep){
+      this.followSweep=false
+      if(diff<141&&!p.height){
+        this.attack(e,'sweep')
+        return
+      }
+    }
+    // Reactions are committed actions with recovery. Spacing and stance
+    // matter, and baiting a read opens a window before the next one.
+    if(this.impression&&!this.reaction&&!this.regroup&&!this.charging&&!this.warning){
+      const punish=p.mode==='attack'&&p.frame>=6
+      let response:Move|undefined
+      if(e.hero==='lock'&&diff<114&&!p.height&&p.mode==='guard'&&p.frame>8)response='reverseThrow'
+      if(e.hero==='staff'&&diff>147&&diff<200)response=p.low?'heavy':'signature'
+      if(e.hero==='crane'&&diff<125&&punish)response='retreatKick'
+      if(e.hero==='blade'&&diff<144&&punish)response='counter'
+      if(e.hero==='kite'&&p.height>45&&diff<125)response='rise'
+      if(e.hero==='reed'&&diff>165&&diff<220)response='palm'
+      if(e.hero==='swift'&&diff>126&&diff<185&&p.mode==='walk')response='slide'
+      if(e.hero==='titan'&&diff<109&&punish)response='signature'
+      if(e.hero==='ink'&&diff<165&&p.mode==='guard')response=p.low?'advanceKick':'quake'
+      if(response){
+        this.reaction=this.enraged?125:195
+        this.attack(e,response)
+        return
+      }
+    }
     // Punish a prolonged passive guard. Walk into throw range first, then
     // commit to the same wind-up and escape window available to the player.
     if (!this.options.practice && id>0 && !this.grabCooldown && p.mode==='guard' && p.frame>=24 && diff<=136) {
@@ -723,6 +804,12 @@ export class Match {
         this.attack(e,'grab')
         this.grabCooldown=185
       }
+      return
+    }
+    if(this.options.round===2&&this.impression&&!this.reaction&&!this.regroup&&diff<112&&
+      p.mode==='walk'&&p.velocity*p.face>0&&!e.dodgeCooldown&&e.x>LEFT+105&&e.x<RIGHT-105){
+      this.reaction=185
+      e.evade(-e.face)
       return
     }
     if (this.riposte) {
@@ -762,21 +849,32 @@ export class Match {
     }
     // Full ink announces a lunge. Hold a visible wind-up before committing,
     // then return to the interrupted plan rather than repeating the special.
+    if(this.warning){
+      if(!--this.warning)this.attack(e,'special')
+      else e.walk(0)
+      return
+    }
     if (e.meter >= 100 && (diff <= 213 || this.charging)) {
       if (this.charging < OPPONENTS[id].charge) {
         this.charging++
         e.defend(false, lowGuard)
       } else {
         this.charging = 0
-        this.attack(e, id === 3||id===11 ? 'smash' : 'special')
+        if(this.impression)this.warning=18
+        else this.attack(e, id === 3||id===11 ? 'smash' : 'special')
       }
       return
     }
-    const plan = this.options.practice && !id ? PRACTICE : (this.enraged?OPPONENTS[id].phase!:OPPONENTS[id].plan)
+    const plan = this.options.practice && !id ? PRACTICE : (this.enraged?OPPONENTS[id].phase!:this.impression?.plan??OPPONENTS[id].plan)
     const intent = plan[this.planIndex]
-    const speed = OPPONENTS[id].speed + (this.enraged ? 0.45 : 0)
+    const speed = (OPPONENTS[id].speed + (this.enraged ? 0.45 : 0))*
+      (this.impression?heroes[e.hero].speed:1)*(this.rule==='wind'?1.25:1)
     const leap = intent === 'airKick' || intent === 'dive'
-    const range = intent === 'smash' ? 224 : intent === 'heavy' ? 136
+    const range = this.impression&&intent==='heavy'?(normalStyle(e.hero,'heavy')?.reach??140)-4
+      :this.impression&&intent==='signature'?SIGNATURES[e.hero].reach-3
+      :isThrow(intent)&&this.impression?(e.hero==='lock'?109:84)
+      :intent==='quake'||intent==='reel'?180:intent==='meteor'?194:intent==='pierce'?163
+      :intent === 'smash' ? 224 : intent === 'heavy' ? 136
       : intent === 'rush' || leap ? 190 : intent === 'sweep' ? 121 : intent==='palm'?205:intent==='grab'?84:intent==='signature'&&e.hero==='reed'?158:intent==='retreatHook'?114:intent==='advanceKick'?145:intent==='slide'?170:104
     if (intent === 'cover' || intent === 'back' || intent === 'wait') {
       if (id === 2 && intent === 'cover' && !this.intentTime && diff > 132) {
@@ -975,7 +1073,7 @@ export class Match {
     // A predictable grab opener can be broken, but only after a visible
     // attempt. Training opponents keep their selected behaviour.
     this.aiEscape = !this.options.practice && d.id === 1 && this.repetitions >= 2 &&
-      this.random() < 0.32 + this.options.rival * 0.16
+      this.random() < Math.min(.8,0.32 + this.options.rival * 0.16)
     this.emit('catch',d,move)
     this.tip(d.id ? directionInfo(move)?.name??heroes[a.hero].throwName : '잡기!  잡기 눌러 풀기', THROW_ESCAPE_TICKS)
   }
@@ -986,7 +1084,8 @@ export class Match {
       this.escape(a,d)
     } else if (a.frame === 24) {
       const move=a.move,variant=directionThrow(move)
-      const base=variant?MOVES[move].damage+(a.hero==='titan'?4:0):a.hero==='titan'?23:16
+      const strength=variant?MOVES[move].damage+(a.hero==='lock'?6:a.hero==='titan'?4:0):a.hero==='lock'?25:a.hero==='titan'?23:16
+      const base=strength*(this.rule==='close'?1.35:1)
       const damage=a.id?Math.round(base*OPPONENTS[this.options.rival].power):
         Math.round(base*(this.options.gear==='wraps'?1.1:1))
       if(move==='reverseThrow'){
@@ -996,6 +1095,7 @@ export class Match {
         this.tapTime=this.tapSide=0
       }
       a.combo = 1
+      if(a.id&&this.power==='root')a.hp=Math.min(a.maxHp,a.hp+12)
       a.charge(18)
       d.charge(9)
       d.slamming = true
@@ -1086,33 +1186,34 @@ export class Match {
     // Keep advanced floor-return damage/launch scaling stable at 5+ hits.
     const normal=a.combo>=4?undefined:normalStyle(a.hero,move)
     const strength = special?.damage ?? (move === 'signature' ? SIGNATURES[a.hero].damage : (normal?.damage??m.damage) + (move==='airTrio'&&a.hitIndex===2?3:move==='airMeteor'&&a.hitIndex===1?4:move==='airVault'&&a.hitIndex===1?2:0))
-    const pressure = special?.pressure ?? normal?.pressure ?? m.pressure
+    const pressure = (special?.pressure ?? normal?.pressure ?? m.pressure)*(this.rule==='brittle'||a.id&&this.power==='verdict'?1.5:1)
     const big = strength >= 17
     const counter = !guarding && (d.mode === 'stunned' || d.mode === 'attack' || d.mode === 'charge')
     const armored = d.mode === 'attack' && (
       d.move === 'smash' && d.frame >= 12 && d.frame < MOVES.smash.startup ||
+      d.id && this.power==='kiln' && d.move==='heavy' && d.frame>=3 && d.frame<MOVES.heavy.startup ||
       d.hero === 'titan' && d.move === 'signature' && d.frame >= 3 && d.frame < MOVES.signature.startup ||
       normalStyle(d.hero,d.move)?.armor && d.frame>=5 && d.frame<MOVES[d.move].startup-3)
     const power = a.id === 0 ? (this.options.gear === 'wraps' ? 1.1 : 1) : OPPONENTS[this.options.rival].power
     const finisher = a.id === 0 && this.options.skill === 'finisher' && move === 'kick' && a.combo >= 2
     const route=routeInfo(move)
     const routeLast=!!route&&a.hitIndex===route.hits-1
-    const launch = !!normal?.launch || move === 'uppercut' || move === 'rise' || move==='slideEnd' || move==='airVault'&&routeLast || move === 'signature' && a.hero === 'kite'
+    const launch = !!normal?.launch || move === 'uppercut' || move === 'rise' || move==='slideEnd' || move==='airVault'&&routeLast || move === 'signature' && (a.hero === 'kite'||a.hero==='blade')
     const relaunch = launch && d.juggled
     const count = d.mode === 'hurt' ? a.combo + 1 : 1
     const scale = clamp(1 - (count - 3) * 0.14, 0.45, 1)
-    const base = Math.round((strength + (finisher ? 6 : 0)) * power * scale * (relaunch ? 0.5 : 1))
+    const base = Math.round((strength + (finisher ? 6 : 0)) * power * (this.rule==='sky'&&a.height?1.4:this.rule==='focus'&&counter?1.35:1) * scale * (relaunch ? 0.5 : 1))
     const damage = guarding ? (d.pressure + pressure >= 100 ? Math.ceil(base / 2) : 0)
       : armored ? Math.ceil(base / 4) : Math.round(base * (counter ? 1.2 : 1))
     const strikes = route?.hits??normal?.hits??(move === 'flurry' || special && a.hero === 'swift' ? 3 :
-      move === 'wheel' || move === 'signature' && a.hero === 'swift' ? 2 : 1)
+      move === 'wheel' || move === 'signature' && (a.hero === 'swift'||a.hero==='crane') ? 2 : 1)
     a.nextHit = !armored && a.hitIndex + 1 < strikes && (!route||count<8)
     d.combo = 0
     if (guarding) {
       if (!a.id) this.tip('막힘')
       d.pressure += pressure
       d.pressureDelay = 54
-      d.charge(11)
+      d.charge(d.id&&this.power==='mirror'?32:11)
       a.charge(4)
       a.combo = 0
       if (d.pressure >= 100) {
@@ -1137,16 +1238,16 @@ export class Match {
         this.landingLink = false
         this.stopCharge()
       }
-      d.charge(9)
+      d.charge(a.id&&this.power==='bell'&&a.height?-18:9)
       if (move !== 'special' && move !== 'smash' && move !== 'nova') a.charge(strength + 3)
       if (!armored) {
         const stun = m.stun
         const knockdown = move === 'heel' || move === 'quake' || move === 'meteor' || move === 'skyFall' ||
           move==='flurryEnd'||routeLast&&(move==='airTrio'||move==='airMeteor')||
           (move === 'signature' || special) && a.hero === 'titan' || count >= 8
-        const push = move === 'signature' && a.hero === 'reed' ? 74 : normal?.push??m.push
+        const push = move==='signature'&&a.hero==='lock'?-58:move === 'signature' && a.hero === 'reed' ? 74 : normal?.push??m.push
         d.enter('hurt', stun)
-        d.velocity = a.face * (a.nextHit ? 0.2 : relaunch ? 9 : push * 0.23)
+        d.velocity = a.face * (a.nextHit ? 0.2 : relaunch ? 9 : push * (a.id&&this.power==='tide'?.41:.23))
         if (d.height > 0) {
           d.airHits++
           d.slamming = !!knockdown || d.airHits >= 3 && !(route?.air&&a.nextHit)

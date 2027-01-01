@@ -4,7 +4,7 @@ import {dirname,resolve} from 'node:path'
 import assert from 'node:assert/strict'
 
 export const base=process.env.BASE_URL||'http://127.0.0.1:5196/ink-rivals/'
-export const key='ink-rivals:profile:v2'
+export const key='ink-rivals:profile:v3'
 export const output=process.env.INK_EVIDENCE||'artifacts/skybreak/regression'
 export const pads=['left','right','up','down','light','heavy','guard','special','grab','tech']
 const artifact=name=>{

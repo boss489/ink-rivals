@@ -346,16 +346,9 @@ article.shop{left:var(--left);right:var(--right);align-items:center;justify-cont
 #sky-next{display:block;font-weight:800;font-size:.9em;color:#e0f9ff;white-space:nowrap}
 [data-stance=air][data-link=soar] .actions .light{border-color:#7df8ff;box-shadow:0 0 10px #66e4ff77}
 
-/* Three-act story keeps touch targets comfortably large rather than squeezing
-   twelve chapter buttons onto a phone's landscape screen. */
-.profile i{width:.68em;margin-right:.09em}
-.story-chapter{width:54%;top:18cqh;gap:.65cqh}
-.story-acts{display:flex;gap:.5em}
-.story-acts button{flex:1;min-height:36px;background:#181823;border:1px solid #555164;font-size:.97em;font-weight:850;gap:.25em}
-.story-acts button.selected{color:#a4ffeb;border-color:var(--mint);background:#1a383d}
-.story-acts button svg{width:.85em}
-.story-chapter .stops{gap:.35em}
-.story-chapter .stops button{flex:1;min-width:0;min-height:36px;height:10cqh;padding:0 .28em}
+.story-chapter{width:57%;top:20cqh;gap:.65cqh}
+.story-chapter .stops{gap:3px}
+.story-chapter .stops button{flex:1;min-width:0;min-height:40px;height:10cqh;padding:0 .1em;font-size:1.02em;gap:.08em}
 .story-chapter .intro{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:.4cqh;overflow:auto}
 .story-chapter .intro h2{font-size:clamp(29px,9cqh,61px);margin:.35cqh 0;line-height:1.03}
 .story-chapter .intro p{font-size:clamp(10px,2.9cqh,15px);line-height:1.32;margin:0}
@@ -386,7 +379,7 @@ article.shop{left:var(--left);right:var(--right);align-items:center;justify-cont
 .gauntlet-note{color:#b5ddd3!important}
 #ui[data-gauntlet] .fight-center:after{content:'연승 ' attr(data-gauntlet);display:block;color:var(--gold);font-weight:800;background:#13111de8;padding:.13em .4em;font-size:.72em}
 .gauntlet-verdict strong{font-size:15cqh}
-/* Twelve progress ticks must fit the existing header, including safe area. */
+/* Volume progress ticks must fit the existing header, including safe area. */
 .profile i{width:.35em;margin-right:.07em}
 .home header .profile{flex-shrink:1;min-width:0}
 @media(max-width:680px){
@@ -397,3 +390,37 @@ article.shop{left:var(--left);right:var(--right);align-items:center;justify-cont
  .home header .balance span+span{padding-left:.45em}
 }
 .story-chapter .intro p{font-size:clamp(11px,3.1cqh,15px)}
+
+/* Volume index and per-round scorecard */
+.panel.contents{width:min(92cqw,166cqh);padding:3cqh 3cqw}
+.panel.contents .square{top:.7cqh}
+.contents h2 small{display:inline;margin-right:.8em}
+.volume-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.1cqh}
+.volume-grid button{height:max(36px,11cqh);background:#10101bc9;padding:0 1em;justify-content:space-between;clip-path:var(--cut)}
+.volume-grid span{color:var(--gold)}
+.volume-grid .selected{box-shadow:inset 0 0 0 2px var(--mint);background:#123037}
+.contents .buttons{margin-top:2cqh}
+.story-chapter{top:20cqh;width:57%}
+.story-chapter .intro{justify-content:safe center}
+.story-chapter .stops button svg{width:.78em}
+.story-chapter .intro .story-line{font-size:1em;line-height:1.38}
+.story-chapter .intro h2{font-size:10cqh}
+.story-chapter .intro .round-rule{font-size:.84em!important}
+.story-chapter .hero-win-row{flex-wrap:nowrap}
+.story-chapter .hero-win-row span{font-size:.8em;padding:.2em .25em}
+.impression{position:absolute;bottom:0;right:calc(-100cqw + var(--left) + var(--right) + 100%);display:grid;gap:.25em;padding:.66em 1em;background:#15111de8;border-left:3px solid var(--gold);clip-path:var(--cut)}
+.impression b{color:var(--gold)}
+.impression span{font-size:.85em}
+.panel.result{max-height:98cqh;overflow:auto}
+@container (max-width:700px){
+  .story-chapter{width:58%}
+  .campaign .record-link{font-size:.88em}
+  .impression{max-width:32cqw;font-size:.93em}
+  .story-chapter .intro h2{font-size:8.7cqh}
+  .story-chapter .intro .story-line{font-size:.94em}
+  .panel.result .buttons button{padding:0 .8em}
+}
+
+.journal.panel{width:min(86cqw,140cqh)}
+.journal .letter{border-left:3px solid var(--gold);margin-top:3cqh;background:#110f1d88;padding:.7em 1em;color:#ffe8b1}
+.impression{max-width:33cqw;word-break:keep-all}

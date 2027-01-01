@@ -68,7 +68,7 @@ try{
     const amount=Number((await page.locator('[data-go=claim-mastery]').textContent()).match(/\+(\d+)/)[1])
     await tap('claim-mastery');await run(100)
     // Navigator lock callback can be async outside the installed clock.
-    await page.waitForFunction(n=>JSON.parse(localStorage.getItem('ink-rivals:profile:v2')).coins===n,won.coins+amount)
+    await page.waitForFunction(n=>JSON.parse(localStorage.getItem('ink-rivals:profile:v3')).coins===n,won.coins+amount)
     assert.equal((await profile()).coins,120+amount)
     await tap('claim-mastery');await run(100)
     await page.reload();await page.evaluate(()=>document.fonts.ready)

@@ -47,6 +47,6 @@ export type HitEvent = {
 }
 export type TrainingSettings = { infiniteHealth:boolean, stationary:boolean }
 export type MatchOptions = {
-  rival: number, gear: Gear, skill?:Skill, practice?:boolean, seed?:number,
+  rival: number, round?:number, assist?:number, gauntlet?:boolean, gear: Gear, skill?:Skill, practice?:boolean, seed?:number,
   hero?:Hero, arts?:[ArtId|null,ArtId|null], training?:TrainingSettings, drill?:'idle'|'sky'|'guard'|'lowGuard'|'grab'|'strike'|'jump'|'power'|'wall'
 }

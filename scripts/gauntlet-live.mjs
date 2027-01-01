@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import {gauntletReplay} from './gauntlet-record.mjs'
 import {rivals} from '../src/story.ts'
 import {replayClock} from './chapters.mjs'
-import {launch,phone,save,key} from './phone.mjs'
+import {launch,phone,save} from './phone.mjs'
 const browser=await launch()
 const marathon=!!process.env.STORY_SAVE
 const mode=marathon?'marathon':'trial',cleared=marathon?4:0
@@ -13,7 +13,7 @@ try{
  if(marathon){
   const actual=JSON.parse(readFileSync(process.env.STORY_SAVE,'utf8')).records[3].p
   assert.equal(actual.cleared,4)
-  await page.addInitScript(({k,p})=>{if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify(p))},{k:actual.version===1?'ink-rivals:profile:v1':key,p:actual})
+  await page.addInitScript(({k,p})=>{if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify(p))},{k:'ink-rivals:profile:v'+actual.version,p:actual})
  }
  const time=new Date('2026-12-31T12:00:00Z')
  await page.clock.install({time});await page.clock.pauseAt(new Date(+time+1000))

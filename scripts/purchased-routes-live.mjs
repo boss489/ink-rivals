@@ -38,7 +38,7 @@ try{
       assert.ok(predicate(current),label+' '+JSON.stringify(current))
       return current
     }
-    const profile=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ink-rivals:profile:v2')))
+    const profile=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ink-rivals:profile:v3')))
     const touches=new Map()
     async function press(key,id){
       let p
