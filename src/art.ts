@@ -1,3 +1,5 @@
+import {drawFilm} from './film-art'
+import type {Playback} from './cinematics'
 import {landmark} from './landmarks'
 import {actIndex} from './story'
 import {skyFrame} from './sky-camera'
@@ -204,6 +206,9 @@ export class Art {
       c.fillRect(0,0,960,h)
     }
     c.restore()
+  }
+  cinematic(reel:Playback,p:Profile,reduced:boolean){
+    drawFilm(this.c,this.height,this.cast,reel,p,reduced)
   }
   onEvent(event:HitEvent,match:Match){
     // Sample on the contact tick, before catch-up frames can advance

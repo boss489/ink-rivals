@@ -1,6 +1,8 @@
+import {Playback,entrance,takeEntrance,conclusion,scenes,available,filmFor,type Film} from './cinematics'
+import {icon} from './icons'
 import {GauntletRun,grantGauntletRecord,type GauntletMode} from './gauntlet'
 import {objectives,conditions} from './chronicle'
-import {actStart,roundCount,isBoss,storyLength} from './story'
+import {actIndex,actStart,roundCount,isBoss,storyLength} from './story'
 import {horizontal} from './direction'
 import {destinations} from './boundary'
 import '@fontsource/anton/latin-400.css'
@@ -26,11 +28,12 @@ const art=new Art(document.querySelector('canvas')!)
 const input=new TouchState()
 const sound=new Sound()
 const music=new Music()
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)')
 const profiles=new Profiles({
   getItem:key=>localStorage.getItem(key),
   setItem:(key,value)=>localStorage.setItem(key,value)
-},matchMedia('(prefers-reduced-motion: reduce)').matches)
-type Panel='journal'|'contents'|'drills'|'settings'|'guide'|'pause'|'buy'|'result'|'practice'|'mastery'|'gauntlet'
+},reduceMotion.matches)
+type Panel='gallery'|'journal'|'contents'|'drills'|'settings'|'guide'|'pause'|'buy'|'result'|'practice'|'mastery'|'gauntlet'
 let screen:views.Screen='home', panel:Panel|null=null
 let id=0, sku=0, busy=false, warning=false
 let tab:views.InventoryTab='gear'
@@ -48,6 +51,9 @@ let loot:ReturnType<typeof settle>
 let heroBonus=0,seal=0
 let gauntlet:GauntletRun|null=null
 let prevFocus:HTMLElement|null
+let reel:Playback|null=null
+let filmFocus:HTMLElement|null=null
+let refreshAfterFilm=false
 const portrait=matchMedia('(orientation: portrait)')
 const stepTime=1000/60
 let backgrounded=document.hidden
@@ -79,7 +85,7 @@ function toast(text:string) {
   toastTimer=window.setTimeout(()=>t.classList.remove('visible'),2100)
 }
 function checkStorage(){
-  if(profiles.temporary&&!warning){
+  if(!reel&&profiles.temporary&&!warning){
     toast('저장소를 읽거나 쓸 수 없어 이번 세션에서만 진행됩니다.')
     warning=true
   }
@@ -103,10 +109,51 @@ function popup(next:Panel|null,html=''){
     return
   }
   const close=next==='pause'||next==='result'?'':views.closeButton
-  overlay.innerHTML='<div role="dialog" aria-modal="true" aria-label="'+({journal:'이야기',contents:'막 선택',drills:'연습 상대',pause:'일시 정지',guide:'조작법',practice:'연습',mastery:'도전 기록',gauntlet:'연승전',settings:'설정',buy:'모의 구매',result:'경기 결과'}[next])+'" class="panel '+next+'">'+close+html+'</div>'
+  overlay.innerHTML='<div role="dialog" aria-modal="true" aria-label="'+({gallery:'영상 다시보기',journal:'이야기',contents:'막 선택',drills:'연습 상대',pause:'일시 정지',guide:'조작법',practice:'연습',mastery:'도전 기록',gauntlet:'연승전',settings:'설정',buy:'모의 구매',result:'경기 결과'}[next])+'" class="panel '+next+'">'+close+html+'</div>'
   overlay.querySelector('button')?.focus({preventScroll:true})
 }
-function menu(where:Exclude<views.Screen,'fight'>){
+// Films never start or settle a fight. Leave the invoking screen underneath.
+function showFilm(film:Film){
+  resetInput()
+  reel=new Playback(film)
+  filmFocus=document.activeElement as HTMLElement|null
+  ui.inert=overlay.inert=true
+  game.classList.add('showing')
+  game.insertAdjacentHTML('beforeend',views.cinema(film))
+  el('[data-go=film-skip]').focus({preventScroll:true})
+  paint()
+}
+function finishFilm(){
+  reel=null
+  el('#cinema').remove()
+  game.classList.remove('showing')
+  ui.inert=!!panel
+  overlay.inert=false
+  resetInput()
+  if(refreshAfterFilm&&screen==='campaign'){
+    // Another tab changed the profile. Do not trigger an entrance on refresh.
+    const replay=panel==='gallery'
+    menu('campaign',false)
+    if(replay)popup('gallery',views.gallery(profiles.current,id))
+  }else paint()
+  refreshAfterFilm=false
+  if(filmFocus?.isConnected&&filmFocus.closest('#overlay'))filmFocus.focus({preventScroll:true})
+  else if(screen==='campaign')el(panel?'.gallery .square':'[data-go=gallery]').focus({preventScroll:true})
+  checkStorage()
+  filmFocus=null
+}
+function filmAction(go:string){
+  if(!reel)return
+  if(go==='film-skip')finishFilm()
+  else if(go==='film-pause'){
+    reel.paused=!reel.paused
+    last=0
+    const button=el('[data-go=film-pause]')
+    button.innerHTML=icon(reel.paused?'play':'pause')
+    button.setAttribute('aria-label',reel.paused?'계속 보기':'일시 정지')
+  }
+}
+function menu(where:Exclude<views.Screen,'fight'>,present=true){
   el('#toast').classList.remove('visible')
   popup(null)
   match=null
@@ -128,6 +175,10 @@ function menu(where:Exclude<views.Screen,'fight'>){
     case 'campaign':ui.innerHTML=views.campaign(p,id);break
     case 'gear':ui.innerHTML=views.loadout(p,tab);break
     case 'shop':ui.innerHTML=views.shop(p);break
+  }
+  if(where==='campaign'&&present&&entrance(p,id)){
+    const film=profiles.update(save=>takeEntrance(save,id))
+    if(film){showFilm(film);return}
   }
   paint()
 }
@@ -212,7 +263,14 @@ async function purchase(status:'success'|'failure'|'cancel'){
 
 async function navigate(go:string){
   if(busy) return
+  if(reel){filmAction(go);return}
   const p=profiles.current
+  if(go.startsWith('replay-')){
+    const kind=scenes.find(k=>go==='replay-'+k)
+    const act=actIndex(id)
+    if(kind&&panel==='gallery'&&available(p,act,kind))showFilm(filmFor(act,kind))
+    return
+  }
   if(go.startsWith('see-')){
     preview=heroIds.find(h=>go==='see-'+h)??p.hero
     menu('roster')
@@ -276,6 +334,7 @@ async function navigate(go:string){
       if(next){lesson=next;start(true,next)}
       break
     }
+    case 'gallery':if(screen==='campaign')popup('gallery',views.gallery(p,id));break
     case 'journal':popup('journal',views.journal(p,id));break
     case 'contents':popup('contents',views.contents(p,id));break
     case 'mastery':popup('mastery',views.mastery(p));break
@@ -352,6 +411,7 @@ async function navigate(go:string){
       break
     case 'sound':
     case 'music':
+    case 'cinematics':
     case 'reduced':
       profiles.update(save=>{save[go]=!save[go]})
       audioMix()
@@ -414,7 +474,12 @@ game.addEventListener('click',e=>{
 })
 document.addEventListener('keydown',e=>{
   if(e.isTrusted)unlockAudio()
-  if(e.key==='Escape'){
+  if(reel){
+    if(e.key==='Escape'){e.preventDefault();finishFilm()}
+    else if(e.key===' '&&document.activeElement===document.body){e.preventDefault();if(!e.repeat)filmAction('film-pause')}
+    return
+  }
+  if(e.key==='Escape'&&!e.repeat){
     if(panel)close()
     else if(match)pause()
     else menu('home')
@@ -457,8 +522,10 @@ window.addEventListener('storage',e=>{
   if(e.key===SAVE_KEY){
     profiles.reload()
     audioMix()
-    if(panel==='settings')popup('settings',views.settings(profiles.current,profiles.temporary))
-    else if(screen!=='fight'&&!panel) menu(screen)
+    if(reel){refreshAfterFilm=true;return}
+    if(panel==='gallery')popup('gallery',views.gallery(profiles.current,id))
+    else if(panel==='settings')popup('settings',views.settings(profiles.current,profiles.temporary))
+    else if(screen!=='fight'&&!panel) menu(screen,false)
   }
 })
 
@@ -674,12 +741,27 @@ function frame(m:Match){
         return
       }
       popup('result',gauntlet?views.gauntletResult(gauntlet,m.winner===0,m.player.maxHp):views.result(id,practice,m.winner===0,best,loot,m.decision,masteryBonus(profiles.current),heroBonus,round,seal))
+      if(!gauntlet&&!practice&&m.winner===0){
+        const film=conclusion(profiles.current,id,loot.first)
+        if(film)showFilm(film)
+      }
     }
   }
 }
 
 function paint(){
   if(portrait.matches) return
+  if(reel){
+    const reduced=profiles.current.reduced||reduceMotion.matches
+    art.cinematic(reel,profiles.current,reduced)
+    const film=el('#cinema')
+    if(film.dataset.shot!==String(reel.shot)){
+      film.dataset.shot=String(reel.shot)
+      write('#film-caption',reel.film.lines[reel.shot])
+    }
+    el('#cinema i').style.transform='scaleX('+(reduced?(reel.shot+1)/3:reel.ms/reel.film.duration)+')'
+    return
+  }
   if(match){
     art.fight(match,profiles.current,stage)
     hud(match)
@@ -688,8 +770,16 @@ function paint(){
 
 function animate(now:number){
   requestAnimationFrame(animate)
-  if(document.hidden||portrait.matches||panel&&match){last=0;return}
+  if(document.hidden||portrait.matches||(reel?backgrounded||reel.paused:panel&&match)){last=0;return}
   const dt=last?Math.min(now-last,100):0
+  if(reel){
+    if(last&&dt<32)return
+    last=now
+    const shot=reel.shot
+    if(reel.advance(dt))finishFilm()
+    else if(shot!==reel.shot||!(profiles.current.reduced||reduceMotion.matches))paint()
+    return
+  }
   if(!match){
     if(last&&dt<32) return
     menuTime+=dt/1000

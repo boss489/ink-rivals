@@ -16,9 +16,13 @@ try{
   await tap('settings')
   await tap('sound')
   await tap('close')
-  await tap('campaign')
+  await tap('campaign');await tap('film-skip')
   for(const plan of runs){
     if(plan.rival) await tap('next')
+    if(plan.rival===3){
+      assert.equal(await page.locator('#cinema').getAttribute('data-kind'),'boss')
+      await tap('film-skip')
+    }
     await run(112)
     await page.evaluate(seed=>{Math.random=()=>seed/0xffffffff},plan.seed)
     await tap('start')
@@ -41,6 +45,13 @@ try{
     await run(1488)
     const hp=await page.locator('.player em').textContent()
     console.log('chapter',plan.rival+1,'expected',plan.hp,'got',hp,await page.locator('.enemy em').textContent())
+    if(plan.rival===3){
+      const settled=await profile()
+      assert.equal(await page.locator('#cinema').getAttribute('data-kind'),'ending')
+      await run(8224)
+      assert.equal(await page.locator('#cinema').count(),0)
+      assert.deepEqual(await profile(),settled)
+    }
     await shot('clear-'+(plan.rival+1))
     assert.equal(hp,plan.hp+' / 100')
     assert.equal(await page.locator('.result strong').textContent({timeout:1000}),'VICTORY')
@@ -48,6 +59,10 @@ try{
   }
   const done=await profile()
   assert.deepEqual([done.coins,done.crystals,done.wins,done.receipts.length],[510,50,4,0])
+  await tap('next')
+  assert.equal(await page.locator('#cinema').getAttribute('data-kind'),'opening')
+  await tap('film-skip')
+  await tap('home')
   await tap('gear')
   await tap('skills')
   await tap('equip-finisher')

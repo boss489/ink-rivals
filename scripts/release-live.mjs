@@ -24,7 +24,7 @@ try{
     await shot(w+'-first-lesson')
     await tap('home');await run(64)
     assert.match(await page.locator('.recommendation').textContent(),/한 박자 더/)
-    await tap('campaign');await run(64)
+    await tap('campaign');await tap('film-skip');await run(64)
     checks.push(await audit(page,'campaign'))
     await tap('mastery');await run(64)
     checks.push(await audit(page,'empty mastery'))

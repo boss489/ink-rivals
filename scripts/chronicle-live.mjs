@@ -12,6 +12,7 @@ function fixture(n){
  const p=fresh()
  for(let id=0;id<n;id++)for(let j=0;j<roundCount(id);j++)settle(p,id,true,false,j)
  if(n===67)p.seals=[12]
+ delete p.presented;delete p.cinematics
  p.sound=p.music=false
  if(n===12){
    p.version=2;p.mastery.length=p.heroWins.length=12
@@ -33,6 +34,7 @@ try{
    await open();await run(128);await shot(w+'-home')
    assert.equal((await profile()).version,3)
    await tap('campaign');await run(96);await shot(w+'-story');await audit(page,'story')
+   assert.equal(await page.locator('#cinema').count(),0,'older saves resume directly')
    await tap('contents');await shot(w+'-index');await audit(page,'index')
    assert.equal(await page.locator('.volume-grid button').count(),10)
    if(early){
@@ -75,7 +77,15 @@ try{
        if(!taken&&ticks>=65){taken=true;await shot(w+'-fight-'+j)}
      }
      for(const k of prev)await lift(id(k))
-     await run(1568);await shot(w+'-result-'+j)
+     await run(1568)
+     if(!early&&j===2){
+       const saved=await profile()
+       assert.equal(await page.locator('#cinema').getAttribute('data-kind'),'ending')
+       await run(1008);await shot('844-ending')
+       await tap('film-skip')
+       assert.deepEqual(await profile(),saved)
+     }else assert.equal(await page.locator('#cinema').count(),0)
+     await shot(w+'-result-'+j)
      const p=await profile()
      assert.equal(parseInt(await page.locator('.player em').textContent()),plan.hp)
      assert.equal(await page.locator('.result strong').textContent({timeout:1200}),'VICTORY')

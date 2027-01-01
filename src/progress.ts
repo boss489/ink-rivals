@@ -99,13 +99,14 @@ export type Profile = Dojo & {
   version:3, checkpoint:number, losses:number, seals:number[], cleared:number, coins:number, crystals:number, wins:number,
   gear:Gear, skill:Skill, ownedSkills:Skill[], skin:Skin, ownedGear:Gear[], ownedSkins:Skin[],
   receipts:Receipt[], sound:boolean, music:boolean, soundLevel:number, musicLevel:number, reduced:boolean, controls:'dpad'|'joystick',
+  cinematics:boolean, presented:number
   training:TrainingSettings
   mastery:Mastery[]
   heroWins:number[]
   gauntlet:GauntletRecords
 }
 export function fresh():Profile {
-  return { ...starterKit(), version:3, checkpoint:0,losses:0,seals:[], cleared:0, coins:0, crystals:0, wins:0, gear:'none', skin:'jade',
+  return { ...starterKit(), version:3, cinematics:true,presented:-1, checkpoint:0,losses:0,seals:[], cleared:0, coins:0, crystals:0, wins:0, gear:'none', skin:'jade',
     skill:'standard', ownedSkills:['standard'], ownedGear:['none'], ownedSkins:['jade'], receipts:[], sound:true, music:true, soundLevel:100, musicLevel:60, reduced:false, controls:'dpad', training:{infiniteHealth:false,stationary:false}, mastery:blankMastery(), heroWins:rivals.map(()=>0), gauntlet:blankGauntlet() }
 }
 
@@ -192,6 +193,10 @@ export function decode(raw:string,expectedVersion?:1|2|3):Profile {
   p.musicLevel=audioLevel(p.musicLevel,60)
   // Optional free-practice preferences never invalidate a legacy inventory.
   p.training = {infiniteHealth:p.training?.infiniteHealth===true,stationary:p.training?.stationary===true}
+  // Earlier builds cannot tell whether the current fight is a retry.
+  // Leave that entrance in the gallery and start at the next milestone.
+  if(!Number.isInteger(p.presented)||p.presented< -1||p.presented>p.cleared)p.presented=p.cleared
+  p.cinematics=p.cinematics!==false
   p.version=3
   return p
 }

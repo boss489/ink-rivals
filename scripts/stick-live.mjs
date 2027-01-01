@@ -184,7 +184,7 @@ try{
   console.log('PASS moving jump, dive hit and land',report.health)
   await tap('pause')
   await tap('home')
-  await tap('campaign')
+  await tap('campaign');await tap('film-skip')
   await tap('start')
   await live()
   await centered()

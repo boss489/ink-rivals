@@ -140,7 +140,7 @@ try{
   await page.clock.pauseAt(new Date(time.getTime()+1000))
   await open()
   await run(128)
-  await mark('settings','sound','close','campaign')
+  await mark('settings','sound','cinematics','close','campaign')
   for(const plan of runs){
     if(plan.rival)await tap('next')
     await replay('start',plan.segments)

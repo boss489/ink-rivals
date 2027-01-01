@@ -18,7 +18,8 @@
     "verify:duration": "node --import tsx scripts/chronicle-time.mjs",
     "verify:campaign": "node --import tsx scripts/campaign.mjs",
     "verify:review": "node scripts/review.mjs",
-    "verify:sky": "node scripts/skybreak.mjs && node --import tsx scripts/sky-frames.mjs"
+    "verify:sky": "node scripts/skybreak.mjs && node --import tsx scripts/sky-frames.mjs",
+    "verify:cinematics": "INK_EVIDENCE=${INK_EVIDENCE:-.cache/cinematics} node --import tsx scripts/cinematics.mjs"
   },
   "devDependencies": {
     "@fontsource/anton": "^6.0.1",

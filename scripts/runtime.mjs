@@ -122,7 +122,7 @@ try{
     return window.probe.connections
   })
   await tap('close')
-  await tap('campaign')
+  await tap('campaign');await tap('film-skip')
   await tap('start')
   await page.locator('[data-state=live]').waitFor()
   await wait(1900)

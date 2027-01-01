@@ -15,7 +15,7 @@ for(const [width,height] of [[568,320],[844,390]]){
   const snap=async n=>({name:n,text:await p.locator('#ui,#overlay').allTextContents(),offscreen:await p.locator('button:visible').evaluateAll(bs=>bs.map(b=>({label:b.innerText,rect:b.getBoundingClientRect().toJSON()})).filter(b=>b.rect.x<0||b.rect.y<0||b.rect.right>innerWidth+1||b.rect.bottom>innerHeight+1))})
   const screens=[]
   await shot('home');screens.push(await snap('home'))
-  await tap('campaign');await shot('campaign');screens.push(await snap('campaign'))
+  await tap('campaign');await tap('film-skip');await shot('campaign');screens.push(await snap('campaign'))
   await tap('start');await p.locator('[data-state=live]').waitFor();await shot('fight');screens.push(await snap('fight'))
   const raf=await p.evaluate(()=>new Promise(resolve=>{let prev=performance.now(),start=prev,t=[];const f=now=>{t.push(now-prev);prev=now;if(now-start>=2500){t.sort((a,b)=>a-b);resolve({fps:Math.round(t.length*1000/(now-start)*10)/10,p95:t[Math.floor(t.length*.95)],max:t.at(-1)})}else requestAnimationFrame(f)};requestAnimationFrame(f)}))
   await tap('pause');await tap('home');await tap('missions');await shot('mission');screens.push(await snap('mission'))

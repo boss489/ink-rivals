@@ -8,6 +8,8 @@ const shapes:Record<string,string>={
   arrow:'<path d="m9 5 7 7-7 7"/>',
   back:'<path d="m13 5-7 7 7 7m-6-7h14"/>',
   close:'<path d="m5 5 14 14M5 19 19 5"/>',
+  play:'<path d="M7 4 20 12 7 20Z" fill="currentColor"/>',
+  skip:'<path d="M5 5 15 12 5 19Z" fill="currentColor"/><path d="M19 5V19" stroke-width="3"/>',
   pause:'<path d="M8 5v14m8-14v14" stroke-width="4"/>',
   book:'<path d="M12 7Q7 4 2 5v13q5-1 10 2 5-3 10-2V5q-5-1-10 2Zm0 0v13"/>',
   sound:'<path d="M3 9h4l5-5v16l-5-5H3zm13-1q3 4 0 8m3-11q5 7 0 14"/>',

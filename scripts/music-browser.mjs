@@ -123,7 +123,7 @@ try{
     saved=await profile()
     assert.equal(saved.musicLevel,preReload.musicLevel);assert.equal(saved.soundLevel,preReload.soundLevel)
     await tap('close')
-    await tap('campaign')
+    await tap('campaign');await tap('film-skip')
     // New scene asset unavailable: player still starts and fights.
     failAudio=true
     await tap('start');await page.locator('[data-state=live]').waitFor()

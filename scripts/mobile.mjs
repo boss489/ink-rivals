@@ -77,7 +77,7 @@ async function sizes(){
       await tap('cancel')
       await page.locator('.panel').waitFor({state:'detached'})
       await tap('home')
-      await tap('campaign')
+      await tap('campaign');await tap('film-skip')
       await test('campaign')
       await tap('chapter-3')
       assert.match(await page.locator('#toast').textContent(),/이전 챕터/)
@@ -192,7 +192,7 @@ async function upgrade(){
       {sku:'inkrivals.crystals.v1',transactionId:'local-inkrivals.crystals.v1'}
     ]
   }
-  const normalized=data=>({...data,version:3,checkpoint:0,seals:[],losses:0,skill:data.skill??'standard',ownedSkills:data.ownedSkills??['standard'],
+  const normalized=data=>({...data,version:3,cinematics:true,presented:data.cleared,checkpoint:0,seals:[],losses:0,skill:data.skill??'standard',ownedSkills:data.ownedSkills??['standard'],
     hero:'ink',ownedHeroes:['ink','swift','crane','lock','staff','blade'],arts:['rush','rise'],ownedArts:['rush','rise'],completed:[],controls:'dpad',
     music:data.sound,musicLevel:60,soundLevel:100,training:{infiniteHealth:false,stationary:false},
     mastery:Array.from({length:68},()=>({ticks:null,hp:0,combo:0,claimed:0})),heroWins:Array(68).fill(0),

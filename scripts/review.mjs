@@ -31,7 +31,7 @@ for (const [width,height] of [[844,390],[568,320]]){
   await shot('purchase')
   await tap('cancel')
   await tap('home')
-  await tap('campaign')
+  await tap('campaign');await tap('film-skip')
   await page.clock.runFor(2256)
   await shot('chapter')
   await tap('start')

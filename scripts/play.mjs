@@ -6,7 +6,7 @@ try {
   await open()
   await wait(400)
   await shot('home')
-  await tap('campaign')
+  await tap('campaign');await tap('film-skip')
   await shot('campaign')
   await tap('start')
   const centers=await calibrate()

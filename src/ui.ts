@@ -1,3 +1,4 @@
+import {scenes,available,labels,type Film} from './cinematics'
 import {gauntletRules,type GauntletRun} from './gauntlet'
 import {conditions,objectives,letters,powers} from './chronicle'
 import {acts,actStart,actIndex,isBoss,storyLength} from './story'
@@ -58,11 +59,35 @@ export function contents(p:Profile,id:number){
     <div class="buttons">${btn('journal',acts[actIndex(id)].short+' · 이야기')}${btn('campaign',p.cleared===storyLength?'마지막 대결':'이어 하기 · '+(p.cleared+1),'primary')}</div>`
 }
 
+export function gallery(p:Profile,id:number){
+  const act=actIndex(id)
+  return title('REPLAY',acts[act].name)+
+    '<div class="reels">'+scenes.map(kind=>{
+      const ready=available(p,act,kind)
+      const hint=kind==='opening'?'막 시작':kind==='boss'?'보스 도달':'보스 격파'
+      const caption=kind==='boss'?rivals[actStart(act+1)-1].name:kind==='ending'&&act===acts.length-1?'마지막 획':acts[act].short
+      return '<button data-go="replay-'+kind+'" '+(ready?'':'disabled')+'>'+
+        icon(ready?'play':'lock')+labels[kind]+'<small>'+(ready?caption:hint+' 후 공개')+'</small></button>'
+    }).join('')+'</div><div class="buttons">'+btn('contents','다른 막 선택')+btn('close','돌아가기','primary')+'</div>'
+}
+
+export function cinema(film:Film){
+  const {act,kind,script}=film
+  const name=acts[act].name+' · '+labels[kind]
+  return `<section id="cinema" role="dialog" aria-modal="true" aria-describedby="film-caption" aria-label="${name}${kind==='boss'?' · '+rivals[film.rival].name:''}" data-kind="${kind}" style="--light:${script.color}">
+    <header><span>${name}</span>
+      ${btn('film-pause',icon('pause'),'','일시 정지')}
+      ${btn('film-skip','건너뛰기'+icon('skip'),'skip','건너뛰기')}
+    </header>
+    <p id="film-caption" aria-live="polite" aria-atomic="true"></p><i aria-hidden="true"></i>
+  </section>`
+}
+
 export function campaign(p:Profile,id:number) {
   const r=rivals[id], first=p.cleared===id, unlocked=id<=p.cleared, act=actIndex(id)
   const from=actStart(act),round=currentRound(p,id),sheet=r.sheet,bout=sheet?.rounds[round]
   const title=first&&round?'이어 하기':unlocked&&!first&&sheet?'결전 재도전':'대결 시작'
-  return head(p,'스토리',btn('contents',icon('book')+'목차 '+(act+1)+'/'+acts.length,'record-link')+btn('mastery',icon('missions')+'도전 '+medals(p)+'/'+(storyLength*3),'record-link'))+`
+  return head(p,'스토리',btn('contents',icon('book')+'목차 '+(act+1)+'/'+acts.length,'record-link')+btn('mastery',icon('missions')+'도전 '+medals(p)+'/'+(storyLength*3),'record-link')+btn('gallery',icon('play')+'영상','record-link film-link','영상 다시보기'))+`
   <article class="chapter story-chapter">
 
     <div class="stops">${rivals.slice(from,actStart(act+1)).map((_,j)=>{const n=from+j;return btn('chapter-'+n,
@@ -150,7 +175,10 @@ export function settings(p:Profile,temporary:boolean){
         ${btn('music',icon(p.music?'sound':'mute')+'BGM <b>'+(p.music?'ON':'OFF')+'</b>')}
         <label class="audio-level"><span class="sr">배경음악 음량</span><input type="range" min="0" max="100" step="5" value="${p.musicLevel}" data-volume="musicLevel" aria-label="배경음악 음량"><output>${p.musicLevel}%</output></label>
       </div>
-      ${btn('reduced','화면 흔들림 · 배경 움직임 <b>'+(p.reduced?'꺼짐':'켜짐')+'</b>')}
+      <div class="motion-settings">
+        ${btn('reduced','화면 움직임 <b>'+(p.reduced?'꺼짐':'켜짐')+'</b>')}
+        ${btn('cinematics','영상 자동 재생 <b>'+(p.cinematics?'켜짐':'꺼짐')+'</b>')}
+      </div>
     </div>`
 }
 

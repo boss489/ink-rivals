@@ -9,7 +9,7 @@ try{
  const time=new Date('2026-12-31T12:00:00Z')
  await page.clock.install({time});await page.clock.pauseAt(new Date(+time+1000))
  await open();const run=ms=>page.clock.runFor(ms);await run(128)
- await tap('settings');await tap('sound');await tap('close');await tap('campaign')
+ await tap('settings');await tap('sound');await tap('close');await tap('campaign');await tap('film-skip')
  // Locked chapter browsing must not start an encounter or advance rewards.
  await tap('contents');await tap('act-2');assert.equal(await page.locator('.story-chapter .primary').isDisabled(),true)
  await shot('locked-act-3')
@@ -17,6 +17,7 @@ try{
  const records=[]
  for(const plan of storyRuns){
    if(plan.rival)await tap('next')
+   if(plan.rival&&(plan.rival%4===0||plan.rival%4===3))await tap('film-skip')
    await run(112)
    assert.match(await page.locator('.story-chapter .intro h2').textContent(),new RegExp(rivals[plan.rival].name))
    await shot('chapter-'+(plan.rival+1))
@@ -32,6 +33,7 @@ try{
    }
    for(const k of prev)await lift(id(k))
    await run(48);await shot('finish-'+(plan.rival+1));await run(1488)
+   if(rivals[plan.rival].finale)await tap('film-skip')
    const hp=await page.locator('.player em').textContent()
    const p=await profile()
    assert.equal(hp,plan.hp+' / 100')
@@ -43,11 +45,11 @@ try{
  }
  const done=await profile();assert.equal(done.cleared,12);assert.equal(done.receipts.length,0)
  assert.equal(done.coins,rivals.slice(0,12).reduce((s,r)=>s+r.reward,0));assert.equal(done.crystals,rivals.slice(0,12).reduce((s,r)=>s+r.gems,0))
- await tap('home');await tap('campaign');await tap('mastery')
+ await tap('home');await tap('campaign');await tap('film-skip');await tap('mastery')
  assert.equal(await page.locator('.medal-grid section').count(),storyLength)
  assert.match(await page.locator('.hero-win-caption').textContent(),/12\/612/)
  await shot('mastery');await page.reload()
- assert.deepEqual(await profile(),done)
+ assert.deepEqual(await profile(),{...done,presented:12})
  save('story-replay',{records,done})
  await end();console.log('PASS all 12 chapters via touch UI, no purchases, reload persists original arc')
 }finally{await browser.close()}
