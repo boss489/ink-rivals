@@ -23,6 +23,16 @@ export const launch=async()=>{
 
 export async function phone(browser,width=844,height=390,deviceScaleFactor=3) {
   const page=await browser.newPage({viewport:{width,height},deviceScaleFactor,isMobile:true,hasTouch:true,locale:'ko-KR'})
+  const offline=process.env.INK_OFFLINE==='1'
+  if(offline){
+    // Prepare before any fixture, clock or audio probe. Start the replay cold.
+    await page.goto(base)
+    await page.locator('[data-go=offline]').tap()
+    await page.locator('[data-go=prepare]').tap()
+    await page.locator('.offline-entry[data-state=ready]').waitFor({state:'attached'})
+    await page.goto('about:blank')
+    await page.context().setOffline(true)
+  }
   const cdp=await page.context().newCDPSession(page)
   const errors=[]
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
@@ -40,7 +50,8 @@ export async function phone(browser,width=844,height=390,deviceScaleFactor=3) {
     }
   })
   const open=async()=>{
-    await page.goto(base)
+    const response=await page.goto(base)
+    if(offline)assert(response.fromServiceWorker())
     await page.evaluate(()=>document.fonts.ready)
     await page.waitForFunction(()=>document.querySelector('#ui.home'))
   }

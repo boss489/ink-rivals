@@ -23,7 +23,7 @@ export function head(p:Profile,title:string,extra=''){
 export function recommendedMission(p:Profile){
   return p.wins===0?missions.slice(0,3).find(m=>!p.completed.includes(m.id)):undefined
 }
-export function home(p:Profile){
+export function home(p:Profile,offline=''){
   const next=recommendedMission(p)
   const recommendation=next?btn('recommended',icon('practice')+'<span><small>첫걸음 · '+(missions.indexOf(next)+1)+'/3</small><b>'+next.name+' +'+next.coins+'코인</b></span>'+icon('arrow'),'recommendation'):
     p.cleared>=4||masteryBonus(p)>0?btn('mastery',icon('missions')+'<span><small>도전 기록</small><b>'+medals(p)+'/'+(storyLength*3)+' '+(masteryBonus(p)?' · 보상 받기':' · 다시 도전')+'</b></span>'+icon('arrow'),'recommendation'):''
@@ -32,7 +32,7 @@ export function home(p:Profile){
     </div><span>격투가${icon('arrow')}</span></button><div class="row">${balance(p)}${btn('arts',icon('tech')+'특수기','square options accent')}${square('guide','book','조작법')}${btn('settings',icon('settings')+'설정','square options')}</div></header>
     <h1 class="sr">INK RIVALS</h1>
     ${recommendation}
-    <div class="side-modes">${btn('trials','★ 시련'+(trialBonus(p)?' !':''),'trial-entry')}
+    <div class="side-modes">${offline}${btn('trials','★ 시련'+(trialBonus(p)?' !':''),'trial-entry')}
       ${btn('gauntlet',icon('fight')+'연승전','gauntlet-entry')}</div>
     <nav class="dock">
       ${btn('campaign',icon('fight')+'스토리 '+p.cleared+'/'+storyLength+icon('arrow'),'primary')}

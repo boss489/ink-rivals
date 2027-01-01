@@ -478,3 +478,14 @@ article.shop{left:var(--left);right:var(--right);align-items:center;justify-cont
 }
 .trial-stars i{font-style:normal;opacity:.28}
 #ui.trials~#toast{bottom:79%}
+
+.side-modes .offline-entry{min-width:7em;min-height:44px;background:#161523f5;border-color:#ffffff57;color:#fff9ed}
+.offline-entry svg,.offline-entry[data-state=ready]{color:var(--mint)}
+.offline-entry[data-state=update]{color:var(--ink);background:var(--gold)}
+.offline-entry[data-state=update] svg{color:inherit}
+.panel.offline{width:min(85cqw,130cqh);padding:4cqh 3.5cqw;border-color:var(--mint);border-width:3px 0 0}
+.offline p{color:#c9c6d1;line-height:1.5;word-break:keep-all;margin-top:1.5cqh}
+.offline [role=status]{font-weight:850;color:var(--mint);background:#111622;padding:.6em .8em;border-left:3px solid}
+.offline .square{min-height:44px;min-width:44px}
+.offline .buttons{justify-content:flex-end}
+.offline .buttons button{min-height:44px}

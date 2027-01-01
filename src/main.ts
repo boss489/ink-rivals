@@ -1,3 +1,4 @@
+import {offlineEntry,offlinePanel,openOffline,renderOffline,prepareOffline,installGame} from './offline'
 import {TrialRun,trials,trialOpen,recordTrial,claimTrials} from './trials'
 import {Playback,entrance,takeEntrance,conclusion,scenes,available,filmFor,type Film} from './cinematics'
 import {icon} from './icons'
@@ -35,7 +36,7 @@ const profiles=new Profiles({
   getItem:key=>localStorage.getItem(key),
   setItem:(key,value)=>localStorage.setItem(key,value)
 },reduceMotion.matches)
-type Panel='gallery'|'journal'|'contents'|'drills'|'settings'|'guide'|'pause'|'buy'|'result'|'practice'|'mastery'|'gauntlet'
+type Panel='offline'|'gallery'|'journal'|'contents'|'drills'|'settings'|'guide'|'pause'|'buy'|'result'|'practice'|'mastery'|'gauntlet'
 let screen:views.Screen='home', panel:Panel|null=null
 let id=0, sku=0, busy=false, warning=false
 let tab:views.InventoryTab='gear'
@@ -112,7 +113,7 @@ function popup(next:Panel|null,html=''){
     return
   }
   const close=next==='pause'||next==='result'?'':views.closeButton
-  overlay.innerHTML='<div role="dialog" aria-modal="true" aria-label="'+({gallery:'영상 다시보기',journal:'이야기',contents:'막 선택',drills:'연습 상대',pause:'일시 정지',guide:'조작법',practice:'연습',mastery:'도전 기록',gauntlet:'연승전',settings:'설정',buy:'모의 구매',result:'경기 결과'}[next])+'" class="panel '+next+'">'+close+html+'</div>'
+  overlay.innerHTML='<div role="dialog" aria-modal="true" aria-label="'+({offline:'오프라인 플레이',gallery:'영상 다시보기',journal:'이야기',contents:'막 선택',drills:'연습 상대',pause:'일시 정지',guide:'조작법',practice:'연습',mastery:'도전 기록',gauntlet:'연승전',settings:'설정',buy:'모의 구매',result:'경기 결과'}[next])+'" class="panel '+next+'">'+close+html+'</div>'
   overlay.querySelector('button')?.focus({preventScroll:true})
 }
 // Films never start or settle a fight. Leave the invoking screen underneath.
@@ -173,7 +174,7 @@ function menu(where:Exclude<views.Screen,'fight'>,present=true){
   ui.className=where
   switch(where){
     case 'trials':id=trials[trialIndex].rival;ui.innerHTML=views.trialBoard(p,trialIndex);break
-    case 'home':ui.innerHTML=views.home(p);break
+    case 'home':ui.innerHTML=views.home(p,offlineEntry());renderOffline();break
     case 'arts':ui.innerHTML=arsenal(p,focusArt);break
     case 'roster':ui.innerHTML=roster(p,preview);break
     case 'missions':ui.innerHTML=board(p,lesson);break
@@ -249,6 +250,7 @@ function pause(){
   }
 }
 function close(){
+  if(panel==='offline'&&busy)return
   if(panel==='drills'){practiceSetup();return}
   if(panel==='practice'&&match){pause();return}
   if(panel==='buy'){ void purchase('cancel');return }
@@ -428,6 +430,23 @@ async function navigate(go:string){
       if(panel==='guide')popup('guide',views.directionGuide(match?.player.hero??p.hero));break
     case 'guide-basic':
       if(panel==='guide')popup('guide',views.guide(!!match,match?matchControls:p.controls,drills[pattern],guideFromPractice));break
+    case 'offline':
+      if(screen==='home'&&!panel){
+        popup('offline',offlinePanel())
+        renderOffline()
+        void openOffline()
+      }
+      break
+    case 'install':if(panel==='offline')void installGame();break
+    case 'prepare':
+      if(screen==='home'&&panel==='offline')void prepareOffline()
+      break
+    case 'apply-update':
+      if(screen==='home'&&panel==='offline'){
+        busy=true
+        try{await prepareOffline(true)}finally{busy=false}
+      }
+      break
     case 'settings':
       if(screen==='home')popup('settings',views.settings(p,profiles.temporary))
       break

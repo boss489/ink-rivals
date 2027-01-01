@@ -4,6 +4,15 @@
 
 ![고공에서 상대를 벽 쪽으로 날리는 묵영](artifacts/skybreak/regression/sky/844-eject.png)
 
+## 오프라인 플레이와 설치
+
+인터넷에 연결한 상태에서 홈의 **오프라인 → 오프라인 준비**를 누르세요. 게임과 음원 약 5MB를 저장하는 동안에도 플레이할 수 있습니다. **오프라인 준비 완료**가 뜨면 같은 브라우저에서 게임 주소를 다시 열어 보세요. 브라우저가 설치를 지원할 때만 **앱 설치** 버튼이 보입니다. 설치 후에도 오프라인 준비 상태를 확인하세요.
+
+- 새 버전이 준비되면 홈에 **업데이트**가 나타납니다. 진행 중인 경기를 마치고 다른 게임 탭을 닫은 뒤 **업데이트하고 다시 열기**를 누르세요. 모든 게임 창을 닫았다가 다시 열어도 새 버전이 적용됩니다.
+- 진행 기록은 이 브라우저에만 남습니다. 저장 공간이 부족하거나 사이트 데이터를 지우면 게임 파일과 기록이 사라질 수 있습니다. 게임 파일은 다시 받을 수 있지만 지운 진행 기록은 복구할 수 없습니다.
+
+[오프라인 업데이트 검증과 재현 방법](OFFLINE-QA.md)
+
 ## 스토리와 이어 하기
 
 홈에서 **스토리**를 누르면 다음 대결이 열립니다. **목차**에서 막을 골라 지난 대결에 다시 도전할 수도 있습니다. 3막까지 끝낸 사람은 4막 **종이 나루**에서 시작합니다. 봉인을 닫은 날 도착한 빈 배에 누가 타고 있었는지, 나루에서 마지막 바다까지 흔적을 따라가 보세요.
@@ -154,10 +163,11 @@ npm run dev
 npm run typecheck
 npm test
 npm run build
+npm run verify:offline
 npm run preview -- --host 127.0.0.1 --port 5196 --strictPort
 ```
 
-[빌드 미리보기](http://127.0.0.1:5196/ink-rivals/)를 실행한 채 다른 터미널에서 아래 검사를 실행합니다. Playwright는 설치된 Google Chrome을 별도 임시 프로필로 실행합니다. 기본 주소는 위 미리보기 경로이며 환경 변수 `BASE_URL`로 바꿀 수 있습니다. 끝에 슬래시를 포함하세요.
+`npm run verify:offline`은 두 빌드를 임시 로컬 주소에서 직접 검사합니다. [빌드 미리보기](http://127.0.0.1:5196/ink-rivals/)를 실행한 채 다른 터미널에서 아래 검사를 실행합니다. Playwright는 설치된 Google Chrome을 별도 임시 프로필로 실행합니다. 기본 주소는 위 미리보기 경로이며 환경 변수 `BASE_URL`로 바꿀 수 있습니다. 끝에 슬래시를 포함하세요.
 
 | 명령 | 검증 범위 |
 |---|---|
@@ -206,7 +216,7 @@ Chrome 모바일 에뮬레이션으로 검증했으며 실제 휴대폰의 터�
 
 ## GitHub Pages 준비
 
-[Vite 설정](vite.config.ts)의 기본 경로는 `/ink-rivals/`입니다. 빌드 결과인 `dist/`만 정적 호스팅합니다. [워크플로](.github/workflows/pages.yml)는 수동 실행 전용입니다. 승인 후 저장소 이름이 달라지면 기본 경로도 맞춰야 합니다. Pages의 게시 원본을 GitHub Actions로 지정한 뒤 수동으로 실행하면 잠금 파일 설치, 단위 테스트, 타입 검사, 빌드 후 게시 단계가 이어집니다. [Vite 정적 배포 안내](https://vite.dev/guide/static-deploy.html)와 [GitHub Pages 워크플로 문서](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)를 참고했습니다.
+[Vite 설정](vite.config.ts)의 기본 경로는 `/ink-rivals/`입니다. 빌드 결과인 `dist/`만 정적 호스팅합니다. [워크플로](.github/workflows/pages.yml)는 `main`에 푸시하거나 수동으로 실행할 때 동작합니다. 저장소 이름이 달라지면 기본 경로와 웹 매니페스트의 `id`를 함께 바꾸세요. Pages의 게시 원본을 GitHub Actions로 지정한 뒤 수동으로 실행하면 잠금 파일 설치, 단위 테스트, 타입 검사, 빌드 후 게시 단계가 이어집니다. [Vite 정적 배포 안내](https://vite.dev/guide/static-deploy.html)와 [GitHub Pages 워크플로 문서](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)를 참고했습니다.
 
 현재 검증은 로컬 하위 경로까지입니다. 이번 업데이트에서는 푸시, PR, 워크플로 실행과 배포를 하지 않았습니다.
 
@@ -235,5 +245,5 @@ Chrome 모바일 에뮬레이션으로 검증했으며 실제 휴대폰의 터�
 - 메뉴·도장, 노을 고개·빗속의 도심·월식의 성채의 세 전장, 위기 상황을 위한 6개 독자적인 24마디 연주곡(36.9~55.4초), 승리·패배 스팅어를 제공합니다. 상업 음악이나 캐릭터 테마의 채보·샘플을 사용하지 않습니다.
 - 기존 타격음의 컴프레서/리미터를 유지하고 BGM·효과음을 독립적으로 조절합니다. 홈 > 설정에서 각 ON/OFF 및 0~100% 볼륨을 저장합니다. 기존 무음 저장은 새 음악도 꺼진 상태로 유지됩니다.
 - 경기 시작/종료, 위기 전환 시 상황에 맞는 음악을 페이드하고 필살·벽 돌파·KO·반격 순간 BGM을 자동으로 낮춰 타격음을 강조합니다. 일시정지·백그라운드·세로 모드에는 음악과 충전음을 멈추며 복귀 시 이어서 재생합니다. 첫 터치 이후에만 현재 음악을 불러오고 오디오 로드 실패는 경기를 막지 않습니다.
-- 8개 동시 음성 제한(필살·KO·벽 붕괴 등 중요 음 우선), 합산 피크 소프트 리미터 및 최대 2개 디코딩 캐시로 모바일 안정성을 유지합니다. 기존 8곡은 96kbps 스테레오 MP3, 총 약 3.2MB, 장면별 필요할 때만 다운로드합니다. 소스는 [독자 신시사이저 작곡·렌더 스크립트](scripts/music-render.py), [검증된 음원 메타데이터](public/audio/manifest.json)입니다. Python NumPy / SciPy 및 ffmpeg 설치 환경에서 재렌더할 수 있으며, 일상 빌드는 선렌더된 에셋을 그대로 사용합니다.
+- 8개 동시 음성 제한(필살·KO·벽 붕괴 등 중요 음 우선), 합산 피크 소프트 리미터 및 최대 2개 디코딩 캐시로 모바일 안정성을 유지합니다. 기존 8곡은 96kbps 스테레오 MP3, 총 약 3.2MB입니다. 게임은 장면에 필요한 곡만 불러옵니다. 오프라인 준비를 선택하면 서비스 워커가 모든 음원을 따로 저장합니다. 소스는 [독자 신시사이저 작곡·렌더 스크립트](scripts/music-render.py), [검증된 음원 메타데이터](public/audio/manifest.json)입니다. Python NumPy / SciPy 및 ffmpeg 설치 환경에서 재렌더할 수 있으며, 일상 빌드는 선렌더된 에셋을 그대로 사용합니다.
 - 모바일 검증: `npm run build` 후 `CHROMIUM_PATH=/path/to/chromium node scripts/music-browser.mjs` (Chromium 2가지 모바일 크기, 실제 터치/오디오 상태 및 실패 복구, 실제 믹스 OfflineAudioContext 검증). 물리적 휴대폰 스피커와 이어폰 청취는 별도 검증 대상입니다.
