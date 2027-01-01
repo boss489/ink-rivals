@@ -204,4 +204,3 @@ export function bossHead(c:Ctx,b:Costume,at:Point,tilt:number,knocked:boolean,ch
   }
   c.restore()
 }
-
