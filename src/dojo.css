@@ -179,3 +179,23 @@
   .combo-bar button{gap:.28em;padding-inline:.57em}
   .practice-buttons button{padding-inline:.54em}
 }
+
+/* Signature practice belongs to the same character book, not another menu. */
+.book-heading{display:flex;align-items:center;gap:.8em;padding-right:48px;justify-content:space-between}
+.book-heading h2{flex:1;min-width:0}
+.book-heading button{min-height:44px;min-width:92px;padding-inline:.6em;font-size:.95em}
+.book-switch{color:var(--hue);border:1px solid currentColor;background:#201e30}
+.book-body .super-intro{padding-right:0!important}
+.super-intro strong{color:var(--hue)}
+.super-intro small{color:#ddd8e6;font-size:inherit}
+.book-pages.super-pages{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1cqw}
+.super-pages section{padding:1.6cqh 1.2cqw;gap:1.4cqh}
+.super-pages h3{flex-wrap:wrap;gap:.25em}
+.super-pages h3 span{font-size:.73em}
+.super-pages .commands{font-size:.89em}
+.super-pages p{font-size:.92em}
+@container (max-width:700px){
+  .book-heading h2{font-size:1.35em}
+  .book-heading h2 small{margin-left:.35em}
+  .book-heading button{min-width:86px}
+}

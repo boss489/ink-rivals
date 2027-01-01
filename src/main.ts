@@ -12,7 +12,7 @@ import {destinations} from './boundary'
 import '@fontsource/anton/latin-400.css'
 import '@fontsource/barlow-condensed/latin-800.css'
 import {Coach} from './coach'
-import {ComboCoach,controlsFor,handbook,type Recipe} from './handbook'
+import {ComboCoach,controlsFor,handbook,superLessons,type Recipe} from './handbook'
 import './style.css'
 import './dojo.css'
 import {arts,heroIds,artIds,styleGuide,routeInfo,airRoute,type Hero,type ArtId} from './roster'
@@ -51,6 +51,7 @@ let practiceStage=0, stage=0
 let coach=new Coach()
 let combo:ComboCoach|null=null, slowPractice=true
 const comboBest=new Map<Recipe,number>()
+let superBook=false
 let match:Match|null=null, practice=false, best=0, intro=0, outro=0, chainTime=0
 let climax=false
 let last=0, elapsed=0, menuTime=0, toastTimer=0
@@ -200,10 +201,11 @@ function menu(where:Exclude<views.Screen,'fight'>,present=true){
 function practiceSetup(){
   popup('practice',views.practiceSetup(profiles.current,drills[pattern],['도장','도시','성채'][practiceStage],!!match))
 }
-function openBook(){
+function openBook(special=false){
   if(screen!=='roster')menu('roster')
   el('[data-go=handbook]').focus({preventScroll:true})
-  popup('handbook',comboBook(preview,comboBest))
+  superBook=special
+  popup('handbook',comboBook(preview,comboBest,superBook))
 }
 type StartOptions={mission?:Mission,carry?:boolean,challenge?:number,guide?:ComboCoach,contract?:Rematch}
 function start(training:boolean,{mission,carry,challenge,guide,contract}:StartOptions={}){
@@ -452,7 +454,11 @@ async function navigate(go:string){
     case 'combo-0':case 'combo-1':
       if(panel==='handbook')start(true,{guide:new ComboCoach(preview,handbook[preview][go==='combo-0'?0:1])})
       break
-    case 'combo-book':if(combo)openBook();break
+    case 'book-switch':if(panel==='handbook')openBook(!superBook);break
+    case 'super-0':case 'super-1':case 'super-2':
+      if(panel==='handbook'&&superBook)start(true,{guide:new ComboCoach(preview,superLessons[preview][Number(go.slice(6))])})
+      break
+    case 'combo-book':if(combo)openBook(!!combo.recipe.superGoal);break
     case 'combo-retry':
       if(combo)start(true,{guide:new ComboCoach(combo.hero,combo.recipe)})
       break
@@ -793,7 +799,8 @@ function hud(m:Match){
   write('.grab span',grabLabel)
   el('.grab').setAttribute('aria-label',grabLabel==='잡기'?'잡기와 풀기':grabLabel==='착지 후'?'공중에서는 잡기 불가':grabLabel)
   el('.grab').classList.toggle('escape',escape)
-  write('#notice',combo?.failure?'':caught&&!escape?'풀기 늦음':m.cue||m.notice)
+  const staleCharge=combo?.recipe.superGoal&&m.player.meter<100&&m.notice.startsWith('기 완충')
+  write('#notice',combo?.failure||combo?.done&&combo.recipe.superGoal||staleCharge?'':caught&&!escape?'풀기 늦음':m.cue||m.notice)
   if(rematch||isBoss(id))el('.enemy').classList.toggle('enraged',m.enemy.hp<=m.enemy.maxHp/2)
 }
 // Serialize challenge records with claims in other tabs.
