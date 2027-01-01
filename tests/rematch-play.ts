@@ -27,7 +27,9 @@ function choose(run:Rematch,frame:number,cadence:number):Action[]{
   return frame%cadence===0?[p.meter===100?'special':'light']:[]
 }
 
-export function rematchPlay(index:number,hero:Hero,cadence=12){
+// Reed’s longer beam recovers later; attacking at ten ticks is a fair
+// winning input cadence against the aerial contract, without extra gear.
+export function rematchPlay(index:number,hero:Hero,cadence=index===4&&hero==='reed'?10:12){
   const run=new Rematch(index,hero),events:HitEvent[]=[],segments:{buttons:Action[],ticks:number}[]=[]
   let prev=new Set<Action>()
   for(let frame=0;frame<7000&&run.match.winner===null;frame++){

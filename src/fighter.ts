@@ -300,6 +300,21 @@ const signatures:Record<Exclude<Hero,'staff'|'blade'>,Form>={
   }
 }
 const secondKick:Form={load:chamber.heavy,close:inside.heavy,far:{...impact.heavy,ankle:[99,-109]},joint:'ankle',brush:[-.26,163,61,18]}
+// Crane's first heel is supported by a deep pivot. The second crosses
+// the hips above the raised knee, then drops from overhead.
+const craneWheel:Form[]=[
+  {load:pose([-12,-36],[-42,-57],[-31,-86],[-42,-37],[-55,-7],[28,-53],[8,-16],
+    [-57,-37],[-51,-8],[-10,-51],[19,-76],-.24,-12),
+    close:{...crouch,hip:[5,-34],chest:[-28,-56],head:[-39,-82],knee:[37,-35],ankle:[65,-23],rearHand:[-51,-11]},
+    far:pose([34,-33],[-15,-55],[-26,-79],[8,-30],[-22,-7],[91,-31],[143,-23],
+       [-52,-39],[-47,-9],[12,-45],[49,-62],-.48,-14),joint:'ankle',brush:[.04,214,12,15]},
+  {load:pose([9,-70],[-13,-103],[-24,-132],[9,-100],[-23,-144],[39,-39],[58,-7],
+    [-47,-77],[-72,-102],[14,-72],[37,-98],-.23,-12),
+    close:pose([17,-69],[-5,-97],[-16,-121],[46,-129],[60,-103],[16,-35],[4,-7],
+    [-38,-73],[-57,-97],[16,-69],[36,-92],-.23,-12),
+    far:pose([32,-69],[2,-95],[-12,-121],[103,-130],[158,-103],[13,-34],[0,-7],
+    [-33,-72],[-57,-94],[29,-64],[53,-87],-.34,-12),joint:'rearAnkle',brush:[1.04,236,-44,26]}
+]
 const finishers:Partial<Record<Hero,Form>>={
   ink:{
     load:pose([-23,-32],[8,-58],[26,-79],[-46,-16],[-76,-7],[21,-44],[38,-7],
@@ -315,8 +330,16 @@ const finishers:Partial<Record<Hero,Form>>={
     far:{...ground,rearHand:[81,-16],hand:[93,-12],elbow:[86,-44]},
     joint:'hand',brush:[1.16,165,-24,34]
   },
-  reed:{load:chamber.smash,close:inside.special,far:{...lunge,rearHand:[126,-91]},joint:'rearHand',brush:[-.09,234,7,21]},
-  kite:{load:chamber.dive,close:inside.dive,far:plunge,joint:'ankle',brush:[1.1,192,21,26]}
+  reed:{load:pose([-19,-65],[-35,-102],[-44,-130],[-37,-35],[-67,-7],[20,-46],[39,-7],
+       [-46,-82],[-55,-75],[0,-95],[19,-111],-.18,-10),
+    close:{...inside.special,hand:[43,-70],rearHand:[56,-83],elbow:[13,-60],rearElbow:[24,-91]},
+    far:{...lunge,hand:[59,-70],rearHand:[116,-83],rearElbow:[78,-97],elbow:[32,-62]},
+    joint:'rearHand',brush:[-.025,245,4,19]},
+  kite:{load:{...tuck,hip:[-9,-86],rearKnee:[-58,-66],rearAnkle:[-78,-93],knee:[40,-117],ankle:[22,-77]},
+    close:pose([4,-79],[-4,-99],[-19,-127],[-31,-44],[-65,-52],[43,-67],[56,-23],
+      [-51,-94],[-81,-109],[17,-79],[41,-99],-.19),
+    far:pose([29,-78],[14,-102],[1,-130],[-19,-44],[-62,-53],[72,-65],[109,-23],
+      [-42,-88],[-75,-113],[31,-85],[56,-108],.18),joint:'ankle',brush:[1.16,211,-35,31]}
 }
 // Unique authored contact forms, including crossed rear kick, heel drop,
 // rising knee, spinning aerial knee and double-foot smash.
@@ -555,7 +578,7 @@ function form(f:Fighter,hit=f.hitIndex):Form|undefined {
   if(normal)return normal
   if(m==='signature')return f.hero==='swift'&&hit?secondKick:signatures[f.hero]
   if(m==='special'){
-    return f.hero==='swift'?flash[hit]:finishers[f.hero]
+    return f.hero==='swift'?flash[hit]:f.hero==='crane'?craneWheel[hit]:finishers[f.hero]
   }
   if(m==='airTrio')return airTrioForms[Math.min(hit,2)]
   if(m==='airVault')return airVaultForms[Math.min(hit,1)]
@@ -587,7 +610,7 @@ function extendedAttack(f:Fighter,action:Form,idle:Pose,distance:number,targetLo
   const waiting=m==='counter'&&!f.armed
   const air=m==='airGrab'||routeInfo(m)?.air||m==='skyFall'||m==='skyPalm'||m==='eject'||m==='nova'||m==='soar'
   const jump=m==='vault'||m==='meteor'||(m==='special'&&f.hero==='kite')
-  const turnKick=m==='wheel'||action===secondKick||action===swiftMoonReverse||m==='airTrio'&&f.hitIndex===1||m==='airVault'&&f.hitIndex===1||m==='airMeteor'
+  const turnKick=m==='wheel'||action===secondKick||m==='special'&&f.hero==='crane'||action===swiftMoonReverse||m==='airTrio'&&f.hitIndex===1||m==='airVault'&&f.hitIndex===1||m==='airMeteor'
   const delta=tick-startup
   const swing=waiting?0:drive(delta,before?3:jump?7:m==='heel'||m==='quake'?6:4)
   const release=ease((tick-end)/(recovery*(air ? .88 : .72)))
@@ -622,7 +645,10 @@ function extendedAttack(f:Fighter,action:Form,idle:Pose,distance:number,targetLo
     target.elbow=[x-30,y-25*drop+9*(1-drop)]
     target.rearElbow=[x-39,y-26*drop+7*(1-drop)]
   }else if(beat){
-    target[action.joint][1]=-(f.contact?.height??beat.height)
+    target[action.joint][1]=-(f.contact?.height??superHeight(f))
+    if(f.hero==='crane'&&f.hitIndex===1){
+      target.rearKnee[1]+=Math.max(0,beat.height-superHeight(f))*.65
+    }
   }else if(m==='soar'){
     // Make initial contact under the ribs, then carry the fist overhead.
     const sweep=1-ease(delta/(active-1))
@@ -1748,6 +1774,15 @@ function projection(c:Ctx,p:Pose,a:Palette,f:Fighter,alpha:number,reduced:boolea
       patch(c,a.glint,-124,0,-29,-3,14,0,-32,4)
       crescent(c,a,-8,0,34+i*9+t,0,6,.64)
       c.restore()
+    }
+  }else if(ultimate&&f.hero==='crane'){
+    const joint=f.hitIndex?p.rearAnkle:p.ankle
+    c.translate(...joint)
+    c.rotate(superBeat(f)!.angle)
+    for(let i=0;i<(reduced?1:3);i++){
+      const span=(f.hitIndex?102:76)+i*14
+      crescent(c,a,-12-i*7,0,span,0,12-i*2,.79)
+      patch(c,i===0?a.glint:i===1?a.bright:a.shade,-174-i*14,-6,-36,-16,10,0,-38,13)
     }
   }else if(m==='palm'||m==='reel'||beam){
     const retract=m==='reel'?ease((t-3)/9):0

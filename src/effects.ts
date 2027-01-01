@@ -466,6 +466,42 @@ function superMark(c:Pen,b:Burst){
       }
       c.restore()
     }
+  }else if(hero==='reed'){
+    // Long, narrow pressure rings race from the beam's clean endpoint.
+    c.rotate(-.025)
+    for(const side of [-1,1]){
+      c.save();c.scale(side,1)
+      const length=(side<0?480:240)+spread*27
+      slash(c,ink,length,50,0);slash(c,color,length*.95,22,0);slash(c,ivory,length*.93,6,0)
+      for(let i=0;i<4;i++){
+        c.save();c.translate(28+i*52+spread*12,0);c.scale(.38,1.1)
+        arc(c,i%2?ivory:color,29+i*13,4,-PI*.65,PI*1.3);c.restore()
+      }
+      c.restore()
+    }
+  }else if(hero==='kite'){
+    // A falling comet, then a ground halo centered beneath the hit.
+    c.rotate(1.16)
+    for(const side of [-1,1]){
+      c.save();c.scale(1,side)
+      slash(c,ink,304+spread*26,65,42*side);slash(c,color,284+spread*23,28,32*side)
+      slash(c,ivory,254+spread*24,10,22*side);c.restore()
+    }
+    c.rotate(-1.16);c.translate(0,-b.y);c.scale(1,.23)
+    arc(c,color,86+spread*29,13,0,TAU)
+    arc(c,ivory,56+spread*20,5,0,TAU)
+  }else if(hero==='crane'){
+    // Footwork makes a windmill: the low half-ring grows into a high
+    // crescent on the confirmed second kick.
+    const angle=supers.crane[b.phase??0].angle
+    c.rotate(angle)
+    for(let i=0;i<3;i++){
+      const r=101+i*44+spread*16
+      arc(c,ink,r,29-i*4,-1.64,PI*1.54)
+      arc(c,color,r,15-i*2,-1.58,PI*1.38)
+      arc(c,ivory,r,5,-1.45,PI*1.08)
+    }
+    if(b.phase){c.rotate(-angle);slash(c,color,285+spread*19,32,45);slash(c,ivory,256+spread*18,9,44)}
   }else{
     // The blow drives a vertical fissure into the boards; splinters
     // spring upward from either side and fall under their own weight.

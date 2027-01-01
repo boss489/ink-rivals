@@ -19,6 +19,26 @@ export const supers={
   titan:[
     {startup:24,active:5,recovery:34,reach:116,step:52,stepFrames:5,damage:36,push:32,stun:28,pressure:92,
       level:'overhead',height:124,angle:1.43,stop:13}
+  ],
+  // A narrow, slow originating beam; the best range comes from the
+  // projection, not an invisible lunge or a second damage event.
+  reed:[
+    {startup:19,active:5,recovery:34,reach:211,step:24,stepFrames:6,damage:28,push:91,stun:30,pressure:74,
+      level:'mid',height:83,angle:-.025,stop:9}
+  ],
+  // A real ballistic hop: contact occurs on the descending leg. The
+  // relative strike height follows the extended foot, not a ground ray.
+  kite:[
+    {startup:20,active:5,recovery:32,reach:120,step:110,stepFrames:20,damage:31,push:48,stun:28,pressure:75,
+      level:'overhead',height:23,angle:1.16,stop:12}
+  ],
+  // Descend to a low spinning heel and let a clean contact carry into
+  // the second, opposite raised foot. Each strike checks its own zone.
+  crane:[
+    {startup:14,active:4,recovery:25,reach:156,step:60,stepFrames:6,damage:13,push:24,stun:20,pressure:33,
+      level:'low',height:23,angle:.04,stop:5},
+    {startup:9,active:4,recovery:30,reach:166,step:21,stepFrames:5,damage:19,push:72,stun:30,pressure:44,
+      level:'overhead',height:103,angle:1.04,stop:11}
   ]
 } as const
 export type SuperHero=keyof typeof supers
@@ -28,5 +48,6 @@ export function superBeat(f:Fighter){
 }
 export function superHeight(f:Fighter){
   const beat=superBeat(f)!
-  return beat.height-(f.hero==='titan'?Math.max(0,Math.min(beat.active,f.frame-beat.startup))*21:0)
+  const descent=Math.max(0,Math.min(beat.active,f.frame-beat.startup))
+  return beat.height-(f.hero==='titan'?descent*21:f.hero==='crane'&&f.hitIndex===1?descent*13:f.hero==='kite'?descent*4:0)
 }

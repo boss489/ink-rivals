@@ -125,7 +125,7 @@ async function loadSprite(c:AudioContext,path:string,duration:number,bank:typeof
 export function effectFor(kind:Cue,m?:Move,hero?:Hero,meta:ImpactMeta={}){
   if(throwing(m))return kind==='hit'?{index:7,rate:m==='airGrab'?.88:m==='tripThrow'?1.15:1,level:1.12}:undefined
   if(hero!=='staff'&&hero!=='blade'){
-    if(kind==='hit'&&!meta.armor&&foot(m,hero))return {index:6,rate:hero==='crane'?1.12:1,level:.79}
+    if(kind==='hit'&&!meta.armor&&foot(m,hero))return {index:6,rate:hero==='crane'?m==='special'&&meta.phase===1?.88:1.12:1,level:hero==='crane'&&m==='special'&&meta.phase===1?1.04:.79}
     return
   }
   const metal=hero==='blade',base=metal?3:0
@@ -240,7 +240,7 @@ function strike(v:Voice,big:boolean,m:Move|undefined,hero:Hero|undefined,counter
   const heavy=big||superHit||throwing(m)||bodySlam(m)||m==='heavy'||m==='pierce'||m==='advanceKick'||m==='retreatHook'||m==='retreatKick'
   const finalAir=m==='airTrio'&&meta.phase===2||m==='airVault'&&meta.phase===1||m==='airMeteor'&&meta.phase===1
   const kick=foot(m,hero)
-  const profile:Core=meta.armor?'armor':throwing(m)?'throw':bodySlam(m)||finalAir?'slam':meta.air||m==='airKick'||m==='skyPalm'||m==='soar'?'air':kick?'kick':heavy?'heavy':m==='cross'||m==='advancePalm'||m==='signature'?'cross':'fist'
+  const profile:Core=meta.armor?'armor':throwing(m)?'throw':bodySlam(m)||finalAir||m==='special'&&hero==='kite'?'slam':meta.air||m==='airKick'||m==='skyPalm'||m==='soar'?'air':kick?'kick':heavy?'heavy':m==='cross'||m==='advancePalm'||m==='signature'?'cross':'fist'
   const phase=Math.max(0,Math.min(3,meta.phase??0)),chain=Math.min(8,Math.max(0,meta.combo??0))
   const identity=hero==='swift'?.085:hero==='titan'?-.085:hero==='reed'?.035:hero==='kite'?.055:0
   // The main snap is short and immediate; weight is emphasized with midrange
@@ -248,7 +248,7 @@ function strike(v:Voice,big:boolean,m:Move|undefined,hero:Hero|undefined,counter
   const actual=meta.damage===undefined||meta.armor?1:Math.max(.86,Math.min(1.10,.94+meta.damage*.005))
   const weight=(profile==='armor'?.91:heavy||finalAir?1.48:kick?1.17:profile==='cross'?1.26:1.08)*(1+chain*.017)*actual
   const quickSuper=m==='special'&&hero==='swift'&&phase<2
-  const material=meta.armor||kick||throwing(m)?undefined:quickSuper?'punch':m==='special'&&hero==='titan'?'slam':superHit?'super':
+  const material=meta.armor||kick||throwing(m)?undefined:quickSuper?'punch':m==='special'&&(hero==='titan'||hero==='kite')?'slam':superHit?'super':
     counter||m==='counter'?'counter':profile==='slam'?'slam':heavy?'thud':'punch'
   v.contact(profile,weight,identity+phase*.027+(counter?.045:0),material)
   if(meta.armor){

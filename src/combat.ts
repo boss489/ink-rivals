@@ -121,14 +121,14 @@ const SIGNATURES:Record<Hero,{damage:number,reach:number,level:Level,bottom:numb
 }
 const FINISHERS:Record<Hero,{damage:number,reach:number,step:number,pressure:number}>={
   ink:supers.ink[0],
-  crane:{damage:32,reach:166,step:65,pressure:70},
+  crane:supers.crane[0],
   lock:{damage:35,reach:119,step:80,pressure:94},
   staff:{damage:27,reach:218,step:31,pressure:68},
   blade:{damage:30,reach:174,step:84,pressure:75},
   swift:supers.swift[0],
   titan:supers.titan[0],
-  reed:{damage:28,reach:211,step:24,pressure:74},
-  kite:{damage:31,reach:120,step:110,pressure:75}
+  reed:supers.reed[0],
+  kite:supers.kite[0]
 }
 export function moveData(f:Fighter,move:Move=f.move){
   if(move==='special'&&hasSuper(f.hero))return supers[f.hero][f.hitIndex]
@@ -1038,10 +1038,10 @@ export class Match {
     const leap = f.mode === 'attack' && (f.move === 'vault' || f.move === 'meteor' ||
       f.move === 'special' && f.hero === 'kite')
     if (leap) {
-      const m = f.move === 'special' ? FINISHERS.kite : MOVES[f.move]
-      const end = MOVES[f.move].startup + 3
+      const m = moveData(f)
+      const end = f.move==='special' ? m.startup+m.active : MOVES[f.move].startup + 3
       const phase = Math.min(1, f.frame / end)
-      const peak = f.move === 'vault' ? 62 : f.move === 'meteor' ? 101 : 80
+      const peak = f.move === 'vault' ? 62 : f.move === 'meteor' ? 101 : 104
       const height = 4 * phase * (1 - phase) * peak
       f.vy = phase === 1 ? 0 : height - f.height
       f.height = height
@@ -1288,7 +1288,7 @@ export class Match {
     if (!a.active || Math.abs(a.x - d.x) > a.reach + 1e-7 || d.invuln ||
         d.mode === 'down' || d.mode === 'throw' || d.mode === 'caught' || d.slamming) return
     const m = moveData(a)
-    const zone = move === 'special' && a.hero === 'kite' ? STRIKES.meteor : strikeZone(a)
+    const zone = strikeZone(a)
     const path=weaponStrike(a)
     if(path&&Math.abs(a.x-d.x)>path.reach+1e-7)return
     const bottom = Math.max(a.height + (path??zone).bottom, d.height + (d.height ? 12 : 0))

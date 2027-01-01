@@ -10,6 +10,7 @@
     "build": "npm run typecheck && vite build",
     "preview": "vite preview",
     "verify:bosses": "INK_EVIDENCE=${INK_EVIDENCE:-.cache/bosses} node --import tsx scripts/bosses-live.mjs",
+    "verify:supers13": "INK_EVIDENCE=${INK_EVIDENCE:-.cache/supers13} node --import tsx scripts/supers-round13-live.mjs",
     "verify:supers": "INK_EVIDENCE=${INK_EVIDENCE:-.cache/supers} node --import tsx scripts/supers-live.mjs",
     "verify:offline": "INK_EVIDENCE=${INK_EVIDENCE:-.cache/offline} node --import tsx scripts/offline-live.mjs",
     "verify:rematches": "INK_EVIDENCE=${INK_EVIDENCE:-.cache/rematches} node --import tsx scripts/rematches-live.mjs",

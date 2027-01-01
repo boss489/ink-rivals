@@ -82,6 +82,9 @@ export class Coach {
             tell(event.superHero==='swift'?'섬광 삼연권 · '+((event.phase??0)+1)+'/3타 적중':
               event.superHero==='ink'?'흑류 돌진 적중! 멀리서도 파고들어요.':
               event.superHero==='titan'?'철벽 분쇄 적중! 앉은 가드도 뚫어요.':
+              event.superHero==='reed'?'관통 일섬 적중! 원거리에서 날아가요.':
+              event.superHero==='kite'?'낙하 비상격 적중! 착지 후 거리를 좁히세요.':
+              event.superHero==='crane'?'풍차 뒤축 · '+((event.phase??0)+1)+'/2타 적중':
               '필살 적중! 기 버튼을 길게 눌러 충전하세요.')
           }
         } else if(event.move==='flurry')tell('연타권 적중!')
@@ -96,8 +99,8 @@ export class Coach {
         else if(event.move==='jab')tell('약으로 잇거나 강으로 고유기를 쓰세요.',34)
       }
       if(!hero&&event.kind==='guard'){
-        if(event.move==='special'&&(p.hero==='ink'||p.hero==='swift'||p.hero==='titan'))tell(p.hero==='swift'?'첫 타가 막혀서 연타가 끊겼어요.':
-          p.hero==='titan'?'서서 막았어요. 앉은 가드를 노리세요.':'막혔어요. 약 → 약 적중 후 필살!')
+        if(event.move==='special'&&(p.hero==='ink'||p.hero==='swift'||p.hero==='titan'||p.hero==='reed'||p.hero==='kite'||p.hero==='crane'))tell((p.hero==='swift'||p.hero==='crane')?'첫 타가 막혀서 연타가 끊겼어요.':
+          (p.hero==='titan'||p.hero==='kite')?'서서 막았어요. 앉은 가드를 노리세요.':'막혔어요. 약 → 약 적중 후 필살!')
         else if(staff)tell('서서 막았어요 · ↓+약으로 발목을 노리세요')
         else if(kick)tell(kick.level==='low'?'앉아 막았어요 · 앞+강으로 내려찍으세요':'서서 막았어요 · 뒤+강으로 발목을 노리세요')
         else tell('강공격 두 번으로 가드를 깨 보세요.')
