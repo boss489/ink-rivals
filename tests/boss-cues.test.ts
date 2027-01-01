@@ -10,9 +10,9 @@ function run(m:Match,ticks:number,keys:Action[]=[]){
   return Array.from({length:ticks},(_,i)=>m.step({held,pressed:i?new Set():held})).flat()
 }
 
-test('only the first five story bosses have crests, timed to recovery rather than HP alone',()=>{
-  assert.deepEqual(rivals.map((_,i)=>bossSign(i)).filter(Boolean),['eclipse','wings','void','tide','mirror'])
-  for(const rival of [3,7,11,19,27])for(let round=0;round<roundCount(rival);round++){
+test('the first eight story bosses have crests, timed to recovery rather than HP alone',()=>{
+  assert.deepEqual(rivals.map((_,i)=>bossSign(i)).filter(Boolean),['eclipse','wings','void','tide','mirror','kiln','bell','root'])
+  for(const rival of [3,7,11,19,27,35,43,51])for(let round=0;round<roundCount(rival);round++){
     const m=new Match({rival,round,gear:'none'}),sign=bossSign(rival)!
     assert.match(bossCue(m,sign,INTRO_TICKS)!.text,new RegExp(rivals[rival].name))
     m.enemy.enter('hurt',3)
@@ -139,8 +139,51 @@ test('the mirror calls each real overhead separately across kicks and blades',()
   }
 })
 
+test('the furnace names both guard breakers and times each parry to its own startup',()=>{
+  for(const [round,hit,name] of [[0,83,'파쇄격'],[2,23,'철산격']] as const){
+    for(const left of [PARRY_TICKS,1]){
+      const m=new Match({rival:35,round,gear:'none',seed:1})
+      assert.match(bossCue(m,'kiln',66)!.text,new RegExp(name))
+      run(m,hit-PARRY_TICKS-1)
+      assert.equal(bossCue(m,'kiln',0)?.urgent,false)
+      run(m,PARRY_TICKS+1-left)
+      assert.match(bossCue(m,'kiln',0)!.text,new RegExp(name+'.*지금 가드'))
+      assert.ok(run(m,left,['guard']).some(e=>e.kind==='parry'))
+      assert.equal(bossCue(m,'kiln',0),undefined)
+    }
+  }
+})
+
+test('low quake and overhead meteor punish the opposite guard and clear at contact',()=>{
+  for(const [rival,round,start,hit,name,low] of [
+    [35,1,36,56,/지맥파.*↓가드/,true],[43,0,42,58,/낙성각.*서서 가드/,false]
+  ] as const)for(const correct of [true,false]){
+    const m=new Match({rival,round,gear:'none',seed:1}),sign=bossSign(rival)!
+    run(m,start)
+    assert.match(bossCue(m,sign,0)!.text,name)
+    const events=run(m,hit-start,correct===low?['down','guard']:['guard'])
+    assert.ok(events.some(e=>e.kind===(correct?'guard':'hit')))
+    assert.equal(bossCue(m,sign,0),undefined)
+  }
+})
+
+test('the gatekeeper’s trip is jumpable, his staff opening is blockable, and the bell echo uses palm',()=>{
+  for(const [rival,round,start,end,name,key,kind] of [
+    [51,0,61,74,/잡기.*점프/,'up','whiff'],
+    [51,1,6,20,/봉 내리치기.*서서 가드/,'guard','guard'],
+    [43,1,31,47,/파동장.*가드/,'guard','guard']
+  ] as const){
+    const m=new Match({rival,round,gear:'none',seed:1}),sign=bossSign(rival)!
+    run(m,start)
+    assert.match(bossCue(m,sign,0)!.text,name)
+    assert.ok(run(m,end-start,[key]).some(e=>e.kind===kind))
+    assert.equal(m.player.hp,m.player.maxHp)
+    assert.equal(bossCue(m,sign,0),undefined)
+  }
+})
+
 test('a dodge, interruption or KO cannot leave a prompt or predict the next blow',()=>{
-  for(const [rival,at] of [[11,36],[19,75],[27,56]]){
+  for(const [rival,at] of [[11,36],[19,75],[27,56],[35,43],[43,42],[51,61]]){
     const m=new Match({rival,gear:'none',seed:1}),sign=bossSign(rival)!
     run(m,at)
     const cue=bossCue(m,sign,0)

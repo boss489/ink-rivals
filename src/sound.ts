@@ -416,6 +416,25 @@ function cue(v:Voice,kind:Cue,big:boolean,m:Move|undefined,hero:Hero|undefined,c
       v.tone(6,276,1920,1740,.085,3)
       if(big)v.tone(102,240,1710,1930,.08,5)
       break
+    case 'kiln':
+      // Furnace breath and a short metal stop.
+      v.grit(0,298,480,2680,.52,92,1.1)
+      v.tone(74,215,202,77,.18,5,'triangle')
+      if(big)v.impact('armor',.55,.12,155)
+      break
+    case 'bell':
+      // Brass attack with an inharmonic tail.
+      v.grit(0,92,5200,1680,.37,3,2.5)
+      v.tone(2,408,703,691,.12,2)
+      v.tone(4,290,1837,1802,.055,3)
+      if(big)v.tone(144,310,701,688,.08,9)
+      break
+    case 'root':
+      // Wood flexes, then a second binding snaps taut.
+      v.grit(0,212,980,178,.58,25,2.2)
+      v.grit(77,156,330,650,.37,8,3.2)
+      if(big)v.grit(163,184,1820,230,.56,6)
+      break
     case 'hit':strike(v,big,m,hero,counter,meta);break
     case 'guard':
       v.contact('guard',.77,foot(m,hero)?-.08:0,'guard')
@@ -615,7 +634,8 @@ export class Sound {
     if(kind==='charge'||!this.enabled||!this.volume||!c||!this.noise||!this.bus||c.state!=='running')return
     if(kind==='swing'&&!effectFor(kind,move,hero,meta))return
     if(kind==='whiff'&&(hero==='staff'||hero==='blade')&&!throwing(move))return
-    const signature=kind==='eclipse'||kind==='wings'||kind==='void'||kind==='tide'||kind==='mirror'
+    const signature=kind==='eclipse'||kind==='wings'||kind==='void'||kind==='tide'||kind==='mirror'||
+      kind==='kiln'||kind==='bell'||kind==='root'
     const priority=kind==='ko'?4:kind==='breach'||kind==='wall'||kind==='special'||kind==='parry'||signature?3
       :kind==='hit'&&(big||counter)||kind==='guard'||kind==='break'||kind==='crash'||kind==='full'?2
       :kind==='hit'||kind==='cast'||kind==='catch'||kind==='tech'?1:0

@@ -100,7 +100,16 @@ const entrances:Partial<Record<BossSign,Pose>>={
     [-18,-49],[23,-36],[47,-59],[69,-88],.23),
   // Balance on the rear foot with the leading shin folded under the knee.
   mirror:pose([-5,-74],[-23,-111],[-20,-140],[-10,-40],[-13,-7],[34,-100],[5,-71],
-    [-59,-103],[-90,-86],[12,-86],[48,-84],-.21)
+    [-59,-103],[-90,-86],[12,-86],[48,-84],-.21),
+  // One hammer fist overhead, the other braced against the breastplate.
+  kiln:pose([-5,-54],[9,-94],[22,-121],[-41,-37],[-62,-7],[37,-48],[52,-7],
+    [-31,-115],[-29,-155],[42,-72],[12,-88],.14,14),
+  // Sweep a wing back and reach forward to strike the bell.
+  bell:pose([-11,-67],[10,-103],[29,-124],[-46,-43],[-69,-7],[23,-47],[32,-7],
+    [-32,-114],[-63,-139],[45,-80],[78,-102],.25),
+  // Gatekeeper stance, arms spread to catch the opponent.
+  root:pose([0,-74],[-4,-123],[1,-149],[-40,-45],[-57,-7],[41,-45],[57,-7],
+    [-48,-105],[-73,-73],[42,-105],[69,-73],.04,15)
 }
 
 const rush = pose(

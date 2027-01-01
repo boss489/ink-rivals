@@ -14,10 +14,16 @@ const checks={
   3:{sign:'eclipse',phase:/월식/,opening:[40,/파쇄격/,46],rounds:[[425,456,465,/파쇄격/]]},
   7:{sign:'wings',phase:/낙성/,opening:[40,/도약/,31],rounds:[[513,539,553,/급강하/]]},
   11:{sign:'void',phase:/흑류/,opening:[36,/파동장.*가드/,31],rounds:[[516,570,604,/파쇄격/]]},
-  19:{sign:'tide',phase:/밀물/,opening:[75,/발목 쓸기.*↓가드/,31],
+  19:{sign:'tide',phase:/밀물/,echo:/해일.*잡기/,opening:[75,/발목 쓸기.*↓가드/,31],
     rounds:[[760,829],[447,493,657,/잡기.*점프/],[701,743,916,/발목 쓸기/]]},
-  27:{sign:'mirror',phase:/반사/,opening:[56,/회전각 1타.*서서 가드/,42],
-    rounds:[[303,357,379,/회전각/],[633,687,842,/회전각/],[558,589,818,/감아차기/]]}
+  27:{sign:'mirror',phase:/반사/,echo:/은록.*교차 베기/,opening:[56,/회전각 1타.*서서 가드/,42],
+    rounds:[[303,357,379,/회전각/],[633,687,842,/회전각/],[558,589,818,/감아차기/]]},
+  35:{sign:'kiln',phase:/주철/,echo:/무쇠손.*지맥파/,opening:[43,/파쇄격.*직전에/,46],
+    rounds:[[552,582,681,/파쇄격/],[637,740,958,/지맥파.*↓가드/,680],[650,680,794,/파쇄격/]]},
+  43:{sign:'bell',phase:/공명/,echo:/까마귀.*파동장/,opening:[42,/낙성각.*서서 가드/,31],
+    rounds:[[640,696,680,/급강하/,666],[664,724,710,/급강하/,694],[818,848,938,/급강하/]]},
+  51:{sign:'root',phase:/뿌리/,echo:/큰뿌리.*봉/,opening:[61,/잡기.*점프/,20],
+    rounds:[[390,433,522,/당김손/],[556,606,589,/당김손/,582],[556,606,589,/당김손/,582]]}
 }
 const browser=await launch()
 async function verify(w,h,id){
@@ -42,6 +48,9 @@ async function verify(w,h,id){
       if(starts.get(this)===2350&&value===320)window.sweeps.push('void')
       if(starts.get(this)===310&&value===1850)window.sweeps.push('tide')
       if(starts.get(this)===6150&&value===2940)window.sweeps.push('mirror')
+      if(starts.get(this)===480&&value===2680)window.sweeps.push('kiln')
+      if(starts.get(this)===5200&&value===1680)window.sweeps.push('bell')
+      if(starts.get(this)===980&&value===178)window.sweeps.push('root')
       return ramp.call(this,value,t)
     }
   })
@@ -69,7 +78,7 @@ async function verify(w,h,id){
     await page.evaluate(()=>{Math.random=()=>1/0xffffffff})
     await tap(action);await calibrate();await run(544)
     assert.equal(await page.locator('.enemy.enraged').count(),0)
-    await capture(action,round===1?(id===19?/해일.*잡기/:/은록.*교차 베기/):new RegExp(rivals[id].name))
+    await capture(action,round===1?checks[id].echo:new RegExp(rivals[id].name))
     await run(576)
     assert.equal(await page.locator('#ui').getAttribute('data-state'),'live')
     return replayClock()
@@ -90,12 +99,13 @@ async function verify(w,h,id){
     await capture('out-of-range');await run(interval(frame-40))
   }else await run(interval(frame))
   await capture('warning',warning)
-  if(id===3){await run(interval(35));await capture('timing',/지금 가드/)}
+  if(id===3||id===35){await run(interval(35));await capture('timing',/지금 가드/)}
   if(id===19)await down('down')
-  await press('guard',2)
+  if(id===51)await down('up')
+  else await press('guard',2)
   if(id===7){await run(interval(14));await capture('air',/공중킥/)}
   if(id===27){await run(interval(19));await capture('return',/회전각 2타/)}
-  await run(interval(id===11||id===19?20:8));await lift(2)
+  await run(interval([11,19,43,51].includes(id)?20:8));await lift(id===51?1:2)
   if(id===19)await lift(1)
   const max=rounds.length===1?100:152
   assert.equal(await hp(),max+' / '+max)
@@ -108,11 +118,15 @@ async function verify(w,h,id){
   assert.deepEqual(await profile(),{...initial,losses:rounds.length===1?0:1})
 
   const health=[]
-  for(const [round,[below,shift,attack,pattern]] of rounds.entries()){
+  for(const [round,[below,caption,attack,pattern,shift=caption]] of rounds.entries()){
     if(round)prefix=w+'-'+sign+'-r'+(round+1)+'-'
     const next=await begin(round?'start':'retry',round),plan=winningRecord(id,'ink',1,undefined,round)
-    const marks=[[below,'below-half'],[shift,'shift',phase]]
+    // A committed attack takes priority over the phase caption. Check the
+    // actual phase badge immediately, then the caption when the hit ends.
+    const marks=[[below,'below-half'],[caption,'shift',phase]]
+    if(shift!==caption)marks.push([shift,'transition'])
     if(attack)marks.push([attack,'second',pattern])
+    marks.sort((a,b)=>a[0]-b[0])
     let prev=[],frames=0
     for(const s of plan.segments){
       for(const k of prev)if(!s.buttons.includes(k))await lift(pad(k))
@@ -122,6 +136,8 @@ async function verify(w,h,id){
         const [at,name,text]=marks.shift()
         await run(next(at-frames));frames=at
         assert.equal(await page.locator('.enemy.enraged').count(),at===below?0:1)
+        if(at===shift)assert.match(await page.locator('.enemy .names b').evaluate(
+          n=>getComputedStyle(n,'::before').content),phase)
         await capture(name,text)
       }
       if(frames<until)await run(next(until-frames))

@@ -43,7 +43,7 @@ function trace(f:Fighter,id:number,reduced:boolean,cue?:BossCue){
  return log.join('|')
 }
 test('new entrances pose only the boss before combat and stay still in reduced motion',()=>{
- for(const id of [11,19,27])for(let round=0;round<roundCount(id);round++){
+ for(const id of [11,19,27,35,43,51])for(let round=0;round<roundCount(id);round++){
    const m=new Match({rival:id,round,gear:'none'}),sign=bossSign(id)!
    const start=bossCue(m,sign,60),open=bossCue(m,sign,32)
    const before=JSON.stringify(m.enemy)

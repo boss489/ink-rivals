@@ -63,7 +63,9 @@ function crest(c:Ctx,f:Fighter,cue:BossCue,reduced:boolean){
     const spread=Math.min(1,age/38)
     c.save()
     c.globalAlpha*=1-spread*spread
-    const ink={wings:'#efffff',eclipse:'#ffbd55',void:'#e7baff',tide:'#9effed',mirror:'#d5ff95'}
+    const ink={wings:'#efffff',eclipse:'#ffbd55',void:'#e7baff',tide:'#9effed',mirror:'#d5ff95',
+      kiln:'#ffad56',bell:'#ffe89a',root:'#dbff92'}
+    if(!shift)c.scale(.68,1) // keep the longest spark inside the entrance frame
     for(let i=0;i<16;i++){
       const radius=58+spread*((shift?154:94)+(i%3)*24)
       c.rotate(TAU/16)
@@ -143,6 +145,36 @@ function crest(c:Ctx,f:Fighter,cue:BossCue,reduced:boolean){
         for(const [x,y,r] of [[92,-65,4],[118,-78,6],[153,-70,3],[145,-9,5]]){
           c.beginPath();c.arc(x,y,r,0,TAU);c.fill()
         }
+      }else if(sign==='kiln'){
+        // Stepped furnace jaws. Vents open from the centre out.
+        c.translate(0,32*(1-open))
+        poly(c,'#411f30',15,66,48,14,45,-53,78,-89,93,-89,93,-43,128,-65,128,-23,157,-23,145,69)
+        poly(c,'#ff8a36',35,54,61,8,59,-48,79,-74,79,-13,115,-43,115,1,144,-9,132,54)
+        poly(c,'#ffec99',61,8,59,-48,79,-74,68,-43,72,-9,115,-43,85,-2)
+        poly(c,'#742d2c',25,62,71,-3,143,10,137,60)
+        for(let i=0;i<3;i++){
+          const x=71+22*i
+          poly(c,'#ffe589',x,48,x+4,43-34*open+i*4,x+16,11+i*4,x+12,48)
+        }
+        if(shift)poly(c,'#ffc75d',144,-42,164,-103,191,-63,159,-74,172,-27)
+      }else if(sign==='bell'){
+        // A flared bronze rim with a hanging clapper and an outer echo.
+        c.rotate((1-open)*.21)
+        poly(c,'#162442',0,-92,54,-82,89,-46,104,6,149,35,149,55,0,55,0,32,95,27,71,4,56,-44,0,-74)
+        poly(c,'#d5a355',0,-88,53,-77,83,-43,97,8,128,32,94,22,78,0,62,-45,0,-80)
+        poly(c,'#fff3b6',0,37,145,37,145,46,0,46)
+        poly(c,'#ffe392',94,54,106,67,94,81,82,67)
+        for(let i=0;i<(shift?3:1);i++){
+          c.beginPath();c.arc(59,-7,92+i*16,-.82,.32)
+          c.strokeStyle=i%2?'#94bcff':'#ffdf8e';c.lineWidth=6;c.stroke()
+        }
+      }else if(sign==='root'){
+        // Crooked roots grasp the ground and throw out a second fork.
+        c.translate(0,23*(open-1))
+        poly(c,'#20362e',3,23,56,-4,77,-76,96,-41,89,-9,129,-49,152,-49,108,11,142,24,161,79,117,45,82,42,67,78,55,34,13,64)
+        poly(c,'#91b965',10,30,63,2,78,-60,83,6,134,-42,96,17,135,29,153,65,119,37,77,33,67,59,58,24)
+        poly(c,'#ffe7a1',57,21,82,9,75,21,125,32,79,27)
+        if(shift)poly(c,'#c4ec83',111,20,164,-18,157,-58,178,-39,170,-8,195,6,163,4,131,25)
       }else{
         // Forked antlers with suspended glass leaves.
         c.rotate((1-open)*.38)
@@ -231,7 +263,7 @@ export class Art {
   private camera=480
   private zoom=1
   private leftPad=255
-  private rightPad=835
+  private grabEdge=797
   constructor(private canvas:HTMLCanvasElement) {
     this.c=canvas.getContext('2d',{alpha:false})!
     this.resize()
@@ -254,9 +286,7 @@ export class Art {
     const move=root.querySelector('.move')!.getBoundingClientRect()
     const special=root.querySelector('.grab')??root.querySelector('.special')!
     this.leftPad=(move.right-rect.left)*960/rect.width+11
-    // Reserve space for the opponent's centre. At long range allow only
-    // the trailing shoe to overlap the transparent edge of the grab button.
-    this.rightPad=(special.getBoundingClientRect().left-rect.left)*960/rect.width+38
+    this.grabEdge=(special.getBoundingClientRect().left-rect.left)*960/rect.width
   }
   reset(){
     this.fx.reset()
@@ -370,18 +400,24 @@ export class Art {
     // the head sweeps past the feet when the kick sends a fighter flying.
     const flying=rightActor.impactMove==='eject'||rightActor.high&&rightActor.slamming
     const leftFlying=leftActor.impactMove==='eject'||leftActor.high&&leftActor.slamming
-    const right=this.rightPad-(flying?60:rightFall*40)
+    // Fit the widest crest between the measured pads during READY/FIGHT.
+    // Live combat retains the original 38-unit trailing shoe allowance.
+    const entrance=cue&&!cue.shift&&cue.remaining>0
+    const rightPad=this.grabEdge+(entrance?-10:38)
+    const right=rightPad-(flying?60:rightFall*40)
     const leftMargin=leftFlying?130:84+27*prone(leftActor)
-    const rightMargin=flying?122:76+35*rightFall
+    const rightMargin=entrance?170:flying?122:76+35*rightFall
     const fit=(right-this.leftPad)/(gap+leftMargin+rightMargin)
     const desired=Math.min(1.4,h/375,fit,high?h/452:reduced||altitude>0?h/486:Infinity)
-    this.zoom+=(desired-this.zoom)*(desired<this.zoom ? .14 : .075)
+    if(entrance)this.zoom=desired
+    else this.zoom+=(desired-this.zoom)*(desired<this.zoom ? .14 : .075)
     const scale=Math.min(this.zoom*this.fx.focus(reduced),limit,fit)
-    const bias=Math.min(1,Math.max(0,(gap-110)/170))*(this.leftPad+this.rightPad-960)/2
+    const bias=Math.min(1,Math.max(0,(gap-110)/170))*(this.leftPad+rightPad-960)/2
     this.camera+=((player.x+enemy.x)/2-bias/scale-this.camera)*.10
     const leftLimit=leftActor.x-leftMargin+(480-this.leftPad)/scale
     const rightLimit=rightActor.x+rightMargin-(right-480)/scale
     const aim=Math.max(rightLimit,Math.min(leftLimit,this.camera))
+    if(entrance)this.camera=aim
     const accent=p.skin==='jade'?heroes[player.hero].color:skins[p.skin].color
     const lift=this.vertical*scale,g=floor+lift
     const gate=match.boundary
