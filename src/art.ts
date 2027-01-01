@@ -1,7 +1,7 @@
 import {drawFilm} from './film-art'
 import type {Playback} from './cinematics'
 import {landmark} from './landmarks'
-import {actIndex} from './story'
+import {actIndex,isBoss} from './story'
 import {skyFrame} from './sky-camera'
 import {LEFT, RIGHT} from './boundary'
 import {Effects} from './effects'
@@ -165,7 +165,7 @@ export class Art {
       const f=versus?this.cast.enemy:this.cast.player
       f.frame=Math.floor(time*60)
       // Align headwear to the same safe margin under the top controls.
-      const height=versus?id>=4?187:154:{crane:170,lock:159,staff:180,blade:167,ink:154,swift:144,titan:166,reed:182,kite:179}[profile.hero]
+      const height=versus?(id>=4||isBoss(id)?187:154):{crane:170,lock:159,staff:180,blade:167,ink:154,swift:144,titan:166,reed:182,kite:179}[profile.hero]
       const scale=roster?Math.min(h*.64/185,profile.hero==='staff'||profile.hero==='blade'?1.12:1.36):Math.min((home?1.24:1.07)*h/height,home?4.38:3.4)
       c.save()
       if(roster){

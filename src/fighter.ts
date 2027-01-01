@@ -1,3 +1,4 @@
+import {bossCostume,bossMantle,bossTorso,bossShoulder,bossHead} from './boss-art'
 import {superBeat,superHeight,supers} from './supers'
 import {actIndex,isBoss} from './story'
 import {swiftKick,swiftKicks,heelHeight,directionInfo,isThrow,directionThrow} from './direction'
@@ -1894,7 +1895,8 @@ export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
                             reduced = false, targetLow = false, reaction?:Reaction): void {
   const style = f.id===0 ? -1 : rival<4?rival:isBoss(rival)?3:f.hero==='titan'||f.hero==='reed'?2:f.hero==='swift'||f.hero==='kite'?1:0
   const boss = style===3, hero = style<0
-  const paint = !hero&&rival>=4?liveries[(rival+actIndex(rival))%liveries.length]:hero && skin==='jade' ? heroPaint[f.hero] : palettes[hero ? skin : boss ? 'boss' : 'rival']
+  const costume=boss?bossCostume(rival):undefined
+  const paint = costume?.palette??(!hero&&rival>=4?liveries[(rival+actIndex(rival))%liveries.length]:hero && skin==='jade' ? heroPaint[f.hero] : palettes[hero ? skin : boss ? 'boss' : 'rival'])
   const { p, speed, streak, windup, turn } = animation(f,rival,time,distance,targetLow,reaction,reduced)
   const titan = f.hero==='lock'||f.hero==='titan'
   const size = hero||rival>=4 ? builds[f.hero]*(boss?1.14:1) : boss ? 1.29 : style===2 ? 1.15 : style===1 ? .91 : 1
@@ -1957,8 +1959,9 @@ export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
     c.restore()
   }
   const fallen=(ko && (f.frame>17||f.slamming))||f.mode==='down'&&f.frame<21&&(f.slamming||f.frame>=7)
-  if ((hero||rival>=4) && f.hero!=='ink') regalia(c,p,paint,f.hero,time*6,speed,fallen)
-  if (style!==2 && (!hero||f.hero==='ink')) tails(c,style===1 || style===0 ? offset(p.head,-16,-6) : neck,
+  if(costume)bossMantle(c,costume,p.chest,p.tilt,size,fallen)
+  else if ((hero||rival>=4) && f.hero!=='ink') regalia(c,p,paint,f.hero,time*6,speed,fallen)
+  if (!costume && style!==2 && (!hero||f.hero==='ink')) tails(c,style===1 || style===0 ? offset(p.head,-16,-6) : neck,
     paint,time*7+f.id,speed,fallen,boss ? 1.4 : style===0 ? .54 : 1,
     -f.vy*.035+turn*.56)
   // Far arm and leg are lighter than their near counterparts to separate
@@ -1986,7 +1989,8 @@ export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
     patch(c,ink, -8,1, -6,3, -8,8, -10,3)
   }
   c.restore()
-  if (style!==0 && style!==1) {
+  if(costume)bossTorso(c,costume,p.chest,p.hip,size)
+  else if (style!==0 && style!==1) {
     c.save()
     c.translate(...neck)
     c.rotate(p.tilt)
@@ -1997,14 +2001,18 @@ export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
     patch(c,paint.bright,-11,4, 10,1, 1,6)
     c.restore()
   }
-  mask(c,p,paint,style,skin,ko,accent || windup>.3 || streak>.8,turn,f.hero)
-  crest(c,p,f,hero?-1:rival,boss,paint)
+  if(costume)bossHead(c,costume,p.head,p.tilt,ko,accent||windup>.3||streak>.8,turn,f.hp<=f.maxHp/2)
+  else {
+    mask(c,p,paint,style,skin,ko,accent || windup>.3 || streak>.8,turn,f.hero)
+    crest(c,p,f,hero?-1:rival,boss,paint)
+  }
   if(armed(f.hero)){
     drawWeapon(c,p,f,paint)
     fist(c,p.elbow,p.hand,paint,far,size)
   }
   bone(c,back,p.rearElbow,9.5*size,7*size,ink,paint,0,true)
-  if (titan) {
+  if(costume)bossShoulder(c,costume,back,p.tilt,size)
+  else if (titan) {
     c.save()
     c.translate(...back)
     c.rotate(p.tilt*.5)
