@@ -27,7 +27,7 @@ test('all five supers carry through the wall only on the last damaging hit, once
     const m=drill({hero})
     const events=run(m,112,superTap)
     const hits=events.filter(e=>e.kind==='hit')
-    assert.equal(hits.length,hero==='swift'?3:hero==='crane'?2:1)
+    assert.equal(hits.length,hero==='swift'?3:['crane','staff','blade'].includes(hero)?2:1)
     assert.deepEqual(kinds(events).filter(k=>k==='wall'||k==='breach'),['wall','breach'])
     assert.equal(events.find(e=>e.kind==='wall')?.x,RIGHT)
     assert.ok(kinds(events).lastIndexOf('hit')<kinds(events).indexOf('wall'))

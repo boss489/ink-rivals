@@ -30,7 +30,7 @@ function bounty(m:Mission){
 export function roster(p:Profile,focus:Hero){
   const h=heroes[focus], owns=p.ownedHeroes.includes(focus), current=p.hero===focus
   const earn=missions.find(m=>m.unlock===focus)
-  const detail=focus==='ink'?'긴 돌진':focus==='swift'?'첫 타 적중 시 3연타':focus==='titan'?'중단 내려찍기':focus==='reed'?'원거리 직선 관통':focus==='kite'?'높이 뛰어 중단 급강하':focus==='crane'?'하단 → 중단 2연각':''
+  const detail=focus==='ink'?'긴 돌진':focus==='swift'?'첫 타 적중 시 3연타':focus==='titan'?'중단 내려찍기':focus==='reed'?'원거리 직선 관통':focus==='kite'?'높이 뛰어 중단 급강하':focus==='crane'?'하단 → 중단 2연각':focus==='lock'?'가드 무시 · 잡기 풀기 가능':focus==='staff'?'장거리 찌르기 → 내리치기':focus==='blade'?'중단 베기 → 교차 베기':''
   return head(p,'격투가')+`<article class="lineup lab" style="--hue:${h.color}">
     <nav class="portraits">${heroIds.map(id=>btn('see-'+id,(id===p.hero?icon('check'):p.ownedHeroes.includes(id)?'':icon('lock'))+heroes[id].name,focus===id?'active':'')).join('')}</nav>
     <div class="hero-info">

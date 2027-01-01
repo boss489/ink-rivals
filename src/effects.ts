@@ -490,6 +490,32 @@ function superMark(c:Pen,b:Burst){
     c.rotate(-1.16);c.translate(0,-b.y);c.scale(1,.23)
     arc(c,color,86+spread*29,13,0,TAU)
     arc(c,ivory,56+spread*20,5,0,TAU)
+  }else if(hero==='lock'){
+    // Slam: a broad crown of radial slabs and two floor expansion rings.
+    c.translate(0,-b.y)
+    for(let i=0;i<10;i++){
+      c.save();c.rotate(-PI+i*PI/9);slash(c,ink,140+spread*32,24,17);slash(c,color,125+spread*30,12,15);c.restore()
+    }
+    c.scale(1,.23);arc(c,ink,95+spread*35,22,0,TAU);arc(c,color,95+spread*35,10,0,TAU);arc(c,ivory,48+spread*29,7,0,TAU)
+  }else if(hero==='staff'){
+    const phase=b.phase??0
+    c.rotate(supers.staff[phase].angle)
+    for(const side of [-1,1]){
+      c.save();c.scale(side,1)
+      slash(c,ink,365+spread*23,37,0);slash(c,color,350+spread*22,18,0);slash(c,ivory,320+spread*19,5,0)
+      for(let i=0;i<3;i++){c.save();c.translate(40+i*58+spread*10,0);c.scale(.36,1);arc(c,color,43+i*7,5,-PI*.65,PI*1.3);c.restore()}
+      c.restore()
+    }
+    if(phase){c.rotate(-supers.staff[phase].angle);c.translate(0,-b.y);c.scale(1,.2);arc(c,ivory,160+spread*18,8,0,TAU)}
+  }else if(hero==='blade'){
+    // Two opposed cutting planes form a luminous X only after second contact.
+    for(let i=0;i<=(b.phase??0);i++){
+      c.save();c.rotate(supers.blade[i].angle)
+      for(const side of [-1,1]){
+        c.save();c.scale(side,1);slash(c,ink,332+spread*24,47,side*26);slash(c,color,310+spread*23,24,side*26);slash(c,ivory,294+spread*20,5,side*25);c.restore()
+      }
+      c.restore()
+    }
   }else if(hero==='crane'){
     // Footwork makes a windmill: the low half-ring grows into a high
     // crescent on the confirmed second kick.

@@ -324,7 +324,7 @@ const finishers:Partial<Record<Hero,Form>>={
     joint:'rearHand',brush:[-.06,245,9,27]
   },
   crane:{load:headKick,close:inside.heavy,far:{...impact.heavy,hip:[37,-82],knee:[89,-103],ankle:[143,-107]},joint:'ankle',brush:[.79,234,81,27]},
-  lock:{load:roll,close:brace,far:{...brace,elbow:[87,-85],hand:[71,-103]},joint:'elbow',brush:[-.15,184,13,39]},
+  lock:{load:roll,close:clasp,far:{...lunge,elbow:[55,-90],hand:[98,-72],rearElbow:[42,-95],rearHand:[91,-98]},joint:'hand',brush:[-.15,184,13,39]},
   titan:{
     load:lift,close:{...ground,rearHand:[43,-17],hand:[54,-14],head:[44,-72]},
     far:{...ground,rearHand:[81,-16],hand:[93,-12],elbow:[86,-44]},
@@ -749,7 +749,8 @@ const groundThrows:Record<"pushThrow"|"reverseThrow"|"tripThrow",{lift:Pose,fini
  reverseThrow:{lift:{...pivot,hip:[5,-67],chest:[25,-104],head:[45,-126],hand:[-7,-128],rearHand:[-16,-112]},finish:{...landing,chest:[-18,-78],head:[-22,-106],hand:[-54,-54],rearHand:[-36,-25]},angle:3.35,high:128,reach:46},
  tripThrow:{lift:{...clasp,knee:[31,-47],ankle:[62,-9],hand:[65,-58],rearHand:[67,-38]},finish:{...impact.sweep,chest:[13,-58],head:[35,-87],hand:[72,-35]},angle:-1.12,high:47,reach:72}
 }
-function throwForm(move:Move,hero:Hero){
+function throwForm(move:Move,hero:Hero):{lift:Pose,finish:Pose,angle:number,high:number,reach:number}{
+  if(move==='special'&&hero==='lock')return {lift:{...lift,head:[-12,-155],chest:[-17,-122],hip:[-13,-81],hand:[52,-161],rearHand:[32,-147]},finish:{...ground,hip:[11,-49],hand:[106,-18],rearHand:[86,-23]},angle:-2.7,high:165,reach:44}
   if(move==='airGrab')return {lift:airSqueeze,finish:airDrop,angle:-1.38,high:93,reach:38}
   return directionThrow(move)?groundThrows[move as keyof typeof groundThrows]:throws[hero]
 }
@@ -1774,6 +1775,13 @@ function projection(c:Ctx,p:Pose,a:Palette,f:Fighter,alpha:number,reduced:boolea
       patch(c,a.glint,-124,0,-29,-3,14,0,-32,4)
       crescent(c,a,-8,0,34+i*9+t,0,6,.64)
       c.restore()
+    }
+  }else if(ultimate&&f.hero==='lock'){
+    c.translate(...p.hand)
+    for(let i=0;i<(reduced?1:3);i++){
+      const r=30+14*i+t
+      crescent(c,a,-8-i*10,0,r,-.21,8,.83)
+      patch(c,i%2?a.shade:a.bright,-114-i*18,-r*.8,-20,-r*.71,12,0,-42,r*.17)
     }
   }else if(ultimate&&f.hero==='crane'){
     const joint=f.hitIndex?p.rearAnkle:p.ankle

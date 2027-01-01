@@ -122,9 +122,9 @@ const SIGNATURES:Record<Hero,{damage:number,reach:number,level:Level,bottom:numb
 const FINISHERS:Record<Hero,{damage:number,reach:number,step:number,pressure:number}>={
   ink:supers.ink[0],
   crane:supers.crane[0],
-  lock:{damage:35,reach:119,step:80,pressure:94},
-  staff:{damage:27,reach:218,step:31,pressure:68},
-  blade:{damage:30,reach:174,step:84,pressure:75},
+  lock:supers.lock[0],
+  staff:supers.staff[0],
+  blade:supers.blade[0],
   swift:supers.swift[0],
   titan:supers.titan[0],
   reed:supers.reed[0],
@@ -310,6 +310,7 @@ export class Match {
   private noticeEnd = 0
   private drillReady = 36
   private grabCooldown = 0
+  private superHoldCombo = 0
   private techAttempt = false
   private aiEscape = false
   private airHold?:{attacker:number,defender:number,priorHits:number}
@@ -1156,6 +1157,7 @@ export class Match {
 
   private escape(a:Actor,d:Actor) {
     this.clearInput()
+    if(a.move==='special'){a.combo=0;this.superHoldCombo=0}
     a.enter('stunned',24)
     d.enter('stunned',6)
     a.velocity = -a.face * 5
@@ -1169,7 +1171,7 @@ export class Match {
       d.juggled=false
       d.grabLock=a.grabLock=40
     }
-    this.emit('tech', d, a.move==='airGrab'?'airGrab':'grab')
+    this.emit('tech', d, a.move==='airGrab'?'airGrab':a.move==='special'?'special':'grab')
     this.tip('잡기 풀기 · 반격 기회')
     this.freeze = 5
   }
@@ -1177,8 +1179,10 @@ export class Match {
   private takeHold(a:Actor,d:Actor) {
     // Throws ignore both guard heights, but cannot loop through stun or
     // catch the first airborne, attacking or protected wake-up frame.
-    if (d.grabLock || d.height || d.vy || !(d.free || d.mode === 'attack' || d.mode === 'charge')) return
-    if (d.mode === 'attack' && isThrow(d.move) && d.frame < MOVES[d.move].startup + MOVES[d.move].active) {
+    const commandGrab=a.move==='special'&&a.hero==='lock'
+    const confirmed=commandGrab&&a.combo>0&&d.mode==='hurt'
+    if (d.grabLock || d.height || d.vy || !(d.free || d.mode === 'attack' || d.mode === 'charge'||confirmed)) return
+    if (d.mode === 'attack' && (isThrow(d.move)||d.move==='special'&&d.hero==='lock') && d.frame < moveData(d).startup + moveData(d).active) {
       this.escape(a,d)
       return
     }
@@ -1190,7 +1194,8 @@ export class Match {
     const move=a.move
     this.clearInput()
     this.chain = 0
-    a.enter('throw',36)
+    this.superHoldCombo=move==='special'?a.combo:0
+    a.enter('throw',move==='special'?40:36)
     d.enter('caught')
     d.thrower = a.hero
     d.move = move
@@ -1201,7 +1206,7 @@ export class Match {
       this.random() < Math.min(.8,0.32 + this.options.rival * 0.16)
     this.emit('catch',d,move)
     const name=move==='airGrab'?'공중 메치기':directionInfo(move)?.name??heroes[a.hero].throwName
-    this.tip(d.id?name:move==='airGrab'?'공중잡기! 잡기로 풀기':'잡기!  잡기 눌러 풀기',THROW_ESCAPE_TICKS)
+    this.tip(d.id?(move==='special'?'들소받기 · 붙잡음':name):move==='special'?'들소받기! 잡기로 풀기':move==='airGrab'?'공중잡기! 잡기로 풀기':'잡기!  잡기 눌러 풀기',THROW_ESCAPE_TICKS)
   }
 
   private resolveThrow(a:Actor,d:Actor) {
@@ -1231,7 +1236,8 @@ export class Match {
         d.airHits=3
       }
       const move=a.move,variant=directionThrow(move)
-      const strength=air?(air.priorHits?12:MOVES.airGrab.damage)
+      const commandGrab=move==='special'&&a.hero==='lock'
+      const strength=commandGrab?supers.lock[0].damage:air?(air.priorHits?12:MOVES.airGrab.damage)
         :variant?MOVES[move].damage+(a.hero==='lock'?6:a.hero==='titan'?4:0)
         :a.hero==='lock'?25:a.hero==='titan'?23:16
       const base=strength*(this.rule==='close'?1.35:1)
@@ -1243,18 +1249,20 @@ export class Match {
         a.face=a.face===1?-1:1;d.face=d.face===1?-1:1
         this.tapTime=this.tapSide=0
       }
-      a.combo = (air?.priorHits??0)+1
+      a.combo = (commandGrab?this.superHoldCombo:air?.priorHits??0)+1
+      this.superHoldCombo=0
       if(a.id&&this.power==='root')a.hp=Math.min(a.maxHp,a.hp+12)
-      a.charge(18)
+      if(!commandGrab)a.charge(18)
       d.charge(9)
       d.slamming = true
       d.enter('down',move==='tripThrow'?42:30)
       d.velocity = a.face * (move==='pushThrow'?24:move==='reverseThrow'?13:move==='tripThrow'?2:a.hero==='reed'?18:a.hero==='titan'?3:9)
       if(air)d.velocity=a.face*5
-      if(variant||air)this.boundary.hit(d,move,0)
+      if(commandGrab)this.boundary.hit(d,move,damage)
+      else if(variant||air)this.boundary.hit(d,move,0)
       this.emit('hit',d,move,damage,false,25)
       if(move==='reverseThrow')this.tip('위치 교대 · 앞/뒤 반전',45)
-      this.freeze = 8
+      this.freeze = commandGrab?supers.lock[0].stop:8
       this.applyDamage(a,d,damage)
     }
   }
@@ -1301,6 +1309,7 @@ export class Match {
       return
     }
     if (move==='airGrab') return this.catchAir(a,d)
+    if(move==='special'&&a.hero==='lock')return this.takeHold(a,d)
     if (isThrow(move)) return this.takeHold(a,d)
     const beat=superBeat(a)
     if(beat||path||swiftKick(a.hero,move))a.contact={distance:Math.abs(d.x-a.x),height:impact-a.height,late:a.frame-m.startup}
@@ -1452,11 +1461,11 @@ export class Match {
     const p = this.player, e = this.enemy
     this.advance(p)
     this.advance(e)
-    if (e.mode !== 'hurt' && e.mode !== 'ko') {
+    if (e.mode !== 'hurt' && e.mode !== 'ko' && !(p.mode==='throw'&&p.move==='special'&&e.mode==='caught')) {
       p.combo = 0
       if (p.mode !== 'attack') p.artChain.clear()
     }
-    if (p.mode !== 'hurt' && p.mode !== 'ko') e.combo = 0
+    if (p.mode !== 'hurt' && p.mode !== 'ko' && !(e.mode==='throw'&&e.move==='special'&&p.mode==='caught')) e.combo = 0
     if (this.winner === null) {
       this.control(input)
       this.think()

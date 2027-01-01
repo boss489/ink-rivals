@@ -39,6 +39,28 @@ export const supers={
       level:'low',height:23,angle:.04,stop:5},
     {startup:9,active:4,recovery:30,reach:166,step:21,stepFrames:5,damage:19,push:72,stun:30,pressure:44,
       level:'overhead',height:103,angle:1.04,stop:11}
+  ],
+  // Command grab: the tackle initiates a real 24-tick hold (with the
+  // existing 15-tick tech window). Damage and cinema only on the slam.
+  lock:[
+    {startup:20,active:4,recovery:36,reach:107,step:64,stepFrames:8,damage:35,push:79,stun:30,pressure:0,
+      level:'mid',height:62,angle:1.42,stop:13}
+  ],
+  // The long shaft first hits with the cap, then swings down from the
+  // opposite grip. Each contact uses the actual swept weapon band.
+  staff:[
+    {startup:17,active:4,recovery:29,reach:218,step:31,stepFrames:7,damage:11,push:20,stun:20,pressure:30,
+      level:'mid',height:78,angle:0,stop:4},
+    {startup:12,active:5,recovery:35,reach:222,step:12,stepFrames:4,damage:16,push:82,stun:28,pressure:42,
+      level:'overhead',height:115,angle:1.48,stop:11}
+  ],
+  // A descending diagonal followed by an independent rising slash.
+  // Crouching guard loses to the falling edge, standing guard stops both.
+  blade:[
+    {startup:16,active:5,recovery:29,reach:174,step:65,stepFrames:7,damage:14,push:23,stun:21,pressure:36,
+      level:'overhead',height:105,angle:.91,stop:6},
+    {startup:8,active:4,recovery:32,reach:178,step:18,stepFrames:4,damage:16,push:72,stun:28,pressure:39,
+      level:'mid',height:83,angle:-.96,stop:11}
   ]
 } as const
 export type SuperHero=keyof typeof supers
@@ -49,5 +71,5 @@ export function superBeat(f:Fighter){
 export function superHeight(f:Fighter){
   const beat=superBeat(f)!
   const descent=Math.max(0,Math.min(beat.active,f.frame-beat.startup))
-  return beat.height-(f.hero==='titan'?descent*21:f.hero==='crane'&&f.hitIndex===1?descent*13:f.hero==='kite'?descent*4:0)
+  return beat.height-(f.hero==='titan'?descent*21:f.hero==='crane'&&f.hitIndex===1?descent*13:f.hero==='kite'?descent*4:f.hero==='staff'&&f.hitIndex===1?descent*13:f.hero==='blade'&&!f.hitIndex?descent*9:0)
 }

@@ -123,13 +123,14 @@ async function loadSprite(c:AudioContext,path:string,duration:number,bank:typeof
 }
 
 export function effectFor(kind:Cue,m?:Move,hero?:Hero,meta:ImpactMeta={}){
+  if(m==='special'&&hero==='lock')return kind==='hit'?{index:7,rate:.78,level:1.34}:undefined
   if(throwing(m))return kind==='hit'?{index:7,rate:m==='airGrab'?.88:m==='tripThrow'?1.15:1,level:1.12}:undefined
   if(hero!=='staff'&&hero!=='blade'){
     if(kind==='hit'&&!meta.armor&&foot(m,hero))return {index:6,rate:hero==='crane'?m==='special'&&meta.phase===1?.88:1.12:1,level:hero==='crane'&&m==='special'&&meta.phase===1?1.04:.79}
     return
   }
   const metal=hero==='blade',base=metal?3:0
-  const shift=(meta.phase??0)*.054
+  const shift=(meta.phase??0)*(m==='special'?(metal?.19:-.13):.054)
   const heavy=m==='heavy'||m==='smash'||m==='special'||m==='nova'||m==='skyFall'
   if(kind==='swing')return {index:base,rate:(heavy?.92:1.09)+shift,level:metal?.30:.5}
   if(kind==='hit'&&!meta.armor)return {index:base+1,rate:(heavy?.88:1)+shift,level:metal?.78:1.05}

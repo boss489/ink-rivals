@@ -29,7 +29,7 @@ const patterns:Record<Strike,[Sequence,Sequence,number?,number?]>={
   sweep:['sweep','draw',10,3],lowHook:['thrust','return',4,0],heel:['slam','slice'],
   uppercut:['lift','return',3,7],airKick:['sweep','slice',7,3],dive:['slam','point',3,0],
   skyPalm:['thrust','return'],skyFall:['slam','slice'],soar:['lift','return'],
-  eject:['thrust','draw'],nova:['slam','slice'],special:['thrust','draw'],smash:['slam','slice'],
+  eject:['thrust','draw'],nova:['slam','slice'],special:[['thrust','drop'],['slice','return']],smash:['slam','slice'],
   rush:['thrust','draw',4,0],rise:['lift','return'],quake:['slam','slice'],
   reel:['sweep','draw'],wheel:[['sweep','slam'],['return','slice'],6,0],
   palm:['thrust','draw'],counter:['sweep','return'],vault:['slam','slice',4,0],

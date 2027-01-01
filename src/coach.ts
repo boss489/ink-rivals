@@ -85,6 +85,9 @@ export class Coach {
               event.superHero==='reed'?'관통 일섬 적중! 원거리에서 날아가요.':
               event.superHero==='kite'?'낙하 비상격 적중! 착지 후 거리를 좁히세요.':
               event.superHero==='crane'?'풍차 뒤축 · '+((event.phase??0)+1)+'/2타 적중':
+              event.superHero==='lock'?'들소받기 성공! 가드를 잡아 메쳤어요.':
+              event.superHero==='staff'?'푸른 장대 · '+((event.phase??0)+1)+'/2타 적중':
+              event.superHero==='blade'?'반달 가르기 · '+((event.phase??0)+1)+'/2타 적중':
               '필살 적중! 기 버튼을 길게 눌러 충전하세요.')
           }
         } else if(event.move==='flurry')tell('연타권 적중!')
@@ -99,7 +102,7 @@ export class Coach {
         else if(event.move==='jab')tell('약으로 잇거나 강으로 고유기를 쓰세요.',34)
       }
       if(!hero&&event.kind==='guard'){
-        if(event.move==='special'&&(p.hero==='ink'||p.hero==='swift'||p.hero==='titan'||p.hero==='reed'||p.hero==='kite'||p.hero==='crane'))tell((p.hero==='swift'||p.hero==='crane')?'첫 타가 막혀서 연타가 끊겼어요.':
+        if(event.move==='special'&&(p.hero==='ink'||p.hero==='swift'||p.hero==='titan'||p.hero==='reed'||p.hero==='kite'||p.hero==='crane'||p.hero==='staff'||p.hero==='blade'))tell((p.hero==='swift'||p.hero==='crane'||p.hero==='staff'||p.hero==='blade')?'첫 타가 막혀서 연타가 끊겼어요.':
           (p.hero==='titan'||p.hero==='kite')?'서서 막았어요. 앉은 가드를 노리세요.':'막혔어요. 약 → 약 적중 후 필살!')
         else if(staff)tell('서서 막았어요 · ↓+약으로 발목을 노리세요')
         else if(kick)tell(kick.level==='low'?'앉아 막았어요 · 앞+강으로 내려찍으세요':'서서 막았어요 · 뒤+강으로 발목을 노리세요')
@@ -118,6 +121,8 @@ export class Coach {
     if(p.mode==='caught')return p.frame<THROW_ESCAPE_TICKS?'지금 잡기를 눌러 풀기!':'잡기 풀기가 늦었어요.'
     if(e.mode==='attack'&&e.move==='airGrab')return '공중잡기! 먼저 치거나 잡히면 바로 잡기로 풀기'
     if(p.mode==='throw'&&p.move==='airGrab')return '공중잡기 성공!'
+    if(p.mode==='throw'&&p.move==='special'&&p.hero==='lock'&&e.mode==='caught')return '들소받기 · 메치기 준비 중'
+    if(e.mode==='attack'&&e.move==='special'&&e.hero==='lock'&&e.frame<moveData(e).startup)return '들소받기! 점프 또는 뒤로 피하세요.'
     if(p.hero==='lock'&&p.mode==='jump'&&e.height>0&&!p.airStrike)return '높이가 비슷할 때 가까이서 잡기!'
     if(p.hero==='lock'&&m.options.drill==='jump'&&p.free)return '상대와 나란히 점프한 뒤 잡기를 누르세요.'
     if(e.mode==='attack'&&isThrow(e.move))return '잡기! 점프로 피하거나 잡기로 풀기'
@@ -140,7 +145,7 @@ export class Coach {
       if(m.options.drill==='lowGuard')return '앉아 가드 · 앞+강으로 '+swiftKicks.advanceKick.name
     }
     if(m.options.training?.stationary)return distance>MOVES.heavy.reach?'정지 상대에게 가까이 이동하세요.':'정지 상대 · 앞/뒤 + 공격·잡기도 연습하세요.'
-    if(e.meter>=100)return '상대 필살기가 옵니다. 가드하세요!'
+    if(e.meter>=100)return e.hero==='lock'?'상대 들소받기 주의! 점프 또는 뒤로 피하세요.':'상대 필살기가 옵니다. 가드하세요!'
     if(m.options.drill==='lowGuard')return '앉아 가드 · 앞+강('+(weaponLabel(p.hero,'advanceKick')??'쇄풍각')+') 중단으로 공략하세요.'
     if(m.options.drill==='guard')return '가까이에서 잡기로 가드를 뚫으세요.'
     if(m.options.drill==='idle')return '↓강 → ↑기술 → 약 → 강으로 지면 강타'
