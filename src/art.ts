@@ -1,3 +1,4 @@
+import {lookFor,type Look} from './wardrobe'
 import {beyondReach,type BossCue} from './boss-cues'
 import {drawFilm} from './film-art'
 import type {Playback} from './cinematics'
@@ -387,7 +388,7 @@ export class Art {
     this.camera=480
     this.zoom=1
   }
-  menu(screen:string,id:number,profile:Profile,t:number){
+  menu(screen:string,id:number,profile:Profile,t:number,fitting?:Look){
     const c=this.c,h=this.height, home=screen==='home', versus=screen==='campaign'||screen==='trials'||screen==='rematches'
     const time=profile.reduced ? 0 : t
     drawArena(c,versus?rivals[id].stage:0,h,h*.74,time,Math.sin(time*.28)*.42)
@@ -408,7 +409,11 @@ export class Art {
       const height=versus?(id>=4||isBoss(id)?187:154):{seal:184,crane:170,lock:159,staff:180,blade:167,ink:154,swift:144,titan:166,reed:182,kite:179}[profile.hero]
       const scale=roster?Math.min(h*.64/185,profile.hero==='seal'?1.17:profile.hero==='staff'||profile.hero==='blade'?1.12:1.36):Math.min((home?1.24:1.07)*h/height,home?4.38:3.4)
       c.save()
-      if(roster){
+      if(fitting){
+        c.translate(190,h*.79)
+        c.fillStyle='#110c26a6'
+        c.beginPath();c.ellipse(0,1,98,9,0,0,TAU);c.fill()
+      }else if(roster){
         c.translate(profile.hero==='seal'?138:110,h*.81)
         c.fillStyle='#0c102566'
         c.beginPath()
@@ -418,9 +423,10 @@ export class Art {
         const center=home?(profile.hero==='reed'?705:profile.hero==='swift'?603:649):versus?732:205
         c.translate(center,scale*height+(home?.206:.197)*h)
       }
-      c.scale(scale,scale)
+      const zoom=fitting?Math.min(h*.50/Math.max(166,height+4),1.4):scale
+      c.scale(zoom,zoom)
       f.hero=versus?rivals[id].sheet?.rounds[currentRound(profile,id)].hero??rivals[id].hero:profile.hero
-      drawFighter(c,f,id,profile.skin,time,profile.gear)
+      drawFighter(c,f,id,fitting??lookFor(profile,f.hero),time,profile.gear,Infinity,profile.reduced)
       c.restore()
     }
     if(home){
@@ -517,7 +523,8 @@ export class Art {
     const rightLimit=rightActor.x+rightMargin-(right-480)/scale
     const aim=Math.max(rightLimit,Math.min(leftLimit,this.camera))
     if(entrance)this.camera=aim
-    const accent=p.skin==='jade'?heroes[player.hero].color:skins[p.skin].color
+    const look=lookFor(p,player.hero)
+    const accent=look.dye==='jade'?heroes[player.hero].color:skins[look.dye].color
     const lift=this.vertical*scale,g=floor+lift
     const gate=match.boundary
     const flyingActor=leftFlying?leftActor:flying?rightActor:undefined
@@ -551,7 +558,7 @@ export class Art {
     const render=(f:Fighter)=>{
       c.save()
       c.translate(f.x,-f.height)
-      drawFighter(c,f,match.options.rival,p.skin,t,match.options.gear,gap,reduced,f.id?player.low:enemy.low,
+      drawFighter(c,f,match.options.rival,look,t,match.options.gear,gap,reduced,f.id?player.low:enemy.low,
         this.fx.reaction(f.id),f.id?cue:undefined,match.enraged)
       c.restore()
     }
@@ -579,7 +586,7 @@ export class Art {
     }
     if(player.mode==='attack'||player.mode==='throw'){render(enemy);render(player)}
     else {render(player);render(enemy)}
-    for(const f of actors)if(f.seal)drawSeal(c,f.seal,reduced)
+    for(const f of actors)if(f.seal)drawSeal(c,f.seal,reduced,!f.id&&f.hero==='seal'?look.tool:undefined)
     this.fx.draw(c,accent,reduced,player.hero)
     this.fx.labels(c,player,enemy,(h*.194+24-g)/scale)
     c.restore()

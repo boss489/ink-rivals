@@ -1,3 +1,4 @@
+import {lookFor} from './wardrobe'
 import {box,disk,glow,line,poly,ramp,TAU,type Pen} from './arena-ink'
 import {drawArena} from './arena'
 import {landmark} from './landmarks'
@@ -388,7 +389,7 @@ export function drawFilm(c:Pen,h:number,cast:Match,reel:Playback,p:Profile,reduc
     c.save();c.translate(x,y);c.scale(size,size)
     c.fillStyle='#0c091777';c.beginPath();c.ellipse(0,2,76,7,0,0,TAU);c.fill()
     c.translate(0,-altitude)
-    const draw=(target:Pen)=>drawFighter(target,f,rival,p.skin,t,p.gear,Infinity,reduced)
+    const draw=(target:Pen)=>drawFighter(target,f,rival,lookFor(p,f.hero),t,p.gear,Infinity,reduced)
     if(reveal<1)silhouette(c,draw,color,reveal)
     else draw(c)
     c.restore()

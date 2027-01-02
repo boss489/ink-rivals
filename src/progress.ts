@@ -1,3 +1,4 @@
+import {skins,wear,lookFor,validWardrobe,type Wardrobe} from './wardrobe'
 import {blankRematches,validRematches} from './rematches'
 import {blankTrials,validTrials,type TrialRecord} from './trials'
 import {blankGauntlet,validGauntlet,type GauntletRecords} from './gauntlet'
@@ -8,12 +9,7 @@ import { missions } from './missions'
 import { rivals, storyLength,roundCount } from './story'
 export { rivals } from './story'
 export const stages = ['노을 고개','빗속의 도심','월식의 성채']
-export const skins: Record<Skin,{name:string, color:string, cost:number, gems?:boolean}> = {
-  jade:{name:'청옥', color:'#47ffda', cost:0},
-  gold:{name:'금빛', color:'#ffce45', cost:120},
-  violet:{name:'자운', color:'#bf89ff', cost:190},
-  frost:{name:'서리', color:'#acf0ff', cost:50, gems:true}
-}
+export {skins}
 export const gears: Record<Gear,{name:string, effect:string, cost:number}> = {
   none:{name:'맨손',effect:'기본 능력치',cost:0},
   wraps:{name:'강철 붕대',effect:'타격 피해 +10%',cost:80},
@@ -98,6 +94,7 @@ export function claimMastery(p:Profile){
   return bonus
 }
 export type Profile = Dojo & {
+  wardrobe?:Wardrobe
   version:3, checkpoint:number, losses:number, seals:number[], cleared:number, coins:number, crystals:number, wins:number,
   gear:Gear, skill:Skill, ownedSkills:Skill[], skin:Skin, ownedGear:Gear[], ownedSkins:Skin[],
   receipts:Receipt[], sound:boolean, music:boolean, soundLevel:number, musicLevel:number, reduced:boolean, controls:'dpad'|'joystick',
@@ -219,6 +216,10 @@ export function decode(raw:string,expectedVersion?:1|2|3):Profile {
   // Leave that entrance in the gallery and start at the next milestone.
   if(!Number.isInteger(p.presented)||p.presented< -1||p.presented>p.cleared)p.presented=p.cleared
   p.cinematics=p.cinematics!==false
+  if(Object.hasOwn(p,'wardrobe')){
+    if(!validWardrobe(p))throw Error('invalid wardrobe')
+    p.skin=lookFor(p,p.hero).dye
+  }
   p.version=3
   return p
 }
@@ -276,6 +277,7 @@ export function selectHero(p:Profile,id:Hero):string {
     p.ownedHeroes.push(id)
   }
   p.hero=id
+  p.skin=lookFor(p,id).dye
   return hero.name+' 선택 완료'
 }
 
@@ -320,17 +322,7 @@ export function equip(p:Profile, item:string):string {
     p.gear=item
     return g.name+' 장착 완료'
   }
-  if(isKnown(skins,item)) {
-    const s=skins[item]
-    const currency=s.gems?'crystals':'coins'
-    if(!p.ownedSkins.includes(item)){
-      if (p[currency]<s.cost) return (s.gems?'결정이':'코인이')+' 부족합니다'
-      p[currency]-=s.cost
-      p.ownedSkins.push(item)
-    }
-    p.skin=item
-    return s.name+' 적용 완료'
-  }
+  if(isKnown(skins,item))return wear(p,'dye',item,true)
   return '알 수 없는 아이템입니다'
 }
 

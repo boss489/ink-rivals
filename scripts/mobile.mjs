@@ -157,9 +157,9 @@ async function commerce(){
   assert.match(await buy(1,'success'),/지급 완료/)
   assert.equal((await profile()).crystals,70)
   await tap('skins')
-  await tap('equip-gold')
+  await tap('try-gold');await tap('wear-gold')
   assert.equal((await profile()).coins,30)
-  await tap('equip-frost')
+  await tap('try-frost');await tap('wear-frost')
   assert.equal((await profile()).crystals,20)
   await page.reload()
   assert.equal((await profile()).skin,'frost')
@@ -248,11 +248,19 @@ async function upgrade(){
   report.features.push('deployed v1 D-pad to joystick on first write')
   for(const [tab,slot,choice] of [['gear','gear','boots'],['skills','skill','reversal'],['skins','skin','violet']]){
     await tap(tab)
-    const equipped=()=>page.locator('.items .equipped').getAttribute('data-go')
-    assert.equal(await equipped(),'equip-'+previous[slot])
-    await tap('equip-'+choice)
+    const dye=tab==='skins'
+    if(dye)await tap('filter-dye')
+    const equipped=()=>page.locator(dye?'.fit-grid .equipped':'.items .equipped').getAttribute('data-go')
+    const prefix=dye?'try-':'equip-'
+    assert.equal(await equipped(),prefix+previous[slot])
+    await tap(prefix+choice)
+    if(dye){
+      assert.deepEqual(await profile(),expected)
+      await tap('wear-'+choice)
+      expected.wardrobe={base:'frost',owned:[],looks:{ink:{dye:choice}}}
+    }
     expected[slot]=choice
-    assert.equal(await equipped(),'equip-'+choice)
+    assert.equal(await equipped(),prefix+choice)
     assert.deepEqual(await profile(),expected)
   }
   await page.reload()

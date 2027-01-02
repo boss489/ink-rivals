@@ -163,6 +163,7 @@ test('unlocking spends the correct currency once, re-equipping after reload is f
   })
   assert.deepEqual(reload.current, {
     ...fresh(), gear: 'wraps', skin: 'frost',
+    wardrobe:{base:'jade',owned:[],looks:{ink:{dye:'frost'}}},
     ownedGear: ['none', 'wraps'], ownedSkins: ['jade', 'gold', 'frost']
   })
 })
@@ -208,6 +209,7 @@ test('mock purchases survive reload and reject duplicate SKUs or transaction IDs
   afterSpend.update(p => fulfill(p, second))
   assert.deepEqual(afterSpend.current, {
     ...fresh(), coins: 150, crystals: 20, receipts: [first.receipt, second.receipt],
+    wardrobe:{base:'jade',owned:[],looks:{ink:{dye:'frost'}}},
     skin: 'frost', ownedSkins: ['jade', 'frost']
   })
 })
@@ -281,7 +283,8 @@ test('existing deployed v1 gains the starter kit in memory without changing any 
   fulfill(saved,receipt(starter.sku,'old-starter'))
   fulfill(saved,receipt(crystals.sku,'old-crystals'))
   for(const item of ['wraps','boots','reversal','finisher','frost'])equip(saved,item)
-  const {hero,ownedHeroes,arts:slots,ownedArts,completed,...old}=saved
+  // The deployed v1 had only the global colour.
+  const {hero,ownedHeroes,arts:slots,ownedArts,completed,wardrobe,...old}=saved
   const raw=JSON.stringify({...old,version:1})
   store.setItem(LEGACY_SAVE_KEY,raw)
   const profiles=new Profiles(store)

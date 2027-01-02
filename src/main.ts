@@ -1,3 +1,4 @@
+import {slots,wear,resetLook,type Look,type Slot} from './wardrobe'
 import {normalName} from './normals'
 import {beyondReach,bossSign,bossCue,INTRO_TICKS,type BossCue} from './boss-cues'
 import {contracts,Rematch,nextRematch,recordRematch} from './rematches'
@@ -17,6 +18,7 @@ import {Coach} from './coach'
 import {ComboCoach,shotLessons,controlsFor,handbook,superLessons,type Recipe} from './handbook'
 import './style.css'
 import './dojo.css'
+import './wardrobe.css'
 import {arts,heroes,heroIds,artIds,styleGuide,routeInfo,airRoute,type Hero,type ArtId} from './roster'
 import {MissionRun,missions,claim,type Mission} from './missions'
 import {currentRound,awardSeal,selectHero,buyArt,slotArt} from './progress'
@@ -44,6 +46,7 @@ type Panel='handbook'|'offline'|'gallery'|'journal'|'contents'|'drills'|'setting
 let screen:views.Screen='home', panel:Panel|null=null
 let id=0, sku=0, busy=false, warning=false
 let tab:views.InventoryTab='gear'
+let filter:Slot='outfit',trying='',fitting:Look|undefined
 let matchControls=profiles.current.controls
 let preview:Hero=profiles.current.hero, focusArt:ArtId=profiles.current.arts[0]??'rush'
 let lesson=missions[0], run:MissionRun|null=null, granted=false, finishDelay=0
@@ -183,6 +186,7 @@ function menu(where:Exclude<views.Screen,'fight'>,present=true){
   delete ui.dataset.gauntlet
   delete ui.dataset.combo
   const p=profiles.current
+  fitting=undefined
   ui.className=where
   switch(where){
     case 'rematches':id=contracts[rematchIndex].rival;ui.innerHTML=views.rematchBoard(p,rematchIndex,loaner);break
@@ -192,7 +196,10 @@ function menu(where:Exclude<views.Screen,'fight'>,present=true){
     case 'roster':ui.innerHTML=roster(p,preview);break
     case 'missions':ui.innerHTML=board(p,lesson);break
     case 'campaign':ui.innerHTML=views.campaign(p,id);break
-    case 'gear':ui.innerHTML=views.loadout(p,tab);break
+    case 'gear':
+      if(tab==='skins')fitting=views.dressingRoom(ui,p,filter,trying)
+      else ui.innerHTML=views.loadout(p,tab)
+      break
     case 'shop':ui.innerHTML=views.shop(p);break
   }
   if(where==='campaign'&&present&&entrance(p,id)){
@@ -383,6 +390,32 @@ async function navigate(go:string){
     if(!rivals[n]||n>p.cleared){toast('이전 챕터에서 승리하면 열립니다.');return}
     id=n;menu('campaign')
   }
+  if(screen==='gear'&&tab==='skins'){
+    const category=slots.find(x=>go==='filter-'+x)
+    if(category||go.startsWith('try-')){
+      if(category)filter=category
+      trying=category?'':go.slice(4)
+      menu('gear')
+      return
+    }
+    if(go==='fit-prev'||go==='fit-next'||go==='fit-reset'||go.startsWith('wear-')){
+      const message=profiles.update(save=>{
+        if(save.hero!==p.hero)return '선택한 격투가가 바뀌었습니다'
+        if(go==='fit-reset')resetLook(save)
+        else if(go.startsWith('wear-'))return wear(save,filter,go.slice(5),true)
+        else{
+          const roster=save.ownedHeroes
+          const index=(roster.indexOf(save.hero)+(go==='fit-prev'?-1:1)+roster.length)%roster.length
+          selectHero(save,roster[index])
+        }
+      })
+      trying=''
+      menu('gear')
+      if(message&&!message.endsWith('완료'))toast(message)
+      checkStorage()
+      return
+    }
+  }
   if(go.startsWith('equip-')){
     const message=profiles.update(save=>equip(save,go.slice(6)))
     menu('gear')
@@ -562,7 +595,10 @@ async function navigate(go:string){
       popup('settings',views.settings(profiles.current,profiles.temporary));break
     case 'gear':
     case 'skills':
-    case 'skins':tab=go;menu('gear');break
+    case 'skins':
+      trying=''
+      filter=screen==='shop'?'dye':'outfit'
+      tab=go;menu('gear');break
     case 'shop':menu('shop');break
     case 'cancel':
     case 'failure':
@@ -1022,7 +1058,7 @@ function paint(){
     const cue=sign?bossCue(match,sign,intro,shiftTick):undefined
     art.fight(match,profiles.current,stage,profiles.current.reduced||reduceMotion.matches,cue)
     hud(match,cue)
-  } else art.menu(screen,id,screen==='roster'?{...profiles.current,hero:preview}:profiles.current,menuTime)
+  } else art.menu(screen,id,screen==='roster'?{...profiles.current,hero:preview}:profiles.current,menuTime,fitting)
 }
 
 function animate(now:number){

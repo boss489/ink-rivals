@@ -1,3 +1,5 @@
+import {available as unlocked,choices,lookFor,slots,slotName,tryOn,type Slot} from './wardrobe'
+import {swatch} from './wardrobe-art'
 import {normalName} from './normals'
 import {contracts,ranks,rankCoins,nextRematch,type Rematch} from './rematches'
 import {tiers,trials,stars,starGoals,trialOpen,trialBonus,tierCount,starCoins,type TrialRun} from './trials'
@@ -10,7 +12,7 @@ import {dashMoves,directionalMoves,swiftKick} from './direction'
 import {heroes,heroIds,arts,type Hero,type ArtId} from './roster'
 import {missions} from './missions'
 import {icon} from './icons'
-import {SEAL_BONUS,currentRound,gears,skills,skins,products,rivals,stages,medals,medalMask,medalNames,masteryBonus,MASTERY_BONUS,heroWins,HERO_WIN_BONUS,type Profile} from './progress'
+import {SEAL_BONUS,currentRound,gears,skills,products,rivals,stages,medals,medalMask,medalNames,masteryBonus,MASTERY_BONUS,heroWins,HERO_WIN_BONUS,type Profile} from './progress'
 
 
 export type Screen='rematches'|'trials'|'roster'|'arts'|'missions'|'home'|'shop'|'gear'|'campaign'|'fight'
@@ -124,19 +126,55 @@ export function mastery(p:Profile){
   <div class="buttons">${bonus?btn('claim-mastery','보상 받기 +'+bonus+' 코인','primary'):'<button data-go="claim-mastery" class="primary" disabled>수령할 보상 없음</button>'}</div>`
 }
 export type InventoryTab='gear'|'skills'|'skins'
-export function loadout(p:Profile,tab:InventoryTab){
-  const [items,owned,on] = tab==='skins'?[skins,p.ownedSkins,p.skin]:
-    tab==='skills'?[skills,p.ownedSkills,p.skill]:[gears,p.ownedGear,p.gear]
+function inventoryTabs(tab:InventoryTab){
+  return `<div class="tabs">${btn('gear','장비',tab==='gear'?'selected':'')}${btn('skills','패시브',tab==='skills'?'selected':'')}${btn('skins','외형',tab==='skins'?'selected':'')}${btn('arts','특수기','accent')}</div>`
+}
+
+export function dressingRoom(root:HTMLElement,p:Profile,slot:Slot,preview:string){
+  const hero=p.hero,look=lookFor(p,hero),list=choices(hero,slot)
+  const current=list.find(x=>x.value===look[slot])!
+  const item=list.find(x=>x.id===preview)??current
+  const price=(x:typeof item)=>icon(x.gems?'gem':'coin')+x.cost
+  const owned=unlocked(p,item),on=item===current
+  const gated=item.clears>p.cleared
+  const short=!owned&&p[item.gems?'crystals':'coins']<item.cost
+  const action=on?'장착 중':gated?'스토리 '+item.clears+'곳 클리어':owned?
+    (item.id==='default'?'해제':'장착'):price(item)+(short?' 부족':' 해금 후 장착')
+  root.innerHTML=head(p,'외형',inventoryTabs('skins'))+`
+    <div class="fit-caption"><b>${on?'장착 중':'미리보기'} · ${item.name}</b></div>
+    <div class="fit-hero">
+      ${btn('fit-prev',icon('left'),'','이전 격투가 선택')}
+      <div><b>${heroes[hero].name}</b><small>능력치 변화 없음</small></div>
+      ${btn('fit-next',icon('right'),'','다음 격투가 선택')}
+    </div>
+    <article class="closet">
+      <div class="fit-slots">${slots.map(key=>btn('filter-'+key,slotName(hero,key),key===slot?'active':'')).join('')}</div>
+      <div class="fit-grid" data-slot="${slot}">${list.map(x=>{
+        const toggle=x===current?'장착 중':x.clears>p.cleared?icon('lock')+x.clears+'곳':
+          unlocked(p,x)?(x.id==='default'?'해제':x.cost?'보유':x.clears?'달성':'무료'):price(x)
+        return `<button data-go="try-${x.id}" aria-pressed="${x===item}" class="${x===current?'equipped':''}">
+          <canvas width="128" height="128" aria-hidden="true"></canvas>
+          <span>${x.name}<small>${toggle}</small></span></button>`
+      }).join('')}</div>
+      <div class="fit-actions">
+        ${btn('fit-reset','외형 초기화','','현재 격투가의 외형만 기본값으로')}
+        <button data-go="wear-${item.id}" class="primary" ${on||gated||short?'disabled':''}>${action}</button>
+      </div>
+    </article>`
+  root.querySelectorAll<HTMLCanvasElement>('.fit-grid canvas').forEach((canvas,i)=>
+    swatch(canvas.getContext('2d')!,hero,slot,list[i]))
+  return tryOn(look,slot,item)
+}
+
+export function loadout(p:Profile,tab:Exclude<InventoryTab,'skins'>){
+  const [items,owned,on] = tab==='skills'?[skills,p.ownedSkills,p.skill]:[gears,p.ownedGear,p.gear]
   return head(p,'장비')+`
   <article class="inventory">
-    <div class="tabs">${btn('gear','장비',tab==='gear'?'selected':'')}${btn('skills','패시브',tab==='skills'?'selected':'')}${btn('skins','외형',tab==='skins'?'selected':'')}${btn('arts','특수기','accent')}</div>
+    ${inventoryTabs(tab)}
     <div class="items" style="grid-template-rows:repeat(${Object.keys(items).length},1fr)">${Object.entries(items).map(([key,item])=>{
-      const effect='effect' in item?item.effect:'능력치 변화 없음'
-      const badge='color' in item?'<i style="background:'+item.color+'"></i>':icon(tab==='gear'?'gear':'special')
-      const price=icon('gems' in item&&item.gems?'gem':'coin')+item.cost
-      return btn('equip-'+key,badge+
-        '<div>'+item.name+'<small>'+effect+'</small></div>'+
-        '<span>'+(on===key?icon('check')+'장착 중':(owned as string[]).includes(key)?'장착':price)+'</span>',on===key?'equipped':'')
+      return btn('equip-'+key,icon(tab==='gear'?'gear':'special')+
+        '<div>'+item.name+'<small>'+item.effect+'</small></div>'+
+        '<span>'+(on===key?icon('check')+'장착 중':(owned as string[]).includes(key)?'장착':icon('coin')+item.cost)+'</span>',on===key?'equipped':'')
     }).join('')}</div>
     <p>미보유 항목은 선택하면 해금과 동시에 장착됩니다.</p>
   </article>`

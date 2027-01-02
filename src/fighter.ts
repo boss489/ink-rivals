@@ -1,3 +1,5 @@
+import {disc,patch,garment,sleeve,headwear,mantle,cuff,finishWeapon,stamp} from './wardrobe-art'
+import type {Look,Motif} from './wardrobe'
 import {normals} from './normals'
 import {casting,papers,palmOffset} from './seals'
 import {bossCostume,bossMantle,bossTorso,bossShoulder,bossHead} from './boss-art'
@@ -1593,21 +1595,6 @@ const ink = '#070b16'
 const far = '#171e2d'
 const glint = '#334157'
 
-function disc(c: Ctx, color: string, point: Point, r: number) {
-  c.fillStyle = color
-  c.beginPath()
-  c.arc(...point,r,0,PI*2)
-  c.fill()
-}
-function patch(c: Ctx, color: string, ...path: number[]) {
-  c.beginPath()
-  c.moveTo(path[0],path[1])
-  for (let k=2; k<path.length; k+=2) c.lineTo(path[k],path[k+1])
-  c.closePath()
-  c.fillStyle = color
-  c.fill()
-}
-
 // Draw in a bone's own axes so wraps and plates turn with the limb.
 function bone(c: Ctx, a: Point, b: Point, r: number, s: number, color: string,
               paint: Palette, wrap = 0, edge = false) {
@@ -2272,12 +2259,25 @@ function grapple(c:Ctx,f:Fighter,a:Palette,reduced:boolean){
   c.restore()
 }
 
-export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
+function wrist(c:Ctx,m:Motif,elbow:Point,hand:Point,size:number){
+  const dx=hand[0]-elbow[0],dy=hand[1]-elbow[1]
+  c.save()
+  c.translate(elbow[0]+dx*.56,elbow[1]+dy*.56)
+  c.rotate(atan2(dy,dx))
+  c.scale(min(size,hypot(dx,dy)/30),size)
+  cuff(c,m)
+  c.restore()
+}
+
+export function drawFighter(c: Ctx, f: Fighter, rival: number, appearance: Skin|Look,
                             time: number, gear: Gear = 'none', distance = Infinity,
                             reduced = false, targetLow = false, reaction?:Reaction,
                             cue?:BossCue,enraged=f.hp<=f.maxHp/2): void {
   const style = f.id===0 ? -1 : rival<4?rival:isBoss(rival)?3:f.hero==='titan'||f.hero==='reed'?2:f.hero==='swift'||f.hero==='kite'?1:0
   const boss = style===3, hero = style<0
+  const look=hero&&typeof appearance!=='string'?appearance:undefined
+  const skin=typeof appearance==='string'?appearance:appearance.dye
+  const cuffs=!armed(f.hero)&&f.hero!=='seal'?look?.tool:undefined
   const costume=boss?bossCostume(rival):undefined
   const paint = costume?.palette??(!hero&&rival>=4?liveries[(rival+actIndex(rival))%liveries.length]:hero && skin==='jade' ? heroPaint[f.hero] : palettes[hero ? skin : boss ? 'boss' : 'rival'])
   const { p:live, speed, streak, windup, turn } = animation(f,rival,time,distance,targetLow,reaction,reduced)
@@ -2344,15 +2344,23 @@ export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
     c.restore()
   }
   const fallen=(ko && (f.frame>17||f.slamming))||f.mode==='down'&&f.frame<21&&(f.slamming||f.frame>=7)
+  if(look?.back){
+    c.save()
+    c.translate(...neck)
+    c.scale(1,fallen?.15:1)
+    mantle(c,look.back,reduced?0:sin(time*6)*.07+speed*.13)
+    c.restore()
+  }
   if(costume)bossMantle(c,costume,p.chest,p.tilt,size,fallen)
   else if ((hero||rival>=4||f.hero==='seal') && f.hero!=='ink') regalia(c,p,paint,f.hero,time*6,speed,fallen)
-  if (!costume && f.hero!=='seal' && style!==2 && (!hero||f.hero==='ink')) tails(c,style===1 || style===0 ? offset(p.head,-16,-6) : neck,
+  if (!look?.back && !costume && f.hero!=='seal' && style!==2 && (!hero||f.hero==='ink')) tails(c,style===1 || style===0 ? offset(p.head,-16,-6) : neck,
     paint,time*7+f.id,speed,fallen,boss ? 1.4 : style===0 ? .54 : 1,
     -f.vy*.035+turn*.56)
   // Far arm and leg are lighter than their near counterparts to separate
   // intersecting silhouettes even when the guard is closed.
   bone(c,front,p.elbow,9*size,6.5*size,far,paint)
   bone(c,p.elbow,p.hand,(titan?10:7)*size,(titan?11:8)*size,far,paint,wraps)
+  if(cuffs)wrist(c,cuffs,p.elbow,p.hand,size)
   const open=casting(f)||f.hero==='lock'&&(f.mode==='idle'||f.mode==='attack'&&form(f)?.joint==='hand')
   if(!armed(f.hero))fist(c,p.elbow,p.hand,paint,far,size,open)
   bone(c,p.hip,p.knee,11*size,8*size,far,paint)
@@ -2368,6 +2376,7 @@ export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
   c.translate(...p.hip)
   c.rotate(atan2(p.hip[1]-p.chest[1],p.hip[0]-p.chest[0])-PI/2)
   c.scale(size,size)
+  if(look?.outfit)garment(c,look.outfit,hypot(p.hip[0]-p.chest[0],p.hip[1]-p.chest[1])/size,fallen)
   patch(c,paint.shade,-12,-7, 12,-4, 11,1, -11,-1)
   patch(c,paint.mid,-10,-2, 12,-7, 12,-4, -11,0)
   if (hero && gear==='charm') {
@@ -2391,12 +2400,27 @@ export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
   else {
     mask(c,p,paint,style,skin,ko,accent || windup>.3 || streak>.8,turn,f.hero)
     crest(c,p,f,hero?-1:rival,boss,paint)
+    if(look?.head){
+      c.save()
+      c.translate(...p.head)
+      c.rotate(p.tilt)
+      headwear(c,look.head)
+      c.restore()
+    }
   }
   if(armed(f.hero)){
-    drawWeapon(c,p,f,paint)
+    drawWeapon(c,p,f,paint,look?.tool)
     fist(c,p.elbow,p.hand,paint,far,size)
   }
   bone(c,back,p.rearElbow,9.5*size,7*size,ink,paint,0,true)
+  if(look?.outfit){
+    c.save()
+    c.translate(...back)
+    c.rotate(atan2(p.rearElbow[1]-back[1],p.rearElbow[0]-back[0]))
+    c.scale(size,size)
+    sleeve(c,look.outfit)
+    c.restore()
+  }
   if(costume)bossShoulder(c,costume,back,p.tilt,size)
   else if (titan) {
     c.save()
@@ -2417,6 +2441,7 @@ export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
     c.restore()
   }
   bone(c,p.rearElbow,p.rearHand,(titan?10:7.4)*size,(titan?11:8)*size,ink,paint,wraps)
+  if(cuffs)wrist(c,cuffs,p.rearElbow,p.rearHand,size)
   fist(c,p.rearElbow,p.rearHand,paint,ink,size,open)
   if(f.hero==='seal'&&(f.mode==='idle'||casting(f)&&f.frame<moveData(f).startup)){
     const cast=casting(f)
@@ -2433,6 +2458,7 @@ export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
         patch(c,ink,-r*.7,5,-r*.7,-r*2.1,r*.7,-r*2.1,r*.7,5)
         patch(c,paint.glint,-r*.55,3,-r*.55,-r*1.95,r*.55,-r*1.95,r*.55,3)
         patch(c,paint.mid,-r*.45,-r,0,-r*1.75,r*.45,-r,0,1)
+        if(look?.tool){c.translate(0,-r);stamp(c,look.tool,r*.54)}
         c.restore()
       }
     }else{
@@ -2442,7 +2468,8 @@ export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
       patch(c,ink,-r*.65,0,0,-r*1.65,r*.65,0,0,r*.2)
       patch(c,paint.bright,-r*.4,0,0,-r*1.45,r*.4,0,0,r*.2)
     }
-    disc(c,paint.glint,[0,0],r*.46)
+    if(look?.tool)stamp(c,look.tool,r*1.1)
+    else disc(c,paint.glint,[0,0],r*.46)
     }
     c.restore()
   }
@@ -2482,7 +2509,7 @@ function weaponPose(f:Fighter,p:Pose){
   const angle=fallen?-3.05:f.mode==='idle'||f.mode==='walk'?(staff?-.85:-.62):f.mode==='charge'?-.55:-1.29
   return {angle,length,span:length,staff,attacking:false,tip:offset(p.hand,cos(angle)*length,sin(angle)*length)}
 }
-function drawWeapon(c:Ctx,p:Pose,f:Fighter,a:Palette){
+function drawWeapon(c:Ctx,p:Pose,f:Fighter,a:Palette,finish?:Motif){
   const weapon=weaponPose(f,p)
   if(!weapon)return
   const {length:l,angle,staff,attacking}=weapon
@@ -2499,6 +2526,7 @@ function drawWeapon(c:Ctx,p:Pose,f:Fighter,a:Palette){
       patch(c,a.glint,x,-5,x+14,-5,x+11,-2,x,-2)
     }
     for(let j=14;j<min(42,-tail);j+=7)patch(c,a.shade,-j,-5,4-j,-5,-j,5,-4-j,5)
+    if(finish)finishWeapon(c,finish,true,l,tail)
   }else{
     patch(c,ink,-25,-4,8,-4,8,4,-25,4)
     patch(c,a.mid,-21,-2,4,-2,4,1,-21,1)
@@ -2507,6 +2535,7 @@ function drawWeapon(c:Ctx,p:Pose,f:Fighter,a:Palette){
     patch(c,a.mid,7,-6,l*.57,0,l-5,1,l*.58,5,7,2)
     patch(c,ink,5,-16,14,-14,11,18,3,13)
     patch(c,'#ffe399',7,-13,12,-12,10,14,5,12)
+    if(finish)finishWeapon(c,finish,false,l,-25)
   }
   if(weapon.span>l){
     patch(c,a.bright,l-12,-7,weapon.span,0,l-12,7)

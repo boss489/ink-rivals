@@ -1,3 +1,5 @@
+import {stamp} from './wardrobe-art'
+import type {Motif} from './wardrobe'
 import {paper,sealFlight,type Seal} from './seals'
 import {superBeat,supers} from './supers'
 import {isThrow} from './direction'
@@ -448,7 +450,7 @@ function blossom(c:Pen,r:number,angle:number,color:string){
   c.fillRect(-r*.13,-r*.13,r*.26,r*.26)
   c.restore()
 }
-export function drawSeal(c:Pen,s:Seal,reduced:boolean){
+export function drawSeal(c:Pen,s:Seal,reduced:boolean,motif?:Motif){
   const special=s.move==='special',low=s.move==='sealLow'
   const color=heroes.seal.color,t=s.age
   const length=min(t*sealFlight[s.move].speed,special?185:102)
@@ -472,6 +474,7 @@ export function drawSeal(c:Pen,s:Seal,reduced:boolean){
     c.rotate(PI/4)
     c.fillStyle=ink;c.fillRect(-r*.43,-r*.43,r*.86,r*.86)
     c.fillStyle=color;c.fillRect(-r*.24,-r*.24,r*.48,r*.48)
+    if(motif)stamp(c,motif,r*.61)
     c.restore()
     return
   }
@@ -498,6 +501,7 @@ export function drawSeal(c:Pen,s:Seal,reduced:boolean){
   }
   if(low)c.scale(1.24,.78)
   blossom(c,special?32:22,reduced?0:t*.23,color)
+  if(motif)stamp(c,motif,special?14:10)
   c.restore()
 }
 function sealEffect(c:Pen,b:Burst,reduced:boolean){
