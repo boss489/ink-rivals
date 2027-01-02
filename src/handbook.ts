@@ -1,3 +1,4 @@
+import {normalName} from './normals'
 import {sealRange,sealCooldown} from './seals'
 import {Match} from './combat'
 import {directionInfo} from './direction'
@@ -36,7 +37,7 @@ const commonNames:Partial<Record<Move,string>>={
 export const handbook:Record<Hero,[Recipe,Recipe]>={
   seal:[
     {name:'매듭장으로 밀어내기',gap:80,steps:[jab,signature],
-      hint:'약이 맞는 순간 강을 누르세요. 두 손으로 밀어낸 뒤 거리를 벌리세요.'},
+      hint:'잎부적이 닿을 때 강을 누르면 매듭장이 밀어냅니다. 기가 없어도 약은 거리 186, 단독 강은 242까지 닿아요.'},
     {name:'발밑으로 물인',gap:260,guard:'guard',steps:[['뒤+기술','sealLow']],
       hint:'상대 반대쪽을 누른 채 기술을 탭하세요. 물인은 서서 막는 상대의 발목을 노립니다.'}
   ],
@@ -48,7 +49,7 @@ export const handbook:Record<Hero,[Recipe,Recipe]>={
   ],
   swift:[
     {name:'파고들어 쌍연각',gap:139,steps:[forward,double],
-      hint:'짧은 잽 대신 앞+약으로 거리를 좁히세요. 손바닥이 닿을 때 강을 한 번 누르면 두 번 찹니다.'},
+      hint:'짧은 잽 대신 앞+약으로 거리를 좁히세요. 앞손이 닿을 때 강을 한 번 누르면 두 번 찹니다.'},
     {name:'발목 쓸고 삼연권',gap:81,steps:[jab,['↓+약','sweep'],['필살','special',3]],
       hint:'첫 약은 서서, 두 번째는 ↓를 누르고 쓸어야 해요. 발목에 맞으면 필살 한 번으로 세 타가 나갑니다. 기 100이 필요해요.'}
   ],
@@ -295,7 +296,7 @@ export class ComboCoach {
       case 'heavy':return styleGuide[this.hero].heavy.split(' · ')[0]
       case 'grab':return h.throwName
       case 'special':return h.ultimate
-      default:return weaponLabel(this.hero,move)??directionInfo(move)?.name??commonNames[move]
+      default:return normalName(this.hero,move)??weaponLabel(this.hero,move)??directionInfo(move)?.name??commonNames[move]
     }
   }
 }

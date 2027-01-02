@@ -1,3 +1,4 @@
+import {normalName} from './normals'
 import {beyondReach,bossSign,bossCue,INTRO_TICKS,type BossCue} from './boss-cues'
 import {contracts,Rematch,nextRematch,recordRematch} from './rematches'
 import {offlineEntry,offlinePanel,openOffline,renderOffline,prepareOffline,installGame} from './offline'
@@ -743,10 +744,10 @@ function hud(m:Match,cue?:BossCue){
     ui.dataset.direction=dir
     ui.dataset.link=airLink
     ui.dataset.stance=stance
-    const label=(move:Parameters<typeof weaponLabel>[1],fallback:string)=>swiftKick(f.hero,move)?.name??weaponLabel(f.hero,move)??fallback
+    const label=(move:Parameters<typeof weaponLabel>[1],fallback:string)=>swiftKick(f.hero,move)?.name??normalName(f.hero,move)??weaponLabel(f.hero,move)??fallback
     const dashName=dash&&label(dash,dashMoves[dash])
-    const [light,heavy]=dashName?[dashName,dashName]:kick?['약',kick.name]:airLink?[airLink==='airKick'?(armed(f.hero)?'연격':'장타'):airLink==='soar'?'고공타':'착지','찍기']:stance==='air'?[label('airKick','공중킥'),'급강하']:
-      stance==='low'?['쓸기',label('uppercut','어퍼')]:dir==='forward'?[label('advancePalm','돌진장'),label('advanceKick','쇄풍각')]:
+    const [light,heavy]=dashName?[dashName,dashName]:kick?['약',kick.name]:airLink?[airLink==='airKick'?(armed(f.hero)?'연격':'장타'):airLink==='soar'?'고공타':'착지','찍기']:stance==='air'?[label('airKick','공중킥'),label('dive','급강하')]:
+      stance==='low'?[label('sweep','쓸기'),label('uppercut','어퍼')]:dir==='forward'?[label('advancePalm','돌진장'),label('advanceKick','쇄풍각')]:
       dir==='back'?[label('retreatHook','백스핀'),label('retreatKick','회신각')]:['약','강']
     for(const [button,text] of [['light',light],['heavy',heavy]]){
       const pad=el('.pad.'+button)

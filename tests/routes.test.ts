@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import {normals} from '../src/normals'
 import { Match, MOVES } from '../src/combat'
-import { arts, artIds, heroes, heroIds, normalStyle, type Hero } from '../src/roster'
+import { arts, artIds, heroes, heroIds, type Hero } from '../src/roster'
 import type { Action, HitEvent, Input, MatchOptions } from '../src/types'
 
 const drill = (options: Partial<MatchOptions> = {}) =>
@@ -34,7 +35,7 @@ function combo(m: Match, buttons: Action[][], delay = 1) {
 const light: Action[] = ['light'], heavy: Action[] = ['heavy'], low: Action[] = ['down', 'light']
 const up: Action[] = ['down', 'heavy'], chase: Action[] = ['up', 'light']
 
-test('all five styles can return to the floor from a low opener, scale and finish at eight hits', () => {
+test('all ten fighters can return to the floor from a low opener, scale and finish at eight hits', () => {
   for (const hero of heroIds) for (const delay of [1, 8, 14]) {
     const m = drill({ hero })
     const hits = combo(m, [low, light, heavy, chase, light, light, light, light], delay)
@@ -44,7 +45,16 @@ test('all five styles can return to the floor from a low opener, scale and finis
     assert.ok(hits[4].height > 0 && hits[5].height === 0)
     assert.equal(m.enemy.mode, 'down')
     assert.match(m.notice, /8타/)
-    if (delay === 1) assert.deepEqual(hits.map(x => x.frame), [17, 31, 49, 62, 74, 91, 104, 121])
+    if (delay === 1) {
+      const timings={
+        ink:[17,31,49,62,74,91,104,121],swift:[13,27,42,53,65,78,89,103],
+        titan:[20,34,55,71,83,104,119,138],reed:[17,31,50,64,76,94,108,126],
+        kite:[16,30,46,57,69,84,97,113],crane:[15,29,47,60,72,88,102,119],
+        lock:[18,32,50,65,77,96,110,127],staff:[19,33,53,69,81,103,118,138],
+        blade:[15,29,46,58,70,86,99,115],seal:[19,35,58,74,86,109,124,142]
+      }
+      assert.deepEqual(hits.map(x => x.frame),timings[hero])
+    }
   }
 })
 
@@ -94,7 +104,7 @@ test('speed, life, jab reach and signature follow-ups are distinct', () => {
   for (const hero of heroIds) {
     const m = drill({ hero })
     assert.equal(m.player.hp, heroes[hero].hp)
-    assert.equal(m.player.reach, normalStyle(hero,"jab")?.reach??MOVES.jab.reach + heroes[hero].reach)
+    assert.equal(m.player.reach, normals[hero].jab!.reach)
     const start = m.player.x
     m.step(tap('left'))
     assert.ok(Math.abs(m.player.x - start + 3.5 * heroes[hero].speed) < 1e-7)
@@ -299,8 +309,8 @@ test('all fighters have a winning input cadence in act I with empty equipment an
         if (e.mode === 'attack' && e.frame >= 9 && e.frame < MOVES[e.move].startup) held.add('guard')
         else {
           const gap = e.x - p.x
-          if (gap > 110) held.add('right')
-          if (t % cadence === 0) held.add(p.meter >= 100 ? 'special' : gap > 108 ? 'heavy' : 'light')
+          if (gap > (hero==='seal'?174:110)) held.add('right')
+          if (t % cadence === 0) held.add(p.meter >= 100 ? 'special' : gap > (hero==='seal'?174:108) ? 'heavy' : 'light')
         }
         m.step({ held, pressed: new Set([...held].filter(k => !previous.has(k))) })
         previous = held

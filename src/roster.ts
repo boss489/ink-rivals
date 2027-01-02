@@ -65,7 +65,7 @@ export function artRoute(id:ArtId){return Object.values(routes).find(r=>r.art===
 export type NormalMove='jab'|'cross'|'kick'|'heavy'
 type NormalStats={damage?:number,pressure?:number,push?:number,reach?:number,hits?:number,launch?:boolean,armor?:boolean,hand?:string}
 export const normalStyles:Record<Hero,Partial<Record<NormalMove,NormalStats>>>={
- seal:{jab:{damage:6,reach:105},cross:{damage:7,reach:108},kick:{damage:10,push:37},heavy:{damage:13,pressure:54,reach:122}},
+ seal:{jab:{damage:6,push:5,pressure:12},cross:{damage:7,push:6},kick:{damage:9,push:37},heavy:{damage:12,pressure:54}},
  ink:{},
  crane:{jab:{damage:6},cross:{reach:138,damage:9},kick:{reach:154,push:48,damage:14},heavy:{reach:161,damage:16,push:50}},
  lock:{jab:{damage:8,push:5},cross:{damage:9,push:6},kick:{damage:12,push:-38},heavy:{reach:117,damage:19,pressure:72,push:17}},
@@ -78,14 +78,14 @@ export const normalStyles:Record<Hero,Partial<Record<NormalMove,NormalStats>>>={
 }
 export function normalStyle(hero:Hero,move:string){return normalStyles[hero][move as NormalMove]}
 export const styleGuide:Record<Hero,{combo:string,heavy:string,tradeoff:string}>={
- seal:{combo:'짧은 연환장 → 밀어차기',heavy:'접어차기',tradeoff:'근접전과 연사에 약함'},
+ seal:{combo:'잎부적 → 겹부적 → 밀물인',heavy:'낙화인 · 중단 · 거리 242',tradeoff:'발사 전 끊기 쉬움'},
  crane:{combo:'앞차기 → 뒤차기 → 옆차기',heavy:'도끼차기 · 중단',tradeoff:'긴 다리와 낮은 체력'},
- lock:{combo:'손바닥 → 팔꿈치 → 끌어오기',heavy:'어깨받기 · 가드 압박',tradeoff:'연계 메치기 · 공중잡기'},
- staff:{combo:'봉 끝 찌르기 → 올려치기 → 휘두르기',heavy:'장봉 내리치기',tradeoff:'최장 거리 · 낮은 위력'},
+ lock:{combo:'손바닥 → 팔꿈치 → 끌어오기',heavy:'양손 밀기 · 가드 압박',tradeoff:'연계 메치기 · 공중잡기'},
+ staff:{combo:'봉 끝 찌르기 → 올려치기 → 휘두르기',heavy:'장봉 내리치기',tradeoff:'긴 무기 · 느린 회수'},
  blade:{combo:'찌르기 → 사선 베기 → 가로 베기',heavy:'교차 베기 · 2타',tradeoff:'가드에 약함'},
- ink:{combo:'정통 연환권 · 짧은 거리 균형형',heavy:'돌려차기 · 중단 1타',tradeoff:'기본 방어·연계에 균형적'},
- swift:{combo:'속권 → 발차기 · 빠른 근접 연계',heavy:'쌍월각 · 중단 2타',tradeoff:'낮은 체력과 짧은 사거리'},
- titan:{combo:'망치 주먹 → 밀치기 · 큰 피해',heavy:'낙철권 · 초반 경직 저항',tradeoff:'느린 이동과 짧은 사거리'},
- reed:{combo:'손날 → 장거리 앞차기',heavy:'창풍각 · 긴 사거리와 밀치기',tradeoff:'한 타 피해가 비교적 낮음'},
- kite:{combo:'약·약·약 · 무릎 띄우기 → ↑약',heavy:'학익각 · 중단 내려차기',tradeoff:'지상 막타 피해가 낮은 대신 공중 추격'}
+ ink:{combo:'앞손 → 몸통 → 돌려차기',heavy:'돌려차기 · 중단 1타',tradeoff:'기본 방어·연계에 균형적'},
+ swift:{combo:'속권 → 몸통 → 올려차기',heavy:'쌍월각 · 중단 2타',tradeoff:'낮은 체력과 짧은 사거리'},
+ titan:{combo:'철권 → 팔꿈치 → 밀치기 · 큰 피해',heavy:'낙철권 · 초반 경직 저항',tradeoff:'느린 이동과 짧은 사거리'},
+ reed:{combo:'손날 → 뒷손 → 긴 앞차기',heavy:'창풍각 · 긴 사거리와 밀치기',tradeoff:'한 타 피해가 비교적 낮음'},
+ kite:{combo:'올려치기 → 팔꿈치 → 무릎 → ↑약',heavy:'학익각 · 중단 내려차기',tradeoff:'지상 막타 피해가 낮은 대신 공중 추격'}
 }

@@ -222,7 +222,7 @@ test('jump, dash and parry beat a timed shot, a close jab interrupts startup',()
     log.push(...run(m,50))
     assert.equal(m.player.hp,90,action)
     if(action==='dash')assert.ok(log.some(e=>e.kind==='dodge')&&log.some(e=>e.kind==='hit'&&e.move==='dashDrive'&&e.counter))
-    if(action==='jab')assert.ok(log.some(e=>e.kind==='hit'&&e.counter)&&!log.some(e=>e.seal==='launch'))
+    if(action==='jab')assert.ok(log.some(e=>e.kind==='hit'&&e.counter)&&log.some(e=>e.seal==='launch'&&e.move==='jab')&&!log.some(e=>e.seal==='launch'&&e.target===1))
     if(action==='parry')assert.ok(log.some(e=>e.kind==='parry'))
     if(action==='jump')assert.ok(log.some(e=>e.kind==='whiff'))
   }

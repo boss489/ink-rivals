@@ -1,4 +1,4 @@
-import {sealFlight,type Seal} from './seals'
+import {paper,sealFlight,type Seal} from './seals'
 import {superBeat,supers} from './supers'
 import {isThrow} from './direction'
 import {force,kick,type Contact as Burst} from './impact'
@@ -455,6 +455,26 @@ export function drawSeal(c:Pen,s:Seal,reduced:boolean){
   c.save()
   c.translate(s.x,-s.height)
   c.scale(s.dir,1)
+  const sheet=paper(s.move)
+  if(sheet){
+    const broad=s.move==='heavy'||s.move==='advanceKick'
+    const r=broad?19:12
+    c.rotate(-Math.atan2(sheet.dy,sheet.speed))
+    for(let i=-1;i<=1;i++){
+      const y=i*r*.53
+      ray(c,i?color:ink,0,y,-length*(i?.7:1),i*3,i?3:8)
+    }
+    if(broad)arc(c,color,r+5,3,t*.24,PI*1.55)
+    c.rotate(reduced?0:sin(t*.7)*.21)
+    c.fillStyle=ink;c.fillRect(-r-2,-r*.64-2,2*r+4,r*1.28+4)
+    c.fillStyle=ivory;c.fillRect(-r,-r*.64,2*r,r*1.28)
+    c.fillStyle=color;c.fillRect(-r,-r*.64,r*.3,r*1.28)
+    c.rotate(PI/4)
+    c.fillStyle=ink;c.fillRect(-r*.43,-r*.43,r*.86,r*.86)
+    c.fillStyle=color;c.fillRect(-r*.24,-r*.24,r*.48,r*.48)
+    c.restore()
+    return
+  }
   if(length){
     for(let i=-1;i<=1;i++){
       const y=i*(special?23:9)

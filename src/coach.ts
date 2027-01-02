@@ -1,3 +1,5 @@
+import {paper} from './seals'
+import {normalName} from './normals'
 import {armed,staffHeavy,weaponLabel} from './weapons'
 import {dashMoves,isDashMove,directionInfo,isThrow,swiftKick,swiftKicks} from './direction'
 import type {Match} from './combat'
@@ -33,6 +35,7 @@ export class Coach {
       if(!hero&&event.kind==='crash')tell('지면 강타! 일어날 때는 잠시 무적입니다.')
       if(hero&&event.kind==='whiff'){
         if(event.seal==='clash')tell('부적이 상쇄됐어요. 빈틈에 주의하세요.')
+        else if(event.seal==='fade'&&event.move==='jab'&&e.low)tell('잎부적은 앉으면 빗나가요. 강으로 바꿔 보세요.')
         else if(event.seal==='fade')tell('부적이 사라졌어요. 거리를 좁히세요.')
         else if(staff?.level==='high'&&e.low)tell('상대가 숙였어요 · 앞+강으로 내려치세요')
         else if(kick?.level==='low'&&e.height)tell(kick.name+'를 뛰어넘었어요 · 다음엔 앞+강')
@@ -58,7 +61,9 @@ export class Coach {
       if(hero&&event.kind==='hit'&&!this.defended)tell('상대가 움직일 때 가드를 길게 누르세요.')
       if(!hero&&event.kind==='hit'){
         const route=routeInfo(event.move)
-        if(event.seal==='contact'&&!event.armor)tell(event.move==='special'?'천화인 적중!':(event.move==='sealShot'?'꽃인':'물인')+' 적중 · 다음 부적을 준비하세요.')
+        const sheet=event.seal==='contact'&&paper(event.move)
+        if(sheet&&!event.armor)tell(sheet.name+' 적중'+(event.move==='jab'?' · 약으로 잇거나 강으로 밀기':event.move==='uppercut'?' · ↑약으로 추격':''))
+        else if(event.seal==='contact'&&!event.armor)tell(event.move==='special'?'천화인 적중!':(event.move==='sealShot'?'꽃인':'물인')+' 적중 · 다음 부적을 준비하세요.')
         else if(isDashMove(event.move)){
           tell((weaponLabel(p.hero,event.move)??dashMoves[event.move])+' 적중! 한 번 치고 나면 빈틈이 생겨요.')
         }else if(event.move==='clinch')tell(p.combo+'타 연계 메치기 성공!')
@@ -70,7 +75,7 @@ export class Coach {
         }else if(kick){
           tell(kick.name+' 적중! '+(kick.level==='low'?'하단 · 앉아 막을 수 있어요':'중단 · 서서 막을 수 있어요'))
         }else if(directionInfo(event.move)){
-          tell((weaponLabel(p.hero,event.move)??directionInfo(event.move)!.name)+' 적중! '+(event.move==='reverseThrow'?'위치 교대 · 앞/뒤 반전':event.move==='pushThrow'?'거리를 벌렸어요':event.move==='tripThrow'?'상대 착지 후 접근':event.move==='advanceKick'?'중단 공격 · 서서 막을 수 있어요':event.move==='retreatKick'?'거리 유지 후 가드':event.move==='retreatHook'?'회전 타격 · 약 또는 강 연결':'약으로 연계하거나 가드하세요'))
+          tell((normalName(p.hero,event.move)??weaponLabel(p.hero,event.move)??directionInfo(event.move)!.name)+' 적중! '+(event.move==='reverseThrow'?'위치 교대 · 앞/뒤 반전':event.move==='pushThrow'?'거리를 벌렸어요':event.move==='tripThrow'?'상대 착지 후 접근':event.move==='advanceKick'?'중단 공격 · 서서 막을 수 있어요':event.move==='retreatKick'?'거리 유지 후 가드':event.move==='retreatHook'?'약 또는 강으로 연결':'약으로 연계하거나 가드하세요'))
         }else if(event.move==='flurry'&&p.hitIndex===2)tell('연타권 3타 적중 · 강으로 쇄연장')
         else if(event.move==='grab')tell('잡기 성공! 일어날 때는 잠시 무적입니다.')
         else if(event.move==='eject')tell(m.boundary.fracture?wall+'! 다시 거리를 좁히세요.':'벽까지 날려 보내면 새 전장이 열립니다.')
@@ -100,7 +105,7 @@ export class Coach {
         else if(event.move==='jab')tell('약으로 잇거나 강으로 고유기를 쓰세요.',34)
       }
       if(!hero&&event.kind==='guard'){
-        if(event.seal==='contact')tell(event.move==='sealLow'?'하단이 막혔어요. 앞+강으로 내려차세요.':'막혔어요. 서서 막을 때는 뒤+기술로 발목을 노리세요.')
+        if(event.seal==='contact')tell(event.move==='sealLow'?'하단이 막혔어요. 앞+강을 쓰세요.':'막혔어요. 서서 막을 때는 뒤+기술로 발목을 노리세요.')
         else if(event.move==='special'&&(p.hero==='ink'||p.hero==='swift'||p.hero==='titan'||p.hero==='reed'||p.hero==='kite'||p.hero==='crane'||p.hero==='staff'||p.hero==='blade'))tell((p.hero==='swift'||p.hero==='crane'||p.hero==='staff'||p.hero==='blade')?'첫 타가 막혀서 연타가 끊겼어요.':
           (p.hero==='titan'||p.hero==='kite')?'서서 막았어요. 앉은 가드를 노리세요.':'막혔어요. 약 → 약 적중 후 필살!')
         else if(staff)tell('서서 막았어요 · ↓+약으로 발목을 노리세요')
@@ -135,10 +140,12 @@ export class Coach {
     if(e.height>15&&e.mode!=='hurt')return '서서 막거나 ↓ + 강으로 받아치세요.'
     if(p.mode==='guard'&&p.low)return '하단 방어 중 · 공중 타격은 서서 방어'
     if(p.mode==='attack'&&p.move==='special'&&!p.hitIndex&&p.frame<moveData(p).startup)return '필살기 · '+heroes[p.hero].ultimate
-    if(p.mode==='crouch')return '↓ + 약은 쓸기, ↓ + 강은 '+(weaponLabel(p.hero,'uppercut')??'어퍼컷')
+    if(p.mode==='crouch'&&p.hero==='seal')return '↓약은 하단 부적, ↓강은 띄우기'
+    if(p.mode==='crouch')return '↓ + 약은 쓸기, ↓ + 강은 '+(normalName(p.hero,'uppercut')??weaponLabel(p.hero,'uppercut')??'어퍼컷')
     if(tick<this.until)return this.feedback
     if(p.height>0&&p.mode==='jump')return airHint
-    if(p.hero==='seal'&&p.free&&distance>145&&!m.options.drill)return p.sealWait?'부적 준비 중 · '+Math.ceil(p.sealWait/6)/10+'초':'앞+기술 꽃인 · 뒤+기술 물인(하단)'
+    if(p.hero==='seal'&&p.free&&distance<=242&&!m.options.drill)return distance<=186?'약 → 강으로 밀기 · 앉은 상대에게는 강':'강으로 낙화인 · 서서 막으면 뒤+기술'
+    if(p.hero==='seal'&&p.free&&distance>242&&!m.options.drill)return p.sealWait?'부적 준비 중 · '+Math.ceil(p.sealWait/6)/10+'초':'앞+기술 꽃인 · 뒤+기술 물인(하단)'
     if(m.options.drill==='seal'&&!m.options.training?.stationary)return '꽃인은 점프나 대시로 피하세요. 가까우면 약으로 발사를 끊으세요.'
     if(m.options.drill==='power')return p.meter<100?'멈춰서 기 충전 버튼을 길게 누르세요.':'필살을 탭하거나 ↓강 → ↑기술 → 필살'
     if(m.options.drill==='wall'&&!m.boundary.fracture)return '벽에 몰아 필살 또는 ↓강 → ↑기술 → 기술'
@@ -152,16 +159,16 @@ export class Coach {
     }
     if(m.options.training?.stationary&&p.hero==='lock')return '약 2~3타 적중 → 잡기 · ↓강 적중 → 잡기'
     if(m.options.training?.stationary&&tick<155)return '앞이나 뒤를 두 번 탭하고 대시 중 약 또는 강!'
-    if(m.options.training?.stationary)return distance>MOVES.heavy.reach?'정지 상대에게 가까이 이동하세요.':'정지 상대 · 앞/뒤 + 공격·잡기도 연습하세요.'
+    if(m.options.training?.stationary)return distance>moveData(p,'heavy').reach+moveData(p,'heavy').step?'정지 상대에게 가까이 이동하세요.':'정지 상대 · 앞/뒤 + 공격·잡기도 연습하세요.'
     if(e.meter>=100)return e.hero==='lock'?'상대 들소받기 주의! 점프 또는 뒤로 피하세요.':'상대 필살기가 옵니다. 가드하세요!'
-    if(m.options.drill==='lowGuard')return '앉아 가드 · 앞+강('+(weaponLabel(p.hero,'advanceKick')??'쇄풍각')+') 중단으로 공략하세요.'
+    if(m.options.drill==='lowGuard')return '앉아 가드 · 앞+강('+(normalName(p.hero,'advanceKick')??weaponLabel(p.hero,'advanceKick')??'쇄풍각')+') 중단으로 공략하세요.'
     if(m.options.drill==='guard')return '가까이에서 잡기로 가드를 뚫으세요.'
     if(m.options.drill==='idle')return '↓강 → ↑기술 → 약 → 강으로 지면 강타'
     if(m.options.drill==='jump')return '점프하면 ↓ + 강으로 띄우세요.'
     if(m.options.drill==='grab')return '잡히는 순간 잡기를 누르세요.'
     if(!this.defended&&tick<260)return '첫 발차기를 가드로 막아 보세요.'
-    if(distance>MOVES.heavy.reach)return '상대 방향을 두 번 눌러 거리를 좁히세요.'
-    if(!this.linked&&tick<520)return distance>MOVES.jab.reach?'약공격은 더 가까이에서 쓰세요.':'가까이에서 약 → 약 → 약'
+    if(distance>moveData(p,'heavy').reach+moveData(p,'heavy').step)return '상대 방향을 두 번 눌러 거리를 좁히세요.'
+    if(!this.linked&&tick<520)return distance>moveData(p,'jab').reach+moveData(p,'jab').step?'약공격은 더 가까이에서 쓰세요.':'가까이에서 약 → 약 → 약'
     if(p.meter>=100&&!this.launched)return '노란 게이지가 찼어요. 필살기를 누르세요.'
     return p.pressure>=55?'빨간 게이지가 차면 가드가 깨집니다.':'맞기 직전에 가드로 튕겨 내세요.'
   }

@@ -1,10 +1,11 @@
+import {normalName} from './normals'
 import {contracts,ranks,rankCoins,nextRematch,type Rematch} from './rematches'
 import {tiers,trials,stars,starGoals,trialOpen,trialBonus,tierCount,starCoins,type TrialRun} from './trials'
 import {scenes,available,labels,type Film} from './cinematics'
 import {gauntletRules,type GauntletRun} from './gauntlet'
 import {conditions,objectives,letters,powers} from './chronicle'
 import {acts,actStart,actIndex,isBoss,storyLength} from './story'
-import {armed,weaponLabel} from './weapons'
+import {weaponLabel} from './weapons'
 import {dashMoves,directionalMoves,swiftKick} from './direction'
 import {heroes,heroIds,arts,type Hero,type ArtId} from './roster'
 import {missions} from './missions'
@@ -213,20 +214,20 @@ export function guide(paused:boolean,controls:Controls,pattern:string,fromPracti
 }
 
 export function directionGuide(hero:Hero='ink'){
-  const weapon=armed(hero),swift=hero==='swift',staff=hero==='staff'
-  const cell=(id:keyof typeof directionalMoves,detail:string)=>'<b>'+(swiftKick(hero,id)?.name??weaponLabel(hero,id)??directionalMoves[id].name)+'</b><small>'+detail+'</small>'
+  const swift=hero==='swift',staff=hero==='staff'
+  const cell=(id:keyof typeof directionalMoves,detail:string)=>'<b>'+(swiftKick(hero,id)?.name??normalName(hero,id)??weaponLabel(hero,id)??directionalMoves[id].name)+'</b><small>'+detail+'</small>'
   return title('MOVE LIST','방향 기술표')+`
     ${btn('guide-basic','기본 조작','guide-tab')}
     <p class="direction-lead">앞은 상대 쪽 · 같은 방향 두 번 → 약 또는 강 한 번 · 앞대시 ${weaponLabel(hero,'dashDrive')??dashMoves.dashDrive} / 백대시 ${weaponLabel(hero,'dashCheck')??dashMoves.dashCheck}</p>
     <div class="direction-table" role="table" aria-label="방향 기술표">
       <div role="row" class="head"><span>방향</span><span>약</span><span>강</span><span>잡기</span></div>
-      <div role="row"><b>중립</b><span>기본 연타</span><span>강 공격</span><span>고유 잡기</span></div>
-      <div role="row"><b>앞</b><span>${cell('advancePalm','파고들기')}</span><span>${cell('advanceKick',staff?'전진 중단 찍기':swift?'늦은 중단 찍기':weapon?'중단 공격':'중단 내려차기')}</span><span>${cell('pushThrow','거리 벌리기')}</span></div>
-      <div role="row"><b>뒤</b><span>${cell('retreatHook',weapon?'후퇴 후 반격':'회전 백핸드')}</span><span>${cell('retreatKick',staff?'빠른 상단 견제':swift?'후퇴 후 하단':weapon?'거리 벌리기':'긴 반격 차기')}</span><span>${cell('reverseThrow','위치 교대')}</span></div>
-      <div role="row"><b>↓</b><span>쓸기</span><span>${weaponLabel(hero,'uppercut')??'어퍼컷'}</span><span>${cell('tripThrow','긴 다운')}</span></div>
-      <div role="row"><b>↑</b><span>${weaponLabel(hero,'airKick')??'공중 타격'}</span><span>급강하</span><span>바위만 공중잡기<small>그 외 사용 불가</small></span></div>
+      <div role="row"><b>중립</b><span>${normalName(hero,'jab')} 연타</span><span>${normalName(hero,'heavy')}</span><span>고유 잡기</span></div>
+      <div role="row"><b>앞</b><span>${cell('advancePalm',hero==='seal'?'전진 부적':'파고들기')}</span><span>${cell('advanceKick',staff?'전진 중단 찍기':swift?'늦은 중단 찍기':'서서 방어')}</span><span>${cell('pushThrow','거리 벌리기')}</span></div>
+      <div role="row"><b>뒤</b><span>${cell('retreatHook','후퇴 후 반격')}</span><span>${cell('retreatKick',staff?'빠른 상단 견제':swift?'후퇴 후 하단':'서서·앉아 방어')}</span><span>${cell('reverseThrow','위치 교대')}</span></div>
+      <div role="row"><b>↓</b><span>${normalName(hero,'sweep')??'쓸기'}</span><span>${normalName(hero,'uppercut')??weaponLabel(hero,'uppercut')??'어퍼컷'}</span><span>${cell('tripThrow','긴 다운')}</span></div>
+      <div role="row"><b>↑</b><span>${normalName(hero,'airKick')??weaponLabel(hero,'airKick')??'공중 타격'}</span><span>${normalName(hero,'dive')??'급강하'}</span><span>바위만 공중잡기<small>그 외 사용 불가</small></span></div>
     </div>
-    <p class="direction-foot">${hero==='seal'?'앞+기술 꽃인 · 뒤+기술 물인(하단) · 공통 1.4초 · 점프나 대시로 피한 뒤 반격하세요.':staff?'벼락봉은 서서 막거나 봉을 들 때 끊으세요. 턱찌르기는 앉아서 피한 뒤 반격하세요.':swift?'제비돌기는 서서 막고, 달쓸기는 앉아 막거나 점프로 피하세요. 두 기술 모두 빗나가면 빈틈이 큽니다.':'바위 전용 · 약 2~3타 또는 약 → 강 적중 시 잡기 · ↓강으로 띄운 뒤 잡기 · 잡히면 바로 잡기로 풀기'}</p>`
+    <p class="direction-foot">${hero==='seal'?'기 0 · 약은 앉아 피하고 강은 서서 가드 · 앞+기술 꽃인 / 뒤+기술 물인(하단) · 공통 1.4초':staff?'벼락봉은 서서 막거나 봉을 들 때 끊으세요. 턱찌르기는 앉아서 피한 뒤 반격하세요.':swift?'제비돌기는 서서 막고, 달쓸기는 앉아 막거나 점프로 피하세요. 두 기술 모두 빗나가면 빈틈이 큽니다.':'바위 전용 · 약 2~3타 또는 약 → 강 적중 시 잡기 · ↓강으로 띄운 뒤 잡기 · 잡히면 바로 잡기로 풀기'}</p>`
 }
 
 export function practiceSetup(p:Profile,pattern:string,stage:string,fromPause=false) {

@@ -8,7 +8,7 @@ function choose(run:Rematch,frame:number,cadence:number):Action[]{
   const {player:p,enemy:e}=run.match,rule=run.spec.rule
   const gap=Math.abs(p.x-e.x),forward=p.face===1?'right':'left',back=forward==='right'?'left':'right'
   if(p.mode==='caught')return p.frame===5?['grab']:[]
-  if(p.mode==='attack'&&p.clean&&p.connected&&['jab','cross','advancePalm','retreatHook'].includes(p.move)&&p.frame>=MOVES[p.move].startup+4)
+  if(p.mode==='attack'&&p.clean&&p.connected&&['jab','cross','advancePalm','retreatHook'].includes(p.move)&&p.frame>=p.impactFrame+4)
     return [p.meter===100&&run.achieved?'special':'light']
   if(!p.free)return []
   if(!run.achieved&&rule==='air'&&e.height>0&&gap<145)return ['down','heavy']
@@ -27,9 +27,12 @@ function choose(run:Rematch,frame:number,cadence:number):Action[]{
   return frame%cadence===0?[p.meter===100?'special':'light']:[]
 }
 
-// Reed’s longer beam and Lock’s hold recover later; this is a fair
-// winning input cadence against the aerial contract, without extra gear.
-export function rematchPlay(index:number,hero:Hero,cadence=index===4&&hero==='seal'?9:index===4&&hero==='lock'?8:index===4&&hero==='reed'?10:12){
+// Replay at the pace of each fighter's hit confirmations and recovery.
+const cadenceByContract:Record<number,Partial<Record<Hero,number>>>={
+  3:{swift:8,kite:8},
+  4:{swift:13,blade:13,staff:13,seal:9,lock:8,reed:10}
+}
+export function rematchPlay(index:number,hero:Hero,cadence=cadenceByContract[index]?.[hero]??12){
   const run=new Rematch(index,hero),events:HitEvent[]=[],segments:{buttons:Action[],ticks:number}[]=[]
   let prev=new Set<Action>()
   for(let frame=0;frame<7000&&run.match.winner===null;frame++){

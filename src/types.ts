@@ -23,6 +23,7 @@ export interface Fighter {
   move: Move
   velocity: number // signed x speed
   combo: number
+  seal?:import('./seals').Seal
   hero: Hero
   thrower: Hero
   invuln: number

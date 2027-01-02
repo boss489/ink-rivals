@@ -6,7 +6,7 @@ import type {Action,HitEvent} from '../src/types'
 // recordings are also replayed by the browser using actual button coordinates.
 type Press=[number,number,...Action[]]
 const inputs:Press[][]=[
-  [[35,4,'heavy'],[94,4,'heavy']],
+  [[26,4,'heavy'],[85,4,'heavy']],
   [[42,3,'heavy'],[106,9,'right'],[115,3,'light'],[123,5,'heavy']],
   [[53,19,'down','guard'],[156,19,'guard'],[244,19,'down','guard']],
   [[0,43,'right'],[43,3,'left','grab'],[102,20,'left'],[119,3,'grab']],
@@ -17,7 +17,7 @@ const inputs:Press[][]=[
   [[0,60,'right'],[60,4,'down','heavy'],[73,6,'up','tech'],[86,4,'tech']],
   [[66,1,'right'],[74,2,'right'],[95,3,'light']]
 ]
-export const slowRange:Press[]=[[45,3,'left'],[49,1,'left'],[90,2,'left'],[93,1,'left'],[124,3,'heavy'],[183,3,'heavy']]
+export const slowRange:Press[]=[[45,3,'left'],[49,1,'left'],[90,2,'left'],[93,1,'left'],[115,3,'heavy'],[174,3,'heavy']]
 
 function duel(t:number,r:TrialRun):Action[]{
   const {player:p,enemy:e}=r.match

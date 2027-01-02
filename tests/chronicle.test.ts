@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
-import {Match,MOVES} from '../src/combat'
+import {Match,MOVES,moveData} from '../src/combat'
 import {strikePoint,drawFighter} from '../src/fighter'
 import {rivals,roundCount,actIndex,acts,actStart,isBoss} from '../src/story'
 import {heroIds, type Hero} from '../src/roster'
@@ -173,13 +173,13 @@ test('new styles use real contact bands and armed tips follow their hitboxes on 
    const m=new Match({rival:0,gear:'none',hero,practice:true,drill:'idle'})
    const a=m.player,d=m.enemy
    a.face=face;d.face=face===1?-1:1
-   a.enter('attack');a.move='heavy';a.frame=MOVES.heavy.startup
+   a.enter('attack');a.move='heavy';a.frame=moveData(a).startup
    d.x=a.x+face*a.reach
    const point=strikePoint(a,d,0,0)!
    assert.ok(Math.abs(d.x-point.x)<31&&point.y<-65,hero+' '+face)
    for(const delta of [-1,1]){
      const duel=new Match({rival:0,gear:'none',hero,practice:true,training:{stationary:true,infiniteHealth:false}})
-     duel.enemy.x=duel.player.x+a.reach+MOVES.heavy.step+delta
+     duel.enemy.x=duel.player.x+a.reach+moveData(a).step+delta
      duel.step(tap('heavy'))
      assert.equal(run(duel,30).some(e=>e.kind==='hit'),delta<0)
    }

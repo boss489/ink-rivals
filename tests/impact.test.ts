@@ -43,7 +43,7 @@ test('camera overscan covers all edges without pulling the head into the HUD',()
   }
 })
 
-test('anchoring uses the actual limb and preserves the actor for all five builds',()=>{
+test('anchoring uses the actual limb and preserves the actor for all ten fighters',()=>{
   for(const hero of heroIds){
     const m=new Match({gear:'none',hero,rival:0,practice:true,drill:'idle'})
     for(const move of ['jab','heavy','uppercut','sweep','special','grab'] as const){
@@ -54,7 +54,7 @@ test('anchoring uses the actual limb and preserves the actor for all five builds
       const before=JSON.stringify(a)
       const tip=strikePoint(a,d,0,0)
       assert.equal(JSON.stringify(a),before)
-      if(move==='grab'||move==='special'&&(hero==='reed'||hero==='seal')){
+      if(move==='grab'||hero==='seal'||move==='special'&&hero==='reed'){
         assert.equal(tip,undefined)
         continue
       }

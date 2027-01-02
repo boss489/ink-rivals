@@ -1,4 +1,5 @@
 import type {Fighter,HitEvent,Move} from './types'
+import {paper} from './seals'
 import type {Hero} from './roster'
 import type {BossSign} from './boss-cues'
 
@@ -87,7 +88,14 @@ function warmImpactBank(c:AudioContext){
   schedule()
 }
 export type ImpactMeta={finale?:boolean;damage?:number;phase?:number;combo?:number;air?:boolean;armor?:boolean}
-const foot=(m:Move|undefined,hero:Hero|undefined)=>m==='dashCheck'||hero==='crane'&&(m==='jab'||m==='cross'||m==='heavy'||m==='signature'||m==='special')||m==='kick'||m==='airKick'||m==='wheel'||m==='sweep'||m==='slide'||m==='heel'||m==='advanceKick'||m==='retreatKick'||m==='airTrio'||m==='airVault'||m==='dive'||m==='signature'&&(hero==='swift'||hero==='reed'||hero==='kite')
+function foot(m:Move|undefined,hero:Hero|undefined){
+  if(!m||hero==='seal'&&paper(m))return false
+  if((hero==='titan'||hero==='lock')&&['kick','airKick','dive','advanceKick','retreatKick','sweep'].includes(m))return false
+  if(hero==='crane'&&['advancePalm','retreatHook','lowHook','uppercut'].includes(m))return true
+  if(hero==='kite'&&['advancePalm','retreatHook','uppercut'].includes(m))return true
+  if(m==='heavy'&&(hero==='swift'||hero==='reed'||hero==='kite'||hero==='ink'))return true
+  return m==='dashCheck'||hero==='crane'&&(m==='jab'||m==='cross'||m==='heavy'||m==='signature'||m==='special')||m==='kick'||m==='airKick'||m==='wheel'||m==='sweep'||m==='slide'||m==='heel'||m==='advanceKick'||m==='retreatKick'||m==='airTrio'||m==='airVault'||m==='dive'||m==='signature'&&(hero==='swift'||hero==='reed'||hero==='kite')
+}
 const bodySlam=(m:Move|undefined)=>m==='skyFall'||m==='airMeteor'||m==='meteor'||m==='quake'||m==='flurryEnd'||m==='eject'||m==='nova'
 const throwing=(m:Move|undefined)=>m==='clinch'||m==='airGrab'||m==='grab'||m==='pushThrow'||m==='reverseThrow'||m==='tripThrow'
 
@@ -127,7 +135,7 @@ export function effectFor(kind:Cue,m?:Move,hero?:Hero,meta:ImpactMeta={}){
   if(m==='special'&&hero==='lock')return kind==='hit'?{index:7,rate:.78,level:1.34}:undefined
   if(throwing(m))return kind==='hit'?{index:7,rate:m==='clinch'?.94:m==='airGrab'?.88:m==='tripThrow'?1.15:1,level:1.12}:undefined
   if(hero!=='staff'&&hero!=='blade'){
-    if(kind==='hit'&&!meta.armor&&foot(m,hero))return {index:6,rate:hero==='crane'?m==='special'&&(meta.phase===1||meta.finale)?.88:1.12:1,level:hero==='crane'&&m==='special'&&(meta.phase===1||meta.finale)?1.04:.79}
+    if(kind==='hit'&&!meta.armor&&foot(m,hero))return {index:6,rate:hero==='crane'?m==='special'&&(meta.phase===1||meta.finale)?.88:1.12:hero==='swift'?1.24:hero==='reed'?.92:hero==='kite'?1.17:1,level:hero==='crane'&&m==='special'&&(meta.phase===1||meta.finale)?1.04:.79}
     return
   }
   const metal=hero==='blade',base=metal?3:0
@@ -348,6 +356,26 @@ function strike(v:Voice,big:boolean,m:Move|undefined,hero:Hero|undefined,counter
 }
 
 function cue(v:Voice,kind:Cue,big:boolean,m:Move|undefined,hero:Hero|undefined,counter:boolean,meta:ImpactMeta){
+  const sheet=hero==='seal'&&m&&paper(m)
+  if(sheet){
+    const strong=m==='heavy'||m==='advanceKick'||m==='dive'
+    if(kind==='cast'){
+      v.sprite(3,strong?1.03:1.38,strong?.32:.21)
+      v.grit(0,strong?130:80,1700,5200,.19,3)
+      return
+    }
+    if(kind==='hit'&&!meta.armor){
+      v.contact(strong?'heavy':'air',strong?1.05:.87,.14,strong?'thud':'punch')
+      v.grit(3,strong?154:88,5400,810,.36,4)
+      v.tone(6,89,strong?960:1820,470,.13,3,'triangle')
+      return
+    }
+  }
+  if(kind==='hit'&&!meta.armor&&hero==='lock'&&(m==='heavy'||m==='advancePalm'||m==='jab')){
+    v.contact('cross',m==='heavy'?1.35:1,-.13,'thud')
+    v.grit(2,107,2640,335,.59,2)
+    return
+  }
   if(hero==='seal'&&(m==='sealShot'||m==='sealLow'||m==='special')){
     // Existing Sound air cuts, pitched by flight speed. Only real contacts
     // enter the rotating combat bank below.

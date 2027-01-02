@@ -1,11 +1,12 @@
-import {casting,sealCooldown,sealFlight,sealRange,palmOffset,bodyRadius,type Seal} from './seals'
+import {normals,normalName} from './normals'
+import {casting,paper,sealCooldown,sealFlight,sealRange,palmOffset,bodyRadius,type Seal} from './seals'
 import {baseSupers,hasSuper,longThrow,slamTick,superBeat,superHeight,superRoute,supers} from './supers'
 import {staffHeavy,weaponLabel,usesWeapon,weaponReach,weaponFrame,weaponRecovery,armed} from './weapons'
 import {powers,type Impression} from './chronicle'
 import {rivals as OPPONENTS,isBoss,type Intent} from './story'
 import {isDashMove,dashMoves,type DashMove,swiftKick,swiftKicks,heelHeight,directionInfo,isThrow,directionThrow,horizontal,type DirectionMove} from './direction'
 import {Boundary, LEFT, RIGHT, MIN_DISTANCE} from './boundary'
-import { arts, heroes, normalStyle, routeInfo, airRoute, type ArtId, type Hero } from './roster'
+import { arts, heroes, heroIds, normalStyle, routeInfo, airRoute, type ArtId, type Hero } from './roster'
 import type { Fighter, HitEvent, Input, MatchOptions, Mode, Move } from './types'
 
 // All timings count simulation frames at 60 Hz, excluding impact freezes.
@@ -133,9 +134,19 @@ const SIGNATURES:Record<Hero,{damage:number,reach:number,level:Level,bottom:numb
   reed:  {damage:12,reach:160,level:'mid',bottom:60,top:98},
   kite:  {damage:10,reach:108,level:'mid',bottom:70,top:129}
 }
+// Campaign and boss tells are scripted against the original CPU frame data.
+type MoveData=Record<keyof typeof MOVES.jab,number>
+const playerMoves=new Map<Hero,Partial<Record<Move,MoveData>>>()
+for(const hero of heroIds){
+  const row:Partial<Record<Move,MoveData>>={}
+  for(const move of Object.keys(normals[hero]) as Move[]){
+    row[move]={...MOVES[move],...normals[hero][move]}
+  }
+  playerMoves.set(hero,row)
+}
 export function moveData(f:Fighter,move:Move=f.move){
   if(move==='special')return f.move===move?superBeat(f)!:superRoute(f)[0]
-  return swiftKick(f.hero,move)??staffHeavy(f.hero,move)??MOVES[move]
+  return swiftKick(f.hero,move)??staffHeavy(f.hero,move)??(!f.id?playerMoves.get(f.hero)?.[move]:undefined)??MOVES[move]
 }
 function priorityDamage(f:Fighter){
   return (f.move==='special'?baseSupers[f.hero][f.hitIndex]:undefined)?.damage??moveData(f).damage
@@ -159,7 +170,18 @@ function strikeZone(f:Fighter){
     const center=kick.level==='low'?22:heelHeight(f.frame)
     return {level:kick.level,bottom:center-15,top:center+15}
   }
-  return staffHeavy(f.hero,f.move)??(f.move==='signature'?SIGNATURES[f.hero]:STRIKES[f.move])
+  const base=staffHeavy(f.hero,f.move)??(f.move==='signature'?SIGNATURES[f.hero]:STRIKES[f.move])
+  if(casting(f)&&paper(f.move)&&f.seal){
+    const y=f.seal.height-f.height
+    const radius=f.move==='uppercut'?23:10
+    return {level:base.level,bottom:y-radius,top:y+radius}
+  }
+  const motion=normals[f.hero][f.move]
+  if(!motion||f.id||armed(f.hero)||casting(f)||f.hero==='ink')return base
+  const t=clamp((f.frame-motion.startup)/(motion.active-1),0,1)
+  const y=motion.from+(motion.to-motion.from)*t
+  const radius=base.level==='high'?11:f.move==='uppercut'?24:16
+  return {level:base.level,bottom:y-radius,top:y+radius}
 }
 export function weaponStrike(f:Fighter){
   if(!usesWeapon(f))return
@@ -245,7 +267,7 @@ class Actor implements Fighter {
 
   get linkable() {
     return this.mode === 'attack' && this.connected && (this.move === 'jab' || this.move === 'cross')
-      && this.frame >= MOVES[this.move].startup + 2
+      && this.frame >= moveData(this).startup + 2
   }
 
   get reach():number{
@@ -253,6 +275,8 @@ class Actor implements Fighter {
     if(this.move==='airGrab'||this.move==='clinch')return MOVES[this.move].reach
     if(isThrow(this.move))return MOVES[this.move].reach+(this.hero==='lock'?24:this.hero==='titan'?(this.move==='grab'?18:13):0)
     if(this.move==='special')return superBeat(this)!.reach
+    const motion=normals[this.hero][this.move]
+    if(motion&&!this.id)return motion.reach
     if(this.move==='signature')return SIGNATURES[this.hero].reach
     return swiftKick(this.hero,this.move)?.reach??normalStyle(this.hero,this.move)?.reach??weaponReach(this.hero,this.move,MOVES[this.move].reach+(this.id?0:heroes[this.hero].reach))
   }
@@ -451,6 +475,7 @@ export class Match {
       ...(beat?{angle:beat.angle}:{}),
       ...(beat&&kind==='hit'&&!armor&&hasSuper(source.hero)?{superHero:source.hero,superHits:superRoute(source).length}:{}),
       ...(weapon?{weapon,angle:weaponStrike(source)?.axis}:{}),
+      ...(contact&&casting(source)&&paper(move)?{angle:Math.atan2(sealFlight[source.move].dy,sealFlight[source.move].speed)}:{}),
       ...(contact&&swiftKick(source.hero,move)?.level==='low'?{angle:.06}:{}), ...(phase===undefined?{}:{phase}), ...(armor?{armor:true}:{}) })
   }
 
@@ -600,7 +625,7 @@ export class Match {
     if (pressed.has('tech')) {
       command = low ? 'slot1' : 'slot0'
       // A repeated chord during recovery must never spend slot A.
-      if(p.hero==='seal'&&dir!=='neutral'&&(directional||casting(p)&&!low&&!this.jumpBuffer)){
+      if(p.hero==='seal'&&dir!=='neutral'&&(directional||casting(p)&&!paper(p.move)&&!low&&!this.jumpBuffer)){
         command=dir==='forward'?'sealShot':'sealLow'
       }
     }
@@ -625,7 +650,13 @@ export class Match {
     // a short grounded follow-up or a full-meter ground finisher.
     if (!f.id && move!=='clinch' && f.mode === 'attack' && f.clean && !f.height && !this.enemy.height &&
         this.enemy.mode === 'hurt' && (m.startup <= 16 || move==='special')) {
-      this.enemy.duration = Math.max(this.enemy.duration, this.enemy.frame + m.startup + 1)
+      // A confirmed paper still has to travel. Budget only the flight to
+      // the current gap, never a block, an opener or an out-of-range shot.
+      const sheet=f.hero==='seal'&&paper(move)
+      const gap=Math.abs(this.enemy.x-f.x)
+      const drift=Math.max(0,this.enemy.velocity*f.face)*.82/(1-.82)
+      const travel=sheet&&gap<=m.reach?Math.min(sheet.steps,Math.max(0,Math.ceil((gap+drift-palmOffset-bodyRadius)/sheet.speed))):0
+      this.enemy.duration = Math.max(this.enemy.duration, this.enemy.frame + m.startup + travel + 1)
     }
     if (!f.id && (f.free || f.mode === 'jump'||isDashMove(move))) {
       this.repetitions = move === this.opener && this.tick - this.lastAttackTick <= (move === 'sweep' ? 95 : 75) ? this.repetitions + 1 : 1
@@ -668,7 +699,7 @@ export class Match {
     } else if(move==='clinch')this.tip('연계 메치기',18)
     else if(isDashMove(move))this.tip(weaponLabel(f.hero,move)??dashMoves[move],24)
     else if (isThrow(move)) this.tip(f.id ? '잡기!  점프 또는 잡기' : directionInfo(move)?.name??'잡기 시도', 17)
-    else if(directionInfo(move))this.tip(swiftKick(f.hero,move)?.name??weaponLabel(f.hero,move)??directionInfo(move)!.name,Math.max(22,m.startup+2))
+    else if(directionInfo(move))this.tip(swiftKick(f.hero,move)?.name??normalName(f.hero,move)??weaponLabel(f.hero,move)??directionInfo(move)!.name,Math.max(22,m.startup+2))
     if (move === 'airKick' || move === 'dive' || move === 'soar' || routeInfo(move)?.air) f.airStrike = move
     if (move === 'smash' || move === 'special' || move === 'nova') {
       f.meter = 0
@@ -970,7 +1001,7 @@ export class Match {
           this.reaction=68
           const read=this.random()
           if(read<.26&&distance>150){this.jump(e,e.face);return}
-          if(read<(id===0?.48:.74)){e.defend(false,p.seal.move==='sealLow');return}
+          if(read<(id===0?.48:.74)){e.defend(false,strikeZone(p).level==='low');return}
         }
       }
     }
@@ -1180,7 +1211,7 @@ export class Match {
       // the floor. Hitstop skips integration for both actors together.
       const other = f.id ? this.player : this.enemy
       const pursuing = other.mode === 'hurt' && other.height > 0
-      if (f.mode === 'attack' && f.move === 'dive' && f.frame >= MOVES.dive.startup + (pursuing ? 1 : -2)) {
+      if (f.mode === 'attack' && f.move === 'dive' && f.frame >= moveData(f).startup + (pursuing ? 1 : -2)) {
         f.vy = Math.min(f.vy, -4.8)
         f.velocity = f.face * 5.25
       }
@@ -1207,7 +1238,11 @@ export class Match {
         this.emit('land', f, f.move)
         if (!f.id) {
           this.buffered = null
-          if (this.landingLink && f.mode === 'land' && other.mode === 'hurt') this.attack(f,'jab')
+          if (this.landingLink && f.mode === 'land' && other.mode === 'hurt') {
+            // The return jab must meet a grounded opponent even for Swift.
+            other.vy=Math.min(other.vy,-other.height/moveData(f,'jab').startup)
+            this.attack(f,'jab')
+          }
           this.landingLink = false
         }
       }
@@ -1453,13 +1488,14 @@ export class Match {
     }
     if(f.frame===moveData(f).startup){
       const x=f.x+palmOffset*f.face
-      const height=superBeat(f)?.height??flight.height
+      const height=superBeat(f)?.height??(f.height+flight.height)
       f.seal={move:f.move,x,previous:x,dir:f.face,age:0,height}
       this.events.push({kind:'cast',seal:'launch',target:f.id,x,y:-height,
         dir:f.face,damage:0,move:f.move})
     }else if(f.seal){
       f.seal.previous=f.seal.x
       f.seal.x=clamp(f.seal.x+flight.speed*f.seal.dir,LEFT,RIGHT)
+      f.seal.height+=flight.dy
       f.seal.age++
     }
   }
@@ -1468,13 +1504,13 @@ export class Match {
     const s=a.seal,t=d.seal
     if(!s)return
     const band=strikeZone(a),other=strikeZone(d)
-    if(t&&band.bottom<=other.top&&band.top>=other.bottom&&
+    if(t&&band.bottom+a.height<=other.top+d.height&&band.top+a.height>=other.bottom+d.height&&
        (s.x-t.x)*s.dir>=-20){
       this.disperse(a,'clash')
       this.disperse(d,'clash')
     }else if(!t&&s.move!=='special'&&d.active&&
         (d.move==='palm'||d.move==='dashDrive'||d.move==='dashCheck')&&
-        band.bottom<=other.top&&band.top>=other.bottom&&
+        band.bottom+a.height<=other.top+d.height&&band.top+a.height>=other.bottom+d.height&&
         (d.x-s.x)*s.dir<=d.reach&&(d.x-s.previous)*s.dir>=0){
       this.disperse(a,'clash')
     }
@@ -1485,7 +1521,7 @@ export class Match {
     // Several fractional steps can land a few ULPs past an exact boundary.
     const shot=a.seal
     if(casting(a)){
-      if(!shot||(d.x-shot.x)*shot.dir>bodyRadius||(d.x-shot.previous)*shot.dir< -bodyRadius)return
+      if(!shot||(d.x-shot.x)*shot.dir>bodyRadius+1e-7||(d.x-shot.previous)*shot.dir< -bodyRadius-1e-7)return
     }else if(Math.abs(a.x-d.x)>a.reach+1e-7)return
     if (!a.active || d.invuln ||
         d.mode === 'down' || d.mode === 'throw' || d.mode === 'caught' || d.slamming) return
@@ -1508,7 +1544,7 @@ export class Match {
     if (isThrow(move)) return this.takeHold(a,d)
     if(move==='special'&&!a.hitIndex)a.airConfirm=d.height>0
     const beat=superBeat(a)
-    if(beat||path||swiftKick(a.hero,move))a.contact={distance:Math.abs(d.x-a.x),height:impact-a.height,late:a.frame-m.startup}
+    if(beat||path||swiftKick(a.hero,move)||normals[a.hero][move])a.contact={distance:Math.abs(d.x-a.x),height:impact-a.height,late:a.frame-m.startup}
     a.connected = true
     a.impactFrame = a.frame
     if (d.mode === 'attack' && d.move === 'counter' && !d.armed &&
@@ -1557,7 +1593,7 @@ export class Match {
       d.move === 'smash' && d.frame >= 12 && d.frame < MOVES.smash.startup ||
       d.id && this.power==='kiln' && d.move==='heavy' && d.frame>=3 && d.frame<MOVES.heavy.startup ||
       d.hero === 'titan' && d.move === 'signature' && d.frame >= 3 && d.frame < MOVES.signature.startup ||
-      normalStyle(d.hero,d.move)?.armor && d.frame>=5 && d.frame<MOVES[d.move].startup-3)
+      normalStyle(d.hero,d.move)?.armor && d.frame>=5 && d.frame<moveData(d).startup-3)
     const power = a.id === 0 ? (this.options.gear === 'wraps' ? 1.1 : 1) : OPPONENTS[this.options.rival].power
     const finisher = a.id === 0 && this.options.skill === 'finisher' && move === 'kick' && a.combo >= 2
     const route=routeInfo(move)
@@ -1723,7 +1759,7 @@ export class Match {
       }
       for(const f of [p,e]){
         const s=f.seal
-        if(s&&(s.age>=sealFlight[s.move].steps||s.x===LEFT||s.x===RIGHT))this.disperse(f,'fade')
+        if(s&&(s.height<0||s.age>=sealFlight[s.move].steps||s.x===LEFT||s.x===RIGHT))this.disperse(f,'fade')
       }
       // A same-tick interruption/KO takes priority. Two accepted casts
       // share a single stop and retain the ordinary clash tie-break tick.

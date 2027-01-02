@@ -238,7 +238,7 @@ test('Maru has a shorter overhead against crouch, and both directions preserve t
   for(const side of ['left','right'] as const){
     const m=match('staff')
     m.step(input('light'))
-    assert.equal(run(m,7).at(-1)?.kind,'hit')
+    assert.equal(run(m,moveData(m.player).startup).at(-1)?.kind,'hit')
     m.step(input(side,'heavy'))
     assert.deepEqual(run(m,45).filter(e=>e.kind==='hit').map(e=>e.move),['signature'])
   }

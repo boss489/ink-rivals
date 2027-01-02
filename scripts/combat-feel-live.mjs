@@ -118,7 +118,7 @@ async function verify(w,h,stick){
   }
   await restart()
   await direction('left');await button('light');await lift()
-  await until(s=>s.coach.includes('백스핀 블로 적중'),'back light')
+  await until(s=>s.coach.includes('빗장손 적중'),'back light')
   await run(720)
   await direction('right');await run(32);await lift();await run(32);await direction('right')
   await run(48);await cancel();await run(480);await released()

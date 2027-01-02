@@ -58,7 +58,7 @@ export const drills:Record<string,()=>Play>={
   evade:()=>t=>t===43||t===49?['right']:[],
   throw:()=>tap(['grab']),
   escape:()=>t=>t===54?['grab']:[],
-  crush:()=>t=>t===0||t===53?heavy:[],
+  crush:()=>(t,r,m)=>t===0||r.count===1&&m.player.free?heavy:[],
   rush:()=>sequence(tech,light),
   rise:()=>sequence(['down','tech'],chase),
   quake:()=>tap(tech),
