@@ -71,7 +71,7 @@ test('palm, both equipped slots and the two unpurchased directions remain indepe
   }
 })
 
-test('flight has a fixed launch point, real travel time, one terminal event and finite range on both sides',()=>{
+test('flight has a fixed launch point, real travel time, one terminal event per seal and finite range on both sides',()=>{
   for(const mirror of [false,true])for(const [input,startup,range,speed,damage] of [
     [shoot,13,414,17,10],[low,21,338,12,11],[tap('special'),19,570,20,27]
   ] as const)for(const gap of [150,range,range+1]){
@@ -87,10 +87,13 @@ test('flight has a fixed launch point, real travel time, one terminal event and 
     const x=p.seal!.x
     m.step(idle)
     assert.equal(p.seal!.x,x+p.face*speed)
-    const results=run(m,90)
-    assert.equal(results.length,1)
+    const all=run(m,210)
+    const results=all.filter(e=>e.seal==='contact'||e.seal==='fade')
+    const shots=damage===27&&gap<=range?4:1
+    assert.equal(results.length,shots)
+    assert.equal(all.filter(e=>e.kind==='cast').length,shots-1)
     assert.equal(results[0].kind,gap>range?'whiff':'hit')
-    assert.equal(results[0].damage,gap>range?0:damage)
+    assert.equal(results.reduce((sum,e)=>sum+e.damage,0),gap>range?0:damage)
     assert.equal(results[0].superHero,damage===27&&gap<=range?'seal':undefined)
     assert.equal(p.seal,undefined)
   }

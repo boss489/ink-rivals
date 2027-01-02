@@ -9,7 +9,7 @@ import {Effects,drawSeal} from './effects'
 import {heroes} from './roster'
 import {drawFighter,strikePoint} from './fighter'
 import {drawArena} from './arena'
-import {isStartingSuper,Match, MOVES, moveData,SUPER_STOP_TICKS} from './combat'
+import {GRAVITY,isStartingSuper,Match, MOVES, moveData,SUPER_STOP_TICKS} from './combat'
 import {currentRound,rivals, skins, type Profile} from './progress'
 import type {Fighter,HitEvent} from './types'
 
@@ -474,14 +474,16 @@ export class Art {
     // Anticipate the apex on take-off. The second clamp is a hard safe
     // area for the tallest silhouette, independent of render cadence.
     const captured=actors.find(f=>f.mode==='caught')
+    const carry=captured?.move==='special'&&captured.id===1
+    const pursuing=!reduced&&player.move==='special'&&player.mode==='attack'&&player.hitIndex>0
     const overhead=captured?Math.min(1,captured.frame/11)*55:0
     // Track the lower feet. Only zoom out for the altitude difference so
     // the upper body stays below the HUD even after a missed follow-up.
     const low=Math.min(player.height,enemy.height)
     const high=player.high||enemy.high
     const clinch=actors.some(f=>f.height&&f.move==='airGrab'&&(f.mode==='attack'||f.mode==='throw'))
-    const headroom=clinch?211:match.impression?201:player.hero==='reed'||player.hero==='kite'?182:168
-    const cameraSky=skyFrame(h,low,altitude,this.vertical,high,overhead,headroom)
+    const headroom=carry?232:clinch?211:match.impression?201:player.hero==='reed'||player.hero==='kite'?182:168
+    const cameraSky=skyFrame(h,low,altitude,this.vertical,high||carry,overhead,headroom)
     if(!match.superStop)this.vertical=cameraSky.vertical
     const limit=cameraSky.limit
     // A prone fighter extends a full head past the standing rear foot.
@@ -502,12 +504,15 @@ export class Art {
     const leftMargin=leftFlying?130:84+27*prone(leftActor)
     const rightMargin=entrance?170:flying?122:76+35*rightFall
     const fit=(right-this.leftPad)/(gap+leftMargin+rightMargin)
-    const desired=Math.min(1.4,h/375,fit,high?h/452:reduced||altitude>0?h/486:Infinity)
+    // Track momentum between contacts. Keep the next apex in frame before
+    // the hard HUD limit kicks in, with the same pad limits on either side.
+    const apex=pursuing?enemy.height+Math.max(0,enemy.vy)**2/(2*GRAVITY):0
+    const desired=Math.min(pursuing?h*.58/(headroom+apex):Infinity,1.4,h/375,fit,high?h/452:reduced||altitude>0?h/486:Infinity)
     if(entrance)this.zoom=desired
     else if(!match.superStop)this.zoom+=(desired-this.zoom)*(desired<this.zoom ? .14 : .075)
     const scale=Math.min(this.zoom*this.fx.focus(reduced),limit,fit)
     const bias=Math.min(1,Math.max(0,(gap-110)/170))*(this.leftPad+rightPad-960)/2
-    if(!match.superStop)this.camera+=((player.x+enemy.x)/2-bias/scale-this.camera)*.10
+    if(!match.superStop)this.camera+=((player.x+enemy.x)/2-bias/scale-this.camera)*(pursuing||carry&&!reduced ? .17 : .10)
     const leftLimit=leftActor.x-leftMargin+(480-this.leftPad)/scale
     const rightLimit=rightActor.x+rightMargin-(right-480)/scale
     const aim=Math.max(rightLimit,Math.min(leftLimit,this.camera))

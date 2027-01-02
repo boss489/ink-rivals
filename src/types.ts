@@ -28,6 +28,9 @@ export interface Fighter {
   invuln: number
   cooldowns: [number, number]
   hitIndex: number
+  airConfirm?:boolean
+  castLead?:number
+  recoilAngle?:number
   armed: boolean
   high: boolean    // committed high-altitude pursuit, up to landing
   slamming: boolean
@@ -36,6 +39,7 @@ export interface Fighter {
 }
 export type HitEvent = {
   seal?:'launch'|'fade'|'clash'|'contact'
+  superHits?:number
   superHero?:import('./supers').SuperHero // clean contact only, including a finishing blow
   weapon?:'staff'|'blade'
   angle?:number

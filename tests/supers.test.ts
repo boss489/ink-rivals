@@ -17,9 +17,9 @@ function run(m:Match,frames:number){
 }
 
 for(const [hero,range,frames,damage,heights,stops] of [
-  ['ink',228,[15],[31],[80],[7]],
-  ['swift',196,[10,15,23],[12,12,12],[68,109,90],[3,4,10]],
-  ['titan',168,[24],[36],[124],[13]]
+  ['ink',228,[15,41,72,117],[7,6,7,11],[80,65,109,84],[0,0,0,5]],
+  ['swift',196,[10,48,112],[12,12,12],[68,109,90],[0,0,5]],
+  ['titan',168,[24,65,126],[10,9,17],[124,68,118],[0,0,6]]
 ] as const){
   test(hero+' · mirrored maximum reach, live strike ticks, fist anchors, hitstop and camera recovery',()=>{
     for(const face of [1,-1] as const){
@@ -35,7 +35,7 @@ for(const [hero,range,frames,damage,heights,stops] of [
       assert.equal(fx.focus(false),1)
       let count=0
       for(let tick=1;tick<=frames.at(-1)!;tick++){
-        const events=m.step(idle)
+        const events=m.step(idle).filter(e=>e.kind!=='land')
         if(tick!==frames[count]){assert.deepEqual(events,[]);continue}
         const [hit]=events
         assert.deepEqual([hit.kind,hit.superHero,hit.phase,hit.dir,hit.damage,-hit.y,m.freeze],
@@ -105,7 +105,7 @@ for(const [hero,range,frames,damage,heights,stops] of [
     }
     m.step(tap('special'))
     const hits:HitEvent[]=[]
-    for(let i=0;i<85;i++){
+    for(let i=0;i<195;i++){
       for(const event of m.step(idle))if(event.kind==='hit'){
         hits.push(event)
         assert.equal(m.player.combo,2+hits.length)
@@ -137,13 +137,15 @@ test('Titan descends through crouch guard one tick late, Swift retests each link
   m.step(tap('special'))
   assert.deepEqual(run(m,m.superStop+24),[])
   const [late]=m.step(idle)
-  assert.deepEqual([late.superHero,late.damage,m.enemy.mode],['titan',36,'down'])
+  assert.deepEqual([late.superHero,late.damage,m.enemy.mode],['titan',10,'hurt'])
   assert.ok(-late.y<=91)
+  assert.equal(run(m,102).filter(e=>e.kind==='hit').length,2)
+  assert.equal(m.enemy.mode,'down')
   const swift=practice('swift')
   swift.step(tap('special'))
   assert.equal(run(swift,swift.superStop+10)[0].superHero,'swift')
   swift.enemy.x+=180
-  assert.deepEqual(run(swift,50).map(e=>e.kind),['whiff'])
+  assert.deepEqual(run(swift,50).filter(e=>e.kind!=='land').map(e=>e.kind),['whiff'])
   assert.equal(swift.enemy.hp,74)
 })
 

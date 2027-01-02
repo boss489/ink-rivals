@@ -1,5 +1,5 @@
 import {casting,sealCooldown,sealFlight,sealRange,palmOffset,bodyRadius,type Seal} from './seals'
-import {hasSuper,superBeat,superHeight,supers} from './supers'
+import {baseSupers,hasSuper,longThrow,slamTick,superBeat,superHeight,superRoute,supers} from './supers'
 import {staffHeavy,weaponLabel,usesWeapon,weaponReach,weaponFrame,weaponRecovery,armed} from './weapons'
 import {powers,type Impression} from './chronicle'
 import {rivals as OPPONENTS,isBoss,type Intent} from './story'
@@ -133,21 +133,12 @@ const SIGNATURES:Record<Hero,{damage:number,reach:number,level:Level,bottom:numb
   reed:  {damage:12,reach:160,level:'mid',bottom:60,top:98},
   kite:  {damage:10,reach:108,level:'mid',bottom:70,top:129}
 }
-const FINISHERS:Record<Hero,{damage:number,reach:number,step:number,pressure:number}>={
-  seal:supers.seal[0],
-  ink:supers.ink[0],
-  crane:supers.crane[0],
-  lock:supers.lock[0],
-  staff:supers.staff[0],
-  blade:supers.blade[0],
-  swift:supers.swift[0],
-  titan:supers.titan[0],
-  reed:supers.reed[0],
-  kite:supers.kite[0]
-}
 export function moveData(f:Fighter,move:Move=f.move){
-  if(move==='special'&&hasSuper(f.hero))return supers[f.hero][f.hitIndex]
+  if(move==='special')return f.move===move?superBeat(f)!:superRoute(f)[0]
   return swiftKick(f.hero,move)??staffHeavy(f.hero,move)??MOVES[move]
+}
+function priorityDamage(f:Fighter){
+  return (f.move==='special'?baseSupers[f.hero][f.hitIndex]:undefined)?.damage??moveData(f).damage
 }
 // Swift's sweep and Maru's thrust have already stepped back by the AI's
 // reaction window. Don't subtract that distance twice.
@@ -195,6 +186,11 @@ class Actor implements Fighter {
   invuln = 0
   cooldowns: [number,number] = [0,0]
   hitIndex = 0
+  takeoff=0
+  airConfirm=false
+  castLead=0
+  remainingDamage=0
+  recoilAngle?:number
   nextHit = false
   impactFrame = 0
   clean = false
@@ -235,6 +231,7 @@ class Actor implements Fighter {
 
   enter(mode: Mode, duration = 0) {
     this.seal=undefined
+    this.recoilAngle=undefined
     this.mode = mode
     this.frame = 0
     this.duration = duration
@@ -255,7 +252,7 @@ class Actor implements Fighter {
     if(this.move==='sealShot'||this.move==='sealLow')return MOVES[this.move].reach
     if(this.move==='airGrab'||this.move==='clinch')return MOVES[this.move].reach
     if(isThrow(this.move))return MOVES[this.move].reach+(this.hero==='lock'?24:this.hero==='titan'?(this.move==='grab'?18:13):0)
-    if(this.move==='special')return superBeat(this)?.reach??FINISHERS[this.hero].reach
+    if(this.move==='special')return superBeat(this)!.reach
     if(this.move==='signature')return SIGNATURES[this.hero].reach
     return swiftKick(this.hero,this.move)?.reach??normalStyle(this.hero,this.move)?.reach??weaponReach(this.hero,this.move,MOVES[this.move].reach+(this.id?0:heroes[this.hero].reach))
   }
@@ -327,6 +324,12 @@ export class Match {
       for(const f of [this.player,this.enemy]){
         f.enter('jump')
         f.vy=-3
+      }
+    }
+    for(const f of [this.player,this.enemy]){
+      if(f.move==='special'&&(f.mode==='throw'||f.mode==='caught'||f.mode==='attack')){
+        f.nextHit=false
+        f.enter(f.height?'jump':'idle')
       }
     }
     this.superStop=0
@@ -446,7 +449,7 @@ export class Match {
       dir:kind==='swing'?target.face:-target.face as 1|-1,
       ...(contact&&casting(source)?{seal:'contact' as const}:{}),
       ...(beat?{angle:beat.angle}:{}),
-      ...(beat&&kind==='hit'&&!armor&&hasSuper(source.hero)?{superHero:source.hero}:{}),
+      ...(beat&&kind==='hit'&&!armor&&hasSuper(source.hero)?{superHero:source.hero,superHits:superRoute(source).length}:{}),
       ...(weapon?{weapon,angle:weaponStrike(source)?.axis}:{}),
       ...(contact&&swiftKick(source.hero,move)?.level==='low'?{angle:.06}:{}), ...(phase===undefined?{}:{phase}), ...(armor?{armor:true}:{}) })
   }
@@ -615,6 +618,8 @@ export class Match {
 
   private attack(f: Actor, move: Move) {
     f.hitIndex = 0
+    f.airConfirm=false
+    f.castLead=f.remainingDamage=0
     const m = moveData(f,move)
     // An edge accepted on the final cancel tick must still be a combo for
     // a short grounded follow-up or a full-meter ground finisher.
@@ -1123,6 +1128,7 @@ export class Match {
     else f.pressure = Math.max(0, f.pressure - 0.5)
     if (f.mode === 'attack') {
       if (f.nextHit) {
+        f.takeoff=f.height
         f.contact=undefined
         f.hitIndex++
         const beat=superBeat(f)
@@ -1153,15 +1159,18 @@ export class Match {
   }
 
   private integrate(f: Actor) {
-    if(this.airHold&&(f.mode==='throw'||f.mode==='caught'))return
+    if((this.airHold||f.move==='special')&&(f.mode==='throw'||f.mode==='caught'))return
     const leap = f.mode === 'attack' && (f.move === 'vault' || f.move === 'meteor' ||
       f.move === 'special' && f.hero === 'kite')
     if (leap) {
       const m = moveData(f)
       const end = f.move==='special' ? m.startup+m.active : MOVES[f.move].startup + 3
+      // Kite rebounds from the actual contact altitude, even on a late dive.
+      const rebound=f.move==='special'&&f.hitIndex>0
       const phase = Math.min(1, f.frame / end)
       const peak = f.move === 'vault' ? 62 : f.move === 'meteor' ? 101 : 104
-      const height = 4 * phase * (1 - phase) * peak
+      const arc=rebound?[0,68,88,138][f.hitIndex]:peak
+      const height = 4 * phase * (1 - phase) * arc+(rebound?f.takeoff*(1-phase):0)
       f.vy = phase === 1 ? 0 : height - f.height
       f.height = height
       f.velocity = phase > 0 && phase < 1 ? f.face * m.step / (end - 1) : 0
@@ -1205,7 +1214,7 @@ export class Match {
     } else if (f.mode === 'attack') {
       const m = moveData(f)
       // Plant the leading foot on the first active frame.
-      const step = f.move==='special' ? (superBeat(f)??FINISHERS[f.hero]).step : f.hitIndex ? 0 : m.step
+      const step = f.hitIndex && f.move!=='special' ? 0 : m.step
       const frames = stepFrames(m,step)
       const plant = withdrawsEarly(m) ? frames : m.startup
       f.velocity = f.frame > plant - frames && f.frame <= plant ? f.face * step / frames : 0
@@ -1318,7 +1327,7 @@ export class Match {
     this.clearInput()
     this.chain = 0
     this.groundHoldCombo=move==='special'||move==='clinch'?a.combo:0
-    a.enter('throw',move==='special'?40:36)
+    a.enter('throw',move==='special'?(a.id?40:slamTick+16):36)
     d.enter('caught')
     d.thrower = a.hero
     d.move = move
@@ -1351,7 +1360,19 @@ export class Match {
       a.x+=a.face*pull*.5
       d.x+=d.face*pull*.5
     }
-    if (a.frame === 24) {
+    const commandGrab=a.move==='special'&&a.hero==='lock'
+    if(commandGrab&&longThrow(a)&&a.frame>THROW_ESCAPE_TICKS){
+      // Drag the captured body in, drive forward, then jump as a pair.
+      // Keep both roots in bounds and never swap sides at the wall.
+      const t=a.frame
+      const gap=Math.max(MIN_DISTANCE,Math.abs(a.x-d.x)-2)
+      const stride=t<=46 ? 4*Math.sin(Math.PI*(t-15)/31) : t>56 ? .95 : 0
+      a.x=clamp(a.x+a.face*stride,LEFT+(a.face<0?gap:0),RIGHT-(a.face>0?gap:0))
+      d.x=a.x+a.face*gap
+      const u=Math.max(0,(t-56)/(slamTick-56))
+      a.height=d.height=4*u*(1-u)*106
+    }
+    if (a.frame === (commandGrab&&longThrow(a)?slamTick:24)) {
       if(air){
         this.airHold=undefined
         a.airStrike=d.airStrike=null
@@ -1359,7 +1380,6 @@ export class Match {
         d.airHits=3
       }
       const move=a.move,variant=directionThrow(move)
-      const commandGrab=move==='special'&&a.hero==='lock'
       const strength=move==='clinch'?MOVES.clinch.damage:commandGrab?supers.lock[0].damage:air?(air.priorHits?12:MOVES.airGrab.damage)
         :variant?MOVES[move].damage+(a.hero==='lock'?6:a.hero==='titan'?4:0)
         :a.hero==='lock'?25:a.hero==='titan'?23:16
@@ -1385,7 +1405,7 @@ export class Match {
       else if(variant||air)this.boundary.hit(d,move,0)
       this.emit('hit',d,move,damage,false,25)
       if(move==='reverseThrow')this.tip('위치 교대 · 앞/뒤 반전',45)
-      this.freeze = commandGrab?supers.lock[0].stop:8
+      this.freeze = commandGrab?superRoute(a)[0].stop:8
       this.applyDamage(a,d,damage)
     }
   }
@@ -1418,7 +1438,7 @@ export class Match {
     f.seal=undefined
     f.avoided=true
     this.events.push({kind:'whiff',seal:reason,target:f.id,move:shot.move,damage:0,
-      dir:shot.dir,x:shot.x,y:-sealFlight[shot.move].height})
+      dir:shot.dir,x:shot.x,y:-shot.height})
   }
 
   // A seal stays bound to the casting stance. A punish or throw breaks it.
@@ -1433,8 +1453,9 @@ export class Match {
     }
     if(f.frame===moveData(f).startup){
       const x=f.x+palmOffset*f.face
-      f.seal={move:f.move,x,previous:x,dir:f.face,age:0}
-      this.events.push({kind:'cast',seal:'launch',target:f.id,x,y:-flight.height,
+      const height=superBeat(f)?.height??flight.height
+      f.seal={move:f.move,x,previous:x,dir:f.face,age:0,height}
+      this.events.push({kind:'cast',seal:'launch',target:f.id,x,y:-height,
         dir:f.face,damage:0,move:f.move})
     }else if(f.seal){
       f.seal.previous=f.seal.x
@@ -1485,6 +1506,7 @@ export class Match {
     if (move==='airGrab') return this.catchAir(a,d)
     if(move==='special'&&a.hero==='lock')return this.takeHold(a,d)
     if (isThrow(move)) return this.takeHold(a,d)
+    if(move==='special'&&!a.hitIndex)a.airConfirm=d.height>0
     const beat=superBeat(a)
     if(beat||path||swiftKick(a.hero,move))a.contact={distance:Math.abs(d.x-a.x),height:impact-a.height,late:a.frame-m.startup}
     a.connected = true
@@ -1521,7 +1543,10 @@ export class Match {
       return
     }
 
-    const special = move === 'special' ? beat??FINISHERS[a.hero] : null
+    // Resolve gear, counter, guard, armor and combo scaling once for each
+    // original damage packet. Extra contacts divide only the last packet.
+    const packets=baseSupers[a.hero]
+    const special=beat?packets[a.hitIndex]:undefined
     // Keep advanced floor-return damage/launch scaling stable at 5+ hits.
     const normal=a.combo>=4?undefined:normalStyle(a.hero,move)
     const strength = special?.damage ?? (move === 'signature' ? SIGNATURES[a.hero].damage : (normal?.damage??m.damage) + (move==='airTrio'&&a.hitIndex===2?3:move==='airMeteor'&&a.hitIndex===1?4:move==='airVault'&&a.hitIndex===1?2:0))
@@ -1542,12 +1567,22 @@ export class Match {
     const count = d.mode === 'hurt' ? a.combo + 1 : 1
     const scale = clamp(1 - (count - 3) * 0.14, 0.45, 1)
     const base = Math.round((strength + (finisher ? 6 : 0)) * power * (this.rule==='sky'&&a.height?1.4:this.rule==='focus'&&counter?1.35:1) * scale * (relaunch ? 0.5 : 1))
-    const damage = guarding ? (d.pressure + pressure >= 100 ? Math.ceil(base / 2) : 0)
+    let damage = guarding ? (d.pressure + pressure >= 100 ? Math.ceil(base / 2) : 0)
       : armored ? Math.ceil(base / 4) : Math.round(base * (counter ? 1.2 : 1))
-    const strikes = beat&&hasSuper(a.hero) ? supers[a.hero].length :
+    const beats=superRoute(a)
+    const strikes = beat ? beats.length :
       route?.hits??normal?.hits??(move === 'flurry' ? 3 :
       move === 'wheel' || move === 'signature' && (a.hero === 'swift'||a.hero==='crane') ? 2 : 1)
     a.nextHit = !armored && !(beat&&guarding) && a.hitIndex + 1 < strikes && (!route||count<8)
+    const pursuit=beat&&a.nextHit&&beats!==packets?beats[a.hitIndex+1]:undefined
+    const extraHits=beat?Math.max(0,a.hitIndex+1-packets.length):0
+    if(beat&&!guarding&&!armored&&beats.length>packets.length&&a.hitIndex>=packets.length-1){
+      if(special)a.remainingDamage=damage
+      let weight=0
+      for(let i=a.hitIndex;i<beats.length;i++)weight+=beats[i].damage
+      damage=Math.round(a.remainingDamage*beat.damage/weight)
+      a.remainingDamage-=damage
+    }
     d.combo = 0
     if (guarding) {
       if (!a.id) this.tip('막힘')
@@ -1578,17 +1613,25 @@ export class Match {
         this.landingLink = false
         this.stopCharge()
       }
-      d.charge(a.id&&this.power==='bell'&&a.height?-18:9)
+      if(!beat||special)d.charge(a.id&&this.power==='bell'&&a.height?-18:9)
       if (move !== 'special' && move !== 'smash' && move !== 'nova') a.charge(strength + 3)
       if (!armored) {
         const stun = m.stun
         const knockdown = move === 'heel' || move === 'quake' || move === 'meteor' || move === 'skyFall' ||
           move==='flurryEnd'||routeLast&&(move==='airTrio'||move==='airMeteor')||
-          (move === 'signature' || special) && a.hero === 'titan' || count >= 8
+          (move === 'signature' || beat) && a.hero === 'titan' || count-extraHits>=8
         const push = move==='signature'&&a.hero==='seal'?57:move==='signature'&&a.hero==='lock'?-58:move === 'signature' && a.hero === 'reed' ? 74 : normal?.push??m.push
         d.enter('hurt', stun)
         d.velocity = a.face * (a.nextHit ? 0.2 : relaunch ? 9 : push * (a.id&&this.power==='tide'?.41:.23))
-        if (d.height > 0) {
+        if(pursuit&&(damage<d.hp||this.options.training?.infiniteHealth)){
+          // Ballistic recoil under normal gravity. Land just before the
+          // next strike. If it misses, the normal landing recovery expires.
+          const flight=pursuit.startup-4
+          d.vy=GRAVITY*(flight-1)/2
+          d.velocity=a.face*pursuit.recoil!
+          d.recoilAngle=beat!.angle
+          if(shot)a.castLead=Math.min(shot.age,pursuit.startup-9)
+        } else if (d.height > 0) {
           d.airHits++
           d.slamming = !!knockdown || d.airHits >= 3 && !(route?.air&&a.nextHit)
           d.vy = d.slamming ? -13 : route?.air&&a.nextHit ? .8 : move === 'airKick' && d.juggled ? -1
@@ -1671,7 +1714,7 @@ export class Match {
       this.clash(p,e)
       this.clash(e,p)
       // Simultaneous hits reward the higher commitment. Exact ties rotate.
-      if (e.active && p.active && (moveData(e).damage - moveData(p).damage || this.tick % 2) > 0) {
+      if (e.active && p.active && (priorityDamage(e) - priorityDamage(p) || this.tick % 2) > 0) {
         this.strike(e, p)
         if (this.winner === null) this.strike(p, e)
       } else {

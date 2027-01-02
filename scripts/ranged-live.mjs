@@ -161,7 +161,7 @@ async function verify(browser,w,h,stick){
           await run(640);await capture(label+'-flight')
         }
         assert.equal((await state()).status,'active')
-        const outcome=await waitFor(s=>s.status!=='active')
+        const outcome=await waitFor(s=>s.status!=='active',book==='super'?170:90)
         assert.equal(outcome.status,'done',label+JSON.stringify(outcome))
         await run(48);await capture(label);await released()
         const words=await page.evaluate(()=>window.words)

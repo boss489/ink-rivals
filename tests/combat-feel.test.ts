@@ -56,7 +56,7 @@ for(const hero of heroIds)test(hero+' • accepted cast holds 15 whole frames be
     const first=supers[hero][0].startup
     assert.ok(run(m,first-1).every(e=>e.kind==='swing'))
     assert.equal(p.frame,first-1)
-    const events=run(m,115,hold('special'))
+    const events=run(m,220,hold('special'))
     assert.equal(events.filter(e=>e.superHero).length,recipe.superGoal==='hit'?supers[hero].length:0)
     assert.equal(events.filter(e=>e.kind==='guard').length,Number(recipe.superGoal==='guard'))
     assert.equal(events.filter(e=>e.kind==='whiff').length,Number(recipe.superGoal==='whiff'))

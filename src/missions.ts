@@ -165,6 +165,10 @@ export class MissionRun {
     if(q.chain&&this.count&&m.player.combo===0)reset('연계가 늦었어요')
     if(q.id==='guard'&&this.count&&m.tick-this.lastStep>48)reset('막은 뒤 바로 강!')
     for(const event of events){
+      // Finish the whole confirmed technique before a dojo result can
+      // interrupt it. Keep the current chain step through the early hits.
+      if(q.goals[this.count]==='special'&&event.target===1&&event.superHits&&
+        m.winner===null&&(event.phase??0)+1<event.superHits)continue
       if(event.kind==='land'&&event.target===0&&q.id==='jump'&&this.count===1)reset('점프 직후 약!')
       if(event.kind==='hit'&&event.target===0&&q.drill)reset('다시 시도하세요')
       if(event.kind==='whiff'&&event.target===0){

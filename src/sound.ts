@@ -86,7 +86,7 @@ function warmImpactBank(c:AudioContext){
   }
   schedule()
 }
-export type ImpactMeta={damage?:number;phase?:number;combo?:number;air?:boolean;armor?:boolean}
+export type ImpactMeta={finale?:boolean;damage?:number;phase?:number;combo?:number;air?:boolean;armor?:boolean}
 const foot=(m:Move|undefined,hero:Hero|undefined)=>m==='dashCheck'||hero==='crane'&&(m==='jab'||m==='cross'||m==='heavy'||m==='signature'||m==='special')||m==='kick'||m==='airKick'||m==='wheel'||m==='sweep'||m==='slide'||m==='heel'||m==='advanceKick'||m==='retreatKick'||m==='airTrio'||m==='airVault'||m==='dive'||m==='signature'&&(hero==='swift'||hero==='reed'||hero==='kite')
 const bodySlam=(m:Move|undefined)=>m==='skyFall'||m==='airMeteor'||m==='meteor'||m==='quake'||m==='flurryEnd'||m==='eject'||m==='nova'
 const throwing=(m:Move|undefined)=>m==='clinch'||m==='airGrab'||m==='grab'||m==='pushThrow'||m==='reverseThrow'||m==='tripThrow'
@@ -127,11 +127,11 @@ export function effectFor(kind:Cue,m?:Move,hero?:Hero,meta:ImpactMeta={}){
   if(m==='special'&&hero==='lock')return kind==='hit'?{index:7,rate:.78,level:1.34}:undefined
   if(throwing(m))return kind==='hit'?{index:7,rate:m==='clinch'?.94:m==='airGrab'?.88:m==='tripThrow'?1.15:1,level:1.12}:undefined
   if(hero!=='staff'&&hero!=='blade'){
-    if(kind==='hit'&&!meta.armor&&foot(m,hero))return {index:6,rate:hero==='crane'?m==='special'&&meta.phase===1?.88:1.12:1,level:hero==='crane'&&m==='special'&&meta.phase===1?1.04:.79}
+    if(kind==='hit'&&!meta.armor&&foot(m,hero))return {index:6,rate:hero==='crane'?m==='special'&&(meta.phase===1||meta.finale)?.88:1.12:1,level:hero==='crane'&&m==='special'&&(meta.phase===1||meta.finale)?1.04:.79}
     return
   }
   const metal=hero==='blade',base=metal?3:0
-  const shift=(meta.phase??0)*(m==='special'?(metal?.19:-.13):.054)
+  const shift=m==='special'&&(meta.phase??0)>1?(meta.phase===2?.12:metal?-.1:-.14):(meta.phase??0)*(m==='special'?(metal?.19:-.13):.054)
   const heavy=m==='heavy'||m==='smash'||m==='special'||m==='nova'||m==='skyFall'
   if(kind==='swing')return {index:base,rate:(heavy?.92:1.09)+shift,level:metal?.30:.5}
   if(kind==='hit'&&!meta.armor)return {index:base+1,rate:(heavy?.88:1)+shift,level:metal?.78:1.05}
@@ -248,7 +248,7 @@ function strike(v:Voice,big:boolean,m:Move|undefined,hero:Hero|undefined,counter
   // The main snap is short and immediate; weight is emphasized with midrange
   // material, not an indiscriminate gain increase or inaudible sub-bass.
   const actual=meta.damage===undefined||meta.armor?1:Math.max(.86,Math.min(1.10,.94+meta.damage*.005))
-  const weight=(profile==='armor'?.91:heavy||finalAir?1.48:kick?1.17:profile==='cross'?1.26:1.08)*(1+chain*.017)*actual
+  const weight=(meta.finale===false?.72:1)*(profile==='armor'?.91:heavy||finalAir?1.48:kick?1.17:profile==='cross'?1.26:1.08)*(1+chain*.017)*actual
   const quickSuper=m==='special'&&hero==='swift'&&phase<2
   const material=meta.armor||kick||throwing(m)?undefined:quickSuper?'punch':m==='special'&&(hero==='titan'||hero==='kite')?'slam':superHit?'super':
     counter||m==='counter'?'counter':profile==='slam'?'slam':heavy?'thud':'punch'
@@ -278,7 +278,9 @@ function strike(v:Voice,big:boolean,m:Move|undefined,hero:Hero|undefined,counter
     v.impact('parry',.48,.06,19)
     v.tone(21,114,1510,741,.18)
   }
-  if(superHit){
+  if(meta.finale===false){
+    v.grit(7,84,1600,4800,.33,6)
+  }else if(superHit){
     if(m==='nova'){
       v.grit(9,170,1750,290,.65,4)
       v.tone(12,173,610,92,.24,4,'triangle')
@@ -648,8 +650,8 @@ export class Sound {
     // The contact weapon can belong to the defender. The attack phase
     // and combo still belong to the attacker, including Swift's triple.
     const phase=e.phase??(e.move==='special'&&source.hero==='swift'?source.hitIndex:undefined)
-    this.play(e.kind,e.damage>=14,e.move,e.weapon??source.hero,e.counter,{
-      damage:e.damage,phase,combo:source.combo,air:target.height>0||source.height>0,armor:e.armor
+    this.play(e.kind,e.damage>=14||!!e.superHits&&phase===e.superHits-1,e.move,e.weapon??source.hero,e.counter,{
+      finale:e.superHits?phase===e.superHits-1:undefined,damage:e.damage,phase,combo:source.combo,air:target.height>0||source.height>0,armor:e.armor
     })
   }
   play(kind:Cue|'charge',big=false,move?:Move,hero?:Hero,counter=false,meta:ImpactMeta={}){
@@ -660,7 +662,7 @@ export class Sound {
     const signature=kind==='eclipse'||kind==='wings'||kind==='void'||kind==='tide'||kind==='mirror'||
       kind==='kiln'||kind==='bell'||kind==='root'||kind==='verdict'||kind==='flood'
     const priority=kind==='ko'?4:kind==='breach'||kind==='wall'||kind==='special'||kind==='parry'||signature?3
-      :kind==='hit'&&(big||counter)||kind==='guard'||kind==='break'||kind==='crash'||kind==='full'?2
+      :kind==='hit'&&(big||counter||meta.finale!==undefined)||kind==='guard'||kind==='break'||kind==='crash'||kind==='full'?2
       :kind==='hit'||kind==='cast'||kind==='catch'||kind==='tech'?1:0
     if(this.voices.size>=maxVoices-2&&priority<2)return
     if(this.voices.size>=maxVoices){

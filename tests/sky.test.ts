@@ -45,7 +45,7 @@ test('charge needs 12 setup ticks, stops at 100 and never casts without a new pr
   m.step(idle)
   assert.equal(m.step(tap('special'))[0]?.kind, 'special')
   assert.equal(m.player.meter, 0)
-  assert.deepEqual(run(m, 100, hold).filter(x => x.kind === 'hit').map(x => x.move), ['special'])
+  assert.deepEqual(run(m, 210, hold).filter(x => x.kind === 'hit').map(x => x.move), Array(4).fill('special'))
   assert.equal(m.player.meter, 0)
 })
 

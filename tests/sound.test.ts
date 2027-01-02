@@ -62,7 +62,7 @@ test('Swift special keeps all three hit phases even when the combat event omits 
   sound.play=(kind,_,move,hero,_counter,meta)=>{
     if(kind==='hit'&&move==='special'&&hero==='swift')phases.push(meta?.phase??-1)
   }
-  for(let i=0;i<100;i++){
+  for(let i=0;i<150;i++){
     const events=m.step({held:new Set(),pressed:new Set(i===0?['special']:[])})
     for(const e of events)sound.playEvent(e,m.player,m.enemy)
   }

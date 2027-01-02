@@ -78,7 +78,9 @@ async function verify(browser,w,h,stick){
         if(button)await lift(2)
         if(dir)await lift(1)
         if(hero==='lock'&&index===1&&i===1)await capture('takeoff')
-        for(let j=0;j<50;j++){
+        // The triple punch also runs in the half-speed combo book.
+        const attempts=button==='special'&&!fullSpeed?85:50
+        for(let j=0;j<attempts;j++){
           const next=await state()
           if(next.status!=='active'||next.count>i&&(next.dir||next.keys.length))break
           await run(64)

@@ -14,7 +14,7 @@ export function force(e:Contact){
     case 'guard':return 2
     case 'catch':return 1
     case 'hit':
-      if(e.superHero==='swift'&&e.phase===2||(e.superHero==='crane'||e.superHero==='staff'||e.superHero==='blade')&&e.phase===1||e.superHero==='lock')return 8
+      if(e.superHits)return e.superHits===(e.phase??0)+1?8:4
       if(e.counter||e.move==='counter')return 7
       switch(e.move){
         case 'advanceKick':case 'retreatKick':case 'pushThrow':case 'reverseThrow':return 6

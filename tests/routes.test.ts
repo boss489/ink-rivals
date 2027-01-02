@@ -112,15 +112,15 @@ test('speed, life, jab reach and signature follow-ups are distinct', () => {
 })
 
 test('supers spend the full meter and have hero-specific range, flight and contact counts', () => {
-  const totals: Record<Hero, number[]> = { seal:[27], crane:[13,19], lock:[35], staff:[11,16], blade:[14,16], ink: [31], swift: [12, 12, 12], titan: [36], reed: [28], kite: [31] }
+  const totals: Record<Hero, number[]> = { seal:[6,5,5,11], crane:[13,5,5,9], lock:[35], staff:[11,4,4,8], blade:[14,4,4,8], ink: [7,6,7,11], swift: [12, 12, 12], titan: [10,9,17], reed: [6,5,5,12], kite: [8,6,6,11] }
   const ranges = new Set<number>()
   for (const hero of heroIds) {
     const m = drill({ hero })
     assert.equal(m.step(tap('special'))[0].kind, 'special')
     ranges.add(m.player.reach)
-    const events = run(m, 64)
+    const events = run(m, 210)
     assert.deepEqual(events.filter(e => e.kind === 'hit').map(e => e.damage), totals[hero])
-    assert.equal(events.some(e => e.kind === 'land'), hero === 'kite')
+    assert.equal(events.some(e => !e.target && e.kind === 'land'), hero === 'kite')
     assert.equal(m.player.meter, 0)
     assert.equal(m.player.height, 0)
   }

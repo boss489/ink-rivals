@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {test} from 'node:test'
 import {LEFT, MIN_DISTANCE, RIGHT} from '../src/boundary'
 import {Match,SUPER_STOP_TICKS} from '../src/combat'
+import {baseSupers,supers} from '../src/supers'
 import {heroIds} from '../src/roster'
 import type {Action, HitEvent, MatchOptions} from '../src/types'
 
@@ -25,21 +26,21 @@ const kinds=(events:HitEvent[])=>events.map(e=>e.kind)
 test('all ten supers carry through the wall only on the last damaging hit, once each',()=>{
   for(const hero of heroIds){
     const m=drill({hero})
-    const events=run(m,112+SUPER_STOP_TICKS,superTap)
+    const events=run(m,220+SUPER_STOP_TICKS,superTap)
     const hits=events.filter(e=>e.kind==='hit')
-    assert.equal(hits.length,hero==='swift'?3:['crane','staff','blade'].includes(hero)?2:1)
+    assert.equal(hits.length,supers[hero].length)
     assert.deepEqual(kinds(events).filter(k=>k==='wall'||k==='breach'),['wall','breach'])
     assert.equal(events.find(e=>e.kind==='wall')?.x,RIGHT)
     assert.ok(kinds(events).lastIndexOf('hit')<kinds(events).indexOf('wall'))
     assert.equal(m.enemy.hp,m.enemy.maxHp-hits.reduce((n,e)=>n+e.damage,0))
     assert.equal(m.player.meter,0)
-    assert.equal(m.enemy.meter,hits.length*9)
+    assert.equal(m.enemy.meter,baseSupers[hero].length*9)
     assert.equal(m.boundary.origin,700)
     assert.ok(m.player.x+700>690 && m.enemy.x+700>RIGHT)
     m.player.x=690
     m.enemy.x=770
     m.player.meter=100
-    assert.ok(!kinds(run(m,120,superTap)).includes('wall'))
+    assert.ok(!kinds(run(m,220,superTap)).includes('wall'))
     assert.equal(m.boundary.origin,700)
   }
   assert.equal(drill().boundary.origin,0)
@@ -105,7 +106,7 @@ test('guard, guard break, a light hit at the wall, a miss and a distant super do
 test('crossing keeps the round, health, cooldown clock and player control live',()=>{
   const m=drill()
   m.player.cooldowns[1]=180
-  run(m,56+SUPER_STOP_TICKS,superTap)
+  run(m,154+SUPER_STOP_TICKS,superTap)
   assert.ok(m.boundary.travel>0 && m.boundary.travel<1)
   const before=m.tick,hp=m.enemy.hp,cooldown=m.player.cooldowns[1]
   m.clearInput()

@@ -125,9 +125,9 @@ async function exercise(buttons,name,delay){
     await run(144)
   }
   if(buttons[0]==='special'){
-    await run(144)
+    await run(2100)
     await snap('ultimate-'+name)
-    await run(448)
+    await run(512)
   }else await run(592)
   const state=await status()
   assert(parseInt(state['.enemy em'])<86,name+JSON.stringify(state))

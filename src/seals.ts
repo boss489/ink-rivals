@@ -16,5 +16,5 @@ export function casting(f:Fighter):f is Fighter & {move:SealMove}{
   return f.hero==='seal'&&f.mode==='attack'&&(f.move==='sealShot'||f.move==='sealLow'||f.move==='special')
 }
 export type Seal={
-  move:SealMove,dir:1|-1,x:number,previous:number,age:number
+  move:SealMove,height:number,dir:1|-1,x:number,previous:number,age:number
 }

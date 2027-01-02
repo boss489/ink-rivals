@@ -16,9 +16,9 @@ function run(m:Match,n:number){
  return events
 }
 for(const [hero,range,ticks,damage,stops] of [
- ['reed',235,[19],[28],[9]],
- ['kite',210,[20],[31],[12]],
- ['crane',216,[14,23],[13,19],[5,11]]
+ ['reed',235,[19,51,77,122],[6,5,5,12],[0,0,0,5]],
+ ['kite',210,[20,51,81,125],[8,6,6,11],[0,0,0,6]],
+ ['crane',216,[14,37,71,118],[13,5,5,9],[0,0,0,5]]
 ] as const){
  test(hero+' mirrors every actual super contact, hitstop and geometry',()=>{
   for(const face of [1,-1] as const){
@@ -30,7 +30,7 @@ for(const [hero,range,ticks,damage,stops] of [
    fx.emit(start);assert.equal(fx.focus(false),1)
    let count=0
    for(let t=1;t<=ticks.at(-1)!;t++){
-    const events=m.step(idle)
+    const events=m.step(idle).filter(e=>e.kind!=='land')
     if(t!==ticks[count]){assert.deepEqual(events,[]);continue}
     const [hit]=events
     assert.deepEqual([hit.kind,hit.superHero,hit.phase,hit.dir,hit.damage,m.freeze],
@@ -41,7 +41,7 @@ for(const [hero,range,ticks,damage,stops] of [
      assert.ok(Math.abs(p.x-e.x)>200)
     }else{
      assert.ok(point&&Math.abs(point.x-e.x)<24&&Math.abs(point.y-hit.y)<10)
-     if(hero==='kite')assert.ok(p.height>44&&p.vy<0,'real descending flight')
+     if(hero==='kite')assert.ok(p.height>(count?20:44)&&p.vy<0,'real descending flight')
     }
     const pose=[p.frame,p.x,p.hitIndex,e.x,e.hp,p.height]
     fx.emit(hit);assert.ok(fx.focus(false)>1);assert.equal(fx.focus(true),1)
@@ -72,7 +72,7 @@ for(const [hero,range,ticks,damage,stops] of [
   for(const drill of ['guard','lowGuard'] as const){
    const m=new Match({hero,gear:'none',rival:0,practice:true,drill})
    m.step(tap('special'))
-   const contacts=run(m,80).filter(e=>e.kind==='hit'||e.kind==='guard')
+   const contacts=run(m,190).filter(e=>e.kind==='hit'||e.kind==='guard')
    const guarded=hero==='reed'||hero==='kite'&&drill==='guard'||hero==='crane'&&drill==='lowGuard'
    assert.ok(contacts.length)
    assert.ok(contacts.every(e=>guarded?e.kind==='guard'&&!e.superHero:e.kind==='hit'&&e.superHero===hero))
@@ -87,7 +87,7 @@ for(const [hero,range,ticks,damage,stops] of [
    assert.equal(event?.move,move)
   }
   m.step(tap('special'))
-  const hits=run(m,100).filter(e=>e.kind==='hit')
+  const hits=run(m,190).filter(e=>e.kind==='hit')
   assert.equal(hits.length,supers[hero].length)
   assert.ok(hits.every(e=>e.superHero===hero))
   assert.equal(m.player.meter,0)

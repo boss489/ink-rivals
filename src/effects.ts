@@ -453,7 +453,7 @@ export function drawSeal(c:Pen,s:Seal,reduced:boolean){
   const color=heroes.seal.color,t=s.age
   const length=min(t*sealFlight[s.move].speed,special?185:102)
   c.save()
-  c.translate(s.x,-sealFlight[s.move].height)
+  c.translate(s.x,-s.height)
   c.scale(s.dir,1)
   if(length){
     for(let i=-1;i<=1;i++){
@@ -503,9 +503,11 @@ function superMark(c:Pen,b:Burst){
   c.save()
   c.translate(b.x,b.y)
   c.scale(b.dir??1,1)
-  c.globalAlpha=mix((26-t)/12)
+  const finale=b.finish||b.superHits===(b.phase??0)+1
+  c.globalAlpha=finale?mix((26-t)/12):.46*mix((17-t)/12)
   c.fillStyle='#130d27a6'
   c.fillRect(-1200,-660,2400,1320)
+  if(!finale)c.scale(.62,.62)
   if(hero==='seal'){
     // A single confirmed burst opens three layers of the paper rosette.
     const radius=88+spread*36
@@ -725,7 +727,7 @@ export class Effects {
   focus(reduced:boolean){
     const b=this.superImpact
     if(!b?.superHero||reduced)return 1
-    const {stop}=supers[b.superHero][b.phase??0]
+    const stop=b.finish||b.superHits===(b.phase??0)+1?10:4
     return 1+min(.14,stop*.012)*mix((b.age+1)/4)*mix((stop+11-b.age)/11)**2
   }
   superTitle(c:Pen,h:number){
@@ -754,7 +756,7 @@ export class Effects {
     c.textAlign='center'
     c.fillStyle=ivory
     c.fillText(style.ultimate,-2,9)
-    for(let i=0;i<beats.length;i++){
+    for(let i=0;i<(b.superHits??beats.length);i++){
       c.fillStyle=i<=(b.phase??0)?tint:ink
       c.fillRect(-110+i*26,-31,22,8)
     }

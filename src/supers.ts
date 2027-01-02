@@ -2,9 +2,9 @@ import {sealFlight,sealRange} from './seals'
 import type {Hero} from './roster'
 import type {Fighter} from './types'
 
-// Each beat owns its wind-up, travel and contact window. A follow-up starts
-// at frame 1 on the first live tick after clean contact, never on a timer.
-export const supers={
+// Original damage packets. Also the complete route for hitting a target
+// already in flight, where the normal juggle limit and gravity take priority.
+export const baseSupers={
   ink:[
     {startup:15,active:6,recovery:30,reach:150,step:78,stepFrames:6,damage:31,push:66,stun:28,pressure:85,
       level:'mid',height:80,angle:-.06,stop:7}
@@ -21,8 +21,7 @@ export const supers={
     {startup:24,active:5,recovery:34,reach:116,step:52,stepFrames:5,damage:36,push:32,stun:28,pressure:92,
       level:'overhead',height:124,angle:1.43,stop:13}
   ],
-  // A narrow, slow originating beam; the best range comes from the
-  // projection, not an invisible lunge or a second damage event.
+  // A narrow beam projects beyond the fist.
   reed:[
     {startup:19,active:5,recovery:34,reach:211,step:24,stepFrames:6,damage:28,push:91,stun:30,pressure:74,
       level:'mid',height:83,angle:-.025,stop:9}
@@ -41,8 +40,7 @@ export const supers={
     {startup:9,active:4,recovery:30,reach:166,step:21,stepFrames:5,damage:19,push:72,stun:30,pressure:44,
       level:'overhead',height:103,angle:1.04,stop:11}
   ],
-  // Command grab: the tackle initiates a real 24-tick hold (with the
-  // existing 15-tick tech window). Damage and cinema only on the slam.
+  // Command grab. Damage only on the slam, never on the catch.
   lock:[
     {startup:20,active:4,recovery:36,reach:107,step:64,stepFrames:8,damage:35,push:79,stun:30,pressure:0,
       level:'mid',height:62,angle:1.42,stop:13}
@@ -68,13 +66,79 @@ export const supers={
       level:'mid',height:sealFlight.special.height,angle:0,stop:11}
   ]
 } as const
-export type SuperHero=keyof typeof supers
+export type SuperHero=keyof typeof baseSupers
+type Beat={
+  startup:number,active:number,recovery:number,reach:number,step:number,stepFrames:number,
+  damage:number,push:number,stun:number,pressure:number,level:'low'|'mid'|'overhead',
+  height:number,angle:number,stop:number
+  // Impulse applied by the previous hit, before this step starts.
+  recoil?:number
+}
+
+// Only split the final damage packet. Each pursuit has its own forward
+// travel, hurtbox test and interruptible recovery on a missed connection.
+function follow(hero:SuperHero,startup:number,step:number,recoil:number,damage:number,
+                height:number,angle:number,stop=0):Beat{
+  const end=baseSupers[hero].at(-1)!
+  return {...end,startup,step,stepFrames:hero==='seal'?8:Math.min(16,Math.ceil(startup*.42)),
+    recoil,damage,height,angle,stop}
+}
+const b=baseSupers
+export const supers:Record<SuperHero,readonly Beat[]>={
+  ink:[{...b.ink[0],damage:7,stop:0},
+    follow('ink',26,46,4.8,6,65,.32),
+    follow('ink',31,45,5.6,7,109,-.75),
+    follow('ink',45,69,8.8,11,84,-.06,5)],
+  swift:[{...b.swift[0],stop:0},
+    follow('swift',38,64,8,12,109,-.75),
+    follow('swift',64,80,10,12,90,-.03,5)],
+  titan:[{...b.titan[0],damage:10,stop:0},
+    follow('titan',41,39,5,9,68,-1.1),
+    follow('titan',61,60,8,17,118,1.43,6)],
+  reed:[{...b.reed[0],damage:6,stop:0},
+    follow('reed',32,24,3,5,54,.21),
+    follow('reed',26,24,3,5,105,-.23),
+    follow('reed',45,32,4,12,83,-.025,5)],
+  kite:[{...b.kite[0],damage:8,stop:0},
+    follow('kite',31,48,6,6,21,.6),
+    follow('kite',30,55,7,6,26,.2),
+    follow('kite',44,43,5,11,23,1.16,6)],
+  crane:[{...b.crane[0],stop:0},
+    follow('crane',23,37,5,5,103,1.04),
+    follow('crane',34,56,7,5,68,-.3),
+    follow('crane',47,76,10,9,116,.95,5)],
+  lock:[{...b.lock[0],stop:6}],
+  staff:[{...b.staff[0],stop:0},
+    follow('staff',31,32,4,4,115,1.48),
+    follow('staff',28,40,5,4,67,-1.16),
+    follow('staff',46,63,8,8,103,1.29,5)],
+  blade:[{...b.blade[0],stop:0},
+    follow('blade',25,43,6,4,83,-.96),
+    follow('blade',34,59,8,4,67,-.17),
+    follow('blade',44,44,6,8,107,.91,5)],
+  seal:[{...b.seal[0],damage:6,stop:0},
+    follow('seal',35,11,1.4,5,48,.19),
+    follow('seal',28,11,1.4,5,106,-.19),
+    follow('seal',41,16,2,11,72,0,5)]
+}
+// Rivals keep their authored punish windows, tech timing and boss cues.
+export const slamTick=104
+export const longThrow=(f:Fighter)=>f.move==='special'&&(f.mode==='caught'?f.id===1:f.id===0)
 export function hasSuper(hero:Hero):hero is SuperHero{return hero in supers}
-export function superBeat(f:Fighter){
-  if(f.move==='special'&&hasSuper(f.hero))return supers[f.hero][f.hitIndex]
+export function superRoute(f:Fighter):readonly Beat[]{
+  return f.id||f.airConfirm?baseSupers[f.hero]:supers[f.hero]
+}
+export function superBeat(f:Fighter):Beat|undefined{
+  if(f.move==='special'&&hasSuper(f.hero)){
+    const route=superRoute(f)
+    const beat=route[f.hitIndex]??route[0]
+    // Leave time for a fresh flight on every shot, including at max range.
+    if(f.hero==='seal'&&f.hitIndex&&f.castLead)return {...beat,startup:beat.startup-f.castLead}
+    return beat
+  }
 }
 export function superHeight(f:Fighter){
   const beat=superBeat(f)!
   const descent=Math.max(0,Math.min(beat.active,f.frame-beat.startup))
-  return beat.height-(f.hero==='titan'?descent*21:f.hero==='crane'&&f.hitIndex===1?descent*13:f.hero==='kite'?descent*4:f.hero==='staff'&&f.hitIndex===1?descent*13:f.hero==='blade'&&!f.hitIndex?descent*9:0)
+  return beat.height-(f.hero==='titan'&&f.hitIndex!==1?descent*21:f.hero==='crane'&&f.hitIndex===1?descent*13:f.hero==='kite'?descent*4:f.hero==='staff'&&f.hitIndex===1?descent*13:f.hero==='blade'&&!f.hitIndex?descent*9:0)
 }

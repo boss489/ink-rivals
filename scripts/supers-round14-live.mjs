@@ -47,7 +47,7 @@ async function replay(w,h,stick){
  }
  const hp=async()=>parseInt(await page.locator('.enemy em').textContent())
  const untilHP=async value=>{
-   for(let i=0;i<55;i++){if(await hp()===value)return;await run(16)}
+   for(let i=0;i<165;i++){if(await hp()===value)return;await run(16);if(i%10===9)await page.waitForTimeout(90)}
    assert.equal(await hp(),value)
  }
  const ready=async()=>{await calibrate();await run(1120);assert.equal(await hp(),86)}
@@ -96,7 +96,7 @@ async function replay(w,h,stick){
      assert.deepEqual(samples,expected,name)
      const takeIds=data.takes.map(x=>x.index)
      const base=hero==='staff'?0:3
-     const expect=hero==='lock'?(amount?[7]:[]):amount?(label==='ko'?[base,base+1]:[base,base+1,base,base+1]):label==='miss'?[base]:[base,base+2]
+     const expect=hero==='lock'?(amount?[7]:[]):amount?(Array(label==='ko'?1:4).fill([base,base+1]).flat()):label==='miss'?[base]:[base,base+2]
      assert.deepEqual(takeIds,expect,name)
      if(hero!=='lock'&&amount===damage)assert.notEqual(data.takes[1].pitch,data.takes[3].pitch)
      if(label==='ko')assert.equal(await page.locator('#callout').textContent(),'K.O.')

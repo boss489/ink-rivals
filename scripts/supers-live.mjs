@@ -5,6 +5,7 @@ import {launch,phone,save} from './phone.mjs'
 import {audit} from './audit.mjs'
 import {heroes} from '../src/roster.ts'
 import {SUPER_STOP_TICKS} from '../src/combat.ts'
+import {supers} from '../src/supers.ts'
 import {cuts} from '../src/sound.ts'
 
 const browser=await launch()
@@ -38,9 +39,10 @@ async function replay(w,h,stick){
   }
   const hp=async()=>parseInt(await page.locator('.enemy em').textContent())
   const untilHP=async value=>{
-    for(let i=0;i<36;i++){
+    for(let i=0;i<165;i++){
       if(await hp()===value)return
       await run(16)
+      if(i%10===9)await page.waitForTimeout(90)
     }
     assert.equal(await hp(),value)
   }
@@ -106,7 +108,10 @@ async function replay(w,h,stick){
         await run(48)
         assert.ok(await page.evaluate(title=>!window.titles.includes(title),title))
       }
-      assert.deepEqual(samples,amount?expected:label==='guard'||label==='lowGuard'?['guard']:[],name)
+      let remaining=amount
+      const hits=supers[hero].filter(b=>{const active=remaining>0;remaining-=b.damage;return active}).length
+      const takes=Array.from({length:hits},(_,i)=>expected[i]??expected[0]).filter(Boolean)
+      assert.deepEqual(samples,amount?takes:label==='guard'||label==='lowGuard'?['guard']:[],name)
       if(label==='miss')assert.match(data.coach,/닿지 않았어요/)
       if(label==='ko')assert.equal(await page.locator('#callout').textContent(),'K.O.')
       report.push({name,before,after:await hp(),samples,...data})

@@ -19,16 +19,16 @@ test('all ten roster supers have committed identities and timing',()=>{
 test('Lock catches both guard heights at actual grounded reach; only the slam is a confirmed hit',()=>{
  for(const face of [1,-1] as const)for(const low of [true,false]){
   const m=new Match({hero:'lock',gear:'none',rival:0,practice:true,drill:low?'lowGuard':'guard'}),p=m.player,e=m.enemy,fx=new Effects()
-  p.face=face;e.face=face===1?-1:1;e.x=p.x+face*171;e.low=low
+  p.face=face;e.face=face===1?-1:1;p.x=480-face*105;e.x=p.x+face*171;e.low=low
   assert.equal(m.step(tap('special'))[0].kind,'special');assert.equal(p.meter,0)
   assert.deepEqual(run(m,m.superStop+19),[])
   const [caught]=run(m,1)
   assert.equal(caught.kind,'catch');assert.equal(caught.superHero,undefined);assert.equal(e.hp,86)
   assert.equal(p.mode,'throw');assert.equal(e.mode,'caught')
   fx.emit(caught);assert.equal(fx.focus(false),1)
-  assert.deepEqual(run(m,23),[])
+  assert.deepEqual(run(m,103),[])
   const [slam]=run(m,1)
-  assert.deepEqual([slam.kind,slam.superHero,slam.damage,slam.dir,m.freeze,e.hp,e.mode],['hit','lock',35,face,13,51,'down'])
+  assert.deepEqual([slam.kind,slam.superHero,slam.damage,slam.dir,m.freeze,e.hp,e.mode],['hit','lock',35,face,6,51,'down'])
   fx.emit(slam);assert.ok(fx.focus(false)>1);assert.equal(fx.focus(true),1)
   assert.deepEqual(run(m,70),[]);assert.equal(p.meter,0)
  }
@@ -40,7 +40,7 @@ test('Lock cannot capture an airborne or invulnerable rival or reach across the 
   else if(avoid==='lock')e.grabLock=50
   m.step(tap('special'));run(m,m.superStop+19)
   if(avoid==='air'){e.enter('jump');e.height=75;e.vy=2}
-  const all=run(m,90)
+  const all=run(m,200)
   assert.ok(all.some(e=>e.kind==='whiff'));assert.ok(all.every(e=>!e.superHero&&e.kind!=='catch'));assert.equal(e.hp,86);assert.equal(p.meter,0)
  }
 })
@@ -61,17 +61,17 @@ test('actual story rival command grab is escapable on tick 15 but the late press
  }
 })
 for(const [hero,range,frames,damage,stops,index] of [
- ['staff',249,[17,29],[11,16],[4,11],1],
- ['blade',239,[16,24],[14,16],[6,11],4]
+ ['staff',249,[17,48,76,122],[11,4,4,8],[0,0,0,5],1],
+ ['blade',239,[16,41,75,119],[14,4,4,8],[0,0,0,5],4]
 ] as const){
- test(hero+' weapon contact matches actual tip, two independently timed beats, mirrored and reduced motion',()=>{
+ test(hero+' weapon contact matches actual tip, four independently timed beats, mirrored and reduced motion',()=>{
   for(const face of [1,-1] as const){
    const m=practice(hero),p=m.player,e=m.enemy,fx=new Effects()
    p.face=face;e.face=face===1?-1:1;e.x=p.x+range*face
    assert.equal(m.step(tap('special'))[0].kind,'special')
    assert.deepEqual(run(m,m.superStop),[])
    let count=0
-   for(let t=1;t<=frames[1];t++){
+   for(let t=1;t<=frames[3];t++){
     const all=m.step(idle),hit=all.find(x=>x.kind==='hit')
     if(t!==frames[count]){assert.ok(!hit);continue}
     assert.ok(hit)
@@ -82,8 +82,8 @@ for(const [hero,range,frames,damage,stops,index] of [
     assert.deepEqual(run(m,m.freeze),[])
     count++
    }
-   assert.equal(count,2)
-   assert.equal(p.meter,0);assert.equal(e.hp,86-damage[0]-damage[1])
+   assert.equal(count,4)
+   assert.equal(p.meter,0);assert.equal(e.hp,86-damage.reduce((a,b)=>a+b,0))
    run(m,70);assert.ok(p.free)
   }
   const a=effectFor('hit','special',hero,{phase:0}),b=effectFor('hit','special',hero,{phase:1})
@@ -92,10 +92,10 @@ for(const [hero,range,frames,damage,stops,index] of [
  test(hero+' guard, first-hit KO and second-beat miss do not fake a finish',()=>{
   for(const drill of ['guard','lowGuard'] as const){
    const m=new Match({hero,gear:'none',rival:0,practice:true,drill})
-   m.step(tap('special'));const all=run(m,90)
+   m.step(tap('special'));const all=run(m,200)
    const hit=hero==='blade'&&drill==='lowGuard'
    assert.equal(m.enemy.hp,hit?56:86)
-   assert.equal(all.filter(e=>e.superHero).length,hit?2:0)
+   assert.equal(all.filter(e=>e.superHero).length,hit?4:0)
    if(!hit)assert.equal(all.filter(e=>e.kind==='guard').length,1)
   }
   const m=practice(hero);m.enemy.hp=damage[0];m.step(tap('special'))

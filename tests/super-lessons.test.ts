@@ -24,7 +24,7 @@ function setup(hero:Hero,index:number,mirror=false){
    input.set(1);run(2)
  }
  function fire(){
-   input.set(2,controlsFor('필살',m.player.face));run(2);input.set(2);run(100)
+   input.set(2,controlsFor('필살',m.player.face));run(2);input.set(2);run(210)
  }
  return {c,m,input,events,run,charge,fire}
 }
@@ -68,7 +68,7 @@ test('catch alone never passes the Lock lesson, false events cannot bypass charg
  charge();input.set(1,['special']);run(2);input.set(1)
  while(!events.some(e=>e.kind==='catch'))run(1)
  assert.ok(!c.done);assert.equal(c.phase,0);assert.equal(c.count,1)
- run(24);assert.ok(c.done)
+ run(103);assert.ok(!c.done);run(1);assert.ok(c.done)
  const miss=setup('ink',2);miss.charge()
  const evt:HitEvent={kind:'hit',target:1,x:0,y:0,move:'special',damage:31,superHero:'ink',phase:0}
  miss.c.update(miss.m,[evt]);assert.ok(miss.c.failure);assert.equal(miss.c.done,false)

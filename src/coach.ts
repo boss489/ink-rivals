@@ -85,16 +85,8 @@ export class Coach {
           if(event.armor)tell('경직을 버텼어요. 반격에 주의하세요.')
           else {
             this.launched=true
-            tell(event.superHero==='swift'?'섬광 삼연권 · '+((event.phase??0)+1)+'/3타 적중':
-              event.superHero==='ink'?'흑류 돌진 적중! 멀리서도 파고들어요.':
-              event.superHero==='titan'?'철벽 분쇄 적중! 앉은 가드도 뚫어요.':
-              event.superHero==='reed'?'관통 일섬 적중! 원거리에서 날아가요.':
-              event.superHero==='kite'?'낙하 비상격 적중! 착지 후 거리를 좁히세요.':
-              event.superHero==='crane'?'풍차 뒤축 · '+((event.phase??0)+1)+'/2타 적중':
-              event.superHero==='lock'?'들소받기 성공! 가드를 잡아 메쳤어요.':
-              event.superHero==='staff'?'푸른 장대 · '+((event.phase??0)+1)+'/2타 적중':
-              event.superHero==='blade'?'반달 가르기 · '+((event.phase??0)+1)+'/2타 적중':
-              '필살 적중! 기 버튼을 길게 눌러 충전하세요.')
+            tell(event.superHero==='lock'?'들소받기 성공! 가드를 잡아 메쳤어요.':
+              heroes[p.hero].ultimate+' · '+((event.phase??0)+1)+'/'+event.superHits+'타 적중')
           }
         } else if(event.move==='flurry')tell('연타권 적중!')
         else if(p.combo>=3){

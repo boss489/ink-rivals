@@ -6,6 +6,7 @@ import {audit} from './audit.mjs'
 import {heroes} from '../src/roster.ts'
 import {SUPER_STOP_TICKS} from '../src/combat.ts'
 import {fresh,settle,PREVIOUS_SAVE_KEY} from '../src/progress.ts'
+import {supers} from '../src/supers.ts'
 import {cuts} from '../src/sound.ts'
 
 const browser=await launch()
@@ -47,7 +48,7 @@ async function replay(w,h,stick){
  }
  const hp=async()=>parseInt(await page.locator('.enemy em').textContent())
  const untilHP=async value=>{
-   for(let i=0;i<55;i++){if(await hp()===value)return;await run(16)}
+   for(let i=0;i<165;i++){if(await hp()===value)return;await run(16);if(i%10===9)await page.waitForTimeout(90)}
    assert.equal(await hp(),value)
  }
  const ready=async()=>{await calibrate();await run(1120);assert.equal(await hp(),86)}
@@ -92,8 +93,11 @@ async function replay(w,h,stick){
      const samples=data.offsets.map(x=>Object.keys(cuts).find(key=>cuts[key].some(([start])=>Math.abs(start-x)<.001)))
      console.log(w,name,before,await hp(),samples,data.letters,data.kicks.length)
      assert.equal(data.letters>0,amount>0,name)
-     assert.deepEqual(samples,amount?expected:label==='guard'||label==='lowGuard'?['guard']:[],name)
-     if(hero==='crane'&&amount)assert.equal(data.kicks.length,label==='ko'?1:2)
+     let remaining=amount
+     const hits=supers[hero].filter(b=>{const active=remaining>0;remaining-=b.damage;return active}).length
+     const takes=Array.from({length:hits},(_,i)=>expected[i]??expected[0]).filter(Boolean)
+     assert.deepEqual(samples,amount?takes:label==='guard'||label==='lowGuard'?['guard']:[],name)
+     if(hero==='crane'&&amount)assert.equal(data.kicks.length,hits)
      if(label==='ko')assert.equal(await page.locator('#callout').textContent(),'K.O.')
      report.push({name,before,after:await hp(),samples,...data})
    }

@@ -101,16 +101,16 @@ export const handbook:Record<Hero,[Recipe,Recipe]>={
 // against a real defense and at an honest distance outside the attack window.
 // These are session-local practices, not unlocks or rewards.
 const signatureLesson:Record<Hero,{gap:number,idea:string,counter:string}>={
-  seal:{gap:380,idea:'부적이 닿으면 꽃이 피는 한 타',counter:'서거나 앉아 막으세요. 뛰어넘거나 대시로 피한 뒤 빈틈을 노리세요.'},
-  ink:{gap:192,idea:'긴 돌진 · 몸통 한 타',counter:'서거나 앉아 막고, 먼 거리에서는 뛰어 피하세요.'},
-  swift:{gap:168,idea:'빠른 세 주먹 · 적중 때만 연계',counter:'첫 타를 막으면 나머지 두 타가 끊겨요.'},
-  titan:{gap:140,idea:'두 주먹 내려찍기 · 중단',counter:'서서 막거나 준비 동작 중 반격하세요.'},
-  reed:{gap:218,idea:'긴 직선 파동 · 원거리 한 타',counter:'막거나 준비가 긴 틈에 파고드세요.'},
-  kite:{gap:188,idea:'실제 도약 · 떨어지며 중단',counter:'서서 막거나 착지 전에 거리를 벌리세요.'},
-  crane:{gap:190,idea:'하단에서 반대 발 중단까지',counter:'첫 타는 앉아서 막으면 두 번째 발도 멈춰요.'},
-  lock:{gap:145,idea:'가드를 무시하는 지상 잡기',counter:'점프·회피로 피하거나 붙잡힌 뒤 약 0.25초 안에 잡기로 푸세요.'},
-  staff:{gap:230,idea:'장봉 끝 찌르기 · 내리치기',counter:'첫 찌르기를 막으면 내려치기도 취소돼요.'},
-  blade:{gap:205,idea:'중단 베기 · 반대쪽 교차 베기',counter:'서서 막으면 두 번째 칼날까지 끊겨요.'}
+  seal:{gap:380,idea:'부적 네 장을 높낮이를 바꿔 발사',counter:'서거나 앉아 막으세요. 뛰어넘거나 대시로 피한 뒤 빈틈을 노리세요.'},
+  ink:{gap:192,idea:'돌진 후 몸통과 턱을 치고 추격',counter:'서거나 앉아 막고, 먼 거리에서는 뛰어 피하세요.'},
+  swift:{gap:168,idea:'몸통을 친 뒤 띄우고 직선 마무리',counter:'첫 타를 막으면 나머지 두 타가 끊겨요.'},
+  titan:{gap:140,idea:'띄운 뒤 두 주먹으로 내려찍기',counter:'서서 막거나 준비 동작 중 반격하세요.'},
+  reed:{gap:218,idea:'높낮이가 다른 네 번의 파동',counter:'막거나 준비가 긴 틈에 파고드세요.'},
+  kite:{gap:188,idea:'네 번 튀어 올라 내려찍기',counter:'서서 막거나 착지 전에 거리를 벌리세요.'},
+  crane:{gap:190,idea:'하단부터 양발로 네 번 돌려차기',counter:'첫 타는 앉아서 막으면 두 번째 발도 멈춰요.'},
+  lock:{gap:145,idea:'붙잡아 달린 뒤 뛰어올라 메치기',counter:'점프·회피로 피하거나 붙잡힌 뒤 약 0.25초 안에 잡기로 푸세요.'},
+  staff:{gap:230,idea:'찌르고 내리친 뒤 봉으로 띄우기',counter:'첫 찌르기를 막으면 내려치기도 취소돼요.'},
+  blade:{gap:205,idea:'교차 베기에서 회전 베기까지',counter:'서서 막으면 두 번째 칼날까지 끊겨요.'}
 }
 export const superLessons=Object.fromEntries(Object.entries(signatureLesson).map(([id,d])=>{
   const hero=id as Hero,beats=supers[hero]
