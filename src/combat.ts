@@ -1,3 +1,4 @@
+import {casting,sealCooldown,sealFlight,sealRange,palmOffset,bodyRadius,type Seal} from './seals'
 import {hasSuper,superBeat,superHeight,supers} from './supers'
 import {staffHeavy,weaponLabel,usesWeapon,weaponReach,weaponFrame,weaponRecovery,armed} from './weapons'
 import {powers,type Impression} from './chronicle'
@@ -14,6 +15,8 @@ export const THROW_ESCAPE_TICKS = 15
 export const PARRY_TICKS = 7
 export const ROUND_TICKS=99*60
 export const MOVES = {
+  sealShot:{startup:13,active:sealFlight.sealShot.steps+1,recovery:14,reach:sealRange('sealShot'),damage:10,push:23,stun:14,pressure:18,step:0},
+  sealLow:{startup:21,active:sealFlight.sealLow.steps+1,recovery:14,reach:sealRange('sealLow'),damage:11,push:18,stun:16,pressure:20,step:-12},
   dashDrive: { startup: 8, active: 3, recovery: 23, reach: 112, damage: 13, push: 29, stun: 17, pressure: 26, step: 48 },
   dashCheck: { startup: 11, active: 4, recovery: 27, reach: 151, damage: 12, push: 42, stun: 18, pressure: 24, step: -10 },
   clinch:    { startup: 6, active: 2, recovery: 29, reach: 114, damage: 13, push: 30, stun: 30, pressure: 0, step: 5 },
@@ -67,6 +70,8 @@ export const MOVES = {
 // Height intersection and which guard covers a move are separate questions.
 type Level = 'high' | 'mid' | 'low' | 'overhead'
 const STRIKES: Record<Move, {level: Level, bottom: number, top: number}> = {
+  sealShot:{level:'mid',bottom:sealFlight.sealShot.height-10,top:sealFlight.sealShot.height+10},
+  sealLow:{level:'low',bottom:sealFlight.sealLow.height-10,top:sealFlight.sealLow.height+10},
   dashDrive: { level: 'mid', bottom: 61, top: 101 },
   dashCheck: { level: 'mid', bottom: 54, top: 98 },
   clinch:    { level: 'mid', bottom: 52, top: 109 },
@@ -117,6 +122,7 @@ const STRIKES: Record<Move, {level: Level, bottom: number, top: number}> = {
 }
 
 const SIGNATURES:Record<Hero,{damage:number,reach:number,level:Level,bottom:number,top:number}>={
+  seal:  {damage:9,reach:119,level:'mid',bottom:61,top:92},
   crane: {damage:8,reach:148,level:'overhead',bottom:73,top:120},
   lock:  {damage:13,reach:118,level:'mid',bottom:58,top:100},
   staff: {damage:12,reach:178,level:'low',bottom:9,top:39},
@@ -128,6 +134,7 @@ const SIGNATURES:Record<Hero,{damage:number,reach:number,level:Level,bottom:numb
   kite:  {damage:10,reach:108,level:'mid',bottom:70,top:129}
 }
 const FINISHERS:Record<Hero,{damage:number,reach:number,step:number,pressure:number}>={
+  seal:supers.seal[0],
   ink:supers.ink[0],
   crane:supers.crane[0],
   lock:supers.lock[0],
@@ -180,6 +187,8 @@ class Actor implements Fighter {
   vy = 0
   low = false
   contact?:Fighter['contact']
+  seal?:Seal
+  sealWait=0
   airStrike: Move | null = null
   hero: Hero
   thrower: Hero = 'ink'
@@ -225,6 +234,7 @@ class Actor implements Fighter {
   }
 
   enter(mode: Mode, duration = 0) {
+    this.seal=undefined
     this.mode = mode
     this.frame = 0
     this.duration = duration
@@ -242,6 +252,7 @@ class Actor implements Fighter {
   }
 
   get reach():number{
+    if(this.move==='sealShot'||this.move==='sealLow')return MOVES[this.move].reach
     if(this.move==='airGrab'||this.move==='clinch')return MOVES[this.move].reach
     if(isThrow(this.move))return MOVES[this.move].reach+(this.hero==='lock'?24:this.hero==='titan'?(this.move==='grab'?18:13):0)
     if(this.move==='special')return superBeat(this)?.reach??FINISHERS[this.hero].reach
@@ -285,7 +296,7 @@ class Actor implements Fighter {
 // Practice keeps the novice opening, then demonstrates both guard heights.
 const PRACTICE: Intent[] = ['heavy', 'wait', 'sweep', 'back', 'airKick', 'wait', 'pair', 'wait']
 
-type Command = DashMove | DirectionMove | 'grab' | 'slot0' | 'slot1' | 'light' | 'heavy' | 'special' | 'left' | 'right' | 'sweep' | 'uppercut'
+type Command = 'sealShot'|'sealLow'|DashMove | DirectionMove | 'grab' | 'slot0' | 'slot1' | 'light' | 'heavy' | 'special' | 'left' | 'right' | 'sweep' | 'uppercut'
 
 export function isStartingSuper(f:Fighter){
   return f.mode==='attack'&&!f.frame&&!f.hitIndex&&(f.move==='special'||f.move==='nova')
@@ -319,6 +330,7 @@ export class Match {
       }
     }
     this.superStop=0
+    this.player.seal=this.enemy.seal=undefined
     this.decision=true
     this.roundEndTick=this.tick
     this.clearInput()
@@ -391,6 +403,11 @@ export class Match {
       this.player.x=options.drill==='wall'?690:440
       this.enemy.x=this.player.x+80
     }
+    if(options.practice&&options.drill==='seal'){
+      this.enemy.hero='seal'
+      this.player.x=380
+      this.enemy.x=580
+    }
     this.enemy.meter = 0
     if(this.rule==='torrent')this.enemy.meter=this.player.meter=75
     if(this.rule==='close'){this.player.x=420;this.enemy.x=540}
@@ -427,6 +444,7 @@ export class Match {
     if(weapon||beat)phase=source.hitIndex
     this.events.push({ kind, target: target.id, x:weapon&&contact?target.x+12*target.face:x, y, move, damage, counter,
       dir:kind==='swing'?target.face:-target.face as 1|-1,
+      ...(contact&&casting(source)?{seal:'contact' as const}:{}),
       ...(beat?{angle:beat.angle}:{}),
       ...(beat&&kind==='hit'&&!armor&&hasSuper(source.hero)?{superHero:source.hero}:{}),
       ...(weapon?{weapon,angle:weaponStrike(source)?.axis}:{}),
@@ -576,7 +594,13 @@ export class Match {
     if (pressed.has('light')) command = low ? 'sweep' : directional&&dir==='forward'?'advancePalm':directional&&dir==='back'?'retreatHook':'light'
     if (pressed.has('heavy')) command = low ? 'uppercut' : directional&&dir==='forward'?'advanceKick':directional&&dir==='back'?'retreatKick':'heavy'
     if(dash&&(pressed.has('light')||pressed.has('heavy'))&&!this.jumpBuffer&&!low)command=dash
-    if (pressed.has('tech')) command = low ? 'slot1' : 'slot0'
+    if (pressed.has('tech')) {
+      command = low ? 'slot1' : 'slot0'
+      // A repeated chord during recovery must never spend slot A.
+      if(p.hero==='seal'&&dir!=='neutral'&&(directional||casting(p)&&!low&&!this.jumpBuffer)){
+        command=dir==='forward'?'sealShot':'sealLow'
+      }
+    }
     if (pressed.has('grab')) {
       // No speculative grab before impact, or delayed normal throw on recovery.
       if(p.hero==='lock'&&p.mode==='attack'&&!this.grabLink)return
@@ -680,7 +704,13 @@ export class Match {
 
   private ground(command:Command) {
     const p = this.player
-    if (command==='left'||command==='right') p.evade(command==='left'?-1:1)
+    if(command==='sealShot'||command==='sealLow'){
+      if(p.sealWait){this.tip('부적 준비 중 · '+Math.ceil(p.sealWait/6)/10+'초',22);return}
+      p.sealWait=sealCooldown
+      this.attack(p,command)
+      this.tip(sealFlight[command].name+(command==='sealLow'?' · 하단':' · 직선'),24)
+    }
+    else if (command==='left'||command==='right') p.evade(command==='left'?-1:1)
     else if(command==='slot0'||command==='slot1') this.cast(command==='slot0'?0:1)
     else this.attack(p, command==='light'?'jab':command)
   }
@@ -846,8 +876,16 @@ export class Match {
   // Drills always pass through the normal attack, movement and defence code.
   private spar(drill:NonNullable<MatchOptions['drill']>,gap:number) {
     const e=this.enemy
-    if (drill==='guard'||drill==='lowGuard') {
-      if (gap>123) e.walk(e.face*2)
+    if(drill==='seal'){
+      if(--this.drillReady>0||e.sealWait)e.walk(0)
+      else{
+        this.drillReady=48
+        e.sealWait=sealCooldown
+        this.attack(e,'sealShot')
+        this.tip('꽃인! 앞 대시로 회피',16)
+      }
+    }else if (drill==='guard'||drill==='lowGuard') {
+      if (gap>123 && this.player.hero!=='seal') e.walk(e.face*2)
       else e.defend(false,drill==='lowGuard')
     } else if (drill==='idle' || drill==='sky' || drill==='power' || drill==='wall') {
       e.walk(gap>84?e.face*2:0)
@@ -917,6 +955,20 @@ export class Match {
     }
     const diff = Math.abs(e.x - this.player.x)
     const p = this.player
+    // Respond to visible travel, not the input. Distant shots invite a
+    // jump-in. A committed action cannot be cancelled into this read.
+    if(p.seal&&!this.warning&&!this.charging&&!this.regroup){
+      const distance=(e.x-p.seal.x)*p.seal.dir
+      if(distance>0&&distance<215&&p.seal.age>=(id===0?6:3)){
+        if(e.mode==='guard'){e.defend(false,e.low);return}
+        if(!this.reaction){
+          this.reaction=68
+          const read=this.random()
+          if(read<.26&&distance>150){this.jump(e,e.face);return}
+          if(read<(id===0?.48:.74)){e.defend(false,p.seal.move==='sealLow');return}
+        }
+      }
+    }
     if(this.followSweep){
       this.followSweep=false
       if(diff<141&&!p.height){
@@ -1058,6 +1110,7 @@ export class Match {
 
   private advance(f: Actor) {
     f.frame++
+    if(f.sealWait)f.sealWait--
     if (f.invuln) f.invuln--
     if (f.grabLock) f.grabLock--
     if (f.cooldowns[0]) f.cooldowns[0]--
@@ -1084,7 +1137,7 @@ export class Match {
       if (m===swiftKicks.retreatKick) f.low=f.frame>=4 && f.frame<m.startup+m.active+2
       if (f.move === 'uppercut' && f.frame >= m.startup - 4) f.low = false
       if (f.low && f.frame >= m.startup + m.active + 7) f.low = false
-      if (!f.connected && !f.avoided && f.frame === m.startup + m.active) this.emit('whiff', f, f.move)
+      if (!casting(f) && !f.connected && !f.avoided && f.frame === m.startup + m.active) this.emit('whiff', f, f.move)
     }
     if (f.duration && f.frame >= f.duration) {
       if (f.mode === 'down') f.invuln = 10
@@ -1173,6 +1226,7 @@ export class Match {
     if (impact) {
       this.events.push(impact)
       if (impact.kind === 'wall') {
+        for(const f of [p,e])if(f.seal)this.disperse(f,'fade')
         this.freeze = Math.max(this.freeze, 4)
         this.tip('벽 충돌', 14)
       } else this.tip('장벽 돌파', 30)
@@ -1192,6 +1246,7 @@ export class Match {
     d.hp = Math.max(0, d.hp - damage)
     if (!d.hp && this.options.practice && d.id === 0) d.hp = d.maxHp
     if (!d.hp) {
+      this.player.seal=this.enemy.seal=undefined
       this.winner = a.id
       this.roundEndTick=this.tick
       d.enter('ko')
@@ -1358,10 +1413,60 @@ export class Match {
     }
   }
 
+  private disperse(f:Actor,reason:'clash'|'fade'){
+    const shot=f.seal!
+    f.seal=undefined
+    f.avoided=true
+    this.events.push({kind:'whiff',seal:reason,target:f.id,move:shot.move,damage:0,
+      dir:shot.dir,x:shot.x,y:-sealFlight[shot.move].height})
+  }
+
+  // A seal stays bound to the casting stance. A punish or throw breaks it.
+  // Only live simulation ticks move the head, independently of either body.
+  private fly(f:Actor){
+    if(!casting(f)||!f.active)return
+    const flight=sealFlight[f.move]
+    if(this.boundary.fracture&&this.boundary.travel<1){
+      if(f.seal)this.disperse(f,'fade')
+      f.avoided=true
+      return
+    }
+    if(f.frame===moveData(f).startup){
+      const x=f.x+palmOffset*f.face
+      f.seal={move:f.move,x,previous:x,dir:f.face,age:0}
+      this.events.push({kind:'cast',seal:'launch',target:f.id,x,y:-flight.height,
+        dir:f.face,damage:0,move:f.move})
+    }else if(f.seal){
+      f.seal.previous=f.seal.x
+      f.seal.x=clamp(f.seal.x+flight.speed*f.seal.dir,LEFT,RIGHT)
+      f.seal.age++
+    }
+  }
+
+  private clash(a:Actor,d:Actor){
+    const s=a.seal,t=d.seal
+    if(!s)return
+    const band=strikeZone(a),other=strikeZone(d)
+    if(t&&band.bottom<=other.top&&band.top>=other.bottom&&
+       (s.x-t.x)*s.dir>=-20){
+      this.disperse(a,'clash')
+      this.disperse(d,'clash')
+    }else if(!t&&s.move!=='special'&&d.active&&
+        (d.move==='palm'||d.move==='dashDrive'||d.move==='dashCheck')&&
+        band.bottom<=other.top&&band.top>=other.bottom&&
+        (d.x-s.x)*s.dir<=d.reach&&(d.x-s.previous)*s.dir>=0){
+      this.disperse(a,'clash')
+    }
+  }
+
   private strike(a: Actor, d: Actor) {
     const move = a.move
     // Several fractional steps can land a few ULPs past an exact boundary.
-    if (!a.active || Math.abs(a.x - d.x) > a.reach + 1e-7 || d.invuln ||
+    const shot=a.seal
+    if(casting(a)){
+      if(!shot||(d.x-shot.x)*shot.dir>bodyRadius||(d.x-shot.previous)*shot.dir< -bodyRadius)return
+    }else if(Math.abs(a.x-d.x)>a.reach+1e-7)return
+    if (!a.active || d.invuln ||
         d.mode === 'down' || d.mode === 'throw' || d.mode === 'caught' || d.slamming) return
     const m = moveData(a)
     const zone = strikeZone(a)
@@ -1371,6 +1476,7 @@ export class Match {
     const top = Math.min(a.height + (path??zone).top, d.height + (d.low ? 91 : 145))
     if (bottom > top) return
     const impact = (bottom + top) / 2
+    if(shot)a.seal=undefined
     if (d.mode === 'dodge' && d.frame < 13) {
       this.emit('dodge', d, move)
       a.avoided = true
@@ -1479,7 +1585,7 @@ export class Match {
         const knockdown = move === 'heel' || move === 'quake' || move === 'meteor' || move === 'skyFall' ||
           move==='flurryEnd'||routeLast&&(move==='airTrio'||move==='airMeteor')||
           (move === 'signature' || special) && a.hero === 'titan' || count >= 8
-        const push = move==='signature'&&a.hero==='lock'?-58:move === 'signature' && a.hero === 'reed' ? 74 : normal?.push??m.push
+        const push = move==='signature'&&a.hero==='seal'?57:move==='signature'&&a.hero==='lock'?-58:move === 'signature' && a.hero === 'reed' ? 74 : normal?.push??m.push
         d.enter('hurt', stun)
         d.velocity = a.face * (a.nextHit ? 0.2 : relaunch ? 9 : push * (a.id&&this.power==='tide'?.41:.23))
         if (d.height > 0) {
@@ -1560,6 +1666,10 @@ export class Match {
       this.resolveThrow(p,e)
       this.resolveThrow(e,p)
       if (this.freeze) return this.events
+      this.fly(p)
+      this.fly(e)
+      this.clash(p,e)
+      this.clash(e,p)
       // Simultaneous hits reward the higher commitment. Exact ties rotate.
       if (e.active && p.active && (moveData(e).damage - moveData(p).damage || this.tick % 2) > 0) {
         this.strike(e, p)
@@ -1567,6 +1677,10 @@ export class Match {
       } else {
         this.strike(p, e)
         if (this.winner === null) this.strike(e, p)
+      }
+      for(const f of [p,e]){
+        const s=f.seal
+        if(s&&(s.age>=sealFlight[s.move].steps||s.x===LEFT||s.x===RIGHT))this.disperse(f,'fade')
       }
       // A same-tick interruption/KO takes priority. Two accepted casts
       // share a single stop and retain the ordinary clash tie-break tick.

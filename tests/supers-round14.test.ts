@@ -12,8 +12,8 @@ const tap=(...keys:Action[]):Input=>({pressed:new Set(keys),held:new Set(keys)})
 const idle=tap()
 const practice=(hero:Hero)=>new Match({hero,gear:'none',rival:0,practice:true,training:{stationary:true,infiniteHealth:false}})
 function run(m:Match,n:number){const all:HitEvent[]=[];for(let i=0;i<n;i++)all.push(...m.step(idle));return all}
-test('all nine roster supers have committed identities and timing',()=>{
- assert.equal(Object.keys(supers).length,9)
+test('all ten roster supers have committed identities and timing',()=>{
+ assert.equal(Object.keys(supers).length,10)
  assert.ok(heroIds.every(hasSuper))
 })
 test('Lock catches both guard heights at actual grounded reach; only the slam is a confirmed hit',()=>{

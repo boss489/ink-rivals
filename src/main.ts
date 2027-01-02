@@ -13,10 +13,10 @@ import {destinations} from './boundary'
 import '@fontsource/anton/latin-400.css'
 import '@fontsource/barlow-condensed/latin-800.css'
 import {Coach} from './coach'
-import {ComboCoach,controlsFor,handbook,superLessons,type Recipe} from './handbook'
+import {ComboCoach,shotLessons,controlsFor,handbook,superLessons,type Recipe} from './handbook'
 import './style.css'
 import './dojo.css'
-import {arts,heroIds,artIds,styleGuide,routeInfo,airRoute,type Hero,type ArtId} from './roster'
+import {arts,heroes,heroIds,artIds,styleGuide,routeInfo,airRoute,type Hero,type ArtId} from './roster'
 import {MissionRun,missions,claim,type Mission} from './missions'
 import {currentRound,awardSeal,selectHero,buyArt,slotArt} from './progress'
 import {comboBook,comboBar,comboProgress,comboPause,drills,opponents,board,roster,arsenal,verdict,groups,stepLabel,prerequisite,type Pattern} from './dojo'
@@ -52,7 +52,7 @@ let practiceStage=0, stage=0
 let coach=new Coach()
 let combo:ComboCoach|null=null, slowPractice=true
 const comboBest=new Map<Recipe,number>()
-let superBook=false
+let superBook=false,shotBook=false
 let sign:ReturnType<typeof bossSign>,shiftTick:number|undefined
 let match:Match|null=null, practice=false, best=0, intro=0, outro=0, chainTime=0
 let climax=false
@@ -203,11 +203,12 @@ function menu(where:Exclude<views.Screen,'fight'>,present=true){
 function practiceSetup(){
   popup('practice',views.practiceSetup(profiles.current,drills[pattern],['도장','도시','성채'][practiceStage],!!match))
 }
-function openBook(special=false){
+function openBook(special=false,shots=false){
   if(screen!=='roster')menu('roster')
   el('[data-go=handbook]').focus({preventScroll:true})
+  shotBook=shots
   superBook=special
-  popup('handbook',comboBook(preview,comboBest,superBook))
+  popup('handbook',comboBook(preview,comboBest,superBook,shotBook))
 }
 type StartOptions={mission?:Mission,carry?:boolean,challenge?:number,guide?:ComboCoach,contract?:Rematch}
 function start(training:boolean,{mission,carry,challenge,guide,contract}:StartOptions={}){
@@ -258,6 +259,7 @@ function start(training:boolean,{mission,carry,challenge,guide,contract}:StartOp
   // Each match keeps its own layout, even if another tab changes settings.
   matchControls=profiles.current.controls
   ui.innerHTML=views.battle(id,practice||!!run,matchControls,match.player.hero,!practice&&!run)
+  if(match.options.drill==='seal')el('.enemy .names b').textContent='단비 · 연습'
   art.frameControls(ui)
   ui.removeAttribute('data-state')
   ui.removeAttribute('data-stance')
@@ -266,7 +268,7 @@ function start(training:boolean,{mission,carry,challenge,guide,contract}:StartOp
     ui.classList.add('learning')
     ui.dataset.state='live'
     el('#callout').textContent=''
-    el('.hud').insertAdjacentHTML('beforeend',comboBar(slowPractice))
+    el('.hud').insertAdjacentHTML('beforeend',comboBar(slowPractice,combo.hero==='seal'))
     el('#route').className='commands'
     el('#coach').setAttribute('role','status')
   }else if(run)missionHud(match,run)
@@ -462,13 +464,20 @@ async function navigate(go:string){
     case 'combo-0':case 'combo-1':
       if(panel==='handbook')start(true,{guide:new ComboCoach(preview,handbook[preview][go==='combo-0'?0:1])})
       break
+    case 'book-shots':if(panel==='handbook'&&preview==='seal')openBook(false,!shotBook);break
+    case 'shot-0':case 'shot-1':case 'shot-2':
+      if(panel==='handbook'&&shotBook)start(true,{guide:new ComboCoach('seal',shotLessons[Number(go.slice(5))])})
+      break
+    case 'combo-mirror':
+      if(combo?.hero==='seal')start(true,{guide:new ComboCoach(combo.hero,combo.recipe,!combo.mirror)})
+      break
     case 'book-switch':if(panel==='handbook')openBook(!superBook);break
     case 'super-0':case 'super-1':case 'super-2':
       if(panel==='handbook'&&superBook)start(true,{guide:new ComboCoach(preview,superLessons[preview][Number(go.slice(6))])})
       break
-    case 'combo-book':if(combo)openBook(!!combo.recipe.superGoal);break
+    case 'combo-book':if(combo)openBook(!!combo.recipe.superGoal,!!combo.recipe.shotGoal);break
     case 'combo-retry':
-      if(combo)start(true,{guide:new ComboCoach(combo.hero,combo.recipe)})
+      if(combo)start(true,{guide:new ComboCoach(combo.hero,combo.recipe,combo.mirror)})
       break
     case 'combo-speed':
       if(combo){
@@ -773,17 +782,19 @@ function hud(m:Match,cue?:BossCue){
   // Soar and its follow-up use the technique button even with empty slots.
   // Show the physical label throughout hitstop, before altitude changes.
   const guidedTech=combo?.recipe.steps.some(([,move])=>move==='soar')
-  const branch=guidedTech?'기술':high?(armed(f.hero)?'벽 공격':'벽차기'):chase?'↑추격':airReady?weaponLabel(f.hero,airRoute(key)!)??routeInfo(airRoute(key)!)!.short:''
+  const seal=f.hero==='seal'&&dir!=='neutral'?(f.sealWait?Math.ceil(f.sealWait/6)/10+'초':dir==='forward'?'꽃인':'물인'):''
+  const guidedSeal=combo?.recipe.steps.some(([,move])=>move==='sealShot'||move==='sealLow')
+  const branch=seal||(guidedSeal?'기술':'')||(guidedTech?'기술':high?(armed(f.hero)?'벽 공격':'벽차기'):chase?'↑추격':airReady?weaponLabel(f.hero,airRoute(key)!)??routeInfo(airRoute(key)!)!.short:'')
   write('.tech span',branch||(cd?cd+'초':key?'기술 '+(slot?'B':'A'):'빈 슬롯'))
   const tech=el('.pad.tech')
   const mode=branch||String(slot)
   if(tech.dataset.slot!==mode){
     tech.dataset.slot=mode
-    tech.setAttribute('aria-label',guidedTech?'기술 · 고공 연계':high?'고공 '+branch:(slot?'아래 기술 B ':'기술 A ')+label+(chase?' · 위와 함께 고공 추격':''))
-    tech.style.color=branch?'#a5f8ff':key?arts[key].color:'#cdcad5'
+    tech.setAttribute('aria-label',seal||guidedSeal?'단비 부적 · 앞 꽃인 / 뒤 물인':guidedTech?'기술 · 고공 연계':high?'고공 '+branch:(slot?'아래 기술 B ':'기술 A ')+label+(chase?' · 위와 함께 고공 추격':''))
+    tech.style.color=seal||guidedSeal?heroes.seal.color:branch?'#a5f8ff':key?arts[key].color:'#cdcad5'
   }
   tech.classList.toggle('branch',!!branch&&!guidedTech)
-  tech.classList.toggle('cooling',!branch&&(!!cd||!key))
+  tech.classList.toggle('cooling',seal?!!f.sealWait:!branch&&(!!cd||!key))
   const full=f.meter===100, charging=f.mode==='charge'
   const special=el('.special')
   sound.setCharging(charging&&!panel&&!finishDelay,f.meter)

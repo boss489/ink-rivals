@@ -54,7 +54,7 @@ test('anchoring uses the actual limb and preserves the actor for all five builds
       const before=JSON.stringify(a)
       const tip=strikePoint(a,d,0,0)
       assert.equal(JSON.stringify(a),before)
-      if(move==='grab'||move==='special'&&hero==='reed'){
+      if(move==='grab'||move==='special'&&(hero==='reed'||hero==='seal')){
         assert.equal(tip,undefined)
         continue
       }

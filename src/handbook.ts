@@ -1,3 +1,4 @@
+import {sealRange,sealCooldown} from './seals'
 import {Match} from './combat'
 import {directionInfo} from './direction'
 import {heroes,styleGuide,type Hero} from './roster'
@@ -9,6 +10,7 @@ import type {Action,HitEvent,Move} from './types'
 // unarmed attacks whose HitEvent does not carry a weapon phase.
 const buttons={
   '약':['light'],'강':['heavy'],'잡기':['grab'],'필살':['special'],'기술':['tech'],'기 모으기':['special'],
+  '앞+기술':['forward','tech'],'뒤+기술':['back','tech'],
   '앞+약':['forward','light'],'뒤+약':['back','light'],'뒤+강':['back','heavy'],'↓+약':['down','light'],
   '↓+강':['down','heavy'],'↑':['up'],'↑+약':['up','light'],'↑+기술':['up','tech']
 } as const
@@ -20,7 +22,7 @@ type Step=[command:Command,move:Move|'jump'|'charge',hits?:number]
 type SuperGoal='hit'|'guard'|'whiff'
 export type Recipe={
   name:string, gap:number, steps:Step[], hint:string,
-  guard?:'guard'|'lowGuard', afterRecovery?:string, minRange?:number, superGoal?:SuperGoal
+  shotGoal?:SuperGoal, guard?:'guard'|'lowGuard', afterRecovery?:string, minRange?:number, superGoal?:SuperGoal
 }
 const jab:Step=['약','jab'],cross:Step=['약','cross'],kick:Step=['약','kick']
 const forward:Step=['앞+약','advancePalm'],back:Step=['뒤+약','retreatHook']
@@ -32,6 +34,12 @@ const commonNames:Partial<Record<Move,string>>={
 }
 
 export const handbook:Record<Hero,[Recipe,Recipe]>={
+  seal:[
+    {name:'매듭장으로 밀어내기',gap:80,steps:[jab,signature],
+      hint:'약이 맞는 순간 강을 누르세요. 두 손으로 밀어낸 뒤 거리를 벌리세요.'},
+    {name:'발밑으로 물인',gap:260,guard:'guard',steps:[['뒤+기술','sealLow']],
+      hint:'상대 반대쪽을 누른 채 기술을 탭하세요. 물인은 서서 막는 상대의 발목을 노립니다.'}
+  ],
   ink:[
     {name:'어깨 밀기 4연타',gap:80,steps:[jab,signature,cross,kick],
       hint:'어깨가 닿을 때 약을 누르면 몸통을 칩니다. 한 번 더 눌러 돌려차기로 끝내세요.'},
@@ -93,6 +101,7 @@ export const handbook:Record<Hero,[Recipe,Recipe]>={
 // against a real defense and at an honest distance outside the attack window.
 // These are session-local practices, not unlocks or rewards.
 const signatureLesson:Record<Hero,{gap:number,idea:string,counter:string}>={
+  seal:{gap:380,idea:'부적이 닿으면 꽃이 피는 한 타',counter:'서거나 앉아 막으세요. 뛰어넘거나 대시로 피한 뒤 빈틈을 노리세요.'},
   ink:{gap:192,idea:'긴 돌진 · 몸통 한 타',counter:'서거나 앉아 막고, 먼 거리에서는 뛰어 피하세요.'},
   swift:{gap:168,idea:'빠른 세 주먹 · 적중 때만 연계',counter:'첫 타를 막으면 나머지 두 타가 끊겨요.'},
   titan:{gap:140,idea:'두 주먹 내려찍기 · 중단',counter:'서서 막거나 준비 동작 중 반격하세요.'},
@@ -110,7 +119,7 @@ export const superLessons=Object.fromEntries(Object.entries(signatureLesson).map
   const lesson:[Recipe,Recipe,Recipe]=[
     {name:'적중 연습',gap:d.gap,steps:steps(),superGoal:'hit',hint:d.idea+' · 기를 100까지 모아 손을 뗀 뒤 다시 탭하세요.'},
     {name:lock?'가드 잡기':'막기 확인',gap:d.gap,steps:steps(),guard,superGoal:lock?'hit':'guard',hint:lock?'서서 막는 상대를 실제로 붙잡아 메치세요. 포획만으로는 성공이 아니에요.':(guard==='lowGuard'?'앉아 막는':'서서 막는')+' 상대에게 쓰면 피해 없이 막혀요.'},
-    {name:'거리 밖 확인',gap:415,steps:steps(),superGoal:'whiff',hint:'거리 밖에서는 필살이 빗나가요. 기 100을 써도 적중 연출이 없으니 빈틈에 주의하세요.'}
+    {name:'거리 밖 확인',gap:hero==='seal'?610:415,steps:steps(),superGoal:'whiff',hint:'거리 밖에서는 필살이 빗나가요. 기 100을 써도 적중 연출이 없으니 빈틈에 주의하세요.'}
   ]
   return [hero,lesson]
 })) as Record<Hero,[Recipe,Recipe,Recipe]>
@@ -119,18 +128,34 @@ export function superGuide(hero:Hero){
   return {idea:d.idea,counter:d.counter,damage:supers[hero].map(b=>b.damage).join(' + '),hits:supers[hero].length,gap:d.gap}
 }
 
+export const shotLessons:Recipe[]=[
+  {name:'직선으로 꽃인',shotGoal:'hit',gap:330,steps:[['앞+기술','sealShot']],
+    hint:'상대 쪽을 누른 채 기술을 탭하세요. 꽃인이 손을 떠나 상대에게 닿는 순간을 보세요.'},
+  {name:'하단 방어',shotGoal:'guard',guard:'lowGuard',gap:250,steps:[['뒤+기술','sealLow']],
+    hint:'뒤로 물러나며 물인을 쏘세요. 앉아서 막는 상대에게는 피해를 주지 못해요.'},
+  {name:'사거리 확인',shotGoal:'whiff',gap:520,steps:[['앞+기술','sealShot']],
+    hint:'걷지 말고 바로 쏘세요. 꽃인은 거리 '+sealRange('sealShot')+'까지 닿아요. 두 부적 모두 '+sealCooldown/60+'초 뒤에 다시 쓸 수 있어요.'}
+]
+
 export class ComboCoach {
   count=0
   phase=0
   failure=''
   private lastHit=0
   private committed=false
-  constructor(readonly hero:Hero,readonly recipe:Recipe){}
+  constructor(readonly hero:Hero,readonly recipe:Recipe,readonly mirror=false){}
   createMatch(){
     const {guard,gap}=this.recipe
     const m=new Match({hero:this.hero,rival:0,gear:'none',skill:'standard',arts:[null,null],practice:true,
       drill:guard??'idle',training:{stationary:!guard,infiniteHealth:true}})
+    if(this.hero==='seal')m.player.x=(960-gap)/2
     m.enemy.x=m.player.x+gap
+    if(this.mirror){
+      m.player.x=960-m.player.x
+      m.enemy.x=960-m.enemy.x
+      m.player.face=-1
+      m.enemy.face=1
+    }
     if(this.recipe.superGoal)m.player.meter=0
     return m
   }
@@ -147,6 +172,18 @@ export class ComboCoach {
 
   update(m:Match,events:HitEvent[]){
     if(this.ended)return
+    if(this.recipe.shotGoal){
+      for(const e of events){
+        if(e.seal==='launch'){this.committed=true;continue}
+        if(!['whiff','guard','hit','break','parry'].includes(e.kind))continue
+        const valid=e.move===this.step[1]&&this.committed&&this.recipe.shotGoal===e.kind&&
+          (e.kind==='whiff'?e.seal==='fade':e.seal==='contact'&&!e.armor)
+        if(valid)this.count++
+        else this.failure='다른 결과예요 · 방향과 거리를 확인하세요'
+        return
+      }
+      return
+    }
     if(this.recipe.superGoal){this.updateSuper(m,events);return}
     const p=m.player
     for(const e of events){
@@ -226,6 +263,7 @@ export class ComboCoach {
   }
 
   hint(m:Match){
+    if(this.done&&this.recipe.shotGoal)return '성공! · '+({hit:'꽃인 적중',guard:'물인 방어',whiff:'사거리 밖에서 소멸'})[this.recipe.shotGoal]
     if(this.done)return this.recipe.superGoal==='guard'?'성공! · 막히면 적중 없음':this.recipe.superGoal==='whiff'?'성공! · 사거리 밖에서는 적중 없음':this.recipe.superGoal==='hit'?'성공! · '+heroes[this.hero].ultimate+' '+supers[this.hero].length+'타 적중':'성공! · '+this.recipe.name
     if(this.failure)return this.failure
     if(this.recipe.superGoal){
@@ -235,6 +273,7 @@ export class ComboCoach {
       if(this.committed)return heroes[this.hero].ultimate+' · 결과 확인 중'
       return '손을 뗀 뒤 필살 탭 · '+heroes[this.hero].ultimate
     }
+    if(this.committed)return '부적이 날아가는 중'
     if(m.player.mode==='throw')return '메치는 중…'
     const [key,move,hits]=this.step
     if(this.phase)return '자동 연타 · '+this.phase+' / '+hits+'타'
@@ -250,6 +289,8 @@ export class ComboCoach {
     switch(move){
       case 'jump':return '따라 뛰기'
       case 'charge':return '기 모으기'
+      case 'sealShot':return '꽃인'
+      case 'sealLow':return '물인'
       case 'signature':return h.unique.split(' · ')[0]
       case 'heavy':return styleGuide[this.hero].heavy.split(' · ')[0]
       case 'grab':return h.throwName

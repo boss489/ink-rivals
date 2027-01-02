@@ -91,6 +91,8 @@ async function verify(w,h,stick){
   assert.equal(await page.locator('[data-go=rival-1]').getAttribute('class'),'selected')
   await fight(0,'titan')
   await tap('rematches')
+  await fight(0,'seal')
+  await tap('rematches')
   for(const i of stick?[2,4]:[1,2,3,4,5]){
     await fight(i,['ink','lock','staff','blade','kite','ink'][i])
     await tap('rematches')

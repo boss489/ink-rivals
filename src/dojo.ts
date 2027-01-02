@@ -3,11 +3,11 @@ import {btn,head} from './ui'
 import {icon} from './icons'
 import {heroes,heroIds,normalStyle,styleGuide,arts,artIds,artRoute,type Hero,type ArtId,type RouteMove} from './roster'
 import {missions,type Mission,type MissionRun} from './missions'
-import {handbook,superLessons,superGuide,type Recipe,type ComboCoach} from './handbook'
+import {handbook,shotLessons,superLessons,superGuide,type Recipe,type ComboCoach} from './handbook'
 import {rivals,type Profile} from './progress'
 import type {MatchOptions} from './types'
 
-export const drills={free:'자유 대련',idle:'정지',sky:'고공 연계',guard:'서서 가드',lowGuard:'앉아 가드',grab:'잡기',strike:'타격',jump:'점프',power:'기 충전',wall:'벽 돌파'}
+export const drills={free:'자유 대련',idle:'정지',sky:'고공 연계',guard:'서서 가드',lowGuard:'앉아 가드',grab:'잡기',strike:'타격',jump:'점프',power:'기 충전',wall:'벽 돌파',seal:'부적 대련'}
 export type Pattern=NonNullable<MatchOptions['drill']>|'free'
 export function opponents(pattern:Pattern,stage:number){
   return `<h2><small>SPARRING</small>연습장</h2>
@@ -16,7 +16,7 @@ export function opponents(pattern:Pattern,stage:number){
       btn('arena-'+i,(i===stage?icon('check'):'')+name,i===stage?'active':'')).join('')}</div>
     <div class="opponents drills-list">${Object.entries(drills).map(([key,name])=>
       btn('drill-'+key,(pattern===key?icon('check'):'')+name,pattern===key?'active':'')).join('')}</div>
-    <p>바위 공중잡기 연습은 ‘점프’를 고르세요. 상대와 나란히 뛴 뒤 잡기를 누르세요.</p>`
+    <p>바위 공중잡기는 ‘점프’, 단비의 꽃인을 피하고 반격하려면 ‘부적 대련’을 고르세요.</p>`
 }
 
 const price=(cost:number,gems=false)=>icon(gems?'gem':'coin')+cost
@@ -30,13 +30,13 @@ function bounty(m:Mission){
 export function roster(p:Profile,focus:Hero){
   const h=heroes[focus], owns=p.ownedHeroes.includes(focus), current=p.hero===focus
   const earn=missions.find(m=>m.unlock===focus)
-  const detail=focus==='ink'?'긴 돌진':focus==='swift'?'첫 타 적중 시 3연타':focus==='titan'?'중단 내려찍기':focus==='reed'?'원거리 직선 관통':focus==='kite'?'높이 뛰어 중단 급강하':focus==='crane'?'하단 → 중단 2연각':focus==='lock'?'가드 무시 · 잡기 풀기 가능':focus==='staff'?'장거리 찌르기 → 내리치기':focus==='blade'?'중단 베기 → 교차 베기':''
+  const detail=focus==='ink'?'긴 돌진':focus==='swift'?'첫 타 적중 시 3연타':focus==='titan'?'중단 내려찍기':focus==='reed'?'원거리 직선 관통':focus==='kite'?'높이 뛰어 중단 급강하':focus==='crane'?'하단 → 중단 2연각':focus==='lock'?'가드 무시 · 잡기 풀기 가능':focus==='staff'?'장거리 찌르기 → 내리치기':focus==='blade'?'중단 베기 → 교차 베기':focus==='seal'?'꽃잎 폭발':''
   return head(p,'격투가')+`<article class="lineup lab" style="--hue:${h.color}">
     <nav class="portraits">${heroIds.map(id=>btn('see-'+id,(id===p.hero?icon('check'):p.ownedHeroes.includes(id)?'':icon('lock'))+heroes[id].name,focus===id?'active':'')).join('')}</nav>
     <div class="hero-info">
       <div class="hero-name"><h2>${h.name}</h2><strong>${h.role}</strong></div>
       <div class="attributes"><span>체력 <b>${h.hp}</b></span><span>속도 <b>${Math.round(h.speed*100)}%</b></span><span>약 사거리 <b>${normalStyle(focus,'jab')?.reach??110+h.reach}</b></span></div>
-      <p class="style-note"><b>약 3타</b>${styleGuide[focus].combo}</p><p class="style-note"><b>강</b>${styleGuide[focus].heavy} · ${styleGuide[focus].tradeoff}</p><p><b>약 → 강</b>${h.unique}${focus==='swift'?' · 앞강 중단 / 뒤강 하단':focus==='staff'?' · 앞강 중단 / 뒤강 상단':''}</p><p class="style-note"><b>잡기</b>${h.throwName}<b>필살</b>${h.ultimate}${detail?' · '+detail:''}</p>
+      <p class="style-note">${focus==='seal'?'<b>앞+기술</b>꽃인 · 직선　<b>뒤+기술</b>물인 · 하단　(공통 1.4초)':'<b>약 3타</b>'+styleGuide[focus].combo}</p><p class="style-note"><b>강</b>${styleGuide[focus].heavy} · ${styleGuide[focus].tradeoff}</p><p><b>약 → 강</b>${h.unique}${focus==='swift'?' · 앞강 중단 / 뒤강 하단':focus==='staff'?' · 앞강 중단 / 뒤강 상단':''}</p><p class="style-note"><b>잡기</b>${h.throwName}<b>필살</b>${h.ultimate}${detail?' · '+detail:''}</p>
     </div>
     <div class="choices">${btn('handbook',icon('book')+'콤보·필살 수첩','learn')}
     ${!owns&&earn?btn('find-'+earn.id,'미션으로 해금'+icon('arrow')):''}
@@ -48,29 +48,31 @@ export function roster(p:Profile,focus:Hero){
 function commands(recipe:Recipe,current=-1){
   return recipe.steps.map(([key],i)=>`<kbd class="${i===current?'next':i<current?'passed':''}">${key}</kbd>`).join('<i>›</i>')
 }
-export function comboBook(hero:Hero,records:ReadonlyMap<Recipe,number>,special=false){
+export function comboBook(hero:Hero,records:ReadonlyMap<Recipe,number>,special=false,shots=false){
   const h=heroes[hero]
-  const all=Object.values(special?superLessons:handbook).flat()
+  const all=shots?shotLessons:Object.values(special?superLessons:handbook).flat()
   const done=all.filter(r=>records.get(r)===r.steps.length).length
   return `<div class="book-body" style="--hue:${h.color}">
-    <header class="book-heading"><h2>${h.name} <span>${special?'필살 수첩':'콤보 수첩'}</span><small>전체 ${done} / ${all.length}</small></h2>
+    <header class="book-heading"><h2>${h.name} <span>${shots?'부적 수첩':special?'필살 수첩':'콤보 수첩'}</span><small>전체 ${done} / ${all.length}</small></h2>
+      ${hero==='seal'?btn('book-shots',shots?'콤보 연습':'부적 연습','book-switch'):''}
       ${btn('book-switch',special?'콤보 연습':'필살기 연습',special?'primary':'book-switch',special?'콤보 수첩 보기':'필살 수첩 보기')}</header>
-    ${special?`<p class="super-intro"><strong>${h.ultimate}</strong> · ${superGuide(hero).idea} · 기본 피해 ${superGuide(hero).damage}<br><small>${superGuide(hero).counter}</small></p>`:'<p>앞은 상대 쪽, 뒤는 반대쪽입니다. +는 동시에 누르세요. 노란 테두리가 다음 입력을 알려 줍니다.</p>'}
-    <div class="book-pages ${special?'super-pages':''}">${(special?superLessons[hero]:handbook[hero]).map((recipe,i)=>{
+    ${shots?'<p class="super-intro">앞은 상대 쪽, 뒤는 반대쪽입니다. 점프나 대시로 피하거나 발사 전에 파고드세요.</p>':special?`<p class="super-intro"><strong>${h.ultimate}</strong> · ${superGuide(hero).idea} · 기본 피해 ${superGuide(hero).damage}<br><small>${superGuide(hero).counter}</small></p>`:'<p>앞은 상대 쪽, 뒤는 반대쪽입니다. +는 동시에 누르세요. 노란 테두리가 다음 입력을 알려 줍니다.</p>'}
+    <div class="book-pages ${special||shots?'super-pages':''}">${(shots?shotLessons:special?superLessons[hero]:handbook[hero]).map((recipe,i)=>{
       const n=records.get(recipe)??0
       const status=n===recipe.steps.length?icon('check')+'성공':n?'최고 '+n+'/'+recipe.steps.length:recipe.guard?drills[recipe.guard]:'거리 '+recipe.gap
       return `<section>
         <h3>${recipe.name}<span>${status}</span></h3>
         <div class="commands">${commands(recipe)}</div>
         <p>${recipe.hint}</p>
-        ${btn((special?'super-':'combo-')+i,'바로 연습'+icon('arrow'),'primary',recipe.name+' 바로 연습')}
+        ${btn((shots?'shot-':special?'super-':'combo-')+i,'바로 연습'+icon('arrow'),'primary',recipe.name+' 바로 연습')}
       </section>`
     }).join('')}</div>
     <p>잠긴 격투가도 무료 · 장비와 특수기 없이 연습합니다. 새로고침하면 수첩 기록은 사라집니다.</p>
   </div>`
 }
-export function comboBar(slow:boolean){
+export function comboBar(slow:boolean,seal=false){
   return `<nav class="combo-bar" aria-label="콤보 연습">
+    ${seal?btn('combo-mirror','반대편'):''}
     ${btn('combo-book',icon('book')+'수첩')}
     <button data-go="combo-speed" aria-label="절반 속도로 연습" aria-pressed="${slow}">${slow?'0.5':'1'}배속</button>
     ${btn('combo-retry',icon('retry')+'다시','primary','다시 연습')}

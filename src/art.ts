@@ -5,7 +5,7 @@ import {landmark} from './landmarks'
 import {actIndex,isBoss} from './story'
 import {skyFrame} from './sky-camera'
 import {LEFT, RIGHT} from './boundary'
-import {Effects} from './effects'
+import {Effects,drawSeal} from './effects'
 import {heroes} from './roster'
 import {drawFighter,strikePoint} from './fighter'
 import {drawArena} from './arena'
@@ -405,11 +405,11 @@ export class Art {
       const f=versus?this.cast.enemy:this.cast.player
       f.frame=Math.floor(time*60)
       // Align headwear to the same safe margin under the top controls.
-      const height=versus?(id>=4||isBoss(id)?187:154):{crane:170,lock:159,staff:180,blade:167,ink:154,swift:144,titan:166,reed:182,kite:179}[profile.hero]
-      const scale=roster?Math.min(h*.64/185,profile.hero==='staff'||profile.hero==='blade'?1.12:1.36):Math.min((home?1.24:1.07)*h/height,home?4.38:3.4)
+      const height=versus?(id>=4||isBoss(id)?187:154):{seal:184,crane:170,lock:159,staff:180,blade:167,ink:154,swift:144,titan:166,reed:182,kite:179}[profile.hero]
+      const scale=roster?Math.min(h*.64/185,profile.hero==='seal'?1.17:profile.hero==='staff'||profile.hero==='blade'?1.12:1.36):Math.min((home?1.24:1.07)*h/height,home?4.38:3.4)
       c.save()
       if(roster){
-        c.translate(110,h*.81)
+        c.translate(profile.hero==='seal'?138:110,h*.81)
         c.fillStyle='#0c102566'
         c.beginPath()
         c.ellipse(0,1,64*scale,7*scale,0,0,TAU)
@@ -574,6 +574,7 @@ export class Art {
     }
     if(player.mode==='attack'||player.mode==='throw'){render(enemy);render(player)}
     else {render(player);render(enemy)}
+    for(const f of actors)if(f.seal)drawSeal(c,f.seal,reduced)
     this.fx.draw(c,accent,reduced,player.hero)
     this.fx.labels(c,player,enemy,(h*.194+24-g)/scale)
     c.restore()

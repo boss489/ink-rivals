@@ -1,6 +1,6 @@
 // Combat and collection share the same identities and costs. Speed scales
 // horizontal movement, reach is a signed adjustment in arena units.
-export type Hero='ink'|'swift'|'titan'|'reed'|'kite'|'crane'|'lock'|'staff'|'blade'
+export type Hero='ink'|'swift'|'titan'|'reed'|'kite'|'crane'|'lock'|'staff'|'blade'|'seal'
 export type ArtId='rush'|'rise'|'quake'|'reel'|'wheel'|'palm'|'counter'|'vault'|'pierce'|'slide'|'flurry'|'meteor'
 type Style={
   name:string,role:string,speed:number,reach:number,hp:number,cost:number,color:string,
@@ -24,7 +24,9 @@ export const heroes:Record<Hero,Style>={
   staff:{name:'마루',role:'장봉',speed:.91,reach:0,hp:92,cost:0,color:'#78e5ff',
     unique:'발목 쓸기 · 하단',ultimate:'푸른 장대',throwName:'봉 걸기'},
   blade:{name:'여울',role:'곡도',speed:1.09,reach:0,hp:94,cost:0,color:'#ff9f95',
-    unique:'올려 베기 · 띄우기',ultimate:'반달 가르기',throwName:'어깨 넘기기'}
+    unique:'올려 베기 · 띄우기',ultimate:'반달 가르기',throwName:'어깨 넘기기'},
+  seal:{name:'단비',role:'원거리 · 부적술',speed:.98,reach:-7,hp:90,cost:0,color:'#ff67cb',
+    unique:'매듭장 · 밀어내기',ultimate:'천화인',throwName:'옷깃 넘기기'}
 }
 
 type Technique={name:string,cost:number,gems?:boolean,cooldown:number,color:string,hint:string}
@@ -63,6 +65,7 @@ export function artRoute(id:ArtId){return Object.values(routes).find(r=>r.art===
 export type NormalMove='jab'|'cross'|'kick'|'heavy'
 type NormalStats={damage?:number,pressure?:number,push?:number,reach?:number,hits?:number,launch?:boolean,armor?:boolean,hand?:string}
 export const normalStyles:Record<Hero,Partial<Record<NormalMove,NormalStats>>>={
+ seal:{jab:{damage:6,reach:105},cross:{damage:7,reach:108},kick:{damage:10,push:37},heavy:{damage:13,pressure:54,reach:122}},
  ink:{},
  crane:{jab:{damage:6},cross:{reach:138,damage:9},kick:{reach:154,push:48,damage:14},heavy:{reach:161,damage:16,push:50}},
  lock:{jab:{damage:8,push:5},cross:{damage:9,push:6},kick:{damage:12,push:-38},heavy:{reach:117,damage:19,pressure:72,push:17}},
@@ -75,6 +78,7 @@ export const normalStyles:Record<Hero,Partial<Record<NormalMove,NormalStats>>>={
 }
 export function normalStyle(hero:Hero,move:string){return normalStyles[hero][move as NormalMove]}
 export const styleGuide:Record<Hero,{combo:string,heavy:string,tradeoff:string}>={
+ seal:{combo:'짧은 연환장 → 밀어차기',heavy:'접어차기',tradeoff:'근접전과 연사에 약함'},
  crane:{combo:'앞차기 → 뒤차기 → 옆차기',heavy:'도끼차기 · 중단',tradeoff:'긴 다리와 낮은 체력'},
  lock:{combo:'손바닥 → 팔꿈치 → 끌어오기',heavy:'어깨받기 · 가드 압박',tradeoff:'연계 메치기 · 공중잡기'},
  staff:{combo:'봉 끝 찌르기 → 올려치기 → 휘두르기',heavy:'장봉 내리치기',tradeoff:'최장 거리 · 낮은 위력'},

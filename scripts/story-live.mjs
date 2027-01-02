@@ -47,7 +47,7 @@ try{
  assert.equal(done.coins,rivals.slice(0,12).reduce((s,r)=>s+r.reward,0));assert.equal(done.crystals,rivals.slice(0,12).reduce((s,r)=>s+r.gems,0))
  await tap('home');await tap('campaign');await tap('film-skip');await tap('mastery')
  assert.equal(await page.locator('.medal-grid section').count(),storyLength)
- assert.match(await page.locator('.hero-win-caption').textContent(),/12\/612/)
+ assert.match(await page.locator('.hero-win-caption').textContent(),/12\/680/)
  await shot('mastery');await page.reload()
  assert.deepEqual(await profile(),{...done,presented:12})
  save('story-replay',{records,done})

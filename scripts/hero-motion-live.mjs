@@ -25,7 +25,7 @@ try{
   }
   const leave=async()=>{await tap('pause');await tap('home')}
   const data=[]
-  for(const hero of ['ink','swift','titan','reed','kite','crane','lock','staff','blade'].filter(h=>!process.env.HERO_ONLY||process.env.HERO_ONLY===h)){
+  for(const hero of ['ink','swift','titan','reed','kite','crane','lock','staff','blade','seal'].filter(h=>!process.env.HERO_ONLY||process.env.HERO_ONLY===h)){
    await tap('roster');await tap('see-'+hero)
    assert.ok(await page.locator('.style-note').first().isVisible())
    if(hero!=='ink')await tap('select-hero')
@@ -54,7 +54,7 @@ try{
    console.log('PASS',mode,hero,'heavy damage',86-after.hp,'third chain',kick.chain)
   }
   const p=await profile();assert.equal(p.cleared,4);assert.equal(p.mastery.length,68)
-  if(!process.env.HERO_ONLY){assert.equal(p.coins,70);assert.equal(p.ownedHeroes.length,9)}assert.equal(p.receipts.length,0)
+  if(!process.env.HERO_ONLY){assert.equal(p.coins,70);assert.equal(p.ownedHeroes.length,10)}assert.equal(p.receipts.length,0)
   results.push({mode,data,profile:p});await end()
  }
  save('hero-motion-live',results)

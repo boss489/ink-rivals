@@ -87,8 +87,10 @@
 .panel.drills{width:min(78cqw,140cqh);padding:3.6cqh 3.5cqw}
 .drills h2{margin-bottom:1.5cqh}
 .drills .arenas{margin-top:1.4cqh}
-.drills-list{grid-template-columns:repeat(5,1fr);margin-bottom:1.7cqh}
+.drills-list{grid-template-columns:repeat(6,minmax(0,1fr));margin-bottom:1.7cqh}
 .drills-list button{padding-inline:.3em}
+.drills-list button.active svg{display:none}
+.drills-list button:first-child{grid-column:span 2}
 .drills-list button:is([data-go="drill-power"],[data-go="drill-wall"]):not(.active){color:var(--gold);border-bottom:2px solid}
 .actions .tech.branch,.actions .special.nova{opacity:1;box-shadow:0 0 10px #8bf7ffab}
 .actions .special.charging{color:var(--gold);border-color:currentColor;background:#3a200cef}
@@ -123,8 +125,8 @@
 .hero-info .style-note{font-size:.86em}
 
 .lineup.lab{left:29%}
-.lineup .portraits{grid-template-columns:repeat(9,1fr);gap:.45cqw}
-.lineup .portraits button{min-width:0;font-size:1em;gap:.1em}
+.lineup .portraits{grid-template-columns:repeat(10,1fr);gap:.45cqw}
+.lineup .portraits button{min-width:0;padding-inline:0;font-size:1em;gap:.1em}
 .lineup .portraits svg{width:.83em}
 @container (max-width:700px){
  .lineup.lab{left:26%}

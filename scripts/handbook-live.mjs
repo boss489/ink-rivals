@@ -94,7 +94,7 @@ async function verify(browser,w,h,stick){
       report.push({hero,index,commands,result})
       await tap('combo-book')
       assert.match(await page.locator('.book-pages h3').nth(index).textContent(),/성공/)
-      assert.equal(await page.locator('.book-body h2 small').textContent(),'전체 '+report.length+' / 18')
+      assert.equal(await page.locator('.book-body h2 small').textContent(),'전체 '+report.length+' / 20')
       assert.deepEqual(await profile(),initial)
     }
     await tap('close')

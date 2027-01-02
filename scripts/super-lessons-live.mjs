@@ -131,11 +131,11 @@ async function verify(w,h,stick){
      }
      await tap('combo-book');assert.equal(await page.locator('.super-pages section').count(),3)
      assert.match(await page.locator('.super-pages h3').nth(i).textContent(),/성공/)
-     assert.equal(await page.locator('.book-body h2 small').textContent(),'전체 '+report.length+' / 27')
+     assert.equal(await page.locator('.book-body h2 small').textContent(),'전체 '+report.length+' / 30')
      assert.deepEqual(await profile(),initial)
      console.log(w,hero,i,'PASS',hit,titles)
    }
-   await tap('book-switch');assert.equal(await page.locator('.book-body h2 small').textContent(),'전체 0 / 18')
+   await tap('book-switch');assert.equal(await page.locator('.book-body h2 small').textContent(),'전체 0 / 20')
    await tap('close')
  }
  await tap('home');await tap('practice');await tap('practice-go');await run(1200)
@@ -144,8 +144,8 @@ async function verify(w,h,stick){
  assert.deepEqual(await profile(),initial)
  await tap('pause');await tap('home')
  const touches=await page.evaluate(()=>window.events.filter(e=>e.type==='pointerdown'))
- assert.ok(touches.length>=27*2&&touches.every(e=>e.trusted&&e.source==='touch'))
- assert.equal(touches.filter(e=>e.action==='special').length>=27*2,true)
+ assert.ok(touches.length>=30*2&&touches.every(e=>e.trusted&&e.source==='touch'))
+ assert.equal(touches.filter(e=>e.action==='special').length>=30*2,true)
  assert.ok(touches.some(e=>e.action===(stick?'joystick':'left')))
  const nav=await page.reload();await run(128)
  if(process.env.INK_OFFLINE==='1')assert(nav.fromServiceWorker())

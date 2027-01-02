@@ -112,7 +112,7 @@ test('speed, life, jab reach and signature follow-ups are distinct', () => {
 })
 
 test('supers spend the full meter and have hero-specific range, flight and contact counts', () => {
-  const totals: Record<Hero, number[]> = { crane:[13,19], lock:[35], staff:[11,16], blade:[14,16], ink: [31], swift: [12, 12, 12], titan: [36], reed: [28], kite: [31] }
+  const totals: Record<Hero, number[]> = { seal:[27], crane:[13,19], lock:[35], staff:[11,16], blade:[14,16], ink: [31], swift: [12, 12, 12], titan: [36], reed: [28], kite: [31] }
   const ranges = new Set<number>()
   for (const hero of heroIds) {
     const m = drill({ hero })

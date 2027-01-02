@@ -1,7 +1,7 @@
 import type {DashMove,DirectionMove} from './direction'
 import type { ArtId, Hero, RouteMove } from './roster'
 export type Action = 'up'|'down'|'left'|'right'|'light'|'heavy'|'guard'|'special'|'tech'|'grab'
-export type Move = 'sweep'|'uppercut'|'airKick'|'dive'|'jab'|'cross'|'kick'|'heavy'|'special'|'smash'
+export type Move = 'sealShot'|'sealLow'|'sweep'|'uppercut'|'airKick'|'dive'|'jab'|'cross'|'kick'|'heavy'|'special'|'smash'
   |'grab'|'airGrab'|'signature'|'lowHook'|'heel'|'skyPalm'|'skyFall'|'soar'|'eject'|'nova'|ArtId|RouteMove|DirectionMove|DashMove|'clinch'
 export type Mode = 'crouch'|'jump'|'land'|'idle'|'walk'|'attack'|'guard'|'hurt'|'block'|'dodge'|'ko'|'stunned'|'throw'|'caught'|'down'|'charge'
 export type Skin = 'jade'|'gold'|'violet'|'frost'
@@ -35,6 +35,7 @@ export interface Fighter {
   readonly reach: number
 }
 export type HitEvent = {
+  seal?:'launch'|'fade'|'clash'|'contact'
   superHero?:import('./supers').SuperHero // clean contact only, including a finishing blow
   weapon?:'staff'|'blade'
   angle?:number
@@ -54,5 +55,5 @@ export type MatchOptions = {
   rematch?:{shift:string,opening:readonly import('./story').Intent[],phase:readonly import('./story').Intent[]},
   trialPlan?: readonly import('./story').Intent[],
   rival: number, round?:number, assist?:number, gauntlet?:boolean, gear: Gear, skill?:Skill, practice?:boolean, seed?:number,
-  hero?:Hero, arts?:[ArtId|null,ArtId|null], training?:TrainingSettings, drill?:'idle'|'sky'|'guard'|'lowGuard'|'grab'|'strike'|'jump'|'power'|'wall'
+  hero?:Hero, arts?:[ArtId|null,ArtId|null], training?:TrainingSettings, drill?:'idle'|'sky'|'guard'|'lowGuard'|'grab'|'strike'|'jump'|'power'|'wall'|'seal'
 }

@@ -41,7 +41,7 @@ test('every armed strike has moving geometry, mirrored contact at max range and 
       a.move=move
       a.enter('attack')
       a.armed=true
-      if(isThrow(move)){
+      if(isThrow(move)||move==='sealShot'||move==='sealLow'){
         assert.equal(weaponStrike(a),undefined)
         continue
       }

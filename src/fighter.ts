@@ -1,3 +1,4 @@
+import {casting} from './seals'
 import {bossCostume,bossMantle,bossTorso,bossShoulder,bossHead} from './boss-art'
 import type {BossCue,BossSign} from './boss-cues'
 import {superBeat,superHeight,supers} from './supers'
@@ -69,6 +70,8 @@ const ready = pose(
 // Lead hands, shoulders and weight-bearing legs are character-specific.
 // Feet remain in the same local units as the hurtboxes.
 const stances:Record<Hero,Pose>={
+  seal:pose([-12,-67],[-23,-110],[-12,-136],[-33,-39],[-46,-7],[23,-50],[54,-7],
+    [-54,-106],[-48,-143],[11,-83],[45,-97],-.06),
   ink:ready,
   crane:pose([-4,-71],[-18,-109],[-14,-138],[-13,-39],[-28,-7],[33,-96],[17,-62],
     [-52,-98],[-76,-126],[20,-89],[46,-118],-.15),
@@ -87,7 +90,7 @@ const stances:Record<Hero,Pose>={
   kite:pose([-8,-72],[-13,-111],[-4,-137], [-6,-34],[-19,-7],[31,-89],[17,-52],
     [-49,-99],[-63,-68], [28,-99],[51,-123], -.06,11)
 }
-const builds:Record<Hero,number>={crane:.9,lock:1.38,staff:1,blade:.94,ink:1,swift:.86,titan:1.32,reed:.96,kite:.9}
+const builds:Record<Hero,number>={seal:.92,crane:.9,lock:1.38,staff:1,blade:.94,ink:1,swift:.86,titan:1.32,reed:.96,kite:.9}
 
 // Only the pre-fight portrait uses these poses. Return to the school stance
 // before the first live tick, without changing the rig used by strikePoint.
@@ -302,6 +305,8 @@ const flash:Form[]=[
 const brace=pose([-3,-41],[28,-74],[44,-99],[-34,-20],[-65,-7],[42,-46],[53,-7],
   [59,-61],[71,-91],[51,-78],[76,-73],.5)
 const signatures:Record<Exclude<Hero,'staff'|'blade'>,Form>={
+  seal:{load:{...stances.seal,hand:[0,-88],rearHand:[-8,-74]},close:{...brace,hand:[47,-71],rearHand:[52,-83]},
+    far:{...brace,hand:[90,-66],rearHand:[94,-84]},joint:'rearHand',brush:[.02,114,11,15]},
   crane:{load:leap,close:inside.heavy,far:{...impact.kick,ankle:[126,-91]},joint:'ankle',brush:[-.28,176,44,19]},
   lock:{load:clasp,close:brace,far:{...brace,hand:[97,-66],rearHand:[88,-97]},joint:'hand',brush:[.2,156,38,28]},
   ink:{
@@ -345,7 +350,17 @@ const craneWheel:Form[]=[
     far:pose([32,-69],[2,-95],[-12,-121],[103,-130],[158,-103],[13,-34],[0,-7],
     [-33,-72],[-57,-94],[29,-64],[53,-87],-.34,-12),joint:'rearAnkle',brush:[1.04,236,-44,26]}
 ]
+// Lock each release to the palm. The projectile travels on its own after
+// release, so the arms never stretch out to the defender's position.
+function sealForm(load:Pose,release:Pose):Form{
+  return {load,close:release,far:release,joint:'hand',brush:[0,60,0,9]}
+}
 const finishers:Partial<Record<Hero,Form>>={
+  seal:sealForm(
+    pose([-22,-65],[-37,-109],[-29,-134],[-46,-35],[-66,-7],[8,-65],[27,-7],
+      [-64,-135],[-34,-163],[-5,-126],[-19,-158],-.24),
+    pose([-8,-47],[10,-84],[28,-112],[-41,-24],[-76,-7],[39,-45],[58,-7],
+      [28,-104],[53,-89],[31,-54],[56,-72],.25)),
   ink:{
     load:pose([-23,-32],[8,-58],[26,-79],[-46,-16],[-76,-7],[21,-44],[38,-7],
       [-27,-46],[-57,-62],[36,-53],[52,-83],.45,14),
@@ -395,6 +410,12 @@ const airSqueeze=pose([-6,-65],[-4,-103],[-12,-132],[-24,-38],[-55,-56],[35,-80]
 const airCaptured:Pose={...tuck,chest:[6,-93],head:[9,-119],hand:[38,-88],rearHand:[-23,-55]}
 const airDrop:Pose={...ground,elbow:[67,-57],hand:[76,-24],rearElbow:[28,-31],rearHand:[58,-17]}
 const techniques:Record<Exclude<Move,Base|'signature'>,Form>={
+  sealShot:sealForm({...stances.seal,hand:[-11,-77],rearHand:[-18,-94],elbow:[17,-65]},
+    pose([-14,-57],[2,-96],[14,-124],[-42,-28],[-67,-7],[32,-45],[51,-7],
+      [-31,-121],[-49,-99],[24,-71],[56,-70],.16)),
+  sealLow:sealForm({...stances.seal,chest:[-28,-96],head:[-16,-122],rearHand:[-59,-100],hand:[-8,-51]},
+    pose([-14,-32],[11,-56],[30,-79],[-40,-16],[-71,-7],[37,-37],[55,-7],
+      [-21,-81],[-53,-99],[37,-45],[56,-22],.46)),
   dashDrive:{
     load:pose([-14,-42],[7,-66],[26,-87],[-44,-31],[-66,-7],[34,-38],[38,-7],[-34,-58],[-16,-74],[30,-54],[39,-78],.4),
     close:pose([2,-46],[15,-78],[24,-104],[-26,-30],[-57,-7],[38,-42],[53,-7],[28,-74],[53,-86],[-7,-57],[19,-84],.24),
@@ -758,6 +779,7 @@ const seized=pose([-6,-58],[4,-98],[12,-121],[-23,-30],[-57,-7],[25,-45],[38,-7]
 const throws:Record<Hero,{lift:Pose,finish:Pose,angle:number,high:number,reach:number}>={
   crane:{lift:leap,finish:impact.sweep,angle:2.8,high:100,reach:52},
   staff:{lift:clasp,finish:ground,angle:-1.8,high:94,reach:71},
+  seal:{lift,finish:pivot,angle:3.18,high:116,reach:38},
   blade:{lift:pivot,finish:lunge,angle:3.43,high:109,reach:33},
   lock:{lift:{...lift,hand:[6,-139],rearHand:[-37,-111]},finish:brace,angle:4.13,high:137,reach:13},
   ink:{
@@ -1023,7 +1045,7 @@ function animation(f: Fighter, rival: number, time: number, distance: number, ta
   const tick = f.frame
   const beat = time*4.6 + f.id*2
   const bob = sin(beat)*2 + sin(beat*2)*.6
-  const stance = f.id === 0 || rival>=4 ? stances[f.hero] : [ready,rush,shell,king][rival] || ready
+  const stance = f.id === 0 || rival>=4 || f.hero==='seal' ? stances[f.hero] : [ready,rush,shell,king][rival] || ready
   const idle = { ...stance }
   for (const j of ['chest','head','rearHand','hand','elbow','rearElbow'] as const) {
     idle[j] = offset(stance[j],cos(beat)*1.4,bob)
@@ -1442,6 +1464,7 @@ const heroPaint:Record<Hero,Palette>={
   crane:{bright:heroes.crane.color,mid:'#8bbe27',shade:'#46612b',glint:'#fcffcb'},
   lock:{bright:heroes.lock.color,mid:'#c26948',shade:'#753428',glint:'#fff0bc'},
   staff:{bright:heroes.staff.color,mid:'#3296ac',shade:'#144165',glint:'#eaffff'},
+  seal:{bright:heroes.seal.color,mid:'#c33188',shade:'#502367',glint:'#fff3c7'},
   blade:{bright:heroes.blade.color,mid:'#cb5061',shade:'#702557',glint:'#fff9ea'},
   ink:palettes.jade,
   swift:{bright:heroes.swift.color,mid:'#e84b9d',shade:'#882464',glint:'#fff0f4'},
@@ -1454,7 +1477,21 @@ function regalia(c:Ctx,p:Pose,a:Palette,hero:Hero,t:number,speed:number,fallen:b
   c.save()
   c.translate(...p.head)
   c.rotate(p.tilt)
-  if(hero==='swift'){
+  if(hero==='seal'){
+    // Three folded paper streamers, with a separate hinge on each pleat.
+    c.translate(-17,1)
+    c.scale(1,fallen?.28:1)
+    for(let i=0;i<3;i++){
+      c.save()
+      c.rotate(.15+i*.39+sin(t*.46+i)*.075+speed*.28)
+      const length=70+i*9
+      patch(c,ink,-11,0,10,-9,10,length-12,0,length+4,-10,length-10)
+      patch(c,i===1?a.glint:a.bright,-7,0,7,-4,7,length-14,0,length,-7,length-12)
+      patch(c,a.shade,0,0,7,-5,7,length-13,0,length)
+      for(const y of [25,43,51])patch(c,ink,-7,y,6,y-4,6,y+1,-7,y+4)
+      c.restore()
+    }
+  }else if(hero==='swift'){
     // Hair sweeps up behind the skull and arcs back in two curved ink tips.
     c.translate(-11,-14)
     const h=sin(t*2)*6+speed*13
@@ -1506,7 +1543,13 @@ function regalia(c:Ctx,p:Pose,a:Palette,hero:Hero,t:number,speed:number,fallen:b
 }
 
 function headpiece(c:Ctx,hero:Hero,a:Palette){
-  if(hero==='reed'){
+  if(hero==='seal'){
+    patch(c,ink,-20,-5,-33,-33,-11,-24,0,-45,11,-23,25,-30,17,-5)
+    patch(c,a.bright,-17,-6,-28,-29,-7,-15,0,-39,9,-13,21,-26,15,-6)
+    patch(c,a.glint,-8,-16,0,-38,6,-17,-1,-3)
+    patch(c,a.shade,-4,-17,0,-28,4,-17,0,-12)
+    patch(c,a.mid,-20,-10,17,-11,19,-5,-20,-2)
+  }else if(hero==='reed'){
     patch(c,ink,-49,-4,-37,-12,-7,-35,38,-8,44,-3,10,-5,-25,-1)
     patch(c,glint,-42,-8,-7,-32,9,-21,-17,-17)
     patch(c,a.bright,-50,-6,-10,-11,45,-5,17,-4,-4,-7)
@@ -1574,7 +1617,7 @@ function mask(c: Ctx, p: Pose, a: Palette, style: number, skin: Skin,
     patch(c,a.mid,-4,2, -30,-11, -16,-8, -26,-21, -7,-10)
     patch(c,a.glint,-3,1, -23,-14, -11,-9)
   }
-  if (hero||boss) headpiece(c,archetype,a)
+  if (hero||boss||archetype==='seal') headpiece(c,archetype,a)
   if (!knocked) {
     if (turn) c.scale(cos(turn*PI),1)
     if (charged) patch(c,a.mid,19,4, 8,2, -42,-10, -6,1, -14,1, 14,7)
@@ -1627,7 +1670,7 @@ export function strikePoint(attacker:Fighter,target:Fighter,rival:number,time:nu
   if(attacker.mode==='stunned'&&attacker.frame===0)attacker=parried(attacker)
   // Projectiles, ground waves and throws land away from the hand. These
   // keep the simulation's own intersection with the defender.
-  if(attacker.mode!=='attack'||isThrow(m)||!usesWeapon(attacker)&&(m==='pierce'||m==='palm'||m==='reel'||m==='quake')||
+  if(casting(attacker)||attacker.mode!=='attack'||isThrow(m)||!usesWeapon(attacker)&&(m==='pierce'||m==='palm'||m==='reel'||m==='quake')||
      m==='special'&&attacker.hero==='reed')return
   const gap=Math.abs(target.x-attacker.x)
   const {p}=animation(attacker,rival,time,gap,target.low)
@@ -2035,7 +2078,7 @@ export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
     }
   }
   if (streak&&p.weapon)weaponTrail(c,p,f,trail,streak,reduced)
-  else if (streak && f.move!=='airGrab') {
+  else if (streak && !casting(f) && f.move!=='airGrab') {
     swipe(c,p,trail,f,streak,reduced)
     projection(c,p,trail,f,streak,reduced)
   }
@@ -2058,8 +2101,8 @@ export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
   }
   const fallen=(ko && (f.frame>17||f.slamming))||f.mode==='down'&&f.frame<21&&(f.slamming||f.frame>=7)
   if(costume)bossMantle(c,costume,p.chest,p.tilt,size,fallen)
-  else if ((hero||rival>=4) && f.hero!=='ink') regalia(c,p,paint,f.hero,time*6,speed,fallen)
-  if (!costume && style!==2 && (!hero||f.hero==='ink')) tails(c,style===1 || style===0 ? offset(p.head,-16,-6) : neck,
+  else if ((hero||rival>=4||f.hero==='seal') && f.hero!=='ink') regalia(c,p,paint,f.hero,time*6,speed,fallen)
+  if (!costume && f.hero!=='seal' && style!==2 && (!hero||f.hero==='ink')) tails(c,style===1 || style===0 ? offset(p.head,-16,-6) : neck,
     paint,time*7+f.id,speed,fallen,boss ? 1.4 : style===0 ? .54 : 1,
     -f.vy*.035+turn*.56)
   // Far arm and leg are lighter than their near counterparts to separate
@@ -2130,6 +2173,21 @@ export function drawFighter(c: Ctx, f: Fighter, rival: number, skin: Skin,
   }
   bone(c,p.rearElbow,p.rearHand,(titan?10:7.4)*size,(titan?11:8)*size,ink,paint,wraps)
   fist(c,p.rearElbow,p.rearHand,paint,ink,size)
+  if(f.hero==='seal'&&(f.mode==='idle'||casting(f)&&f.frame<moveData(f).startup)){
+    const cast=casting(f)
+    const r=cast?8+f.frame*.62:10
+    const center=cast?between(p.hand,p.rearHand,.5):offset(p.hand,5,-23+sin(time*4)*3)
+    c.save()
+    c.translate(...center)
+    c.rotate(reduced?0:time*1.6)
+    for(let i=0;i<4;i++){
+      c.rotate(PI/2)
+      patch(c,ink,-r*.65,0,0,-r*1.65,r*.65,0,0,r*.2)
+      patch(c,paint.bright,-r*.4,0,0,-r*1.45,r*.4,0,0,r*.2)
+    }
+    disc(c,paint.glint,[0,0],r*.46)
+    c.restore()
+  }
   if(f.mode==='charge'){
     // Keep the core between both palms even at point-blank range, where
     // the other fighter can obscure the outer wind and dust.

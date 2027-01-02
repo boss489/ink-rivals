@@ -53,7 +53,7 @@ test('public v2 → v3 preserves the veteran ledger, adds only free fighters and
  assert.equal(claimMastery(p),0)
  assert.deepEqual(p.mastery.slice(0,12),saved.mastery)
  assert.deepEqual(p.heroWins.slice(0,12),saved.heroWins)
- assert.deepEqual(p.ownedHeroes,[...saved.ownedHeroes,'crane','lock','staff','blade'])
+ assert.deepEqual(p.ownedHeroes,[...saved.ownedHeroes,'crane','lock','staff','blade','seal'])
  for(const k of ['coins','wins','crystals','training','controls','receipts','hero','completed','ownedArts','arts','musicLevel'] as const)
    assert.deepEqual(p[k],saved[k])
  assert.equal(p.gauntlet.marathon.reed,3)
@@ -203,7 +203,7 @@ test('a grounded clinch beats guard, is escapable, and neither fighter can catch
    assert.ok(!run(jump,27).some(e=>e.kind==='catch'))
  }
 })
-test('render the nine stances and seven boss crests with distinct finite canvas paths',()=>{
+test('render the ten stances and seven boss crests with distinct finite canvas paths',()=>{
  function trace(hero:Hero,rival:number,enemy:boolean){
    const m=new Match({hero,rival,gear:'none'})
    const log:string[]=[]
@@ -214,7 +214,7 @@ test('render the nine stances and seven boss crests with distinct finite canvas 
    drawFighter(c,enemy?m.enemy:m.player,rival,'jade',0)
    return log.join('|')
  }
- assert.equal(new Set(heroIds.map(h=>trace(h,0,false))).size,9)
+ assert.equal(new Set(heroIds.map(h=>trace(h,0,false))).size,10)
  assert.equal(new Set(Object.keys(powers).map((_,i)=>trace('ink',19+i*8,true))).size,7)
 })
 test('each seal responds to a real combat event with the advertised input',()=>{

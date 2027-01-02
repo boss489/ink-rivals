@@ -1,3 +1,4 @@
+import {sealFlight,sealRange} from './seals'
 import type {Hero} from './roster'
 import type {Fighter} from './types'
 
@@ -61,6 +62,10 @@ export const supers={
       level:'overhead',height:105,angle:.91,stop:6},
     {startup:8,active:4,recovery:32,reach:178,step:18,stepFrames:4,damage:16,push:72,stun:28,pressure:39,
       level:'mid',height:83,angle:-.96,stop:11}
+  ],
+  seal:[
+    {startup:19,active:sealFlight.special.steps+1,recovery:24,reach:sealRange('special'),step:16,stepFrames:5,damage:27,push:68,stun:26,pressure:56,
+      level:'mid',height:sealFlight.special.height,angle:0,stop:11}
   ]
 } as const
 export type SuperHero=keyof typeof supers

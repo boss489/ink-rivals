@@ -22,7 +22,7 @@ const superTap:Record<number,Action[]>={0:['special']}
 const high:Record<number,Action[]>={0:['down','heavy'],19:['up','tech'],37:['light']}
 const kinds=(events:HitEvent[])=>events.map(e=>e.kind)
 
-test('all nine supers carry through the wall only on the last damaging hit, once each',()=>{
+test('all ten supers carry through the wall only on the last damaging hit, once each',()=>{
   for(const hero of heroIds){
     const m=drill({hero})
     const events=run(m,112+SUPER_STOP_TICKS,superTap)

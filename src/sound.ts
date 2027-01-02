@@ -346,6 +346,17 @@ function strike(v:Voice,big:boolean,m:Move|undefined,hero:Hero|undefined,counter
 }
 
 function cue(v:Voice,kind:Cue,big:boolean,m:Move|undefined,hero:Hero|undefined,counter:boolean,meta:ImpactMeta){
+  if(hero==='seal'&&(m==='sealShot'||m==='sealLow'||m==='special')){
+    // Existing Sound air cuts, pitched by flight speed. Only real contacts
+    // enter the rotating combat bank below.
+    if(kind==='cast'){
+      v.sprite(m==='sealLow'?0:3,m==='special'?.79:m==='sealLow'?.94:1.34,m==='special'?.55:.37)
+      v.grit(0,157,1260,5250,.29,6)
+      return
+    }
+    if(kind==='whiff'){v.grit(0,130,3350,390,.24,8);return}
+    if(kind==='hit'&&!meta.armor)v.tone(7,146,1670,490,.13,4,'triangle')
+  }
   const effect=effectFor(kind,m,hero,meta)
   if(effect){
     const loaded=v.sprite(effect.index,effect.rate,effect.level)

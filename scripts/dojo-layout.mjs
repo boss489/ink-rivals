@@ -13,6 +13,7 @@ try{
     }
     await check('home')
     await check('roster','roster','see-titan')
+    await check('seal','see-seal')
     await check('swift','see-swift')
     await check('arts','home','arts','art-slide')
     await check('equip','art-rush')
@@ -28,6 +29,7 @@ try{
       await page.addStyleTag({content:'#ui,#overlay{--left:'+inset+'px;--right:'+inset+'px;--bottom:21px}'})
       await check('safe-home')
       await check('safe-hero','roster','see-kite')
+      await check('safe-seal','see-seal')
       await check('safe-skill','home','arts','art-slide')
       await check('safe-mission','home','missions','group-1','mission-low-air')
       await check('safe-fight','attempt')

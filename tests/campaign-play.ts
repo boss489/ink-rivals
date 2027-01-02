@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {Match,MOVES} from '../src/combat'
 import {rivals,roundCount} from '../src/story'
 import {isThrow} from '../src/direction'
-import {fresh,currentRound,decode,settle,recordHeroWin,recordMastery,awardSeal,type Profile} from '../src/progress'
+import {fresh,selectHero,currentRound,decode,settle,recordHeroWin,recordMastery,awardSeal,type Profile} from '../src/progress'
 import type {Action} from '../src/types'
 
 function play(profile:Profile,attempt:number,seed:number){
@@ -23,7 +23,8 @@ function play(profile:Profile,attempt:number,seed:number){
    else if(e.mode==='attack'&&e.frame>=reaction&&e.frame<MOVES[e.move].startup)
      keys=isThrow(e.move)?['up']:['sweep','slide','quake'].includes(e.move)?['down','guard']:['guard']
    else if(p.free){
-     if(gap>110)keys=[face]
+     if(hero==='seal'&&gap>205&&!p.sealWait&&attempt%2===0)keys=[face,'tech']
+     else if(gap>(hero==='seal'?99:110))keys=[face]
      else if(frames%cadence===0)keys=[p.meter>=100?'special':gap>107?'heavy':'light']
    }
    const held=new Set(keys)
@@ -45,8 +46,9 @@ function play(profile:Profile,attempt:number,seed:number){
  }
  return {rival,round,attempt,assist,hero,seed,cadence,reaction,hp:p.hp,enemyHp:e.hp,hits,guards,ticks:m.tick,frames,won,decision:m.decision}
 }
-export function campaignRun(seed=71){
+export function campaignRun(seed=71,hero:Profile['hero']='ink'){
  let p=fresh()
+ selectHero(p,hero)
  const fights:ReturnType<typeof play>[]=[]
  let attempt=0
  while(p.cleared<rivals.length){

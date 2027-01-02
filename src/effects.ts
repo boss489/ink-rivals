@@ -1,3 +1,4 @@
+import {sealFlight,type Seal} from './seals'
 import {superBeat,supers} from './supers'
 import {isThrow} from './direction'
 import {force,kick,type Contact as Burst} from './impact'
@@ -10,6 +11,8 @@ const {PI,sin,cos,max,min}=Math
 const TAU=2*PI, ink='#130e26', ivory='#fffbd6'
 const mix=(x:number)=>max(0,min(1,x))
 const moves:Record<Move,{angle:number,tint:string,size:number}>={
+  sealShot:{angle:0,tint:'#ff67cb',size:1.02},
+  sealLow:{angle:-.1,tint:'#ff90d5',size:1.08},
   dashDrive:{angle:-.23,tint:'#63fadc',size:1.18},
   dashCheck:{angle:.12,tint:'#ffcb73',size:1.13},
   clinch:{angle:1.51,tint:'#ffc069',size:1.26},
@@ -240,8 +243,8 @@ function slipstream(c:Pen,f:Fighter,accent:string){
   c.restore()
 }
 
-const signatureAngle:Record<Hero,number>={crane:-.42,lock:.14,staff:.2,blade:-1,ink:-.17,swift:-.23,titan:1.1,reed:-.1,kite:-1.17}
-const specialAngle:Record<Hero,number>={crane:-.6,lock:-.2,staff:-.12,blade:.63,ink:-.09,swift:-.19,titan:1.31,reed:-.07,kite:1.06}
+const signatureAngle:Record<Hero,number>={seal:0,crane:-.42,lock:.14,staff:.2,blade:-1,ink:-.17,swift:-.23,titan:1.1,reed:-.1,kite:-1.17}
+const specialAngle:Record<Hero,number>={seal:0,crane:-.6,lock:-.2,staff:-.12,blade:.63,ink:-.09,swift:-.19,titan:1.31,reed:-.07,kite:1.06}
 function direction(e:Burst,hero:Hero){
   if(e.kind==='wall'||e.kind==='breach')return 0
   if(e.kind==='crash')return PI/2
@@ -423,6 +426,76 @@ function impact(c:Pen,e:Burst,accent:string,reduced:boolean,hero:Hero,behind=fal
 }
 // Painted behind both fighters, anchored at the sampled fist. The floor
 // remains y=0 even for a delayed hit on a crouching or falling opponent.
+// The head, petals and wake use the same live simulation sample. No
+// wall-clock phase can move a projectile during stop or while paused.
+function blossom(c:Pen,r:number,angle:number,color:string){
+  c.save()
+  c.rotate(angle)
+  for(let i=0;i<8;i++){
+    c.rotate(PI/4)
+    const l=i%2?r*.7:r
+    for(const [fill,k,w] of [[ink,1,.27],[color,.93,.21],[ivory,.73,.08]] as const){
+      c.fillStyle=fill
+      c.beginPath()
+      c.moveTo(0,0)
+      c.lineTo(l*.48,l*w)
+      c.lineTo(l*k,0)
+      c.lineTo(l*.48,-l*w)
+      c.fill()
+    }
+  }
+  c.fillStyle=ivory
+  c.fillRect(-r*.13,-r*.13,r*.26,r*.26)
+  c.restore()
+}
+export function drawSeal(c:Pen,s:Seal,reduced:boolean){
+  const special=s.move==='special',low=s.move==='sealLow'
+  const color=heroes.seal.color,t=s.age
+  const length=min(t*sealFlight[s.move].speed,special?185:102)
+  c.save()
+  c.translate(s.x,-sealFlight[s.move].height)
+  c.scale(s.dir,1)
+  if(length){
+    for(let i=-1;i<=1;i++){
+      const y=i*(special?23:9)
+      ray(c,i?color:ink,0,0,-length,y,i?4:special?17:9)
+      ray(c,i?ivory:color,0,0,-length*.85,y,i?1:special?10:4)
+    }
+    if(!reduced)for(let j=0;j<9;j++){
+      const x=(j*23+t*5)%length
+      ray(c,j%3?ivory:color,-x,sin(j+t*.33)*(special?27:13),-10,3,2)
+    }
+  }
+  if(special){
+    for(let i=0;i<6;i++){
+      const a=i*PI/3+(reduced?0:t*.2)
+      c.save()
+      c.translate(23*cos(a),34*sin(a))
+      blossom(c,12,a,color)
+      c.restore()
+    }
+    arc(c,ivory,34,2,t*.13,PI*1.6)
+  }
+  if(low)c.scale(1.24,.78)
+  blossom(c,special?32:22,reduced?0:t*.23,color)
+  c.restore()
+}
+function sealEffect(c:Pen,b:Burst,reduced:boolean){
+  const t=b.age,launch=b.seal==='launch',fade=b.seal==='fade',clash=b.seal==='clash'
+  if(t>15)return
+  c.save()
+  c.translate(b.x,b.y)
+  c.globalAlpha*=mix(1-t/16)
+  const r=(b.move==='special'?31:16)+t*(reduced?1:2)
+  if(launch)c.scale(.45,1)
+  if(!fade)arc(c,clash?ivory:heroes.seal.color,r,3,0,TAU)
+  for(let i=0;i<(reduced?4:8);i++){
+    c.rotate(PI/4)
+    const x=fade?r*.48:r
+    ray(c,i%2?ivory:heroes.seal.color,x,0,fade?6:14,clash?0:5,3)
+  }
+  c.restore()
+}
 function superMark(c:Pen,b:Burst){
   const hero=b.superHero!,t=b.age
   const color=b.target?heroes[hero].color:'#ff745c'
@@ -433,7 +506,20 @@ function superMark(c:Pen,b:Burst){
   c.globalAlpha=mix((26-t)/12)
   c.fillStyle='#130d27a6'
   c.fillRect(-1200,-660,2400,1320)
-  if(hero==='ink'){
+  if(hero==='seal'){
+    // A single confirmed burst opens three layers of the paper rosette.
+    const radius=88+spread*36
+    blossom(c,radius,t*.027,color)
+    blossom(c,radius*.63,PI/8-t*.031,'#ffae55')
+    for(let i=0;i<16;i++){
+      c.rotate(PI/8)
+      arc(c,i%2?ivory:color,radius*.82,4,0,.26)
+      c.save()
+      c.translate(radius*(i%2?.88:1.12),0)
+      blossom(c,17+spread*3,t*.09,color)
+      c.restore()
+    }
+  }else if(hero==='ink'){
     // A long unfurling wake, broken into dry brush tips and ink beads.
     c.rotate(-.06)
     for(const side of [-1,1]){
@@ -597,6 +683,10 @@ export class Effects {
     if(e.kind==='wall'){
       // Match the outside face projected by Art.fight.
       this.add({...e,x:e.x+42*(e.dir??(e.target?1:-1)),age:0,finish:false})
+      return
+    }
+    if(e.seal&&e.seal!=='contact'){
+      this.add({...e,age:0,finish:false})
       return
     }
     if(e.kind==='breach'||e.kind==='special'||e.kind==='whiff'||e.kind==='cast')return
@@ -771,6 +861,10 @@ export class Effects {
   draw(c:Pen,playerColor:string,reduced:boolean,hero:Hero){
     if(reduced&&this.crater)rupture(c,this.crater,this.crater.target?playerColor:'#ff583e',true)
     for(const e of this.bursts){
+      if(e.seal){
+        sealEffect(c,e,reduced)
+        if(e.seal!=='contact')continue
+      }
       if(e.kind==='jump'||e.kind==='land')dust(c,e,e.target?'#ff583e':playerColor,reduced)
       else impact(c,e,e.target?playerColor:'#ff583e',reduced,hero)
     }
@@ -778,9 +872,9 @@ export class Effects {
   labels(c:Pen,player:Fighter,enemy:Fighter,top:number){
     for(let i=0;i<this.bursts.length;i++){
       const e=this.bursts[i]
-      if(e.kind==='jump'||e.kind==='land'||e.kind==='wall')continue
+      if(e.kind==='jump'||e.kind==='land'||e.kind==='wall'||e.kind==='cast'||e.kind==='whiff')continue
       // Only the newest number for a target is visible during rapid chains.
-      if(this.bursts.some((b,j)=>j>i&&e.target===b.target&&b.kind!=='jump'&&b.kind!=='land'))continue
+      if(this.bursts.some((b,j)=>j>i&&e.target===b.target&&b.kind!=='jump'&&b.kind!=='land'&&b.kind!=='cast'&&b.kind!=='whiff'))continue
       const label=e.kind==='hit'?(e.counter?'COUNTER  ':'')+e.damage:
         e.kind==='catch'?(e.move==='airGrab'?'AIR GRAB!':'GRAB!'):e.kind==='tech'?'ESCAPE!':e.kind==='parry'?'PARRY!':e.kind==='break'?'BREAK!':e.kind==='dodge'?'DODGE':'GUARD'
       const f=e.target?enemy:player,dir=e.dir??(e.target?1:-1)

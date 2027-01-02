@@ -8,10 +8,10 @@ import {rivals} from '../src/story'
 import type {HitEvent} from '../src/types'
 import {rematchPlay} from './rematch-play'
 
-test('all 54 free matchups can earn gold by actual inputs without borrowing inventory or clearing story',()=>{
+test('all 60 free matchups can earn gold by actual inputs without borrowing inventory or clearing story',()=>{
   const p=fresh(),story=structuredClone(rivals)
   assert.equal(new Set(contracts.map(c=>c.rival)).size,6)
-  assert.equal(heroIds.length,9)
+  assert.equal(heroIds.length,10)
   for(const [i,c] of contracts.entries()){
     assert.notDeepEqual(c.rematch.opening,rivals[c.rival].plan)
     assert.notDeepEqual(c.rematch.phase,rivals[c.rival].phase)

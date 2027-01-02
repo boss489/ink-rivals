@@ -26,7 +26,7 @@ test('68 unique encounters, ten boss transformations and complete free first-win
   assert.equal(p.coins,rivals.reduce((a,r)=>a+r.reward,0));assert.equal(p.crystals,rivals.reduce((a,r)=>a+r.gems,0))
   assert.deepEqual(decode(JSON.stringify(p)),p)
   assert.match(campaign(p,11),/마지막 인장/)
-  assert.match(mastery(p),/68\/612/)
+  assert.match(mastery(p),/68\/680/)
 })
 test('original four chapter saved medal ledger expands without deleting currencies, items or paid claims',()=>{
  const p=fresh();for(let i=0;i<4;i++)settle(p,i,true,false)
@@ -45,7 +45,7 @@ test('original four chapter saved medal ledger expands without deleting currenci
  assert.equal(recordHeroWin(decoded,5,'ink',true,false),0)
  assert.equal(decoded.coins,p.coins+15);assert.equal(heroWins(decoded),2)
 })
-test('normal attacks have nine real distinct results; no paid arts or equipment needed',()=>{
+test('normal attacks have ten real distinct results; no paid arts or equipment needed',()=>{
  const results=new Map<Hero,{damage:number,hits:number,range:number}>()
  for(const hero of heroIds){
   const m=new Match({rival:0,hero,gear:'none',practice:true,drill:'idle',training:{stationary:true,infiniteHealth:true},arts:[null,null]})
@@ -58,7 +58,7 @@ test('normal attacks have nine real distinct results; no paid arts or equipment 
  assert.equal(results.get('swift')?.hits,2)
  assert.ok(results.get('titan')!.damage>results.get('ink')!.damage)
  assert.ok(results.get('reed')!.range>results.get('ink')!.range)
- assert.equal(new Set([...results.values()].map(x=>JSON.stringify(x))).size,9)
+ assert.equal(new Set([...results.values()].map(x=>JSON.stringify(x))).size,10)
  // Kite ground chain physically launches the target; normal heavy cannot
  // steal the old down-heavy launcher or directional overhead.
  const m=new Match({rival:0,hero:'kite',gear:'none',practice:true,drill:'idle',training:{stationary:true,infiniteHealth:true}})

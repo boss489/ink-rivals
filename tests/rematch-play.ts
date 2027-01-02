@@ -29,7 +29,7 @@ function choose(run:Rematch,frame:number,cadence:number):Action[]{
 
 // Reed’s longer beam and Lock’s hold recover later; this is a fair
 // winning input cadence against the aerial contract, without extra gear.
-export function rematchPlay(index:number,hero:Hero,cadence=index===4&&hero==='lock'?8:index===4&&hero==='reed'?10:12){
+export function rematchPlay(index:number,hero:Hero,cadence=index===4&&hero==='seal'?9:index===4&&hero==='lock'?8:index===4&&hero==='reed'?10:12){
   const run=new Rematch(index,hero),events:HitEvent[]=[],segments:{buttons:Action[],ticks:number}[]=[]
   let prev=new Set<Action>()
   for(let frame=0;frame<7000&&run.match.winner===null;frame++){

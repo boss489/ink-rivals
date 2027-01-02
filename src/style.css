@@ -496,7 +496,7 @@ article.shop{left:var(--left);right:var(--right);align-items:center;justify-cont
 .gold-count,.rematch-board .grades{color:var(--gold)}
 .rematch-board{position:absolute;inset:20cqh var(--right) var(--bottom) var(--left);display:grid;grid-template-columns:32% 1fr;grid-template-rows:1fr max(44px,14cqh);gap:1.7cqh 1.25cqw}
 .rematch-board nav{display:grid;grid-template-columns:repeat(2,1fr);gap:1cqh}
-.rematch-board nav:last-child{grid-column:1/-1;grid-template-columns:repeat(9,1fr)}
+.rematch-board nav:last-child{grid-column:1/-1;grid-template-columns:repeat(10,1fr)}
 .rematch-board nav button{background:#191825f7;box-shadow:inset 0 0 0 1px #ffffff38;clip-path:var(--cut);flex-direction:column;gap:.2em}
 .rematch-board nav button.selected{background:var(--mint);color:var(--ink)}
 .rematch-board nav b{display:flex;align-items:center;gap:.32em}

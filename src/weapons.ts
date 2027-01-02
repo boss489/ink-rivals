@@ -20,7 +20,7 @@ type Stroke='drop'|'poke'|'thrust'|'sweep'|'lift'|'slam'|'slice'|'return'|'draw'
 type Sequence=Stroke|readonly Stroke[]
 // Slots and mission move IDs stay shared. Each column describes the actual
 // contact for every phase. Optional offsets trade range against recovery.
-type Strike=Exclude<Move,'clinch'|'grab'|'airGrab'|'tripThrow'|'reverseThrow'|'pushThrow'>
+type Strike=Exclude<Move,'sealShot'|'sealLow'|'clinch'|'grab'|'airGrab'|'tripThrow'|'reverseThrow'|'pushThrow'>
 const patterns:Record<Strike,[Sequence,Sequence,number?,number?]>={
   dashDrive:['thrust','point',9,4],dashCheck:['lift','return',5,-3],
   jab:['thrust','point'],cross:['lift','slice'],kick:['sweep','draw'],
@@ -42,7 +42,7 @@ const patterns:Record<Strike,[Sequence,Sequence,number?,number?]>={
 }
 
 export function weaponReach(hero:Hero,move:Move,base:number){
-  if(!armed(hero)||isThrow(move))return base
+  if(!armed(hero)||isThrow(move)||move==='sealShot'||move==='sealLow')return base
   return staffHeavy(hero,move)?.reach??base+(patterns[move][hero==='staff'?2:3]??0)
 }
 export function weaponRecovery(hero:Hero,move:Move){
@@ -62,7 +62,7 @@ const clamp=(x:number,min:number,max:number)=>Math.max(min,Math.min(max,x))
 // rim of a rising strike passes first. A returning edge loses its reach.
 // Overlap with the hurtbox selects the precise point along that sweep.
 export function weaponFrame(f:Fighter,timing:{startup:number,active:number},zone:{top:number,bottom:number}){
-  if(!armed(f.hero)||isThrow(f.move))return
+  if(!armed(f.hero)||isThrow(f.move)||f.move==='sealShot'||f.move==='sealLow')return
   const staff=f.hero==='staff'
   const pattern=patterns[f.move][staff?0:1]
   const stroke=typeof pattern==='string'?pattern:pattern[f.hitIndex%pattern.length]

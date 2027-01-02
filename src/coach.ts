@@ -32,7 +32,9 @@ export class Coach {
       if(event.kind==='breach')tell('벽 돌파! 다시 거리를 좁히세요.')
       if(!hero&&event.kind==='crash')tell('지면 강타! 일어날 때는 잠시 무적입니다.')
       if(hero&&event.kind==='whiff'){
-        if(staff?.level==='high'&&e.low)tell('상대가 숙였어요 · 앞+강으로 내려치세요')
+        if(event.seal==='clash')tell('부적이 상쇄됐어요. 빈틈에 주의하세요.')
+        else if(event.seal==='fade')tell('부적이 사라졌어요. 거리를 좁히세요.')
+        else if(staff?.level==='high'&&e.low)tell('상대가 숙였어요 · 앞+강으로 내려치세요')
         else if(kick?.level==='low'&&e.height)tell(kick.name+'를 뛰어넘었어요 · 다음엔 앞+강')
         else if(event.move==='sweep'&&e.height)tell('상대가 뛰면 ↓ + 강으로 받아치세요.')
         else if(event.move==='jab'&&e.low)tell('앉은 상대에게는 강공격을 쓰세요.')
@@ -56,7 +58,8 @@ export class Coach {
       if(hero&&event.kind==='hit'&&!this.defended)tell('상대가 움직일 때 가드를 길게 누르세요.')
       if(!hero&&event.kind==='hit'){
         const route=routeInfo(event.move)
-        if(isDashMove(event.move)){
+        if(event.seal==='contact'&&!event.armor)tell(event.move==='special'?'천화인 적중!':(event.move==='sealShot'?'꽃인':'물인')+' 적중 · 다음 부적을 준비하세요.')
+        else if(isDashMove(event.move)){
           tell((weaponLabel(p.hero,event.move)??dashMoves[event.move])+' 적중! 한 번 치고 나면 빈틈이 생겨요.')
         }else if(event.move==='clinch')tell(p.combo+'타 연계 메치기 성공!')
         else if(route){
@@ -105,7 +108,8 @@ export class Coach {
         else if(event.move==='jab')tell('약으로 잇거나 강으로 고유기를 쓰세요.',34)
       }
       if(!hero&&event.kind==='guard'){
-        if(event.move==='special'&&(p.hero==='ink'||p.hero==='swift'||p.hero==='titan'||p.hero==='reed'||p.hero==='kite'||p.hero==='crane'||p.hero==='staff'||p.hero==='blade'))tell((p.hero==='swift'||p.hero==='crane'||p.hero==='staff'||p.hero==='blade')?'첫 타가 막혀서 연타가 끊겼어요.':
+        if(event.seal==='contact')tell(event.move==='sealLow'?'하단이 막혔어요. 앞+강으로 내려차세요.':'막혔어요. 서서 막을 때는 뒤+기술로 발목을 노리세요.')
+        else if(event.move==='special'&&(p.hero==='ink'||p.hero==='swift'||p.hero==='titan'||p.hero==='reed'||p.hero==='kite'||p.hero==='crane'||p.hero==='staff'||p.hero==='blade'))tell((p.hero==='swift'||p.hero==='crane'||p.hero==='staff'||p.hero==='blade')?'첫 타가 막혀서 연타가 끊겼어요.':
           (p.hero==='titan'||p.hero==='kite')?'서서 막았어요. 앉은 가드를 노리세요.':'막혔어요. 약 → 약 적중 후 필살!')
         else if(staff)tell('서서 막았어요 · ↓+약으로 발목을 노리세요')
         else if(kick)tell(kick.level==='low'?'앉아 막았어요 · 앞+강으로 내려찍으세요':'서서 막았어요 · 뒤+강으로 발목을 노리세요')
@@ -142,6 +146,8 @@ export class Coach {
     if(p.mode==='crouch')return '↓ + 약은 쓸기, ↓ + 강은 '+(weaponLabel(p.hero,'uppercut')??'어퍼컷')
     if(tick<this.until)return this.feedback
     if(p.height>0&&p.mode==='jump')return airHint
+    if(p.hero==='seal'&&p.free&&distance>145&&!m.options.drill)return p.sealWait?'부적 준비 중 · '+Math.ceil(p.sealWait/6)/10+'초':'앞+기술 꽃인 · 뒤+기술 물인(하단)'
+    if(m.options.drill==='seal'&&!m.options.training?.stationary)return '꽃인은 점프나 대시로 피하세요. 가까우면 약으로 발사를 끊으세요.'
     if(m.options.drill==='power')return p.meter<100?'멈춰서 기 충전 버튼을 길게 누르세요.':'필살을 탭하거나 ↓강 → ↑기술 → 필살'
     if(m.options.drill==='wall'&&!m.boundary.fracture)return '벽에 몰아 필살 또는 ↓강 → ↑기술 → 기술'
     if(tick>=260&&tick<355&&!this.linked)return '↓ + 강으로 띄우고 ↑ + 약으로 추격!'

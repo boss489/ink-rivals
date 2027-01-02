@@ -9,6 +9,7 @@
     "test": "node --import tsx --test tests/*.test.ts",
     "build": "npm run typecheck && vite build",
     "preview": "vite preview",
+    "verify:ranged": "INK_EVIDENCE=${INK_EVIDENCE:-.cache/ranged} node --import tsx scripts/ranged-live.mjs",
     "verify:combat-feel": "INK_EVIDENCE=${INK_EVIDENCE:-.cache/combat-feel} node --import tsx scripts/combat-feel-live.mjs",
     "verify:boss-cues": "INK_EVIDENCE=${INK_EVIDENCE:-.cache/boss-cues} node --import tsx scripts/boss-cues-live.mjs",
     "verify:bosses": "INK_EVIDENCE=${INK_EVIDENCE:-.cache/bosses} node --import tsx scripts/bosses-live.mjs",

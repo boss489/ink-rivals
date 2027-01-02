@@ -226,7 +226,7 @@ export function directionGuide(hero:Hero='ink'){
       <div role="row"><b>↓</b><span>쓸기</span><span>${weaponLabel(hero,'uppercut')??'어퍼컷'}</span><span>${cell('tripThrow','긴 다운')}</span></div>
       <div role="row"><b>↑</b><span>${weaponLabel(hero,'airKick')??'공중 타격'}</span><span>급강하</span><span>바위만 공중잡기<small>그 외 사용 불가</small></span></div>
     </div>
-    <p class="direction-foot">${staff?'벼락봉은 서서 막거나 봉을 들 때 끊으세요. 턱찌르기는 앉아서 피한 뒤 반격하세요.':swift?'제비돌기는 서서 막고, 달쓸기는 앉아 막거나 점프로 피하세요. 두 기술 모두 빗나가면 빈틈이 큽니다.':'바위 전용 · 약 2~3타 또는 약 → 강 적중 시 잡기 · ↓강으로 띄운 뒤 잡기 · 잡히면 바로 잡기로 풀기'}</p>`
+    <p class="direction-foot">${hero==='seal'?'앞+기술 꽃인 · 뒤+기술 물인(하단) · 공통 1.4초 · 점프나 대시로 피한 뒤 반격하세요.':staff?'벼락봉은 서서 막거나 봉을 들 때 끊으세요. 턱찌르기는 앉아서 피한 뒤 반격하세요.':swift?'제비돌기는 서서 막고, 달쓸기는 앉아 막거나 점프로 피하세요. 두 기술 모두 빗나가면 빈틈이 큽니다.':'바위 전용 · 약 2~3타 또는 약 → 강 적중 시 잡기 · ↓강으로 띄운 뒤 잡기 · 잡히면 바로 잡기로 풀기'}</p>`
 }
 
 export function practiceSetup(p:Profile,pattern:string,stage:string,fromPause=false) {

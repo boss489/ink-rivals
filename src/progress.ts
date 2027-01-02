@@ -165,6 +165,7 @@ export function decode(raw:string,expectedVersion?:1|2|3):Profile {
   if(legacy&&Array.isArray(p.mastery)&&p.mastery.length===4)p.mastery=[...p.mastery,...blankMastery().slice(4)]
   if(legacy&&!Object.hasOwn(p,'heroWins'))p.heroWins=rivals.map(()=>0)
   if(legacy&&!Object.hasOwn(p,'gauntlet'))p.gauntlet=blankGauntlet()
+  const beforeSeal=!p.ownedHeroes.includes('seal')
   if(version!==3){
     if(version===2){
       if(p.cleared>12||p.mastery?.length!==12||p.heroWins?.length!==12||p.heroWins.some(mask=>mask>31))
@@ -186,6 +187,19 @@ export function decode(raw:string,expectedVersion?:1|2|3):Profile {
     p.seals.some(i=>!Number.isInteger(i)||!rivals[i]?.sheet||i>=p.cleared))throw Error('invalid checkpoint')
   if(version!==3||!Object.hasOwn(p,'trials'))p.trials=blankTrials()
   if(!Object.hasOwn(p,'rematches'))p.rematches=blankRematches()
+  // The nine-fighter v3 layout predates Danbi. Only extend complete rows,
+  // never repair a truncated record in a save that already owns her.
+  if(version===3&&beforeSeal){
+    p.ownedHeroes.push('seal')
+    for(const mode of ['trial','marathon'] as const){
+      const records=p.gauntlet?.[mode]
+      if(records&&!Object.hasOwn(records,'seal'))records.seal=0
+    }
+  }
+  if(Array.isArray(p.rematches)&&p.rematches.every(row=>Array.isArray(row)&&row.length===9)
+      &&beforeSeal){
+    for(const row of p.rematches)row.push(0)
+  }
   if(!validRematches(p.rematches))throw Error('invalid rematch ledger')
   if(!validTrials(p))throw Error('invalid trial ledger')
   if(!validGauntlet(p.gauntlet))throw Error('invalid gauntlet')
