@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
 import {bossCue,bossSign,INTRO_TICKS} from '../src/boss-cues'
-import {Match,PARRY_TICKS} from '../src/combat'
+import {Match,PARRY_TICKS,SUPER_STOP_TICKS} from '../src/combat'
 import {isBoss,rivals,roundCount} from '../src/story'
 import type {Action} from '../src/types'
 
@@ -218,14 +218,14 @@ test('verdict turns the ink rush into a guard breaker, while the echo opens low'
     m.enemy.meter=100
     run(m,33)
     assert.equal(bossCue(m,'verdict',0),undefined)
-    run(m,early?8:9)
+    run(m,SUPER_STOP_TICKS+(early?8:9))
     assert.equal(bossCue(m,'verdict',0)?.urgent,!early)
     assert.ok(run(m,early?8:7,['guard']).some(e=>e.kind===(early?'break':'parry')&&e.move==='special'))
     assert.equal(bossCue(m,'verdict',0),undefined)
   }
   const echo=secondPhase(59,1)
   echo.enemy.meter=100
-  run(echo,36)
+  run(echo,36+SUPER_STOP_TICKS)
   assert.match(bossCue(echo,'verdict',0)!.text,/풍차 뒤축 1타.*↓가드/)
   assert.ok(run(echo,12,['down','guard']).some(e=>e.kind==='guard'))
   run(echo,10)
@@ -235,7 +235,7 @@ test('verdict turns the ink rush into a guard breaker, while the echo opens low'
 test('only a committed second super step extends the reach of the returning kick',()=>{
   const m=secondPhase(59,1)
   m.enemy.meter=100
-  run(m,54)
+  run(m,54+SUPER_STOP_TICKS)
   const e=m.enemy
   assert.equal(e.hitIndex,1)
   e.x=m.player.x+e.reach+22

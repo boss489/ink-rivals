@@ -76,7 +76,36 @@ async function verify(w,h,stick){
      await lift();await run(64)
      assert.match((await state()).coach,/손을 뗀 뒤 필살/)
      await page.evaluate(()=>window.titles=[])
-     await press('special');await run(32);await lift()
+     const slow=hero==='swift'&&i===0
+     if(slow)await tap('combo-speed')
+     if(hero==='blade'&&i===0)await page.emulateMedia({reducedMotion:'reduce'})
+     await press('special');await run(48);await lift()
+     // Activation text is deliberately distinct from the contact-only title.
+     const seal=()=>page.evaluate(title=>window.titles.includes('필살 · '+title),heroes[hero].ultimate)
+     assert.ok(await seal(),id+' activation missing')
+     assert.equal((await state()).meter,0)
+     assert.equal((await state()).status,'active')
+     assert.equal(await page.locator('.panel.pause').count(),0)
+     assert.equal(await page.locator('#chain').textContent(),'')
+     if(!i){
+       await run(64)
+       await shot(w+'-'+hero+'-cast')
+     }
+     if(slow){
+       await run(240);await page.evaluate(()=>window.titles=[])
+       await run(48);assert.ok(await seal())
+       await run(144);await page.evaluate(()=>window.titles=[])
+       await run(48);assert.ok(!await seal())
+       await tap('combo-speed')
+     }
+     if(hero==='ink'&&!i){
+       await tap('pause');await run(800)
+       assert.equal(await page.locator('.panel.pause').count(),1)
+       await tap('resume');await page.evaluate(()=>window.titles=[])
+       await run(64);assert.ok(await seal())
+       await run(160);await page.evaluate(()=>window.titles=[])
+       await run(32);assert.ok(!await seal())
+     }
      for(let t=0;t<90;t++){
        s=await state()
        if(s.status!=='active')break
@@ -94,7 +123,8 @@ async function verify(w,h,stick){
      if(i===2)assert.match(s.coach,/사거리 밖/)
      assert.ok(await page.locator('.actions').evaluate(n=>n.inert))
      await shot(w+'-'+id+'-done')
-     report.push({hero,i,hit,titles,charge:partial.meter,state:s})
+     if(hero==='blade'&&!i)await page.emulateMedia({reducedMotion:'no-preference'})
+     report.push({hero,i,hit,titles,activation:true,slow,charge:partial.meter,state:s})
      if(hero==='ink'&&i===0){
        await tap('combo-retry');await run(96)
        assert.equal((await state()).meter,0);assert.equal((await state()).count,0)

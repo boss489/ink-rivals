@@ -186,7 +186,7 @@ test('boss windup is readable, armored after 12 ticks, dodgeable and vulnerable 
       run(m, 14)
       m.player.meter = 100
       m.step(input(['special']))
-      const armor = run(m, MOVES.special.startup)[0]
+      const armor = run(m, m.superStop + MOVES.special.startup)[0]
       assert.equal(armor.damage, Math.ceil(MOVES.special.damage / 4))
       assert.equal(armor.armor,true,'armored impact is tagged separately for the audio engine')
       assert.equal(m.enemy.move, 'smash')
@@ -264,7 +264,7 @@ test('full enemy meter signals a visible guard, a single lunge and a full spend'
         assert.equal(event.target, 1)
         assert.equal(event.move, 'special')
         assert.equal(m.enemy.meter, 0)
-        assert.equal(run(m, MOVES.special.startup)[0].move, 'special')
+        assert.equal(run(m, m.superStop + MOVES.special.startup)[0].move, 'special')
         spent = true
         break
       }

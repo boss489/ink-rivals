@@ -21,7 +21,7 @@ test('Lock catches both guard heights at actual grounded reach; only the slam is
   const m=new Match({hero:'lock',gear:'none',rival:0,practice:true,drill:low?'lowGuard':'guard'}),p=m.player,e=m.enemy,fx=new Effects()
   p.face=face;e.face=face===1?-1:1;e.x=p.x+face*171;e.low=low
   assert.equal(m.step(tap('special'))[0].kind,'special');assert.equal(p.meter,0)
-  assert.deepEqual(run(m,19),[])
+  assert.deepEqual(run(m,m.superStop+19),[])
   const [caught]=run(m,1)
   assert.equal(caught.kind,'catch');assert.equal(caught.superHero,undefined);assert.equal(e.hp,86)
   assert.equal(p.mode,'throw');assert.equal(e.mode,'caught')
@@ -38,7 +38,7 @@ test('Lock cannot capture an airborne or invulnerable rival or reach across the 
   const m=practice('lock'),p=m.player,e=m.enemy
   if(avoid==='distance')e.x=891
   else if(avoid==='lock')e.grabLock=50
-  m.step(tap('special'));run(m,19)
+  m.step(tap('special'));run(m,m.superStop+19)
   if(avoid==='air'){e.enter('jump');e.height=75;e.vy=2}
   const all=run(m,90)
   assert.ok(all.some(e=>e.kind==='whiff'));assert.ok(all.every(e=>!e.superHero&&e.kind!=='catch'));assert.equal(e.hp,86);assert.equal(p.meter,0)
@@ -51,7 +51,8 @@ test('actual story rival command grab is escapable on tick 15 but the late press
   let telegraphed=false
   for(let i=0;i<40&&!telegraphed;i++)telegraphed=m.step(idle).some(e=>e.kind==='special')
   assert.ok(telegraphed)
-  for(let i=0;i<30&&m.player.mode!=='caught';i++)m.step(i===0?tap('guard'):{held:new Set(['guard']),pressed:new Set()})
+  const duration=30+m.superStop
+  for(let i=0;i<duration&&m.player.mode!=='caught';i++)m.step(i===0?tap('guard'):{held:new Set(['guard']),pressed:new Set()})
   assert.equal(m.player.mode,'caught');assert.equal(m.player.hp,m.player.maxHp)
   run(m,frame)
   const all=[...m.step(tap('grab')),...run(m,26)]
@@ -68,6 +69,7 @@ for(const [hero,range,frames,damage,stops,index] of [
    const m=practice(hero),p=m.player,e=m.enemy,fx=new Effects()
    p.face=face;e.face=face===1?-1:1;e.x=p.x+range*face
    assert.equal(m.step(tap('special'))[0].kind,'special')
+   assert.deepEqual(run(m,m.superStop),[])
    let count=0
    for(let t=1;t<=frames[1];t++){
     const all=m.step(idle),hit=all.find(x=>x.kind==='hit')
@@ -98,7 +100,7 @@ for(const [hero,range,frames,damage,stops,index] of [
   }
   const m=practice(hero);m.enemy.hp=damage[0];m.step(tap('special'))
   assert.deepEqual(run(m,100).filter(e=>e.kind==='hit'||e.kind==='ko').map(e=>[e.kind,e.superHero]),[['hit',hero],['ko',undefined]])
-  const miss=practice(hero);miss.step(tap('special'));assert.ok(run(miss,frames[0]).some(e=>e.superHero===hero))
+  const miss=practice(hero);miss.step(tap('special'));assert.ok(run(miss,miss.superStop+frames[0]).some(e=>e.superHero===hero))
   miss.enemy.x=891;const all=run(miss,100)
   assert.ok(all.some(e=>e.kind==='whiff'));assert.ok(all.every(e=>!e.superHero));assert.equal(miss.enemy.hp,86-damage[0])
  })

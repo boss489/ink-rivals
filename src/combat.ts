@@ -2,17 +2,21 @@ import {hasSuper,superBeat,superHeight,supers} from './supers'
 import {staffHeavy,weaponLabel,usesWeapon,weaponReach,weaponFrame,weaponRecovery,armed} from './weapons'
 import {powers,type Impression} from './chronicle'
 import {rivals as OPPONENTS,isBoss,type Intent} from './story'
-import {swiftKick,swiftKicks,heelHeight,directionInfo,isThrow,directionThrow,horizontal,type DirectionMove} from './direction'
+import {isDashMove,dashMoves,type DashMove,swiftKick,swiftKicks,heelHeight,directionInfo,isThrow,directionThrow,horizontal,type DirectionMove} from './direction'
 import {Boundary, LEFT, RIGHT, MIN_DISTANCE} from './boundary'
 import { arts, heroes, normalStyle, routeInfo, airRoute, type ArtId, type Hero } from './roster'
 import type { Fighter, HitEvent, Input, MatchOptions, Mode, Move } from './types'
 
 // All timings count simulation frames at 60 Hz, excluding impact freezes.
 // Reach is centre to centre (hand/foot extension plus the opposing hurtbox).
+export const SUPER_STOP_TICKS=15
 export const THROW_ESCAPE_TICKS = 15
 export const PARRY_TICKS = 7
 export const ROUND_TICKS=99*60
 export const MOVES = {
+  dashDrive: { startup: 8, active: 3, recovery: 23, reach: 112, damage: 13, push: 29, stun: 17, pressure: 26, step: 48 },
+  dashCheck: { startup: 11, active: 4, recovery: 27, reach: 151, damage: 12, push: 42, stun: 18, pressure: 24, step: -10 },
+  clinch:    { startup: 6, active: 2, recovery: 29, reach: 114, damage: 13, push: 30, stun: 30, pressure: 0, step: 5 },
   airGrab:   { startup: 9, active: 4, recovery: 23, reach: 94, damage: 19, push: 24, stun: 30, pressure: 0, step: 0 },
   grab:      { startup: 13, active: 3, recovery: 28, reach: 90,  damage: 16, push: 52, stun: 30, pressure: 0,   step: 6 },
   advancePalm:{ startup: 9, active: 4, recovery: 17, reach: 112, damage: 9, push: 10, stun: 18, pressure: 22, step: 42 },
@@ -63,6 +67,9 @@ export const MOVES = {
 // Height intersection and which guard covers a move are separate questions.
 type Level = 'high' | 'mid' | 'low' | 'overhead'
 const STRIKES: Record<Move, {level: Level, bottom: number, top: number}> = {
+  dashDrive: { level: 'mid', bottom: 61, top: 101 },
+  dashCheck: { level: 'mid', bottom: 54, top: 98 },
+  clinch:    { level: 'mid', bottom: 52, top: 109 },
   airGrab:   { level: 'mid', bottom: 55, top: 110 },
   grab:      { level: 'mid',      bottom: 52,  top: 109 },
   advancePalm:{ level: 'mid', bottom: 64, top: 111 },
@@ -235,7 +242,7 @@ class Actor implements Fighter {
   }
 
   get reach():number{
-    if(this.move==='airGrab')return MOVES.airGrab.reach
+    if(this.move==='airGrab'||this.move==='clinch')return MOVES[this.move].reach
     if(isThrow(this.move))return MOVES[this.move].reach+(this.hero==='lock'?24:this.hero==='titan'?(this.move==='grab'?18:13):0)
     if(this.move==='special')return superBeat(this)?.reach??FINISHERS[this.hero].reach
     if(this.move==='signature')return SIGNATURES[this.hero].reach
@@ -278,7 +285,11 @@ class Actor implements Fighter {
 // Practice keeps the novice opening, then demonstrates both guard heights.
 const PRACTICE: Intent[] = ['heavy', 'wait', 'sweep', 'back', 'airKick', 'wait', 'pair', 'wait']
 
-type Command = DirectionMove | 'grab' | 'slot0' | 'slot1' | 'light' | 'heavy' | 'special' | 'left' | 'right' | 'sweep' | 'uppercut'
+type Command = DashMove | DirectionMove | 'grab' | 'slot0' | 'slot1' | 'light' | 'heavy' | 'special' | 'left' | 'right' | 'sweep' | 'uppercut'
+
+export function isStartingSuper(f:Fighter){
+  return f.mode==='attack'&&!f.frame&&!f.hitIndex&&(f.move==='special'||f.move==='nova')
+}
 
 export class Match {
   readonly boundary = new Boundary()
@@ -287,6 +298,9 @@ export class Match {
   readonly options: MatchOptions
   tick = 0
   freeze = 0
+  superStop = 0
+  private response?:Input
+  private chargeReleased=false
   winner: 0 | 1 | null = null
   decision=false
   roundEndTick:number|null=null
@@ -304,6 +318,7 @@ export class Match {
         f.vy=-3
       }
     }
+    this.superStop=0
     this.decision=true
     this.roundEndTick=this.tick
     this.clearInput()
@@ -314,7 +329,7 @@ export class Match {
   private noticeEnd = 0
   private drillReady = 36
   private grabCooldown = 0
-  private superHoldCombo = 0
+  private groundHoldCombo = 0
   private techAttempt = false
   private aiEscape = false
   private airHold?:{attacker:number,defender:number,priorHits:number}
@@ -430,6 +445,8 @@ export class Match {
 
   clearInput() {
     this.stopCharge()
+    this.response=undefined
+    this.chargeReleased=false
     this.techAttempt = false
     this.landingLink = false
     this.buffered = null
@@ -437,7 +454,7 @@ export class Match {
     this.jumpBuffer = this.jumpDir = this.lowTap = 0
   }
 
-  // Capture edges even while the animation is frozen. Buffer lifetimes,
+  // Capture edges even during impact stop. Buffer lifetimes,
   // cooldowns and double-tap windows all use the same non-frozen clock.
   // The interface may offer a high route during the early input buffer,
   // but never on a whiff, block, expired cancel or committed landing.
@@ -447,6 +464,24 @@ export class Match {
     if(!p.high||p.mode!=='attack'||!p.height||!e.height||e.mode!=='hurt'||
       e.slamming||this.landingLink||!p.connected||!p.clean||p.nextHit||since<0||since>20)return null
     return p.move==='soar'||p.move==='skyPalm'?p.move:null
+  }
+
+  get dashMove():DashMove|undefined {
+    const p=this.player
+    if(this.winner===null&&p.mode==='dodge'&&!p.height)return p.dodgeDir===p.face?'dashDrive':'dashCheck'
+  }
+
+  // Only the clean hit's own stun opens this window. The throw checks it
+  // again on contact, without extending stun or pulling a distant target in.
+  get grabLink(){
+    const p=this.player,d=this.enemy
+    if(this.winner!==null||p.hero!=='lock'||p.mode!=='attack'||p.height||p.vy||p.high||p.grabLock||p.invuln||
+       !p.connected||!p.clean||p.nextHit||p.combo<1||p.combo>=5||p.frame-p.impactFrame>10||
+       d.mode!=='hurt'||d.slamming||d.grabLock||d.invuln||d.high||d.airHits)return
+    const gap=Math.abs(d.x-p.x)
+    if(p.launched&&d.juggled&&d.vy>0&&p.frame-p.impactFrame<=5&&gap<=MOVES.airGrab.reach)return 'airGrab'
+    if(p.combo>=2&&(p.move==='cross'||p.move==='kick'||p.move==='signature')&&
+       !d.height&&!d.vy&&gap<=MOVES.clinch.reach&&d.duration-d.frame>MOVES.clinch.startup)return 'clinch'
   }
 
   private read(input: Input) {
@@ -509,7 +544,7 @@ export class Match {
     for (const side of ['left', 'right'] as const) {
       if (!pressed.has(side)) continue
       const dir = side === 'right' ? 1 : -1
-      if (this.tapSide === dir && this.tapTime > 0 && !this.player.dodgeCooldown) {
+      if ((input.doubleTap===side||this.tapSide === dir && this.tapTime > 0) && !p.dodgeCooldown) {
         command = side
         this.tapTime = 0
       } else {
@@ -534,10 +569,17 @@ export class Match {
     // Horizontal variants are openers, not a replacement for existing
     // hitstop/cancel inputs. Up/down continue to win on diagonal chords.
     const directional=p.free&&!this.jumpBuffer&&!low&&!input.held.has('up')
+    // Capture the direction before advance() ends the last dodge frame.
+    // A chord on the second tap spends the same cooldown as a moving dash.
+    const chord=directional&&(command==='left'||command==='right')&&dir!=='neutral'
+    const dash=this.dashMove??(chord?(dir==='forward'?'dashDrive':'dashCheck'):undefined)
     if (pressed.has('light')) command = low ? 'sweep' : directional&&dir==='forward'?'advancePalm':directional&&dir==='back'?'retreatHook':'light'
     if (pressed.has('heavy')) command = low ? 'uppercut' : directional&&dir==='forward'?'advanceKick':directional&&dir==='back'?'retreatKick':'heavy'
+    if(dash&&(pressed.has('light')||pressed.has('heavy'))&&!this.jumpBuffer&&!low)command=dash
     if (pressed.has('tech')) command = low ? 'slot1' : 'slot0'
     if (pressed.has('grab')) {
+      // No speculative grab before impact, or delayed normal throw on recovery.
+      if(p.hero==='lock'&&p.mode==='attack'&&!this.grabLink)return
       command = low&&p.free?'tripThrow':directional&&dir==='forward'?'pushThrow':directional&&dir==='back'?'reverseThrow':'grab'
     }
     if (pressed.has('special') && this.player.meter >= 100) command = 'special'
@@ -552,11 +594,11 @@ export class Match {
     const m = moveData(f,move)
     // An edge accepted on the final cancel tick must still be a combo for
     // a short grounded follow-up or a full-meter ground finisher.
-    if (!f.id && f.mode === 'attack' && f.clean && !f.height && !this.enemy.height &&
+    if (!f.id && move!=='clinch' && f.mode === 'attack' && f.clean && !f.height && !this.enemy.height &&
         this.enemy.mode === 'hurt' && (m.startup <= 16 || move==='special')) {
       this.enemy.duration = Math.max(this.enemy.duration, this.enemy.frame + m.startup + 1)
     }
-    if (!f.id && (f.free || f.mode === 'jump')) {
+    if (!f.id && (f.free || f.mode === 'jump'||isDashMove(move))) {
       this.repetitions = move === this.opener && this.tick - this.lastAttackTick <= (move === 'sweep' ? 95 : 75) ? this.repetitions + 1 : 1
       this.lastAttackTick = this.tick
       this.opener = move
@@ -594,11 +636,15 @@ export class Match {
     if (move==='airGrab') {
       f.airStrike=move
       this.tip(f.id?'공중잡기! 잡히면 잡기로 풀기':'공중잡기',18)
-    } else if (isThrow(move)) this.tip(f.id ? '잡기!  점프 또는 잡기' : directionInfo(move)?.name??'잡기 시도', 17)
+    } else if(move==='clinch')this.tip('연계 메치기',18)
+    else if(isDashMove(move))this.tip(weaponLabel(f.hero,move)??dashMoves[move],24)
+    else if (isThrow(move)) this.tip(f.id ? '잡기!  점프 또는 잡기' : directionInfo(move)?.name??'잡기 시도', 17)
     else if(directionInfo(move))this.tip(swiftKick(f.hero,move)?.name??weaponLabel(f.hero,move)??directionInfo(move)!.name,Math.max(22,m.startup+2))
     if (move === 'airKick' || move === 'dive' || move === 'soar' || routeInfo(move)?.air) f.airStrike = move
     if (move === 'smash' || move === 'special' || move === 'nova') {
       f.meter = 0
+      // Scripted boss smashes have their own long, timed parry telegraph.
+      if(move!=='smash')this.superStop=SUPER_STOP_TICKS
       this.emit('special', f, move)
     }
   }
@@ -642,6 +688,15 @@ export class Match {
   private follow(command:Command) {
     const p=this.player, move=p.move
     const since=p.frame-p.impactFrame
+    if(command==='grab'&&p.hero==='lock'){
+      const link=this.grabLink
+      if(!link){this.buffered=null;return}
+      if(since<2)return
+      this.buffered=null
+      if(link==='airGrab')this.jump(p,p.face)
+      this.attack(p,link)
+      return
+    }
     if (command==='left'||command==='right'||isThrow(command)||!p.connected||p.nextHit||since<2) return
     const canChain = move==='jab' || move==='cross' || move==='lowHook' || move==='sweep' ||
       move==='soar' || move==='airKick' || move==='skyPalm' || move==='signature' && p.hero==='ink' ||
@@ -751,7 +806,13 @@ export class Match {
       this.jumpBuffer = 0
       this.tapTime = 0
     }
-    if (p.mode === 'jump' && !p.airStrike && command) {
+    if(command&&isDashMove(command)){
+      this.buffered=null
+      if(p.mode==='dodge'||p.free){
+        if(!p.dodgeCooldown)p.evade(command==='dashDrive'?p.face:-p.face)
+        this.attack(p,command)
+      }
+    } else if (p.mode === 'jump' && !p.airStrike && command) {
       if (command==='grab' && p.hero==='lock' && p.height && !p.high) this.attack(p,'airGrab')
       if (command === 'light' || command === 'sweep') this.attack(p, 'airKick')
       if (command === 'heavy' || command === 'uppercut') this.attack(p, 'dive')
@@ -1161,7 +1222,7 @@ export class Match {
 
   private escape(a:Actor,d:Actor) {
     this.clearInput()
-    if(a.move==='special'){a.combo=0;this.superHoldCombo=0}
+    if(a.move==='special'||a.move==='clinch'){a.combo=0;this.groundHoldCombo=0}
     a.enter('stunned',24)
     d.enter('stunned',6)
     a.velocity = -a.face * 5
@@ -1175,7 +1236,7 @@ export class Match {
       d.juggled=false
       d.grabLock=a.grabLock=40
     }
-    this.emit('tech', d, a.move==='airGrab'?'airGrab':a.move==='special'?'special':'grab')
+    this.emit('tech', d, a.move==='airGrab'||a.move==='special'||a.move==='clinch'?a.move:'grab')
     this.tip('잡기 풀기 · 반격 기회')
     this.freeze = 5
   }
@@ -1184,7 +1245,10 @@ export class Match {
     // Throws ignore both guard heights, but cannot loop through stun or
     // catch the first airborne, attacking or protected wake-up frame.
     const commandGrab=a.move==='special'&&a.hero==='lock'
-    const confirmed=commandGrab&&a.combo>0&&d.mode==='hurt'
+    const finisher=a.move==='clinch'
+    const confirmed=(commandGrab||finisher)&&a.combo>0&&d.mode==='hurt'
+    if(finisher&&(!confirmed||a.hero!=='lock'||a.combo<2||a.combo>=5||a.grabLock||a.invuln||
+        a.height||a.vy||a.high||d.high||d.airHits))return
     if (d.grabLock || d.height || d.vy || !(d.free || d.mode === 'attack' || d.mode === 'charge'||confirmed)) return
     if (d.mode === 'attack' && (isThrow(d.move)||d.move==='special'&&d.hero==='lock') && d.frame < moveData(d).startup + moveData(d).active) {
       this.escape(a,d)
@@ -1198,7 +1262,7 @@ export class Match {
     const move=a.move
     this.clearInput()
     this.chain = 0
-    this.superHoldCombo=move==='special'?a.combo:0
+    this.groundHoldCombo=move==='special'||move==='clinch'?a.combo:0
     a.enter('throw',move==='special'?40:36)
     d.enter('caught')
     d.thrower = a.hero
@@ -1209,7 +1273,7 @@ export class Match {
     this.aiEscape = !this.options.practice && d.id === 1 && this.repetitions >= 2 &&
       this.random() < Math.min(.8,0.32 + this.options.rival * 0.16)
     this.emit('catch',d,move)
-    const name=move==='airGrab'?'공중 메치기':directionInfo(move)?.name??heroes[a.hero].throwName
+    const name=move==='clinch'?'연계 메치기':move==='airGrab'?'공중 메치기':directionInfo(move)?.name??heroes[a.hero].throwName
     this.tip(d.id?(move==='special'?'들소받기 · 붙잡음':name):move==='special'?'들소받기! 잡기로 풀기':move==='airGrab'?'공중잡기! 잡기로 풀기':'잡기!  잡기 눌러 풀기',THROW_ESCAPE_TICKS)
   }
 
@@ -1241,7 +1305,7 @@ export class Match {
       }
       const move=a.move,variant=directionThrow(move)
       const commandGrab=move==='special'&&a.hero==='lock'
-      const strength=commandGrab?supers.lock[0].damage:air?(air.priorHits?12:MOVES.airGrab.damage)
+      const strength=move==='clinch'?MOVES.clinch.damage:commandGrab?supers.lock[0].damage:air?(air.priorHits?12:MOVES.airGrab.damage)
         :variant?MOVES[move].damage+(a.hero==='lock'?6:a.hero==='titan'?4:0)
         :a.hero==='lock'?25:a.hero==='titan'?23:16
       const base=strength*(this.rule==='close'?1.35:1)
@@ -1253,10 +1317,10 @@ export class Match {
         a.face=a.face===1?-1:1;d.face=d.face===1?-1:1
         this.tapTime=this.tapSide=0
       }
-      a.combo = (commandGrab?this.superHoldCombo:air?.priorHits??0)+1
-      this.superHoldCombo=0
+      a.combo = (air?.priorHits??this.groundHoldCombo)+1
+      this.groundHoldCombo=0
       if(a.id&&this.power==='root')a.hp=Math.min(a.maxHp,a.hp+12)
-      if(!commandGrab)a.charge(18)
+      if(!commandGrab)a.charge(move==='clinch'?6:18)
       d.charge(9)
       d.slamming = true
       d.enter('down',move==='tripThrow'?42:30)
@@ -1455,6 +1519,25 @@ export class Match {
 
   step(input: Input): HitEvent[] {
     this.events = []
+    // Freeze the entire world between complete ticks. Keep just the latest
+    // defender edge, with live holds on thaw. Never replay the caster's tap.
+    if(this.superStop){
+      if(this.chargeTicks!==null&&(!input.held.has('special')||input.held.size!==1))this.chargeReleased=true
+      if(input.pressed.size&&isStartingSuper(this.enemy)&&(this.player.free||this.player.mode==='charge')){
+        const side=input.pressed.has('left')?'left':input.pressed.has('right')?'right':undefined
+        this.response=side&&this.response?.pressed.has(side)?{...input,doubleTap:side}:input
+      }
+      this.superStop--
+      return this.events
+    }
+    if(this.chargeReleased){
+      this.stopCharge()
+      this.chargeReleased=false
+    }
+    if(this.response){
+      if(!input.pressed.size)input={...this.response,held:input.held}
+      this.response=undefined
+    }
     if (this.winner === null) this.read(input)
     if (this.freeze) {
       this.freeze--
@@ -1465,7 +1548,7 @@ export class Match {
     const p = this.player, e = this.enemy
     this.advance(p)
     this.advance(e)
-    if (e.mode !== 'hurt' && e.mode !== 'ko' && !(p.mode==='throw'&&p.move==='special'&&e.mode==='caught')) {
+    if (e.mode !== 'hurt' && e.mode !== 'ko' && !(p.mode==='throw'&&(p.move==='special'||p.move==='clinch'||p.move==='airGrab')&&e.mode==='caught')) {
       p.combo = 0
       if (p.mode !== 'attack') p.artChain.clear()
     }
@@ -1485,6 +1568,9 @@ export class Match {
         this.strike(p, e)
         if (this.winner === null) this.strike(e, p)
       }
+      // A same-tick interruption/KO takes priority. Two accepted casts
+      // share a single stop and retain the ordinary clash tie-break tick.
+      if(this.superStop&&(this.winner!==null||![p,e].some(isStartingSuper)))this.superStop=0
     } else {
       this.moveBoth()
     }

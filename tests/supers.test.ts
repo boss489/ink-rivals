@@ -30,6 +30,7 @@ for(const [hero,range,frames,damage,heights,stops] of [
       assert.equal(start.kind,'special')
       assert.equal(start.superHero,undefined)
       assert.equal(p.meter,0)
+      assert.deepEqual(run(m,m.superStop),[])
       fx.emit(start)
       assert.equal(fx.focus(false),1)
       let count=0
@@ -64,6 +65,7 @@ for(const [hero,range,frames,damage,heights,stops] of [
       const m=practice(hero),e=m.enemy
       if(defense==='whiff')e.x=m.player.x+range+1
       m.step(tap('special'))
+      assert.deepEqual(run(m,m.superStop),[])
       if(defense==='interrupt'){
         e.enter('attack',26);e.move='jab'
       }else{
@@ -133,13 +135,13 @@ test('Titan descends through crouch guard one tick late, Swift retests each link
   const m=practice('titan')
   m.enemy.enter('block',50);m.enemy.low=true
   m.step(tap('special'))
-  assert.deepEqual(run(m,24),[])
+  assert.deepEqual(run(m,m.superStop+24),[])
   const [late]=m.step(idle)
   assert.deepEqual([late.superHero,late.damage,m.enemy.mode],['titan',36,'down'])
   assert.ok(-late.y<=91)
   const swift=practice('swift')
   swift.step(tap('special'))
-  assert.equal(run(swift,10)[0].superHero,'swift')
+  assert.equal(run(swift,swift.superStop+10)[0].superHero,'swift')
   swift.enemy.x+=180
   assert.deepEqual(run(swift,50).map(e=>e.kind),['whiff'])
   assert.equal(swift.enemy.hp,74)
@@ -156,7 +158,8 @@ test('rival supers identify the actual attacker and are stoppable by a held guar
       // invites an AI grab, and a last-moment tap would parry instead.
       for(let i=0;i<40&&!events.length;i++)events.push(...m.step(idle))
       assert.equal(events[0]?.kind,'special')
-      for(let i=0;i<40;i++)events.push(...m.step(!guard?idle:i===0?tap('guard'):{held:new Set(['guard']),pressed:new Set()}))
+      const duration=40+m.superStop
+      for(let i=0;i<duration;i++)events.push(...m.step(!guard?idle:i===0?tap('guard'):{held:new Set(['guard']),pressed:new Set()}))
       const contacts=events.filter(e=>e.move==='special'&&e.target===0)
       assert.equal(contacts.length,guard?1:count)
       for(const e of contacts){
@@ -181,5 +184,5 @@ test('a lethal guard break is still a break, and a jump can clear the body rush'
   air.enemy.enter('jump')
   air.enemy.vy=9.46
   air.step(tap('special'))
-  assert.deepEqual(run(air,24).map(e=>e.kind),['whiff'])
+  assert.deepEqual(run(air,air.superStop+24).map(e=>e.kind),['whiff'])
 })

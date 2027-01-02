@@ -34,6 +34,7 @@ export class TouchState {
   held=new Set<Action>()
   private pressed=new Set<Action>()
   private jumpAxis?:number
+  private doubleTap?:Input['doubleTap']
 
   set(id:number,action?:Action|readonly Action[],source:'stick'|'button'='button'){
     const before=this.pointers.get(id)??[]
@@ -53,13 +54,16 @@ export class TouchState {
         // Preserve a diagonal flick even if it ends between simulation ticks.
         if(k==='up')this.jumpAxis=Number(next.includes('right'))-Number(next.includes('left'))
       }
+      // Both taps can arrive between frames, especially in half-speed practice.
+      if((k==='left'||k==='right')&&this.pressed.has(k))this.doubleTap=k
       this.pressed.add(k)
     }
   }
   read():Input {
-    const frame={held:this.held,pressed:this.pressed,jumpAxis:this.jumpAxis}
+    const frame={held:this.held,pressed:this.pressed,jumpAxis:this.jumpAxis,doubleTap:this.doubleTap}
     this.pressed=new Set()
     this.jumpAxis=undefined
+    this.doubleTap=undefined
     return frame
   }
   reset(){
@@ -67,6 +71,7 @@ export class TouchState {
     this.held.clear()
     this.pressed.clear()
     this.jumpAxis=undefined
+    this.doubleTap=undefined
   }
 }
 

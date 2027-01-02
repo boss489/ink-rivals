@@ -1,5 +1,5 @@
 import {armed,staffHeavy,weaponLabel} from './weapons'
-import {directionInfo,isThrow,swiftKick,swiftKicks} from './direction'
+import {dashMoves,isDashMove,directionInfo,isThrow,swiftKick,swiftKicks} from './direction'
 import type {Match} from './combat'
 import {moveData,MOVES,THROW_ESCAPE_TICKS} from './combat'
 import type {HitEvent} from './types'
@@ -56,7 +56,10 @@ export class Coach {
       if(hero&&event.kind==='hit'&&!this.defended)tell('상대가 움직일 때 가드를 길게 누르세요.')
       if(!hero&&event.kind==='hit'){
         const route=routeInfo(event.move)
-        if(route){
+        if(isDashMove(event.move)){
+          tell((weaponLabel(p.hero,event.move)??dashMoves[event.move])+' 적중! 한 번 치고 나면 빈틈이 생겨요.')
+        }else if(event.move==='clinch')tell(p.combo+'타 연계 메치기 성공!')
+        else if(route){
           const phase=(event.phase??0)+1
           tell((weaponLabel(p.hero,event.move)??route.name)+' '+phase+'/'+route.hits+(event.move==='airVault'&&phase===2?' · 띄웠다면 강으로 찍기':event.move==='slideEnd'?' · ↑약 추격':' 적중'))
         }else if(staff){
@@ -109,6 +112,11 @@ export class Coach {
         else tell('강공격 두 번으로 가드를 깨 보세요.')
       }
     }
+    if(p.move==='clinch'&&e.mode==='caught')return '허리를 잡았어요. 메치면 한 타 더!'
+    if(m.dashMove)return '대시 중 약 또는 강 · '+(weaponLabel(p.hero,m.dashMove)??dashMoves[m.dashMove])
+    if(p.mode==='attack'&&isDashMove(p.move)&&!p.connected&&p.frame<moveData(p).startup)return '회피 종료 · 상대가 막으면 반격할 수 있어요.'
+    if(m.grabLink==='clinch')return '지금 잡기를 눌러 메치세요!'
+    if(m.grabLink==='airGrab')return '지금 잡기를 누르면 뛰어올라요!'
     if(p.mode==='charge')return '충전 중 · 맞기 전에 손을 떼고 가드!'
     if(p.high&&p.mode==='attack'){
       if(p.move==='nova')return '초필살 · 하늘 가르기'
@@ -144,6 +152,8 @@ export class Coach {
       if(m.options.drill==='guard')return '서서 가드 · 뒤+강으로 '+swiftKicks.retreatKick.name
       if(m.options.drill==='lowGuard')return '앉아 가드 · 앞+강으로 '+swiftKicks.advanceKick.name
     }
+    if(m.options.training?.stationary&&p.hero==='lock')return '약 2~3타 적중 → 잡기 · ↓강 적중 → 잡기'
+    if(m.options.training?.stationary&&tick<155)return '앞이나 뒤를 두 번 탭하고 대시 중 약 또는 강!'
     if(m.options.training?.stationary)return distance>MOVES.heavy.reach?'정지 상대에게 가까이 이동하세요.':'정지 상대 · 앞/뒤 + 공격·잡기도 연습하세요.'
     if(e.meter>=100)return e.hero==='lock'?'상대 들소받기 주의! 점프 또는 뒤로 피하세요.':'상대 필살기가 옵니다. 가드하세요!'
     if(m.options.drill==='lowGuard')return '앉아 가드 · 앞+강('+(weaponLabel(p.hero,'advanceKick')??'쇄풍각')+') 중단으로 공략하세요.'

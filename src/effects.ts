@@ -10,6 +10,9 @@ const {PI,sin,cos,max,min}=Math
 const TAU=2*PI, ink='#130e26', ivory='#fffbd6'
 const mix=(x:number)=>max(0,min(1,x))
 const moves:Record<Move,{angle:number,tint:string,size:number}>={
+  dashDrive:{angle:-.23,tint:'#63fadc',size:1.18},
+  dashCheck:{angle:.12,tint:'#ffcb73',size:1.13},
+  clinch:{angle:1.51,tint:'#ffc069',size:1.26},
   advancePalm:{angle:-.07,tint:'#8effd6',size:1.08},
   advanceKick:{angle:1.16,tint:'#ffe48a',size:1.22},
   retreatHook:{angle:.08,tint:'#a9e8ff',size:1.2},

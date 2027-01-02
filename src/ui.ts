@@ -5,7 +5,7 @@ import {gauntletRules,type GauntletRun} from './gauntlet'
 import {conditions,objectives,letters,powers} from './chronicle'
 import {acts,actStart,actIndex,isBoss,storyLength} from './story'
 import {armed,weaponLabel} from './weapons'
-import {directionalMoves,swiftKick} from './direction'
+import {dashMoves,directionalMoves,swiftKick} from './direction'
 import {heroes,heroIds,arts,type Hero,type ArtId} from './roster'
 import {missions} from './missions'
 import {icon} from './icons'
@@ -192,12 +192,12 @@ export function guide(paused:boolean,controls:Controls,pattern:string,fromPracti
     ${btn('direction-guide','방향 기술표','guide-tab')}
     <div class="manual">
       <section><h3>${modes[controls]} · 홈 설정에서 변경</h3>
-        <p><b>← →</b>${stick?'이동 · 같은 쪽 두 번 탭해 회피':'이동 · 두 번 눌러 회피'}</p>
+        <p><b>← →</b>${stick?'같은 쪽 두 번 탭해 대시·회피':'두 번 눌러 대시·회피'}</p>
         <p><b>↑ ↓</b>${stick?'점프 · 앉기 · ↗로 전진 점프':'점프 · 앉아 잽 피하기 · 대각선 이동'}</p>
         <p><b>약 × 3</b>기본 연타 · 약 → 강은 고유기</p>
-        <p><b>잡기</b>잡히면 바로 잡기 · 바위는 공중에서도 잡기</p>
+        <p><b>잡기</b>잡히면 바로 풀기 · 바위는 약 2~3타 뒤 잡기</p>
         <p><b>가드</b>직전에 눌러 반격 · ↓로 하단 방어</p>
-        <p><b>강</b>강공격으로 가드 압박</p>
+        <p><b>대시 중</b>약 또는 강으로 한 번 공격 · 회피 종료</p>
         <p><b>벽 돌파</b>벽에 몰아 강공격 · 한 판에 한 번</p>
       </section>
       <section><h3>자세별 기술</h3>
@@ -217,7 +217,7 @@ export function directionGuide(hero:Hero='ink'){
   const cell=(id:keyof typeof directionalMoves,detail:string)=>'<b>'+(swiftKick(hero,id)?.name??weaponLabel(hero,id)??directionalMoves[id].name)+'</b><small>'+detail+'</small>'
   return title('MOVE LIST','방향 기술표')+`
     ${btn('guide-basic','기본 조작','guide-tab')}
-    <p class="direction-lead">앞은 상대 쪽, 뒤는 상대 반대쪽. ${swift?'비연은 뒤+강으로 잽을 피하며 발목을 쓸어요.':weapon?heroes[hero].name+'는 장착 기술도 '+heroes[hero].role+'로 공격합니다.':'방향을 누른 채 공격·잡기.'}</p>
+    <p class="direction-lead">앞은 상대 쪽 · 같은 방향 두 번 → 약 또는 강 한 번 · 앞대시 ${weaponLabel(hero,'dashDrive')??dashMoves.dashDrive} / 백대시 ${weaponLabel(hero,'dashCheck')??dashMoves.dashCheck}</p>
     <div class="direction-table" role="table" aria-label="방향 기술표">
       <div role="row" class="head"><span>방향</span><span>약</span><span>강</span><span>잡기</span></div>
       <div role="row"><b>중립</b><span>기본 연타</span><span>강 공격</span><span>고유 잡기</span></div>
@@ -226,7 +226,7 @@ export function directionGuide(hero:Hero='ink'){
       <div role="row"><b>↓</b><span>쓸기</span><span>${weaponLabel(hero,'uppercut')??'어퍼컷'}</span><span>${cell('tripThrow','긴 다운')}</span></div>
       <div role="row"><b>↑</b><span>${weaponLabel(hero,'airKick')??'공중 타격'}</span><span>급강하</span><span>바위만 공중잡기<small>그 외 사용 불가</small></span></div>
     </div>
-    <p class="direction-foot">${staff?'벼락봉은 서서 막거나 봉을 들 때 끊으세요. 턱찌르기는 앉아서 피한 뒤 반격하세요.':swift?'제비돌기는 서서 막고, 달쓸기는 앉아 막거나 점프로 피하세요. 두 기술 모두 빗나가면 빈틈이 큽니다.':'바위는 상대와 나란히 뛴 뒤 잡기. 잡히면 즉시 잡기로 풀기 · 중단은 서서 가드 · ↓+기술 B'}</p>`
+    <p class="direction-foot">${staff?'벼락봉은 서서 막거나 봉을 들 때 끊으세요. 턱찌르기는 앉아서 피한 뒤 반격하세요.':swift?'제비돌기는 서서 막고, 달쓸기는 앉아 막거나 점프로 피하세요. 두 기술 모두 빗나가면 빈틈이 큽니다.':'바위 전용 · 약 2~3타 또는 약 → 강 적중 시 잡기 · ↓강으로 띄운 뒤 잡기 · 잡히면 바로 잡기로 풀기'}</p>`
 }
 
 export function practiceSetup(p:Profile,pattern:string,stage:string,fromPause=false) {

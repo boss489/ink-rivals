@@ -28,7 +28,7 @@ const signature:Step=['강','signature'],double:Step=['강','signature',2]
 const lift:Step=['↓+강','uppercut'],chase:Step=['↑+약','airKick'],soar:Step=['↑+기술','soar']
 const palm:Step=['약','skyPalm'],slam:Step=['강','skyFall'],eject:Step=['기술','eject']
 const commonNames:Partial<Record<Move,string>>={
-  uppercut:'어퍼컷',sweep:'쓸기',soar:'고공 추격',eject:'벽차기',skyFall:'내려찍기',airKick:'공중킥'
+  clinch:'연계 메치기',uppercut:'어퍼컷',sweep:'쓸기',soar:'고공 추격',eject:'벽차기',skyFall:'내려찍기',airKick:'공중킥'
 }
 
 export const handbook:Record<Hero,[Recipe,Recipe]>={
@@ -69,10 +69,10 @@ export const handbook:Record<Hero,[Recipe,Recipe]>={
       hint:'앞차기가 닿을 때 강을 한 번만 누르세요. 이어지는 두 발은 앉은 가드를 뚫지만 서서 막을 수 있어요.'}
   ],
   lock:[
-    {name:'끌어온 뒤 허리 잡기',gap:110,steps:[jab,cross,kick,['잡기','grab']],afterRecovery:'당겼어요 · 자세를 잡고 나서 잡기',
-      hint:'약 세 번으로 당기고 양쪽이 자세를 되찾으면 잡으세요. 경직 중에는 잡히지 않아 실전에서는 상대가 피할 수 있어요.'},
+    {name:'끌어와서 연계 메치기',gap:110,steps:[jab,cross,kick,['잡기','clinch']],
+      hint:'세 번째 약으로 당긴 순간 잡기를 누르세요. 가까우면 약 → 약이나 약 → 강이 맞을 때도 잡을 수 있어요.'},
     {name:'띄워서 공중 메치기',gap:85,steps:[lift,['↑','jump'],['잡기','airGrab']],
-      hint:'띄운 순간 ↓를 떼고 ↑로 뛰세요. 두 발이 뜨자마자 잡기! 점프와 동시에 누르거나 공중에서 먼저 치면 놓쳐요.'}
+      hint:'띄운 순간 ↓를 떼고 ↑로 뛰세요. 두 발이 뜨자마자 잡기! 가까우면 띄운 순간 잡기만 눌러도 뛰어올라요.'}
   ],
   staff:[
     {name:'장봉 끝으로 내리치기',gap:122,minRange:180,steps:[['뒤+강','retreatKick'],['강','heavy']],afterRecovery:'뒤를 떼고 상대가 밀려날 때까지 기다리세요',
@@ -139,7 +139,10 @@ export class ComboCoach {
   get ended(){return this.done||!!this.failure}
   get recovery(){return this.count===this.recipe.steps.length-1?this.recipe.afterRecovery:undefined}
   ready(m:Match){
-    return !this.ended&&!this.phase&&(!this.recipe.superGoal||!this.committed)&&m.player.mode!=='throw'&&(!this.recovery||m.player.free)
+    if(this.ended||this.phase||this.committed||m.player.mode==='throw')return false
+    const p=m.player
+    if(p.mode==='attack'&&this.step[1]===p.move&&(p.move==='clinch'||p.move==='airGrab'))return false
+    return !this.recovery||p.free
   }
 
   update(m:Match,events:HitEvent[]){
@@ -156,7 +159,7 @@ export class ComboCoach {
         this.failure='막혔어요 · 방향을 확인하세요'
         return
       }
-      if(move==='jump'&&!e.target&&e.kind==='jump'&&p.launched){
+      if(move==='jump'&&!e.target&&e.kind==='jump'&&(p.launched||p.move==='airGrab')){
         this.count++
         continue
       }
@@ -178,7 +181,7 @@ export class ComboCoach {
     }
     if(!this.count&&!this.phase)return
     // A spacing drill can have a deliberate gap before its final action.
-    // During a clinch combo resets before impact. A catch alone never passes.
+    // A catch alone never passes. Wait for the actual slam.
     if(this.recovery){
       if(m.tick-this.lastHit>120&&p.mode!=='throw')this.failure='자세가 돌아오면 바로 '+this.step[0]+'!'
     }else if(!p.combo&&p.mode!=='throw'){
@@ -236,7 +239,8 @@ export class ComboCoach {
     const [key,move,hits]=this.step
     if(this.phase)return '자동 연타 · '+this.phase+' / '+hits+'타'
     if(this.recovery&&!m.player.free&&m.player.move!==move)return this.recovery
-    if(move==='airGrab')return '지금 잡기!'
+    if(move==='clinch')return m.player.move==='clinch'?'허리를 잡는 중':'지금 잡기! · 연계 메치기'
+    if(move==='airGrab')return m.player.move==='airGrab'?'공중잡기 시도 중':'지금 잡기!'
     if(this.recipe.minRange&&this.count)return '거리 '+Math.floor(Math.abs(m.player.x-m.enemy.x))+' · '+this.recipe.minRange+' 이상에서 강'
     const name=this.moveName(move)
     return name?key+' · '+name:(this.count+1)+'단계 · '+key

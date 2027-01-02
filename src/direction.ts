@@ -3,6 +3,9 @@ import type {Move} from './types'
 
 // Directions are relative to the rival, not absolute screen arrows. Shared
 // labels drive the combat decoder, live pad captions and move list.
+export const dashMoves={dashDrive:'쇄도권',dashCheck:'밀어차기'}
+export type DashMove=keyof typeof dashMoves
+export function isDashMove(move:string):move is DashMove{return move==='dashDrive'||move==='dashCheck'}
 export type DirectionMove='advancePalm'|'advanceKick'|'retreatHook'|'retreatKick'|'pushThrow'|'reverseThrow'|'tripThrow'
 export const directionalMoves:Record<DirectionMove,{name:string,short:string,recipe:string,detail:string}>={
   advancePalm:{name:'돌진장',short:'돌진장',recipe:'앞 + 약',detail:'짧게 파고드는 손바닥. 적중 후 약으로 잇기.'},
@@ -14,8 +17,8 @@ export const directionalMoves:Record<DirectionMove,{name:string,short:string,rec
   tripThrow:{name:'발걸어넘기기',short:'걸기',recipe:'↓ + 잡기',detail:'가까운 지상 상대를 걸어 오래 눕히기.'}
 }
 export function directionInfo(move:string):typeof directionalMoves[DirectionMove]|undefined{return directionalMoves[move as DirectionMove]}
-export const isThrow=(move:string):move is 'grab'|'pushThrow'|'reverseThrow'|'tripThrow'|'airGrab'=>move==='airGrab'||move==='grab'||move==='pushThrow'||move==='reverseThrow'||move==='tripThrow'
-export const directionThrow=(move:string)=>isThrow(move)&&move!=='grab'&&move!=='airGrab'
+export const isThrow=(move:string):move is 'grab'|'pushThrow'|'reverseThrow'|'tripThrow'|'airGrab'|'clinch'=>move==='clinch'||move==='airGrab'||move==='grab'||move==='pushThrow'||move==='reverseThrow'||move==='tripThrow'
+export const directionThrow=(move:string)=>isThrow(move)&&move!=='clinch'&&move!=='grab'&&move!=='airGrab'
 export function horizontal(face:1|-1,left:boolean,right:boolean){
   const dir=Number(right)-Number(left)
   return dir===0?'neutral':dir===face?'forward':'back'

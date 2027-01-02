@@ -9,7 +9,7 @@ import {Effects} from './effects'
 import {heroes} from './roster'
 import {drawFighter,strikePoint} from './fighter'
 import {drawArena} from './arena'
-import {Match, MOVES, moveData} from './combat'
+import {isStartingSuper,Match, MOVES, moveData,SUPER_STOP_TICKS} from './combat'
 import {currentRound,rivals, skins, type Profile} from './progress'
 import type {Fighter,HitEvent} from './types'
 
@@ -22,6 +22,52 @@ function poly(c:Ctx,color:string, ...points:number[]){
   c.closePath()
   c.fill()
 }
+// A dry brush seal behind the caster. No white frame, impact tally or
+// contact lettering. Only the ink extends during the held camera shot.
+function castSeal(c:Ctx,x:number,y:number,color:string,age:number,reduced:boolean){
+  c.save()
+  c.translate(x,y)
+  c.rotate(-.16)
+  const sweep=reduced?1:1-(1-age)**3
+  c.fillStyle=color
+  c.globalAlpha=reduced?.18:.37
+  c.beginPath()
+  c.arc(0,0,88,0,TAU)
+  c.fill()
+  c.strokeStyle=color
+  c.globalAlpha=.85
+  for(let i=0;i<3;i++){
+    c.lineWidth=[9,3,1][i]
+    c.beginPath()
+    c.arc(0,0,93+i*7,2.7+i*.22,2.7+i*.22+(.9+.94*sweep)*Math.PI)
+    c.stroke()
+  }
+  if(!reduced)for(let i=0;i<7;i++){
+    const width=(130+((i*47)%125))*sweep
+    const dy=i*17-53
+    poly(c,color,-width,dy,35,dy-2, width*.82,dy-6,15,dy+2)
+  }
+  c.restore()
+}
+
+function castTitle(c:Ctx,h:number,f:Fighter,x:number){
+  const hero=heroes[f.hero],tint=f.id?'#ff947a':hero.color
+  const title=f.move==='nova'?'하늘 가르기':hero.ultimate
+  c.save()
+  c.translate(x,h*.266)
+  poly(c,'#110e23f5',-177,-27,184,-27,160,25,-192,25)
+  poly(c,tint,-182,-27,-92,-27,-107,25,-196,25)
+  poly(c,tint,-176,25,163,22,136,27,-190,29)
+  c.textAlign='center'
+  c.font='900 24px Pretendard,sans-serif'
+  c.fillStyle='#110e23'
+  c.fillText(f.id?'상대':'발동',-144,8)
+  c.font='900 31px Pretendard,sans-serif'
+  c.fillStyle='#fff6d9'
+  c.fillText((f.move==='nova'?'초필살 · ':'필살 · ')+title,31,10,250)
+  c.restore()
+}
+
 // Separate vertical momentum silhouettes for the two fighters. The
 // strokes are behind the bodies and point opposite the real velocity.
 function aerialWake(c:Ctx,f:Fighter,accent:string,reduced:boolean){
@@ -423,6 +469,7 @@ export class Art {
     const gap=Math.abs(enemy.x-player.x)
     const leftActor=player.x<=enemy.x?player:enemy,rightActor=leftActor===player?enemy:player
     const actors=[player,enemy]
+    const casts=match.superStop?actors.filter(isStartingSuper):[]
     const altitude=Math.max(player.height,enemy.height)
     // Anticipate the apex on take-off. The second clamp is a hard safe
     // area for the tallest silhouette, independent of render cadence.
@@ -435,7 +482,7 @@ export class Art {
     const clinch=actors.some(f=>f.height&&f.move==='airGrab'&&(f.mode==='attack'||f.mode==='throw'))
     const headroom=clinch?211:match.impression?201:player.hero==='reed'||player.hero==='kite'?182:168
     const cameraSky=skyFrame(h,low,altitude,this.vertical,high,overhead,headroom)
-    this.vertical=cameraSky.vertical
+    if(!match.superStop)this.vertical=cameraSky.vertical
     const limit=cameraSky.limit
     // A prone fighter extends a full head past the standing rear foot.
     // Lead the throw by a few frames so the head clears the grab control
@@ -457,10 +504,10 @@ export class Art {
     const fit=(right-this.leftPad)/(gap+leftMargin+rightMargin)
     const desired=Math.min(1.4,h/375,fit,high?h/452:reduced||altitude>0?h/486:Infinity)
     if(entrance)this.zoom=desired
-    else this.zoom+=(desired-this.zoom)*(desired<this.zoom ? .14 : .075)
+    else if(!match.superStop)this.zoom+=(desired-this.zoom)*(desired<this.zoom ? .14 : .075)
     const scale=Math.min(this.zoom*this.fx.focus(reduced),limit,fit)
     const bias=Math.min(1,Math.max(0,(gap-110)/170))*(this.leftPad+rightPad-960)/2
-    this.camera+=((player.x+enemy.x)/2-bias/scale-this.camera)*.10
+    if(!match.superStop)this.camera+=((player.x+enemy.x)/2-bias/scale-this.camera)*.10
     const leftLimit=leftActor.x-leftMargin+(480-this.leftPad)/scale
     const rightLimit=rightActor.x+rightMargin-(right-480)/scale
     const aim=Math.max(rightLimit,Math.min(leftLimit,this.camera))
@@ -485,7 +532,12 @@ export class Art {
     c.beginPath()
     c.rect(0,clipTop,960,h-clipTop)
     c.clip()
-    if(!reduced)this.fx.rush(c,h,actors)
+    if(casts.length){
+      c.fillStyle=reduced?'#0c092629':'#0c092694'
+      c.fillRect(0,0,960,h)
+      for(const f of casts)castSeal(c,screenX(f.x),g-(f.height+72)*scale,
+        f.id?'#ff947a':accent,1-match.superStop/SUPER_STOP_TICKS,reduced)
+    }else if(!reduced)this.fx.rush(c,h,actors)
     c.translate(480,g)
     c.scale(scale,scale)
     c.translate(-aim,0)
@@ -509,7 +561,7 @@ export class Art {
       c.restore()
       this.fx.charge(c,f,f.id?'#ff513e':accent,reduced)
       aerialWake(c,f,f.id?'#ff8469':accent,reduced)
-      const rush=f.mode==='attack' && (f.move==='special'&&f.hero!=='titan'||f.move==='smash'||f.move==='rush'||f.move==='advancePalm'||f.move==='advanceKick'||f.move==='wheel'
+      const rush=f.mode==='attack' && (f.move==='special'&&f.hero!=='titan'||f.move==='smash'||f.move==='rush'||f.move==='dashDrive'||f.move==='advancePalm'||f.move==='advanceKick'||f.move==='wheel'
         ||f.move==='soar'||f.move==='nova'||f.move==='eject'||f.move==='slide'||f.move==='meteor'||f.move==='signature'&&f.hero==='swift')
         && Math.abs(f.frame-moveData(f).startup)<6
       if(!reduced&&(f.mode==='dodge'||rush||f.mode==='attack'&&f.move==='dive'&&f.vy<0)){
@@ -525,7 +577,8 @@ export class Art {
     this.fx.draw(c,accent,reduced,player.hero)
     this.fx.labels(c,player,enemy,(h*.194+24-g)/scale)
     c.restore()
-    this.fx.superTitle(c,h)
+    if(casts.length)for(const f of casts)castTitle(c,h,f,casts.length===1?480:f===leftActor?266:694)
+    else this.fx.superTitle(c,h)
     if(!cue && match.winner===null && enemy.mode==='attack' && enemy.move==='smash' &&
         enemy.frame<MOVES.smash.startup && !beyondReach(match)){
       const k=enemy.frame/MOVES.smash.startup

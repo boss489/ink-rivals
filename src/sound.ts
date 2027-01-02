@@ -87,9 +87,9 @@ function warmImpactBank(c:AudioContext){
   schedule()
 }
 export type ImpactMeta={damage?:number;phase?:number;combo?:number;air?:boolean;armor?:boolean}
-const foot=(m:Move|undefined,hero:Hero|undefined)=>hero==='crane'&&(m==='jab'||m==='cross'||m==='heavy'||m==='signature'||m==='special')||m==='kick'||m==='airKick'||m==='wheel'||m==='sweep'||m==='slide'||m==='heel'||m==='advanceKick'||m==='retreatKick'||m==='airTrio'||m==='airVault'||m==='dive'||m==='signature'&&(hero==='swift'||hero==='reed'||hero==='kite')
+const foot=(m:Move|undefined,hero:Hero|undefined)=>m==='dashCheck'||hero==='crane'&&(m==='jab'||m==='cross'||m==='heavy'||m==='signature'||m==='special')||m==='kick'||m==='airKick'||m==='wheel'||m==='sweep'||m==='slide'||m==='heel'||m==='advanceKick'||m==='retreatKick'||m==='airTrio'||m==='airVault'||m==='dive'||m==='signature'&&(hero==='swift'||hero==='reed'||hero==='kite')
 const bodySlam=(m:Move|undefined)=>m==='skyFall'||m==='airMeteor'||m==='meteor'||m==='quake'||m==='flurryEnd'||m==='eject'||m==='nova'
-const throwing=(m:Move|undefined)=>m==='airGrab'||m==='grab'||m==='pushThrow'||m==='reverseThrow'||m==='tripThrow'
+const throwing=(m:Move|undefined)=>m==='clinch'||m==='airGrab'||m==='grab'||m==='pushThrow'||m==='reverseThrow'||m==='tripThrow'
 
 // Eight isolated Sound one-shots in a single 24 kHz mono PCM sprite.
 // Offset and duration are in source seconds, independent of playback rate.
@@ -125,7 +125,7 @@ async function loadSprite(c:AudioContext,path:string,duration:number,bank:typeof
 
 export function effectFor(kind:Cue,m?:Move,hero?:Hero,meta:ImpactMeta={}){
   if(m==='special'&&hero==='lock')return kind==='hit'?{index:7,rate:.78,level:1.34}:undefined
-  if(throwing(m))return kind==='hit'?{index:7,rate:m==='airGrab'?.88:m==='tripThrow'?1.15:1,level:1.12}:undefined
+  if(throwing(m))return kind==='hit'?{index:7,rate:m==='clinch'?.94:m==='airGrab'?.88:m==='tripThrow'?1.15:1,level:1.12}:undefined
   if(hero!=='staff'&&hero!=='blade'){
     if(kind==='hit'&&!meta.armor&&foot(m,hero))return {index:6,rate:hero==='crane'?m==='special'&&meta.phase===1?.88:1.12:1,level:hero==='crane'&&m==='special'&&meta.phase===1?1.04:.79}
     return
@@ -242,7 +242,7 @@ function strike(v:Voice,big:boolean,m:Move|undefined,hero:Hero|undefined,counter
   const heavy=big||superHit||throwing(m)||bodySlam(m)||m==='heavy'||m==='pierce'||m==='advanceKick'||m==='retreatHook'||m==='retreatKick'
   const finalAir=m==='airTrio'&&meta.phase===2||m==='airVault'&&meta.phase===1||m==='airMeteor'&&meta.phase===1
   const kick=foot(m,hero)
-  const profile:Core=meta.armor?'armor':throwing(m)?'throw':bodySlam(m)||finalAir||m==='special'&&hero==='kite'?'slam':meta.air||m==='airKick'||m==='skyPalm'||m==='soar'?'air':kick?'kick':heavy?'heavy':m==='cross'||m==='advancePalm'||m==='signature'?'cross':'fist'
+  const profile:Core=meta.armor?'armor':throwing(m)?'throw':bodySlam(m)||finalAir||m==='special'&&hero==='kite'?'slam':meta.air||m==='airKick'||m==='skyPalm'||m==='soar'?'air':kick?'kick':heavy?'heavy':m==='cross'||m==='dashDrive'||m==='advancePalm'||m==='signature'?'cross':'fist'
   const phase=Math.max(0,Math.min(3,meta.phase??0)),chain=Math.min(8,Math.max(0,meta.combo??0))
   const identity=hero==='swift'?.085:hero==='titan'?-.085:hero==='reed'?.035:hero==='kite'?.055:0
   // The main snap is short and immediate; weight is emphasized with midrange
@@ -315,16 +315,16 @@ function strike(v:Voice,big:boolean,m:Move|undefined,hero:Hero|undefined,counter
     v.grit(1,126,1450,5200,.46,7,1.5)
     v.grit(16,102,2580,360,.55,4)
     v.tone(12,112,380,106,.24,3,'triangle')
-  }else if(m==='advancePalm'){
+  }else if(m==='advancePalm'||m==='dashDrive'){
     v.grit(3,85,2870,780,.49,4)
     v.tone(7,80,390,155,.14,2)
-  }else if(m==='advanceKick'||m==='retreatKick'){
+  }else if(m==='advanceKick'||m==='retreatKick'||m==='dashCheck'){
     v.grit(3,155,2060,410,.54,8)
     v.tone(15,120,330,92,.19,3)
   }else if(m==='pushThrow'||m==='reverseThrow'||m==='tripThrow'){
     v.grit(2,97,1420,295,.56,5)
     v.tone(22,142,m==='tripThrow'?215:291,66,.26,3,'triangle')
-  }else if(m==='grab'||m==='airGrab'){
+  }else if(m==='grab'||m==='airGrab'||m==='clinch'){
     v.grit(1,79,1270,380,.57,2)
     v.tone(36,138,231,72,.23,3,'triangle')
     v.grit(38,105,2260,315,.54)

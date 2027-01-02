@@ -18,7 +18,7 @@ export function force(e:Contact){
       if(e.counter||e.move==='counter')return 7
       switch(e.move){
         case 'advanceKick':case 'retreatKick':case 'pushThrow':case 'reverseThrow':return 6
-        case 'tripThrow':return 5
+        case 'tripThrow':case 'dashDrive':case 'dashCheck':return 5
         case 'advancePalm':return 3
         case 'retreatHook':return 5
         case 'airTrio':return e.phase===2?6:4
@@ -28,7 +28,7 @@ export function force(e:Contact){
         case 'slideEnd':return 5
         case 'special':return e.damage<=12?4:8
         case 'nova':case 'smash':return 9
-        case 'airGrab':case 'grab':case 'eject':case 'skyFall':case 'heavy':case 'meteor':case 'quake':return 6
+        case 'clinch':case 'airGrab':case 'grab':case 'eject':case 'skyFall':case 'heavy':case 'meteor':case 'quake':return 6
         case 'uppercut':case 'soar':case 'rise':case 'dive':return 5
         case 'jab':case 'flurry':return 2
         default:return e.damage>=14?5:3

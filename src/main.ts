@@ -8,7 +8,7 @@ import {GauntletRun,grantGauntletRecord,type GauntletMode} from './gauntlet'
 import {objectives,conditions} from './chronicle'
 import {actIndex,actStart,roundCount,isBoss,storyLength} from './story'
 import {armed,staffHeavy,weaponLabel} from './weapons'
-import {horizontal,swiftKick} from './direction'
+import {dashMoves,horizontal,swiftKick} from './direction'
 import {destinations} from './boundary'
 import '@fontsource/anton/latin-400.css'
 import '@fontsource/barlow-condensed/latin-800.css'
@@ -726,14 +726,17 @@ function hud(m:Match,cue?:BossCue){
   ui.dataset.facing=f.face===1?'right':'left'
   write('#facing-hint',f.face===1?'앞 →':'← 앞')
   const kick=f.mode==='attack'?swiftKick(f.hero,f.move)??staffHeavy(f.hero,f.move):undefined
-  if(ui.dataset.stance!==stance||ui.dataset.link!==airLink||ui.dataset.direction!==dir||ui.dataset.kick!==kick?.name){
+  const dash=m.dashMove
+  if(ui.dataset.dash!==(dash??'')||ui.dataset.stance!==stance||ui.dataset.link!==airLink||ui.dataset.direction!==dir||ui.dataset.kick!==kick?.name){
+    ui.dataset.dash=dash??''
     if(kick)ui.dataset.kick=kick.name
     else if(ui.dataset.kick)delete ui.dataset.kick
     ui.dataset.direction=dir
     ui.dataset.link=airLink
     ui.dataset.stance=stance
     const label=(move:Parameters<typeof weaponLabel>[1],fallback:string)=>swiftKick(f.hero,move)?.name??weaponLabel(f.hero,move)??fallback
-    const [light,heavy]=kick?['약',kick.name]:airLink?[airLink==='airKick'?(armed(f.hero)?'연격':'장타'):airLink==='soar'?'고공타':'착지','찍기']:stance==='air'?[label('airKick','공중킥'),'급강하']:
+    const dashName=dash&&label(dash,dashMoves[dash])
+    const [light,heavy]=dashName?[dashName,dashName]:kick?['약',kick.name]:airLink?[airLink==='airKick'?(armed(f.hero)?'연격':'장타'):airLink==='soar'?'고공타':'착지','찍기']:stance==='air'?[label('airKick','공중킥'),'급강하']:
       stance==='low'?['쓸기',label('uppercut','어퍼')]:dir==='forward'?[label('advancePalm','돌진장'),label('advanceKick','쇄풍각')]:
       dir==='back'?[label('retreatHook','백스핀'),label('retreatKick','회신각')]:['약','강']
     for(const [button,text] of [['light',light],['heavy',heavy]]){
@@ -816,10 +819,11 @@ function hud(m:Match,cue?:BossCue){
   else if(!run)write('#route',zone==='annex'?destinations[stage]:zone==='crossing'?(m.boundary.side===1?'→ ':'← ')+destinations[stage]:f.high?'고공 연계':f.mode==='attack'&&routeInfo(f.move)?(weaponLabel(f.hero,f.move)??routeInfo(f.move)!.name)+' · '+(f.hitIndex+1)+' / '+routeInfo(f.move)!.hits:f.mode==='attack'&&f.move==='heavy'?styleGuide[f.hero].heavy.split(' · ')[0]:caption)
   const caught=m.player.mode==='caught'
   const escape=caught&&m.player.frame<THROW_ESCAPE_TICKS
-  const grabLabel=escape?'풀기':caught?'늦음':stance==='air'?(f.hero==='lock'&&f.mode==='jump'&&!f.airStrike?'공중잡기':'착지 후'):stance==='low'&&f.free?'걸기':dir==='forward'?'밀치기':dir==='back'?'뒤집기':'잡기'
+  const link=m.grabLink
+  const grabLabel=link==='clinch'?'메치기':link==='airGrab'?'추격잡기':escape?'풀기':caught?'늦음':stance==='air'?(f.hero==='lock'&&f.mode==='jump'&&!f.airStrike?'공중잡기':'착지 후'):stance==='low'&&f.free?'걸기':dir==='forward'?'밀치기':dir==='back'?'뒤집기':'잡기'
   write('.grab span',grabLabel)
   el('.grab').setAttribute('aria-label',grabLabel==='잡기'?'잡기와 풀기':grabLabel==='착지 후'?'공중에서는 잡기 불가':grabLabel)
-  el('.grab').classList.toggle('escape',escape)
+  el('.grab').classList.toggle('escape',escape||!!link)
   const staleCharge=combo?.recipe.superGoal&&m.player.meter<100&&m.notice.startsWith('기 완충')
   // A named wind-up already explains the guard height. Leave the other
   // side clear for throw escapes, special warnings and combat feedback.
@@ -848,6 +852,12 @@ function frame(m:Match){
       ui.dataset.state='live'
       el('#callout').textContent=''
     }
+    return
+  }
+  // The cast overlay advances on the match clock, including 0.5x practice.
+  // Hold existing impact FX, camera kick, HUD timers and lesson state.
+  if(m.superStop){
+    m.step(input.read())
     return
   }
   art.advance()
@@ -885,6 +895,10 @@ function frame(m:Match){
   }
   if(chainTime && --chainTime===0)el('#chain').textContent=''
   for(const e of events){
+    if(e.kind==='special'&&!e.target){
+      chainTime=0
+      write('#chain','')
+    }
     sound.playEvent(e,m.player,m.enemy)
     music.duck(e)
     art.onEvent(e,m)

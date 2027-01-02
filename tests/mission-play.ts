@@ -16,8 +16,10 @@ export function play(q:Mission, input:Play, options:Partial<MatchOptions>={},
   })
   const run=new MissionRun(q)
   let previous=new Set<Action>()
+  let liveFrame=0
   for(let frame=0;frame<frames&&!run.done&&!run.failed;frame++){
-    const held=new Set(input(frame,run,match))
+    // Keep the recorded rhythm relative to play, holding through cast stops.
+    const held=match.superStop?previous:new Set(input(liveFrame++,run,match))
     record?.([...held])
     const pressed=new Set([...held].filter(key=>!previous.has(key)))
     const events=match.step({held,pressed})

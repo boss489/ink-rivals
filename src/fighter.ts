@@ -395,6 +395,17 @@ const airSqueeze=pose([-6,-65],[-4,-103],[-12,-132],[-24,-38],[-55,-56],[35,-80]
 const airCaptured:Pose={...tuck,chest:[6,-93],head:[9,-119],hand:[38,-88],rearHand:[-23,-55]}
 const airDrop:Pose={...ground,elbow:[67,-57],hand:[76,-24],rearElbow:[28,-31],rearHand:[58,-17]}
 const techniques:Record<Exclude<Move,Base|'signature'>,Form>={
+  dashDrive:{
+    load:pose([-14,-42],[7,-66],[26,-87],[-44,-31],[-66,-7],[34,-38],[38,-7],[-34,-58],[-16,-74],[30,-54],[39,-78],.4),
+    close:pose([2,-46],[15,-78],[24,-104],[-26,-30],[-57,-7],[38,-42],[53,-7],[28,-74],[53,-86],[-7,-57],[19,-84],.24),
+    far:pose([12,-47],[43,-71],[50,-99],[-25,-29],[-70,-7],[59,-36],[72,-7],[67,-76],[99,-85],[17,-52],[42,-75],.48),
+    joint:'rearHand',brush:[-.23,186,-5,23]},
+  dashCheck:{
+    load:{...ready,hip:[-17,-72],chest:[-29,-100],head:[-32,-127],knee:[27,-102],ankle:[-3,-66]},
+    close:pose([-4,-68],[-29,-97],[-32,-123],[-25,-39],[-39,-7],[47,-101],[50,-69],[-56,-82],[-37,-99],[6,-85],[27,-108],-.42),
+    far:pose([18,-73],[-18,-94],[-26,-122],[-12,-41],[-33,-7],[74,-83],[127,-75],[-56,-68],[-85,-87],[9,-73],[30,-98],-.54),
+    joint:'ankle',brush:[.12,194,24,19]},
+  clinch:{load:crouch,close:clasp,far:{...clasp,hand:[95,-93],rearHand:[87,-74]},joint:'hand',brush:[0,68,0,8]},
   advancePalm:{load:{...chamber.cross,rearHand:[-37,-85],rearElbow:[-23,-58]},close:{...inside.special,hand:[46,-87],rearHand:[65,-82]},far:pose([24,-55],[49,-85],[66,-110],[-19,-30],[-60,-7],[53,-37],[63,-7],[34,-70],[3,-95],[80,-89],[122,-92],.27,-8),joint:'rearHand',brush:[-.07,189,-9,20]},
   advanceKick:{load:pose([17,-68],[-5,-100],[-16,-128],[-18,-37],[-31,-7],[48,-128],[66,-181],[-42,-76],[-68,-97],[12,-77],[37,-97],-.17),close:{...leap,knee:[56,-117],ankle:[84,-75]},far:pose([30,-69],[-10,-93],[-24,-119],[-13,-35],[-28,-7],[69,-112],[113,-51],[-51,-85],[-77,-107],[12,-65],[42,-91],-.32),joint:'ankle',brush:[1.16,213,38,25]},
   retreatHook:{load:pose([-16,-65],[-32,-99],[-38,-125],[-29,-35],[-59,-7],[15,-37],[28,-7],[-55,-87],[-10,-103],[-15,-74],[-31,-57],-.24,-14),close:pose([-13,-65],[-6,-96],[-14,-124],[-44,-33],[-63,-7],[27,-41],[45,-7],[42,-105],[78,-100],[-30,-70],[-46,-89],-.08,16),far:pose([-9,-66],[18,-96],[8,-124],[-44,-36],[-70,-7],[31,-43],[48,-7],[69,-110],[123,-102],[-25,-80],[-56,-99],.13,18),joint:'rearHand',brush:[.08,205,49,23]},
@@ -781,6 +792,7 @@ const groundThrows:Record<"pushThrow"|"reverseThrow"|"tripThrow",{lift:Pose,fini
 }
 function throwForm(move:Move,hero:Hero):{lift:Pose,finish:Pose,angle:number,high:number,reach:number}{
   if(move==='special'&&hero==='lock')return {lift:{...lift,head:[-12,-155],chest:[-17,-122],hip:[-13,-81],hand:[52,-161],rearHand:[32,-147]},finish:{...ground,hip:[11,-49],hand:[106,-18],rearHand:[86,-23]},angle:-2.7,high:165,reach:44}
+  if(move==='clinch')return {lift:{...clasp,hand:[62,-126],rearHand:[51,-108]},finish:landing,angle:-1.83,high:110,reach:52}
   if(move==='airGrab')return {lift:airSqueeze,finish:airDrop,angle:-1.38,high:93,reach:38}
   return directionThrow(move)?groundThrows[move as keyof typeof groundThrows]:throws[hero]
 }
@@ -1713,7 +1725,17 @@ function projection(c:Ctx,p:Pose,a:Palette,f:Fighter,alpha:number,reduced:boolea
   c.save()
   c.globalAlpha*=alpha*(reduced ? .65 : .93)
   const route=routeInfo(m)
-  if(directionInfo(m)&&!isThrow(m)){
+  if(m==='dashDrive'||m==='dashCheck'){
+    c.translate(...p[form(f)!.joint])
+    if(m==='dashDrive'){
+      c.rotate(-.23)
+      patch(c,a.bright,-144,12,-73,-5,-9,-8,18,0,-28,8)
+      if(!reduced)patch(c,a.glint,-110,-14,-35,-12,6,-4,-40,-6)
+    }else{
+      crescent(c,a,-21,-3,42,.18,9,.51)
+      if(!reduced)crescent(c,a,-34,-7,51,.24,5,.43)
+    }
+  }else if(directionInfo(m)&&!isThrow(m)){
     const action=form(f)!
     c.translate(...p[action.joint])
     c.rotate(action.brush[0])

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import {launch,phone,key,save} from './phone.mjs'
 import {audit} from './audit.mjs'
 import {heroes} from '../src/roster.ts'
+import {SUPER_STOP_TICKS} from '../src/combat.ts'
 import {fresh,settle,PREVIOUS_SAVE_KEY} from '../src/progress.ts'
 import {cuts} from '../src/sound.ts'
 
@@ -77,7 +78,7 @@ async function replay(w,h,stick){
    const shotCase=async(label,amount)=>{
      const name=hero+'-'+label,before=await hp()
      await page.evaluate(()=>{window.titles=[];window.samples=[];window.kicks=[];window.weaponTakes=[]})
-     await button('special');await run(windup)
+     await button('special');await run(windup+SUPER_STOP_TICKS*1000/60)
      if(label==='hit')await capture(name+'-load')
      assert.equal(await hp(),before)
      if(amount){

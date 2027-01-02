@@ -20,8 +20,9 @@ type Stroke='drop'|'poke'|'thrust'|'sweep'|'lift'|'slam'|'slice'|'return'|'draw'
 type Sequence=Stroke|readonly Stroke[]
 // Slots and mission move IDs stay shared. Each column describes the actual
 // contact for every phase. Optional offsets trade range against recovery.
-type Strike=Exclude<Move,'grab'|'airGrab'|'tripThrow'|'reverseThrow'|'pushThrow'>
+type Strike=Exclude<Move,'clinch'|'grab'|'airGrab'|'tripThrow'|'reverseThrow'|'pushThrow'>
 const patterns:Record<Strike,[Sequence,Sequence,number?,number?]>={
+  dashDrive:['thrust','point',9,4],dashCheck:['lift','return',5,-3],
   jab:['thrust','point'],cross:['lift','slice'],kick:['sweep','draw'],
   heavy:['slam',['slice','return']],signature:['sweep','return'],
   advancePalm:['thrust','point',13,6],advanceKick:['drop','slice'],
@@ -84,6 +85,7 @@ export function weaponFrame(f:Fighter,timing:{startup:number,active:number},zone
 // Keep purchased names and slot IDs stable. Describe what the weapon does
 // in the pad, directional guide, coaching and the equipment preview.
 const labels:Partial<Record<Move,[string,string]>>={
+  dashDrive:['쇄도봉','쇄도참'],dashCheck:['받아치기','받아베기'],
   advancePalm:['돌진봉','찌르기'],advanceKick:[staffHeavies.advanceKick.name,'내려베기'],
   retreatHook:['되치기','되베기'],retreatKick:[staffHeavies.retreatKick.name,'회전베기'],
   uppercut:['올려치기','올려베기'],airKick:['공중봉','공중베기'],

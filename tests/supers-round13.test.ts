@@ -26,6 +26,7 @@ for(const [hero,range,ticks,damage,stops] of [
    p.face=face;e.face=face===1?-1:1;e.x=p.x+face*range
    const [start]=m.step(tap('special'))
    assert.equal(start.kind,'special');assert.equal(start.superHero,undefined);assert.equal(p.meter,0)
+   assert.deepEqual(run(m,m.superStop),[])
    fx.emit(start);assert.equal(fx.focus(false),1)
    let count=0
    for(let t=1;t<=ticks.at(-1)!;t++){
@@ -95,7 +96,7 @@ for(const [hero,range,ticks,damage,stops] of [
 test('Crane retests the second heel instead of letting a captured opponent drift back; kick sounds change pitch',()=>{
  const m=practice('crane')
  m.step(tap('special'))
- assert.equal(run(m,14)[0]?.superHero,'crane')
+ assert.equal(run(m,m.superStop+14)[0]?.superHero,'crane')
  m.enemy.x+=230
  const after=run(m,85)
  assert.ok(after.some(e=>e.kind==='whiff'))

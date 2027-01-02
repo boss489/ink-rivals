@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import {launch,phone,save} from './phone.mjs'
 import {audit} from './audit.mjs'
 import {heroes} from '../src/roster.ts'
+import {SUPER_STOP_TICKS} from '../src/combat.ts'
 import {cuts} from '../src/sound.ts'
 
 const browser=await launch()
@@ -78,7 +79,7 @@ async function replay(w,h,stick){
       const name=hero+'-'+label
       const before=await hp()
       await page.evaluate(()=>{window.titles=[];window.samples=[]})
-      await button('special');await run(windup)
+      await button('special');await run(windup+SUPER_STOP_TICKS*1000/60)
       if(label==='hit')await capture(name+'-load')
       assert.equal(await hp(),before)
       if(amount){

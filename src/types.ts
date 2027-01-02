@@ -1,13 +1,13 @@
-import type {DirectionMove} from './direction'
+import type {DashMove,DirectionMove} from './direction'
 import type { ArtId, Hero, RouteMove } from './roster'
 export type Action = 'up'|'down'|'left'|'right'|'light'|'heavy'|'guard'|'special'|'tech'|'grab'
 export type Move = 'sweep'|'uppercut'|'airKick'|'dive'|'jab'|'cross'|'kick'|'heavy'|'special'|'smash'
-  |'grab'|'airGrab'|'signature'|'lowHook'|'heel'|'skyPalm'|'skyFall'|'soar'|'eject'|'nova'|ArtId|RouteMove|DirectionMove
+  |'grab'|'airGrab'|'signature'|'lowHook'|'heel'|'skyPalm'|'skyFall'|'soar'|'eject'|'nova'|ArtId|RouteMove|DirectionMove|DashMove|'clinch'
 export type Mode = 'crouch'|'jump'|'land'|'idle'|'walk'|'attack'|'guard'|'hurt'|'block'|'dodge'|'ko'|'stunned'|'throw'|'caught'|'down'|'charge'
 export type Skin = 'jade'|'gold'|'violet'|'frost'
 export type Gear = 'none'|'wraps'|'charm'|'boots'
 export type Skill = 'standard'|'reversal'|'finisher'
-export type Input = { held: ReadonlySet<Action>, pressed: ReadonlySet<Action>, jumpAxis?:number }
+export type Input = { held: ReadonlySet<Action>, pressed: ReadonlySet<Action>, jumpAxis?:number, doubleTap?:'left'|'right' }
 export interface Fighter {
   id: 0|1  // player or CPU
   x: number

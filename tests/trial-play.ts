@@ -36,8 +36,13 @@ function duel(t:number,r:TrialRun):Action[]{
 export function trialPlay(i:number,route=inputs[i],useSpecial=true){
   const run=new TrialRun(i),events:HitEvent[]=[],segments:{buttons:Action[],ticks:number}[]=[]
   let prev=new Set<Action>()
+  // Keep the decision cadence on playable frames, while the browser
+  // replay still records the full elapsed length of each hold.
+  let liveFrame=0
   for(let frame=0;frame<4000&&!run.ended;frame++){
-    const buttons=route?route.flatMap(([start,length,...keys])=>frame>=start&&frame<start+length?keys:[]):duel(frame,run)
+    const t=liveFrame
+    const buttons=run.match.superStop?[...prev]:route?route.flatMap(([start,length,...keys])=>t>=start&&t<start+length?keys:[]):duel(t,run)
+    if(!run.match.superStop)liveFrame++
     if(!useSpecial&&buttons[0]==='special')buttons[0]='light'
     if(!segments.length||buttons.join()!==[...prev].join())segments.push({buttons,ticks:0})
     segments.at(-1)!.ticks++
